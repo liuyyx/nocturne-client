@@ -188,7 +188,8 @@ python tools/mapping/generate.py --javap         # 只做逐版本 jar 交叉校
   查询——1.16.5 真机表现为「一开透视框，服务端 tick 掉队、随后追赶」，像游戏加速。
 - **帧驱动有两入口**：`NocturneRuntime.onFrame()`（帧交换）与 `onDrawFrame()`（GUI 绘制钩子）。
   `FrameDispatcher` 在 bootstrap 唯一副本里保存来源与 `contextDriven` 状态，Runtime 不得另存副本。
-  游戏绘制 API 后端只由绘制入口驱动；自绘 GL 后端观察到帧交换后跳过绘制入口，避免同帧两遍。
+  游戏绘制 API 后端及已收到原生人物预览上下文的核心 GL 后端只由绘制入口驱动；
+  未收到游戏上下文的自绘 GL 后端观察到帧交换后跳过绘制入口，避免同帧两遍。
   诊断开关 `-Dnocturne.debug.frames` 打印每秒驱动次数与来源。
 
 ### 4.6 自销毁

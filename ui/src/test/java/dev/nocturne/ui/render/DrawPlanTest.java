@@ -5,7 +5,9 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -20,7 +22,9 @@ final class DrawPlanTest {
     private static final class RecordingSink implements DrawSink {
         final List<float[]> fills = new ArrayList<>();
         final List<float[]> scissors = new ArrayList<>();
-        int blits;
+        final List<Integer> textures = new ArrayList<>();
+        float[] quad;
+        int tint;
 
         @Override
         public void fill(float x1, float y1, float x2, float y2, Color color) {
@@ -30,7 +34,9 @@ final class DrawPlanTest {
         @Override
         public void blit(int texture, float x, float y, float width, float height,
                          float u0, float v0, float u1, float v1, Color tint) {
-            blits++;
+            textures.add(texture);
+            quad = new float[]{x, y, width, height, u0, v0, u1, v1};
+            this.tint = tint.packed();
         }
 
         @Override
@@ -56,7 +62,7 @@ final class DrawPlanTest {
     }
 
     @Test
-    void roundedRectEmitsCenterAndFourCorners() {
+    void roundedRectWidensTowardTheCenterAndMirrorsItsCorners() {
         DrawPlan plan = new DrawPlan(null);
         plan.begin();
         plan.roundedRect(0f, 0f, 100f, 40f, 8f, RED);
@@ -64,16 +70,37 @@ final class DrawPlanTest {
         RecordingSink sink = new RecordingSink();
         plan.flush(sink);
 
-        // 中央 1 条 + 上下各 12 条；相邻段同色同高时可能被合并，这里只断言存在水平带。
-        assertTrue(sink.fills.size() >= 1, "至少一条填充");
-        float minY = Float.MAX_VALUE;
-        float maxY = -Float.MAX_VALUE;
-        for (float[] f : sink.fills) {
-            minY = Math.min(minY, f[1]);
-            maxY = Math.max(maxY, f[3]);
-        }
-        assertEquals(0f, minY, 0.001f, "圆角应从 y 开始");
-        assertEquals(40f, maxY, 0.001f, "圆角应到 y+height 结束");
+        assertTrue(covers(sink, 50f, 0.25f), "顶边中心必须着色");
+        assertTrue(covers(sink, 50f, 39.75f), "底边中心必须着色");
+        assertFalse(covers(sink, 3f, 0.25f), "左上角必须向内收");
+        assertFalse(covers(sink, 97f, 0.25f), "右上角必须向内收");
+        assertFalse(covers(sink, 3f, 39.75f), "左下角必须向内收");
+        assertFalse(covers(sink, 97f, 39.75f), "右下角必须向内收");
+        assertTrue(covers(sink, 3f, 4.25f), "弧边朝中央展宽");
+        assertTrue(covers(sink, 97f, 35.75f), "底部弧边也朝中央展宽");
+        assertTrue(covers(sink, 0.25f, 20f), "中央区域必须覆盖整宽");
+        assertTrue(covers(sink, 99.75f, 20f), "中央区域必须覆盖整宽");
+    }
+
+    private static boolean covers(RecordingSink sink, float x, float y) {
+        return sink.fills.stream().anyMatch(f -> x >= f[0] && x < f[2] && y >= f[1] && y < f[3]);
+    }
+
+    @Test
+    void clippedTextureKeepsItsQuadAndUvWhileOutsideTextureIsCulled() {
+        DrawPlan plan = new DrawPlan(null);
+        plan.begin();
+        plan.pushClip(10f, 10f, 10f, 10f);
+        plan.texturedQuad(11, 0f, 0f, 4f, 4f, 0f, 0f, 1f, 1f, RED.packed());
+        int tint = 0x8045ACFE;
+        plan.texturedQuad(22, 8f, 12f, 5f, 6f, 0.25f, 0.125f, 0.75f, 0.875f, tint);
+
+        RecordingSink sink = new RecordingSink();
+        plan.flush(sink);
+
+        assertEquals(java.util.Collections.singletonList(22), sink.textures);
+        assertArrayEquals(new float[]{8f, 12f, 5f, 6f, 0.25f, 0.125f, 0.75f, 0.875f}, sink.quad, 0.001f);
+        assertEquals(tint, sink.tint);
     }
 
     @Test

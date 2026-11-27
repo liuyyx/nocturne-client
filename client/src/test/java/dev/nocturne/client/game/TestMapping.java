@@ -4,10 +4,10 @@ import dev.nocturne.client.mapping.ClassType;
 import dev.nocturne.client.mapping.Mapping;
 
 /**
- * 测试用映射表：只把 {@link ClassType#MINECRAFT} 指向替身类，其余按规范名透传，且不提供描述符。
+ * 测试用映射表：默认只替换 Minecraft 和通用组件类，其余按规范名透传。
  *
  * <p>这样 {@link GameBridge#resolve()} 能在测试 classpath 上解析出替身「游戏类」，
- * 而 {@code callMapped} 因无描述符会走实参推导路径。
+ * 默认不提供描述符，{@code callMapped} 走实参推导；需要精确绑定的用例可显式声明描述符。
  */
 public final class TestMapping implements Mapping {
 
@@ -33,6 +33,14 @@ public final class TestMapping implements Mapping {
     /** 规范方法名 → 运行期混淆名；键形如 {@code PACKET#handle}。 */
     private final java.util.Map<String, String> methodOverrides =
             new java.util.HashMap<String, String>();
+    private final java.util.Map<String, String> methodDescriptors =
+            new java.util.HashMap<String, String>();
+
+    /** 为特定方法声明测试运行期描述符。 */
+    public TestMapping methodDescriptorOverride(ClassType owner, String canonicalName, String descriptor) {
+        methodDescriptors.put(owner.name() + "#" + canonicalName, descriptor);
+        return this;
+    }
 
     /** 指定一个方法名映射，用于覆盖混淆运行期的方法查找。 */
     public TestMapping methodOverride(ClassType owner, String canonicalName, String runtimeName) {
@@ -106,6 +114,11 @@ public final class TestMapping implements Mapping {
     public String methodName(ClassType owner, String canonicalName, String descriptor) {
         String mapped = methodOverrides.get(owner.name() + "#" + canonicalName);
         return mapped == null ? canonicalName : mapped;
+    }
+
+    @Override
+    public String methodDescriptor(ClassType owner, String canonicalName) {
+        return methodDescriptors.get(owner.name() + "#" + canonicalName);
     }
 
     @Override

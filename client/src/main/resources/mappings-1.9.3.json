@@ -965,8 +965,14 @@
                     }
                 },
                 "send": {
-                    "absent": true,
-                    "absentReason": "unverified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_2883"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lfh;)V",
+                        "fabric": "(Lnet/minecraft/class_2596;)V"
+                    }
                 },
                 "sendChat": {
                     "absent": true,

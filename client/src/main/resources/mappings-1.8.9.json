@@ -876,7 +876,7 @@
                 "getBlockState": {
                     "names": {
                         "vanilla": "p",
-                        "fabric": "method_8511",
+                        "fabric": "getBlockState",
                         "forge": "func_180495_p"
                     },
                     "signatures": {
@@ -1247,7 +1247,7 @@
                 "closeContainer": {
                     "names": {
                         "vanilla": "n",
-                        "fabric": "method_3138",
+                        "fabric": "closeContainer",
                         "forge": "func_71053_j"
                     },
                     "signatures": {
@@ -1387,7 +1387,7 @@
                 "position": {
                     "names": {
                         "vanilla": "d",
-                        "fabric": "method_5784",
+                        "fabric": "position",
                         "forge": "func_174791_d"
                     },
                     "signatures": {
@@ -2596,7 +2596,7 @@
                 "blockPosition": {
                     "names": {
                         "vanilla": "c",
-                        "fabric": "method_5654",
+                        "fabric": "blockPosition",
                         "forge": "func_180425_c"
                     },
                     "signatures": {
@@ -2800,7 +2800,7 @@
                 "position": {
                     "names": {
                         "vanilla": "d",
-                        "fabric": "method_5784",
+                        "fabric": "position",
                         "forge": "func_174791_d"
                     },
                     "signatures": {
@@ -3254,7 +3254,7 @@
                 "position": {
                     "names": {
                         "vanilla": "d",
-                        "fabric": "method_5784",
+                        "fabric": "position",
                         "forge": "func_174791_d"
                     },
                     "signatures": {
@@ -3531,7 +3531,7 @@
                 "position": {
                     "names": {
                         "vanilla": "d",
-                        "fabric": "method_5784",
+                        "fabric": "position",
                         "forge": "func_174791_d"
                     },
                     "signatures": {
@@ -3821,7 +3821,7 @@
                 "getItem": {
                     "names": {
                         "vanilla": "a",
-                        "fabric": "method_7375",
+                        "fabric": "getItem",
                         "forge": "func_70301_a"
                     },
                     "signatures": {
@@ -4039,7 +4039,7 @@
                 "position": {
                     "names": {
                         "vanilla": "d",
-                        "fabric": "method_5784",
+                        "fabric": "position",
                         "forge": "func_174791_d"
                     },
                     "signatures": {
@@ -4610,7 +4610,7 @@
                 "getBlockState": {
                     "names": {
                         "vanilla": "p",
-                        "fabric": "method_8511",
+                        "fabric": "getBlockState",
                         "forge": "func_180495_p"
                     },
                     "signatures": {

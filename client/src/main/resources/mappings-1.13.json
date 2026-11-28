@@ -1215,8 +1215,16 @@
                     }
                 },
                 "send": {
-                    "absent": true,
-                    "absentReason": "unverified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_2883",
+                        "forge": "func_147297_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(Liv;)V",
+                        "fabric": "(Lnet/minecraft/class_2596;)V",
+                        "forge": "(Lnet/minecraft/network/Packet;)V"
+                    }
                 },
                 "sendChat": {
                     "absent": true,

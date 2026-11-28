@@ -52,5 +52,43 @@ class IntermediaryTest(unittest.TestCase):
                          "只有显式无描述符查询才允许按名字回退")
 
 
+class ModernResolverFabricTest(unittest.TestCase):
+    def resolver(self, tiny):
+        resolver = ModernResolver.__new__(ModernResolver)
+        resolver.index = None
+        resolver._supers = {}
+        resolver.to_obf = {"example/Level": "cmm", "example/LevelReader": "cls"}
+        resolver.to_fabric = {}
+        resolver.to_forge = {}
+        resolver.has_forge = False
+        resolver.has_neoforge = False
+        resolver.intermediary = Intermediary(tiny)
+        resolver.mojmap = type("MojmapStub", (), {
+            "methods": {("example/Level", "getBlockState"): {("a", "()V")}},
+            "fields": {},
+            "from_obf": {},
+            "class_of": lambda self, key: "cmm" if key == "example/Level" else None,
+        })()
+        resolver._ancestors = lambda canonical: (
+            ["example/Level", "example/LevelReader"] if canonical == "example/Level" else [canonical])
+        return resolver
+
+    def test_intermediary_id_is_found_on_the_declaring_ancestor(self):
+        resolver = self.resolver(
+            "v1\tofficial\tintermediary\n"
+            "CLASS\tcmm\tnet/minecraft/class_1\n"
+            "CLASS\tcls\tnet/minecraft/class_2\n"
+            "METHOD\tcls\t()V\ta\tmethod_8320\n")
+        answer = resolver.resolve_method("example/Level", "getBlockState", None)
+        self.assertEqual("method_8320", answer["fabric"][0])
+
+    def test_unresolved_intermediary_does_not_fabricate_a_canonical_fabric_name(self):
+        resolver = self.resolver("v1\tofficial\tintermediary\n")
+        answer = resolver.resolve_method("example/Level", "getBlockState", None)
+        self.assertEqual("a", answer["vanilla"][0])
+        self.assertNotIn("fabric", answer,
+                         "Fabric 运行期不存在规范名，查不到时应省略该命名空间")
+
+
 if __name__ == "__main__":
     unittest.main()

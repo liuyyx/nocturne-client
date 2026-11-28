@@ -1048,7 +1048,7 @@ shiftKeyDown = { mcp = "sneak", scope = "net/minecraft/util/MovementInput" }
 tick = { mcp = "updatePlayerMoveState", scope = "net/minecraft/util/MovementInputFromOptions" }
 
 [overrides."net/minecraft/client/multiplayer/ClientPacketListener"]
-send = { mcp = "addToSendQueue", scope = "net/minecraft/client/network/NetHandlerPlayClient" }
+send = { mcp = "sendPacket", scope = "net/minecraft/client/network/NetHandlerPlayClient" }
 getOnlinePlayers = { mcp = "getPlayerInfoMap", scope = "net/minecraft/client/network/NetHandlerPlayClient" }
 
 [overrides."net/minecraft/client/player/LocalPlayer"]

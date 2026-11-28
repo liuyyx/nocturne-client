@@ -95,6 +95,9 @@ public final class KillAuraModule extends GameModule implements WorldOverlay {
     private final Map<Integer, DeobfEffect> deobfEffects = new LinkedHashMap<Integer, DeobfEffect>();
     private final WorldProjection.ScreenPoint[] points = new WorldProjection.ScreenPoint[8];
     private final int[] captureColors = new int[4];
+    /** 只在游戏线程 onTick 内同步使用；TargetManager.list 不保留引用。 */
+    private final TargetManager.Options targetOptions = new TargetManager.Options();
+    private static final Float ZERO_PARTIAL_TICK = Float.valueOf(0.0f);
 
     public KillAuraModule() {
         super("Kill Aura", Category.COMBAT);
@@ -145,7 +148,7 @@ public final class KillAuraModule extends GameModule implements WorldOverlay {
             pruneDeobf(now);
         }
 
-        TargetManager.Options options = new TargetManager.Options();
+        TargetManager.Options options = targetOptions;
         options.range = searchRange.get();
         options.maxAngle = fov.get();
         options.players = players.get();
@@ -207,7 +210,7 @@ public final class KillAuraModule extends GameModule implements WorldOverlay {
 
     private double eyeY(PlayerState state) {
         GameBridge bridge = bridge();
-        Object eye = bridge.callMapped(state.player(), ClassType.ENTITY, "getEyePosition", Float.valueOf(0.0f));
+        Object eye = bridge.callMapped(state.player(), ClassType.ENTITY, "getEyePosition", ZERO_PARTIAL_TICK);
         if (eye == null) {
             eye = bridge.callMapped(state.player(), ClassType.ENTITY, "getEyePosition");
         }

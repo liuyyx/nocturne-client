@@ -254,6 +254,25 @@ class PacketEventOrderTest {
         assertSame(clientbound, recorder.handled.get(0));
     }
 
+    /** write(ByteBuf) 与 handle 同名时，write 不得抢占方向判定。 */
+    @Test
+    void obfuscatedWriteWithSameNameDoesNotCaptureDirection() {
+        NocturneClient client = NocturneClient.boot(null);
+        Recorder recorder = new Recorder();
+        PacketController packets = controller(client, recorder);
+        installConnection(client, new TestMapping(FakeMinecraft.class)
+                .methodOverride(ClassType.PACKET, "handle", "a"));
+        List<PacketEvent> seen = new ArrayList<PacketEvent>();
+        client.events().subscribe(PacketEvent.class, seen::add);
+        Object clientbound = new FakeObfuscatedWriteFirstClientPacket();
+
+        assertNull(GameplayHook.packetReceive(clientbound), "write 同名时 clientbound 仍必须入队");
+        client.gameplayEvents().drainReceive();
+        assertEquals(1, seen.size());
+        assertSame(clientbound, seen.get(0).packet);
+        assertEquals(1, recorder.handled.size(), "主线程重放应选择收 connection 的 handle 重载");
+    }
+
     /** 控制包在 hold 中照常发送（事件仍会投递，取消语义保留）。 */
     @Test
     void controlPacketsPassThroughWhileHeld() {
@@ -300,6 +319,18 @@ class PacketEventOrderTest {
     public static final class FakeObfuscatedClientPacket {
         public void a(FakeClientListener listener) {
         }
+    }
+
+    /** 1.8.9 实测顺序：a(ByteBuf) write 在前，a(Listener) handle 在后。 */
+    public static final class FakeObfuscatedWriteFirstClientPacket {
+        public void a(FakeByteBuf buffer) {
+        }
+
+        public void a(FakeClientListener listener) {
+        }
+    }
+
+    public static final class FakeByteBuf {
     }
 
     /** 同名混淆方法仍须按监听器形参区分 serverbound。 */

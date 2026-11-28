@@ -559,17 +559,25 @@ public final class GameplayEvents implements GameplayHook.Sink {
             java.util.List<String> handleNames = bridge == null
                     ? Collections.singletonList("handle")
                     : bridge.mapping().methodNameCandidates(ClassType.PACKET, "handle", null);
-            handler = Object.class;
+            Class<?> listener = Object.class;
+            Class<?> fallback = Object.class;
             for (Method method : packet.getClass().getMethods()) {
                 if (!handleNames.contains(method.getName()) || method.getParameterTypes().length != 1) {
                     continue;
                 }
                 Class<?> parameter = method.getParameterTypes()[0];
-                // 存在桥方法（handle(INetHandler)）：取更具体的那个形参。
-                if (handler == Object.class || handler.isAssignableFrom(parameter)) {
-                    handler = parameter;
+                // 1.8.9/1.12.2 的 write(ByteBuf) 与 handle 共用混淆名 a：
+                // 监听器一定是接口，先按接口挑最具体形参；只有完全没有接口候选时
+                // 才退回类形参，避免 write 先把方向判定锁死到 ByteBuf。
+                if (parameter.isInterface()) {
+                    if (listener == Object.class || listener.isAssignableFrom(parameter)) {
+                        listener = parameter;
+                    }
+                } else if (fallback == Object.class || fallback.isAssignableFrom(parameter)) {
+                    fallback = parameter;
                 }
             }
+            handler = listener != Object.class ? listener : fallback;
             HANDLE_PARAMETERS.put(packet.getClass(), handler);
         }
         return handler != Object.class && handler.isInstance(connection);

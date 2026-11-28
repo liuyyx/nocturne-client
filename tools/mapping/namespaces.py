@@ -367,9 +367,10 @@ INTERMEDIARY_RAW = ("https://raw.githubusercontent.com/FabricMC/intermediary/mas
                     "https://cdn.jsdelivr.net/gh/FabricMC/intermediary@master/mappings/{v}.tiny")
 LEGACY_INTERMEDIARY_RAW = "https://raw.githubusercontent.com/Legacy-Fabric/Legacy-Intermediaries/v2/mappings/{v}.tiny"  # no jsdelivr mirror: it 404s for this repo
 #: MCP's own SRG zip (pre-1.12.2, i.e. before MCPConfig existed).  The zip holds
-#: a single ``joined.srg``.  Forge's maven requires auth these days; the
-#: NeoForged mirror carries the same artifacts anonymously.
-MCP_SRG_RAW = "https://maven.neoforged.net/releases/de/oceanlabs/mcp/mcp/{v}/mcp-{v}-srg.zip"
+#: a single ``joined.srg``. 优先 Forge maven（本机实测 206），NeoForged 作为后备；
+#: 只写 NeoForged 时其连接超时会让全量生成卡 180 秒后失败。
+MCP_SRG_RAW = ("https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp/{v}/mcp-{v}-srg.zip",
+               "https://maven.neoforged.net/releases/de/oceanlabs/mcp/mcp/{v}/mcp-{v}-srg.zip")
 
 #: MCPConfig release versions (its ``versions/release`` directory).  Used to
 #: decide whether a version has SRG data at all instead of probing the network.
@@ -737,6 +738,31 @@ class ModernResolver:
                 return ancestor, sorted(candidates)[0]
         return None
 
+    def _fabric_method(self, declaring: str, obf_name: str, obf_desc: str):
+        """沿继承链找同 obf 名+描述符的 intermediary ID；找不到不伪造规范名。"""
+        if self.intermediary is None:
+            return None
+        for ancestor in self._ancestors(declaring):
+            owner = self.to_obf.get(ancestor)
+            if owner is None:
+                continue
+            found = self.intermediary.method(owner, obf_name, obf_desc)
+            if found is not None:
+                return found
+        return None
+
+    def _fabric_field(self, declaring: str, obf_name: str, obf_desc: str):
+        if self.intermediary is None:
+            return None
+        for ancestor in self._ancestors(declaring):
+            owner = self.to_obf.get(ancestor)
+            if owner is None:
+                continue
+            found = self.intermediary.field(owner, obf_name, obf_desc)
+            if found is not None:
+                return found
+        return None
+
     def resolve_method(self, canonical: str, name: str,
                        shape_hint: "int | None") -> "dict[str, tuple] | None":
         key = canonical.replace(".", "/")
@@ -747,12 +773,11 @@ class ModernResolver:
             return None
         declaring, (obf_name, canonical_desc) = picked
         obf_owner = self.to_obf[declaring]
-        result = {"vanilla": (obf_name, convert_descriptor(canonical_desc, self.to_obf))}
-        fabric = None
-        if self.intermediary is not None:
-            fabric = self.intermediary.method(obf_owner, obf_name,
-                                             convert_descriptor(canonical_desc, self.to_obf))
-        result["fabric"] = (fabric or name, convert_descriptor(canonical_desc, self.to_fabric))
+        obf_desc = convert_descriptor(canonical_desc, self.to_obf)
+        result = {"vanilla": (obf_name, obf_desc)}
+        fabric = self._fabric_method(declaring, obf_name, obf_desc)
+        if fabric is not None:
+            result["fabric"] = (fabric, convert_descriptor(canonical_desc, self.to_fabric))
         if self.has_forge:
             srg_name = self.srg.method(obf_owner, obf_name,
                                        convert_descriptor(canonical_desc, self.to_obf)) or name
@@ -773,12 +798,11 @@ class ModernResolver:
             return None
         declaring, (obf_name, canonical_desc) = picked
         obf_owner = self.to_obf[declaring]
-        result = {"vanilla": (obf_name, convert_descriptor(canonical_desc, self.to_obf))}
-        fabric = None
-        if self.intermediary is not None:
-            fabric = self.intermediary.field(obf_owner, obf_name,
-                                            convert_descriptor(canonical_desc, self.to_obf))
-        result["fabric"] = (fabric or name, convert_descriptor(canonical_desc, self.to_fabric))
+        obf_desc = convert_descriptor(canonical_desc, self.to_obf)
+        result = {"vanilla": (obf_name, obf_desc)}
+        fabric = self._fabric_field(declaring, obf_name, obf_desc)
+        if fabric is not None:
+            result["fabric"] = (fabric, convert_descriptor(canonical_desc, self.to_fabric))
         if self.has_forge:
             srg_name = self.srg.field(obf_owner, obf_name)
             result["forge"] = (srg_name or name,

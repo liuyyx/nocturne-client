@@ -107,6 +107,26 @@ class ModernResolverFabricTest(unittest.TestCase):
         self.assertEqual("a", answer["vanilla"][0])
         self.assertEqual("method_8320", answer["fabric"][0])
 
+    def test_anchor_candidate_missing_from_current_jar_is_rejected(self):
+        resolver = self.resolver(
+            "v1\tofficial\tintermediary\n"
+            "CLASS\tcmm\tnet/minecraft/class_1\n"
+            "CLASS\tcls\tnet/minecraft/class_2\n"
+            "METHOD\tcls\t()V\ta\tmethod_8320\n")
+        resolver.mojmap.methods = {}
+        resolver.index = type("Index", (), {
+            "reachable": lambda self, owner, kind, name, signature=None: False,
+        })()
+        anchor = AnchorTable({"classes": {"example/Level": {
+            "names": {"fabric": "net.minecraft.class_2"},
+            "methods": {"getBlockState": {
+                "names": {"fabric": "method_8320"}, "signatures": {"fabric": "()V"}}},
+        }}})
+        resolver.anchor_resolver = AnchorResolver("1.16.5", anchor, resolver.intermediary, None)
+
+        self.assertIsNone(resolver.resolve_method("example/Level", "getBlockState", None),
+                          "旧锚点不能覆盖本版 jar 的反证")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -773,6 +773,13 @@ class ModernResolver:
         if fallback is None:
             return None
         answer = fallback.resolve_method(canonical, name, shape_hint)
+        if answer is not None and self.index is not None:
+            vanilla = answer.get("vanilla")
+            obf_owner = self.mojmap.class_of(canonical.replace(".", "/"))
+            if (vanilla is None or obf_owner is None or not self.index.reachable(
+                    obf_owner, "method", vanilla[0], vanilla[1])):
+                # anchor 只证明旧版存在；本版 jar 没有同名同描述符方法时绝不能写成 resolved。
+                return None
         if answer is not None and self.has_neoforge:
             answer["neoforge"] = ((name, None) if self.neoforge_is_mojmap
                                   else answer.get("forge", (name, None)))
@@ -783,6 +790,12 @@ class ModernResolver:
         if fallback is None:
             return None
         answer = fallback.resolve_field(canonical, name)
+        if answer is not None and self.index is not None:
+            vanilla = answer.get("vanilla")
+            obf_owner = self.mojmap.class_of(canonical.replace(".", "/"))
+            if (vanilla is None or obf_owner is None or not self.index.reachable(
+                    obf_owner, "field", vanilla[0], vanilla[1])):
+                return None
         if answer is not None and self.has_neoforge:
             answer["neoforge"] = ((name, None) if self.neoforge_is_mojmap
                                   else answer.get("forge", (name, None)))

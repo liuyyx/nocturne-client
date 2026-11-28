@@ -398,6 +398,20 @@ public final class FrameDispatcher {
     }
 
     /**
+     * 帧交换点专用入口：先记录「本帧已由帧钩子驱动」再分发。
+     *
+     * <p>生产转换器织入的是本方法而不是 {@link #dispatch()}；否则 frameHookSeen 永远不会置位，
+     * 绘制钩子下一帧还会再驱动一遍。Runtime 的绘制路径在自身门控后直接调 dispatch，
+     * 不经过这里，因此不会被误记成帧交换来源。
+     */
+    public static void frameHook() {
+        if (!shouldDriveFrame(false, false)) {
+            return;
+        }
+        dispatch();
+    }
+
+    /**
      * 分发一帧给全部动作。
      *
      * <p>契约：无论发生什么都不得抛出异常，也不得阻塞——本方法由注入的字节码在游戏的缓冲交换点调用，

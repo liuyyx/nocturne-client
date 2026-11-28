@@ -67,6 +67,32 @@ class FrameDispatcherTest {
         assertTrue(first == Thread.currentThread());
     }
 
+    /** 生产帧钩子走 frameHook 后，绘制钩子同帧必须跳过；上下文后端则只走绘制。 */
+    @Test
+    void frameHookMarksSourceAndSuppressesDuplicateDrawDrive() {
+        final int[] runs = {0};
+        Runnable action = new Runnable() {
+            @Override
+            public void run() {
+                runs[0]++;
+            }
+        };
+        FrameDispatcher.add(action);
+
+        assertTrue(FrameDispatcher.shouldDriveFrame(true, false),
+                "尚未看到帧钩子时允许绘制入口兜底");
+        FrameDispatcher.frameHook();
+        assertEquals(1, runs[0]);
+        assertFalse(FrameDispatcher.shouldDriveFrame(true, false),
+                        "frameHookSeen 已置位，绘制入口不得再驱动同帧");
+
+        FrameDispatcher.setContextDriven(true);
+        FrameDispatcher.frameHook();
+        assertEquals(1, runs[0], "上下文后端不由帧交换入口驱动");
+        assertTrue(FrameDispatcher.shouldDriveFrame(true, false),
+                        "上下文后端只由绘制入口驱动");
+    }
+
     /** M-83：重复注册同一动作只算一次，避免每帧被驱动多次。 */
     @Test
     void listenersAreRegisteredIdempotently() {

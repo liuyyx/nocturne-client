@@ -80,8 +80,8 @@ public final class EmbeddedAsmLoader extends ClassLoader {
     // 必须指向 bootstrap 层的中立类：Forge 的模块化 classloader 看不到 agent jar，
     // 直接调 NocturneRuntime.onFrame 会 NoClassDefFoundError（1.20.1 Forge 实测）。
     private static final String HOOK_OWNER = "dev/nocturne/client/runtime/FrameDispatcher";
-    /** 钩子方法名。 */
-    private static final String HOOK_METHOD = "dispatch";
+    /** 钩子方法名：带 frameHookSeen 来源记录的入口，裸 dispatch 会让绘制钩子重复驱动。 */
+    private static final String HOOK_METHOD = "frameHook";
 
     /** ASM 类名（点号）→ 字节码，构造时一次性从内嵌 jar 读出。 */
     private final Map<String, byte[]> asmClasses;

@@ -34,9 +34,6 @@ public final class ModuleTicker implements FrameListener {
             // RECEIVE 事件在 Netty 线程只入队；这里在主线程投递，订阅者不会跨线程改模块状态。
             events.drainReceive();
         }
-        GameBridge bridge = client.gameBridge();
-        // 世界身份每帧检查：reset 必须早于本帧的 WorldChangeEvent 与模块 tick，缩小旧包窗口。
-        postWorldChange(bridge);
         // 异线程 release / 延迟放行在这里真正出队。
         client.packets().pump();
 
@@ -45,6 +42,10 @@ public final class ModuleTicker implements FrameListener {
             return;
         }
         lastTickNanos = now;
+        GameBridge bridge = client.gameBridge();
+        // 世界身份与模块 tick 同频（20Hz）：reset 仍早于本拍 WorldChangeEvent 与模块 tick，
+        // 但不再在限流前每帧反射 minecraft/level（26.2 实测会把 Render/Server 线程拖满）。
+        postWorldChange(bridge);
         boolean inWorld = worldReady(bridge);
         ModuleRegistry registry = client.modules();
         if (inWorld != registry.isActive()) {

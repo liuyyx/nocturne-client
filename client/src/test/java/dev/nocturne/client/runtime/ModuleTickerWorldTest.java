@@ -11,6 +11,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -90,7 +91,7 @@ class ModuleTickerWorldTest {
      * 世界切换顺序：先清闸门/队列（reset），再投递 WorldChangeEvent，监听器随后重新 hold 必须生效。
      */
     @Test
-    void worldChangeResetsPacketsBeforeTheEvent() {
+    void worldChangeResetsPacketsBeforeTheEvent() throws Exception {
         NocturneClient client = NocturneClient.boot(null);
         FakeMinecraft.instance.player = new FakeLiving(20.0f);
         FakeMinecraft.instance.level = new Object();
@@ -114,11 +115,72 @@ class ModuleTickerWorldTest {
         });
 
         FakeMinecraft.instance.level = new Object();
+        // 世界轮询已移到 20Hz 闸门后；直接推进到下一拍，不在测试里 sleep 50ms。
+        java.lang.reflect.Field lastTick = ModuleTicker.class.getDeclaredField("lastTickNanos");
+        lastTick.setAccessible(true);
+        lastTick.setLong(ticker, 0L);
         ticker.onFrame();
 
         assertTrue(sawEmptyQueue[0], "事件投递时旧世界积压与所有权必须已经清空");
         assertTrue(rearmed[0], "事件内重新 hold 不得被随后的 reset 清掉");
         assertTrue(packets.isHolding(PacketEvent.Direction.SEND, owner));
+    }
+
+    @Test
+    void nonTickFramesDoNotPollWorldState() {
+        NocturneClient client = NocturneClient.boot(null);
+        FakeMinecraft.instance.player = new FakeLiving(20.0f);
+        FakeMinecraft.instance.level = new Object();
+        CountingMapping mapping = new CountingMapping();
+        client.setGameBridge(new GameBridge(null, mapping));
+        ModuleTicker ticker = new ModuleTicker(client);
+
+        ticker.onFrame();
+        int afterFirst = mapping.minecraftCandidateCalls;
+        assertTrue(afterFirst > 0, "首个 tick 必须建立世界基线");
+
+        ticker.onFrame();
+        assertEquals(afterFirst, mapping.minecraftCandidateCalls,
+                "20Hz 限流返回前不得再解析 minecraft/level");
+    }
+
+    public static final class CountingMapping implements dev.nocturne.client.mapping.Mapping {
+        private final TestMapping delegate = new TestMapping(FakeMinecraft.class);
+        int minecraftCandidateCalls;
+
+        @Override
+        public String describe() {
+            return "counting";
+        }
+
+        @Override
+        public String className(dev.nocturne.client.mapping.ClassType type) {
+            return delegate.className(type);
+        }
+
+        @Override
+        public java.util.List<String> classNameCandidates(dev.nocturne.client.mapping.ClassType type) {
+            if (type == dev.nocturne.client.mapping.ClassType.MINECRAFT) {
+                minecraftCandidateCalls++;
+            }
+            return delegate.classNameCandidates(type);
+        }
+
+        @Override
+        public String methodName(dev.nocturne.client.mapping.ClassType owner, String name,
+                                 String descriptor) {
+            return delegate.methodName(owner, name, descriptor);
+        }
+
+        @Override
+        public boolean isIdentity() {
+            return delegate.isIdentity();
+        }
+
+        @Override
+        public String fieldName(dev.nocturne.client.mapping.ClassType owner, String name) {
+            return delegate.fieldName(owner, name);
+        }
     }
 
     /** 最小 LivingEntity 替身：只需要 getHealth。 */

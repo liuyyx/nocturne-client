@@ -44,6 +44,13 @@ public final class GameBridge {
     private volatile Method getInstanceMethod;
     /** 上次尝试解析的时间戳（纳秒）；成功后才可清零，失败时必须保留退避（M-71），否则每帧一次全表扫描。 */
     private volatile long lastResolveAttemptNanos;
+    /** 主类候选按 Mapping 不变性缓存；resolve 热路径不得每次重建 List/数组。 */
+    private volatile String[] minecraftClassCandidates;
+    /** 已验证可复用主类身份的线程上下文集合；Render/Server 可各自缓存，避免互相触发重验。 */
+    private final java.util.Set<ClassLoader> resolvedContextLoaders =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** 上下文为 null 的线程单独记账（并发集合不接受 null 键）。 */
+    private volatile boolean resolvedNullContext;
 
     /** 已成功定位的字段句柄，键为（宿主类，字段名）。 */
     private final ConcurrentHashMap<FieldKey, Field> fieldCache = new ConcurrentHashMap<FieldKey, Field>();
@@ -136,16 +143,34 @@ public final class GameBridge {
      * 逐个尝试 {@code Class.forName}，第一个成功者胜出。
      */
     public String[] minecraftClassCandidates() {
+        String[] cached = minecraftClassCandidates;
+        if (cached != null) {
+            return cached;
+        }
         java.util.List<String> candidates = mapping.classNameCandidates(ClassType.MINECRAFT);
         java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<String>(candidates);
         // 规范名兜底：未混淆构建以及 Forge/SRG 暴露可读名的场合仍能命中。
         names.add(ClassType.MINECRAFT.canonicalName());
-        return names.toArray(new String[names.size()]);
+        String[] built = names.toArray(new String[names.size()]);
+        minecraftClassCandidates = built;
+        return built;
     }
 
     /** @return 游戏类与单例访问器是否都已定位成功；两者齐备才算解析完成 */
     public boolean isResolved() {
         return minecraftClass != null && getInstanceMethod != null;
+    }
+
+    private boolean isResolvedContext(ClassLoader context) {
+        return context == null ? resolvedNullContext : resolvedContextLoaders.contains(context);
+    }
+
+    private void markResolvedContext(ClassLoader context) {
+        if (context == null) {
+            resolvedNullContext = true;
+        } else {
+            resolvedContextLoaders.add(context);
+        }
     }
 
     /**
@@ -160,14 +185,20 @@ public final class GameBridge {
      */
     public boolean resolve() {
         if (isResolved()) {
-            Class<?> current = findLoadedClass(minecraftClassCandidates());
-            if (current != null && current != minecraftClass) {
-                // 同名主类可能已由新 ClassLoader 定义；旧 Class/访问器不能继续沿用。
-                invalidate();
-                lastResolveAttemptNanos = 0L;
-            } else {
+            ClassLoader context = Thread.currentThread().getContextClassLoader();
+            if (isResolvedContext(context)) {
+                // Render/Server 热路径：同一上下文下主类身份不可能被另一个加载器替换，
+                // 不再重建候选或调用 findLoadedClass（后者可能触发全 JVM 扫描）。
                 return true;
             }
+            Class<?> current = findLoadedClass(minecraftClassCandidates());
+            if (current == minecraftClass) {
+                markResolvedContext(context);
+                return true;
+            }
+            // 上下文已切换：同名主类可能由新 ClassLoader 定义，旧 Class/访问器不能沿用。
+            invalidate();
+            lastResolveAttemptNanos = 0L;
         }
         long now = System.nanoTime();
         long last = lastResolveAttemptNanos;
@@ -204,6 +235,7 @@ public final class GameBridge {
         }
         this.minecraftClass = found;
         this.getInstanceMethod = accessor;
+        markResolvedContext(Thread.currentThread().getContextClassLoader());
         return true;
     }
 
@@ -3299,6 +3331,8 @@ public final class GameBridge {
     private void invalidate() {
         minecraftClass = null;
         getInstanceMethod = null;
+        resolvedContextLoaders.clear();
+        resolvedNullContext = false;
         setLastResolveAttemptNow();   // 失败时保留退避，不清零否则每帧一次全表扫描（definite / critical）
         // 句柄缓存以 Class 对象（identityHashCode）为键且永不失效；类被重载/attach 二次引导
         // 时，旧 Class 强引用其 ClassLoader → 泄漏落地。javadoc 承诺的「适应重载」在这里落实。

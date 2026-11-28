@@ -39,7 +39,9 @@ class NocturneTest {
         assertEquals(-2, parsePid(new String[]{"--pid="}), "empty value must be rejected");
         assertEquals(-2, parsePid(new String[]{"--pid=  "}), "blank value must be rejected");
         assertEquals(42, parsePid(new String[]{"--pid=42"}));
-        assertEquals(0, parsePid(new String[]{"--pid=0"}), "0 parses but is rejected later as non-positive");
+        assertEquals(-2, parsePid(new String[]{"--pid=0"}), "0 must be rejected, never auto-pick");
+        assertEquals(-2, parsePid(new String[]{"--pid=-1"}), "-1 must not alias the unspecified sentinel");
+        assertEquals(-2, parsePid(new String[]{"--pid=-9"}), "negative pid must be rejected");
     }
 
     /** H-04：自身 pid 必须从候选列表中剔除，其余进程保持原顺序 */

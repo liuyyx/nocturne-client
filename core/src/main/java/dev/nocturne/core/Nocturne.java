@@ -264,7 +264,10 @@ public final class Nocturne {
         for (String arg : args) {
             if (arg != null && arg.startsWith("--pid=")) {
                 try {
-                    return Integer.parseInt(arg.substring("--pid=".length()).trim());
+                    int parsed = Integer.parseInt(arg.substring("--pid=".length()).trim());
+                    // 显式给出的非正数都是非法输入；尤其 -1 不得与“未指定”哨兵混用，
+                    // 否则用户输错 pid 会被静默改成自动挑选另一个进程。
+                    return parsed <= 0 ? PID_INVALID : parsed;
                 } catch (NumberFormatException e) {
                     return PID_INVALID;
                 }

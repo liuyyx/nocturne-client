@@ -7084,16 +7084,8 @@
                     }
                 },
                 "setDayTime": {
-                    "names": {
-                        "vanilla": "b",
-                        "fabric": "method_165",
-                        "forge": "func_239158_b_"
-                    },
-                    "signatures": {
-                        "vanilla": "(J)V",
-                        "fabric": "(J)V",
-                        "forge": "(J)V"
-                    }
+                    "absent": true,
+                    "absentReason": "verified"
                 }
             },
             "fields": {}

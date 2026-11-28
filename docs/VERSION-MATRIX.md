@@ -20,8 +20,12 @@
 - agent：agent jar 暴露移到 `selectMapping()` 之后，修掉 agentmain 恒等映射下永不暴露；
   `startAsMod` 发布 GUI 探测（修 hasScreen 恒 false 双驱动）并失败显式抛出；
   `ForeignScreenGuard` 按当前 screen 实例类型关界面，26.x 落到 `Gui.setScreen`（混淆/intermediary 名回归通过）。
-- 边界：未做真机注入/游戏内验收；`tools/mapping/cache/` 缺失，`generate.py --check` 的 jar 交叉校验
-  未在本机复跑。
+- 包/运行时：RECEIVE 方向优先挑监听器接口形参，`write(ByteBuf)` 同名不再抢占；
+  帧交换改走 `FrameDispatcher.frameHook()` 记录来源，绘制入口不再同帧双驱动；显式非正 pid 一律拒绝。
+- 映射/构建：1.12.2 `send` 改真实 MCP 名 `sendPacket`；生成器 `javap` 改走 PATH，
+  Forge maven 增加显式 UA/可用镜像，ModernResolver 增加继承链与 anchor 兜底；
+  agent 的 Mixin/Loader/asm-tree 编译依赖改 Maven 坐标，不再依赖 Windows AppData 路径。
+- 边界：未做真机注入/游戏内验收；映射缓存已在本机重建，全量重生成与 `--check` 的最终结果见后续记录。
 
 ## GUI 故障复核（2026-11-21，正式 GUI 已恢复，模型预览待修）
 

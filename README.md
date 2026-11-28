@@ -125,18 +125,21 @@ MCP `joined.srg`（1.9–1.12.1），以及 1.8.9 / 1.12.2 的别名桥。
 ## 构建与运行
 
 ```bash
-# 构建（Gradle wrapper 在本机不可用，用已安装的 Gradle；路径按本机替换）
-JAVA_HOME="C:\Program Files\Microsoft\jdk-21.0.12.8-hotspot" \
-  sh "$HOME/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle" \
-  build --console=plain --no-daemon
+# 构建：必须是完整 JDK 21（含 javac；JAVA_HOME 按本机替换）
+export JAVA_HOME=/path/to/jdk-21
+./gradlew build --console=plain --no-daemon
 
 # 测试
-sh .../gradle test --console=plain --no-daemon          # 全部模块
-sh .../gradle :ui:test --tests "*GlApiTest*"            # 单类
+./gradlew test --console=plain --no-daemon                 # 全部模块
+./gradlew :ui:test --tests "*GlApiTest*"                  # 单类
+
+# 映射表重生成/校验另需 javap：把 JDK bin 放进 PATH，或显式指定
+export NOCTURNE_JAVAP="$JAVA_HOME/bin/javap"
+python3 tools/mapping/generate.py --check
 
 # 运行
-java -jar dist/build/libs/nocturne-<version>.jar --list-json    # 列出可注入进程
-java -jar dist/build/libs/nocturne-<version>.jar --pid=<pid>   # 注入指定进程
+java -jar dist/build/libs/nocturne-launcher-<version>.jar --list-json    # 列出可注入进程
+java -jar dist/build/libs/nocturne-launcher-<version>.jar --pid=<pid>   # 注入指定进程
 ```
 
 Windows 图形启动需要 Java 11 或更新版本。使用 `nocturne.bat` 或 `nocturne-launcher-<version>.jar`（`gradle :dist:launcherJar` 构建）。

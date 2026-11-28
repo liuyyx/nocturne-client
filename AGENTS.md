@@ -29,6 +29,10 @@ Fabric 形态由同一个 jar 里的 `fabric.mod.json` + `nocturne.mixins.json` 
 
 ## 2. 构建与验证（下列命令已在本机实测通过）
 
+Linux/macOS 使用同一份 wrapper：`export JAVA_HOME=<完整 JDK 21 路径>`（必须含 `javac`，纯 JRE 不行），
+再执行 `./gradlew build|test --console=plain --no-daemon`。映射工具默认从 PATH 找 `javap`，
+也可用 `NOCTURNE_JAVAP=<JDK>/bin/javap` 显式指定。下方保留 Windows 环境的实测细节。
+
 ```bash
 export JAVA_HOME="C:\Program Files\Microsoft\jdk-21.0.12.8-hotspot"   # 必须 JDK 21
 gradlew.bat build --console=plain --no-daemon    # 编译 + 单测 + 打包（实测 BUILD SUCCESSFUL）

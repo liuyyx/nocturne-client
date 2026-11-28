@@ -132,7 +132,7 @@ class ObfuscatedMappingTest {
     void screenRenderNamesStayWithinTheirNamespaces() {
         ObfuscatedMapping mapping = ObfuscatedMapping.load("/mappings-1.21.1.json");
         assertEquals("a", mapping.methodNameIn(ClassType.SCREEN, "render", "vanilla"));
-        assertEquals("method_57734", mapping.methodNameIn(ClassType.SCREEN, "render", "fabric"));
+        assertEquals("method_25394", mapping.methodNameIn(ClassType.SCREEN, "render", "fabric"));
         assertEquals("m_88315_", mapping.methodNameIn(ClassType.SCREEN, "render", "forge"));
         assertEquals("render", mapping.methodNameIn(ClassType.SCREEN, "render", "neoforge"));
     }

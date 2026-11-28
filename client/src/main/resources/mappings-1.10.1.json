@@ -5355,22 +5355,22 @@
             "fields": {
                 "x": {
                     "names": {
-                        "vanilla": "b",
-                        "fabric": "field_1352"
+                        "vanilla": "i",
+                        "fabric": "field_1343"
                     },
                     "descriptors": {
-                        "vanilla": "D",
-                        "fabric": "D"
+                        "vanilla": "F",
+                        "fabric": "F"
                     }
                 },
                 "y": {
                     "names": {
-                        "vanilla": "c",
-                        "fabric": "field_1351"
+                        "vanilla": "j",
+                        "fabric": "field_1342"
                     },
                     "descriptors": {
-                        "vanilla": "D",
-                        "fabric": "D"
+                        "vanilla": "F",
+                        "fabric": "F"
                     }
                 }
             }

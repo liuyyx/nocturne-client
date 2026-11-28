@@ -5993,24 +5993,24 @@
             "fields": {
                 "x": {
                     "names": {
-                        "vanilla": "b",
-                        "fabric": "field_1352",
-                        "forge": "field_72450_a"
+                        "vanilla": "i",
+                        "fabric": "field_1343",
+                        "forge": "field_189982_i"
                     },
                     "descriptors": {
-                        "vanilla": "D",
-                        "fabric": "D"
+                        "vanilla": "F",
+                        "fabric": "F"
                     }
                 },
                 "y": {
                     "names": {
-                        "vanilla": "c",
-                        "fabric": "field_1351",
-                        "forge": "field_72448_b"
+                        "vanilla": "j",
+                        "fabric": "field_1342",
+                        "forge": "field_189983_j"
                     },
                     "descriptors": {
-                        "vanilla": "D",
-                        "fabric": "D"
+                        "vanilla": "F",
+                        "fabric": "F"
                     }
                 }
             }

@@ -934,6 +934,10 @@ isSpectator = { unsupported = "1.12.2 isSpectator 声明在 EntityPlayer，不�
 isInWater = { mcp = "isInWater", scope = "net/minecraft/entity/Entity" }
 bb = { mcp = "boundingBox", scope = "net/minecraft/entity/Entity" }
 
+[overrides."net/minecraft/world/phys/Vec2"]
+x = { mcp = "x", scope = "net/minecraft/util/math/Vec2f", vanilla = "i", fabric = "field_1343", forge = "field_189982_i" }
+y = { mcp = "y", scope = "net/minecraft/util/math/Vec2f", vanilla = "j", fabric = "field_1342", forge = "field_189983_j" }
+
 [overrides."net/minecraft/core/Vec3i"]
 x = { mcp = "x", scope = "net/minecraft/util/math/Vec3i", vanilla = "a", fabric = "field_11175", forge = "field_72450_a" }
 y = { mcp = "y", scope = "net/minecraft/util/math/Vec3i", vanilla = "b", fabric = "field_11174", forge = "field_72448_b" }

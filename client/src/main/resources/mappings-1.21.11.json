@@ -8256,17 +8256,8 @@
                     }
                 },
                 "setDayTime": {
-                    "names": {
-                        "vanilla": "b",
-                        "fabric": "method_165",
-                        "forge": "m_104863_",
-                        "neoforge": "setDayTime"
-                    },
-                    "signatures": {
-                        "vanilla": "(J)V",
-                        "fabric": "(J)V",
-                        "forge": "(J)V"
-                    }
+                    "absent": true,
+                    "absentReason": "verified"
                 }
             },
             "fields": {}

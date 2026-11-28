@@ -24,6 +24,7 @@ import os
 import re
 import tomllib
 import urllib.request
+import zipfile
 from collections import defaultdict
 from dataclasses import dataclass
 
@@ -66,6 +67,17 @@ def validate_signature(signature: str) -> None:
         raise ValueError(f"invalid JNI descriptor: {signature}")
 
 
+def _archive_intact(path: str) -> bool:
+    """jar/zip 必须能完整读出中央目录；非归档文本不做这项检查。"""
+    if not path.endswith((".jar", ".zip")):
+        return True
+    try:
+        with zipfile.ZipFile(path) as archive:
+            return archive.testzip() is None
+    except (OSError, zipfile.BadZipFile):
+        return False
+
+
 def _download(url: str, dest: str, attempts: int = 3) -> str:
     """Fetch ``url`` into ``dest`` (no-op when already cached).
 
@@ -74,7 +86,10 @@ def _download(url: str, dest: str, attempts: int = 3) -> str:
     """
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     if os.path.exists(dest) and os.path.getsize(dest) > 0:
-        return dest
+        if _archive_intact(dest):
+            return dest
+        # 上次进程被杀/网络中断留下的半截 jar 不能作为索引继续生成表。
+        os.unlink(dest)
     last: "Exception | None" = None
     for _ in range(max(1, attempts)):
         tmp = dest + ".part"
@@ -87,6 +102,8 @@ def _download(url: str, dest: str, attempts: int = 3) -> str:
                     if not chunk:
                         break
                     out.write(chunk)
+            if not _archive_intact(tmp):
+                raise RuntimeError(f"truncated archive downloaded: {url}")
             os.replace(tmp, dest)
             return dest
         except Exception as failure:  # noqa: BLE001 - retried below, re-raised at the end

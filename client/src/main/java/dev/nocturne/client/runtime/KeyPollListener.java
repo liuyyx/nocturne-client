@@ -102,14 +102,15 @@ public final class KeyPollListener implements FrameListener {
         if (isKeyDown != null) {
             return true;
         }
+        GameBridge bridge = client.gameBridge();
+        if (bridge == null) {
+            // 桥尚未就绪：下一拍再试，不能据此永久锁死轮询。
+            return false;
+        }
         try {
-            Class<?> keyboard;
-            try {
-                keyboard = Class.forName("org.lwjgl.input.Keyboard");
-            } catch (ClassNotFoundException missing) {
-                keyboard = Class.forName("org.lwjgl.input.Keyboard", true,
-                        ClassLoader.getSystemClassLoader());
-            }
+            // Keyboard 是游戏侧类：Forge/Knot 下只有 gameLoader 能看到它；
+            // initialize=false 避免 <clinit> 在错误线程触碰 LWJGL 原生状态。
+            Class<?> keyboard = Class.forName("org.lwjgl.input.Keyboard", false, bridge.gameLoader());
             isKeyDown = keyboard.getMethod("isKeyDown", int.class);
             return true;
         } catch (Throwable t) {

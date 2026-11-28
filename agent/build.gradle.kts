@@ -7,21 +7,13 @@ plugins {
 }
 
 // ---------------------------------------------------------------------------
-// 编译期依赖的外部 jar 路径解析。
-//
-// mixin 与 Minecraft 的 jar 都在本机 .minecraft 里，无法用 Maven 坐标稳定引用（版本随实例变）。
-// 找不到时退回一个不存在的路径：编译会失败并给出明确原因，而不是静默跳过。
+// Minecraft intermediary jar 仍从本机实例发现（版本随实例变）。
+// Mixin / Fabric loader / asm-tree 只是编译期 API，改用下方固定 Maven 坐标：
+// 原实现硬编码 Windows %AppData% 路径，Linux/macOS 上必然编译失败。
 // ---------------------------------------------------------------------------
-val minecraftHome = System.getProperty("user.home") + "/AppData/Roaming/.minecraft"
-val mixinJar = fileTree("$minecraftHome/libraries/net/fabricmc/sponge-mixin") {
-    include("**/sponge-mixin-*.jar")
-}.files.maxByOrNull { it.lastModified() } ?: file("$minecraftHome/missing-sponge-mixin.jar")
-val fabricLoaderJar = fileTree("$minecraftHome/libraries/net/fabricmc/fabric-loader") {
-    include("**/fabric-loader-*.jar")
-}.files.maxByOrNull { it.lastModified() } ?: file("$minecraftHome/missing-fabric-loader.jar")
-val asmTreeJar = fileTree("$minecraftHome/libraries/org/ow2/asm/asm-tree") {
-    include("**/asm-tree-*.jar")
-}.files.maxByOrNull { it.lastModified() } ?: file("$minecraftHome/missing-asm-tree.jar")
+val userHome = System.getProperty("user.home")
+val minecraftHome = listOf("$userHome/.minecraft", "$userHome/AppData/Roaming/.minecraft")
+    .firstOrNull { file(it).isDirectory } ?: "$userHome/AppData/Roaming/.minecraft"
 val mcJar = fileTree("$minecraftHome/versions") {
     include("**/.fabric/remappedJars/*/client-intermediary.jar")
 }.files.maxByOrNull { it.lastModified() } ?: file("$minecraftHome/missing-client-intermediary.jar")
@@ -40,16 +32,17 @@ dependencies {
     // Mixin：Fabric 环境下唯一能可靠注入游戏类的通道。KnotClassLoader 用 defineClass 直接
     // 定义游戏类，Instrumentation 的 retransform/redefine 对它管理的类都不可靠（三条路都实测过）。
     // 只在编译期需要（运行期的 mixin 由 Fabric 自己提供）。
-    compileOnly(files(mixinJar))
+    compileOnly("net.fabricmc:sponge-mixin:0.15.3+mixin.0.8.7")
     // Mixin 的 IMixinConfigPlugin.postApply 直接给 ASM ClassNode，需要 asm-tree。
     // 运行期由 Fabric loader 内自带的那份提供，不进交付 jar。
-    compileOnly(files(asmTreeJar))
+    compileOnly("org.ow2.asm:asm-tree:9.8")
     // Fabric loader：mod 入口需要 ClientModInitializer。运行期由 Fabric 提供。
-    compileOnly(files(fabricLoaderJar))
+    compileOnly("net.fabricmc:fabric-loader:0.16.10")
     // Minecraft intermediary jar：mixin 类要引用目标类型（class_437/class_332），编译期必须有。
     compileOnly(files(mcJar))
     // JUnit 5：单元测试编译期依赖。
-    testImplementation(files(mixinJar, asmTreeJar))
+    testImplementation("net.fabricmc:sponge-mixin:0.15.3+mixin.0.8.7")
+    testImplementation("org.ow2.asm:asm-tree:9.8")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     // JUnit Platform 启动器：测试运行时依赖。
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")

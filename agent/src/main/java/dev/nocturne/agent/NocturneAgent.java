@@ -176,10 +176,15 @@ public final class NocturneAgent {
                 selectMapping();   // 用新版本重选映射（selectMapping 内部已记住）
                 upgraded = true;
             }
-            if (newOpenGui && !openGuiOnInstall) {
-                openGuiOnInstall = true;
+            if (newOpenGui) {
+                if (!openGuiOnInstall) {
+                    openGuiOnInstall = true;
+                    upgraded = true;
+                }
+                // 即使首次选项已经是 openGui=true，也必须补发：安装时若正处
+                // LevelLoadingScreen/TitleScreen，原生界面规则会把刚打开的面板关掉；
+                // 世界加载完成后的第二次 attach 是唯一的自动重开入口。
                 OverlayBootstrap.openNow();
-                upgraded = true;
             }
             if (upgraded) {
                 log("agent options upgraded by " + via + ": guiKey=" + guiToggleKey

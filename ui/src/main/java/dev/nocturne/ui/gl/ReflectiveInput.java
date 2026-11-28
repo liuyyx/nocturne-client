@@ -42,7 +42,7 @@ public final class ReflectiveInput implements InputSource {
 
     /** LWJGL2 在 Windows 上按 {@code WM_MOUSEWHEEL} 的 {@code WHEEL_DELTA} 上报滚轮，一格为 120。 */
     private static final double LWJGL2_WHEEL_DIVISOR =
-            System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win") ? 120d : 1d;
+            System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows") ? 120d : 1d;
 
     /** 绘制区域宽度提供者；用于把窗口坐标缩放到 GUI 坐标。 */
     private final IntSupplier surfaceWidth;

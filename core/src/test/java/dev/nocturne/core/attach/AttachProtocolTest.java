@@ -64,12 +64,12 @@ class AttachProtocolTest {
     }
 
     @Test
-    @DisplayName("load 内层兼容 JDK 8 裸整数与 JDK 21 前缀")
+    @DisplayName("load 内层兼容 JDK 8 裸整数与 JDK 9+ HotSpot 前缀")
     void parseLoadResult() {
         assertEquals(0, AttachProtocol.parseLoadResult("0"));
-        assertEquals(0, AttachProtocol.parseLoadResult("return-code-0"));
+        assertEquals(0, AttachProtocol.parseLoadResult("return code: 0"));
         assertEquals(100, AttachProtocol.parseLoadResult("100"));
-        assertEquals(100, AttachProtocol.parseLoadResult("return-code-100"));
+        assertEquals(100, AttachProtocol.parseLoadResult("return code: 100"));
         assertEquals(-1, AttachProtocol.parseLoadResult("garbage"));
         assertEquals(-1, AttachProtocol.parseLoadResult(null));
     }

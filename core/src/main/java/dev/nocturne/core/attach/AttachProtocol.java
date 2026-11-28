@@ -61,8 +61,8 @@ public final class AttachProtocol {
     /** 目标内部错误的返回码。 */
     public static final int TARGET_INTERNAL_ERROR = 103;
 
-    /** JDK 21 目标 load 内层成功前缀（{@code return-code-0}）。 */
-    public static final String LOAD_RETURN_PREFIX = "return-code-";
+    /** JDK 9+ 目标 load 内层成功前缀（HotSpot 线格式为 {@code return code: 0}）。 */
+    public static final String LOAD_RETURN_PREFIX = "return code: ";
 
     /**
      * 校验动词与参数是否符合线格式约束。
@@ -149,7 +149,7 @@ public final class AttachProtocol {
     }
 
     /**
-     * 解析 load 内层结果（JDK 8 裸整数 / JDK 21 {@code return-code-<n>} 前缀）。
+     * 解析 load 内层结果（JDK 8 裸整数 / JDK 9+ HotSpot 的 {@code return code: <n>} 前缀）。
      *
      * @param body 内层文本
      * @return 返回码；解析失败返回 -1

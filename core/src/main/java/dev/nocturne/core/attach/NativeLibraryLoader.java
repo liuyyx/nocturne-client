@@ -96,7 +96,7 @@ public final class NativeLibraryLoader {
         } else {
             return null; // 32 位不产出原生库
         }
-        if (os.contains("win")) {
+        if (os.startsWith("windows")) {
             return "x64".equals(archName) ? new Platform("windows-x64", ".dll") : null;
         }
         if (os.contains("mac") || os.contains("darwin")) {

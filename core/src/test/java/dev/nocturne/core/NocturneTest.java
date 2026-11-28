@@ -153,7 +153,7 @@ class NocturneTest {
 
     /** 定位当前 JVM 的 java 启动器 */
     private static File javaExecutable() {
-        boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+        boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows");
         return new File(new File(System.getProperty("java.home"), "bin"), windows ? "java.exe" : "java");
     }
 

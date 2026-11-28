@@ -30,7 +30,7 @@ public final class KeySink {
     private static volatile java.util.function.DoubleConsumer scrollListener;
     /** 旧版 Windows 原始滚轮一格为 120，其它 LWJGL2 平台为 1。 */
     private static final double LEGACY_WHEEL_DIVISOR =
-            System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win") ? 120d : 1d;
+            System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("windows") ? 120d : 1d;
 
     private KeySink() {
     }

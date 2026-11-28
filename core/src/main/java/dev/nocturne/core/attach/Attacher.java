@@ -41,7 +41,7 @@ public final class Attacher {
     /** 当前是否 Windows（决定挂哪条自实现通道）。 */
     private static boolean isWindows() {
         return System.getProperty("os.name", "")
-                .toLowerCase(java.util.Locale.ROOT).contains("win");
+                .toLowerCase(java.util.Locale.ROOT).startsWith("windows");
     }
 
     /**

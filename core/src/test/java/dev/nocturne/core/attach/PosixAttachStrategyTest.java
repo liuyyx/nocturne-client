@@ -51,6 +51,13 @@ class PosixAttachStrategyTest {
         assertEquals("macos-aarch64", macArm.directory);
         assertEquals(".dylib", macArm.suffix);
 
+        // Darwin 末尾是 win，绝不能被判成 Windows。
+        NativeLibraryLoader.Platform darwin =
+                NativeLibraryLoader.platform("Darwin", "amd64");
+        assertNotNull(darwin);
+        assertEquals("macos-x64", darwin.directory);
+        assertEquals(".dylib", darwin.suffix);
+
         NativeLibraryLoader.Platform win =
                 NativeLibraryLoader.platform("Windows 11", "amd64");
         assertNotNull(win);

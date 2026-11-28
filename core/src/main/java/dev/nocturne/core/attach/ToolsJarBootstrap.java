@@ -167,7 +167,7 @@ public final class ToolsJarBootstrap {
     /** 定位用于重启的 {@code java} 可执行文件；Windows 下优先 {@code java.exe}。 */
     private static File javaExecutable() {
         String home = System.getProperty("java.home");
-        boolean windows = System.getProperty("os.name", "").toLowerCase().contains("win");
+        boolean windows = System.getProperty("os.name", "").toLowerCase().startsWith("windows");
         File bin = new File(home, "bin");
         File executable = new File(bin, windows ? "java.exe" : "java");
         return executable.isFile() ? executable : new File(bin, "java");

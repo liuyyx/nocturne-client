@@ -41,7 +41,7 @@ class ReflectiveInputTest {
     @Test
     void windowsWheelNotchesAreNormalisedToOnePerNotch() {
         Assumptions.assumeTrue(
-                System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win"),
+                System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows"),
                 "WHEEL_DELTA=120 normalisation only applies on Windows");
 
         InputSource input = ReflectiveInput.create(getClass().getClassLoader(), () -> 800, () -> 600);

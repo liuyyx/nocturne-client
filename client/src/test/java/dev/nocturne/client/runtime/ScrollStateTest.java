@@ -61,7 +61,7 @@ class ScrollStateTest {
 
     @Test
     void legacyRawWheelUsesNotchesRatherThanJumpingOneHundredTwentyRows() {
-        int notch = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win")
+        int notch = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("windows")
                 ? 120 : 1;
         KeySink.accumulateLegacyScroll(notch * 3);
         KeySink.accumulateLegacyScroll(-notch);

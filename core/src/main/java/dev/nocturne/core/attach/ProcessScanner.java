@@ -114,7 +114,7 @@ public final class ProcessScanner {
     public static List<ProcessInfo> javaProcesses() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         try {
-            if (os.contains("win")) {
+            if (os.startsWith("windows")) {
                 return onWindows();
             }
             return onUnix();
@@ -283,17 +283,29 @@ public final class ProcessScanner {
     // ------------------------------------------------------------------ helpers
 
     /**
-     * 取回每个 java/javaw 进程的完整命令行，按 pid 索引（仅 Windows）。
+     * 取回每个 java/javaw 进程的完整命令行，按 pid 索引。
      *
-     * <p>与 {@link #javaProcesses()} 分开是因为它需要走 WMI，耗时以秒计 —— 调用方应在 UI 线程之外
-     * 执行，再把结果合并回来。非 Windows 或 WMI 被禁用时返回空 map，调用方应视作「拿不到命令行」。
+     * <p>Windows 走 WMI（耗时以秒计，调用方应在 UI 线程之外执行）；Unix 直接复用 {@code ps}
+     * 扫描结果。WMI 被禁用或底层扫描失败时返回空 map，调用方应视作「拿不到命令行」。
      *
      * @return pid 到命令行的映射；不可用时为空
      */
     public static java.util.Map<Integer, String> javaProcessCommandLines() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        if (!os.contains("win")) {
-            return Collections.emptyMap();
+        if (!os.startsWith("windows")) {
+            // Unix 的 ps 扫描本身就带完整 args；直接复用，避免非 Windows 永远拿不到 mcVersion。
+            java.util.Map<Integer, String> out = new java.util.HashMap<Integer, String>();
+            try {
+                for (ProcessInfo info : onUnix()) {
+                    out.put(Integer.valueOf(info.pid), info.commandLine);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return Collections.emptyMap();
+            } catch (Exception e) {
+                return Collections.emptyMap();
+            }
+            return out;
         }
         String script = "Get-CimInstance Win32_Process -Filter \"Name='java.exe' or Name='javaw.exe'\""
                 + " | ForEach-Object { $_.ProcessId.ToString() + '|' + $_.CommandLine }";
@@ -335,7 +347,7 @@ public final class ProcessScanner {
      */
     private static Charset consoleCharset() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        if (!os.contains("win")) {
+        if (!os.startsWith("windows")) {
             return StandardCharsets.UTF_8;
         }
         Charset cached = cachedConsoleCharset;

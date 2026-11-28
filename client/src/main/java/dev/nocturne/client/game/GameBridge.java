@@ -3337,10 +3337,20 @@ public final class GameBridge {
     /**
      * 按名称查找已加载的类。
      *
-     * <p>优先扫描 {@code instrumentation} 的已加载类表——它能看见游戏的自定义类加载器加载的类；
-     * 没有仪表时退回线程上下文类加载器。
+     * <p>先走当前线程上下文加载器：Render/Server 线程都能直接看到游戏类，
+     * 这是 O(1) 的 JVM 类表查询。只有它看不到时才扫描 {@code instrumentation}
+     * 的全 JVM 已加载类表（启动期定位隔离加载器用）；否则实体 move/收包等热路径
+     * 每次调用都会在 {@code getAllLoadedClasses} 里卡住数百毫秒。
      */
     private Class<?> findLoadedClass(String name) {
+        ClassLoader context = Thread.currentThread().getContextClassLoader();
+        if (context != null) {
+            try {
+                return Class.forName(name, false, context);
+            } catch (Throwable ignored) {
+                // 启动期上下文加载器可能还看不到游戏类，再查 Instrumentation。
+            }
+        }
         if (instrumentation != null) {
             for (Class<?> candidate : instrumentation.getAllLoadedClasses()) {
                 if (candidate.getName().equals(name)) {
@@ -3350,7 +3360,7 @@ public final class GameBridge {
             return null;
         }
         try {
-            return Class.forName(name, false, Thread.currentThread().getContextClassLoader());
+            return Class.forName(name, false, ClassLoader.getSystemClassLoader());
         } catch (Throwable t) {
             return null;
         }

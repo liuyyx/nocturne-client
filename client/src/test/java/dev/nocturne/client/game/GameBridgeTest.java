@@ -475,6 +475,43 @@ class GameBridgeTest {
     }
 
     @Test
+    void contextClassResolutionDoesNotScanInstrumentation() {
+        ClassLoader saved = Thread.currentThread().getContextClassLoader();
+        Thread.currentThread().setContextClassLoader(getClass().getClassLoader());
+        try {
+            FakeMinecraft.reset();
+            final int[] scans = {0};
+            java.lang.instrument.Instrumentation instrumentation =
+                    (java.lang.instrument.Instrumentation) java.lang.reflect.Proxy.newProxyInstance(
+                            getClass().getClassLoader(),
+                            new Class<?>[] {java.lang.instrument.Instrumentation.class},
+                            (proxy, method, args) -> {
+                                if ("getAllLoadedClasses".equals(method.getName())) {
+                                    scans[0]++;
+                                    return new Class<?>[0];
+                                }
+                                if (method.getReturnType() == boolean.class) {
+                                    return false;
+                                }
+                                if (method.getReturnType() == int.class) {
+                                    return 0;
+                                }
+                                if (method.getReturnType() == long.class) {
+                                    return 0L;
+                                }
+                                return null;
+                            });
+            GameBridge bridge = new GameBridge(instrumentation, new TestMapping(FakeMinecraft.class));
+
+            assertTrue(bridge.resolve());
+            assertTrue(bridge.resolve(), "已解析快速路径也不得扫描全 JVM");
+            assertEquals(0, scans[0], "上下文加载器命中时不得调用 getAllLoadedClasses");
+        } finally {
+            Thread.currentThread().setContextClassLoader(saved);
+        }
+    }
+
+    @Test
     void resolvesReplacementClassFromTheCurrentGameLoader() throws Exception {
         ClassLoader saved = Thread.currentThread().getContextClassLoader();
         byte[] bytes;

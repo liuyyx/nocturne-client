@@ -580,7 +580,8 @@ class ModernResolver:
 
     def __init__(self, version: str, mojmap: Mojmap, srg: "McpSrg | None",
                  intermediary: "Intermediary | None", jar_path: "str | None" = None,
-                 javap_exe: str = "javap", javap_cache: "str | None" = None) -> None:
+                 javap_exe: str = "javap", javap_cache: "str | None" = None,
+                 anchor: "AnchorTable | None" = None) -> None:
         self.version = version
         self.mojmap = mojmap
         self.srg = srg
@@ -605,6 +606,10 @@ class ModernResolver:
         self.has_forge = srg is not None
         self.has_neoforge = at_least(version, NEOFORGE_FROM)
         self.neoforge_is_mojmap = at_least(version, NEOFORGE_MOJMAP_FROM)
+        # Mojang client_mappings 偶尔漏掉真实存在的成员（1.16.5 hasLineOfSight）。
+        # 用 1.12.2/1.14.4 学到的 intermediary 锚点回查本版 tiny，避免把真实成员写成 absent。
+        self.anchor_resolver = (AnchorResolver(version, anchor, intermediary, srg)
+                                if anchor is not None and intermediary is not None else None)
 
     # -- classes ---------------------------------------------------------
     def resolve_class(self, canonical: str) -> "dict[str, str] | None":
@@ -763,6 +768,26 @@ class ModernResolver:
                 return found
         return None
 
+    def _anchor_method(self, canonical: str, name: str, shape_hint: "int | None"):
+        fallback = getattr(self, "anchor_resolver", None)
+        if fallback is None:
+            return None
+        answer = fallback.resolve_method(canonical, name, shape_hint)
+        if answer is not None and self.has_neoforge:
+            answer["neoforge"] = ((name, None) if self.neoforge_is_mojmap
+                                  else answer.get("forge", (name, None)))
+        return answer
+
+    def _anchor_field(self, canonical: str, name: str):
+        fallback = getattr(self, "anchor_resolver", None)
+        if fallback is None:
+            return None
+        answer = fallback.resolve_field(canonical, name)
+        if answer is not None and self.has_neoforge:
+            answer["neoforge"] = ((name, None) if self.neoforge_is_mojmap
+                                  else answer.get("forge", (name, None)))
+        return answer
+
     def resolve_method(self, canonical: str, name: str,
                        shape_hint: "int | None") -> "dict[str, tuple] | None":
         key = canonical.replace(".", "/")
@@ -770,7 +795,7 @@ class ModernResolver:
             return None
         picked = self._pick_method(key, name, shape_hint)
         if picked is None:
-            return None
+            return self._anchor_method(canonical, name, shape_hint)
         declaring, (obf_name, canonical_desc) = picked
         obf_owner = self.to_obf[declaring]
         obf_desc = convert_descriptor(canonical_desc, self.to_obf)
@@ -795,7 +820,7 @@ class ModernResolver:
             return None
         picked = self._pick_field(key, name)
         if picked is None:
-            return None
+            return self._anchor_field(canonical, name)
         declaring, (obf_name, canonical_desc) = picked
         obf_owner = self.to_obf[declaring]
         obf_desc = convert_descriptor(canonical_desc, self.to_obf)
@@ -1286,7 +1311,7 @@ def build_resolver(version: str, fetch: Fetch, cache_dir: str, manifest,
                 jar = None
         return ModernResolver(
             version, mojmap, srg, intermediary, jar_path=jar, javap_exe=javap_exe,
-            javap_cache=os.path.join(cache_dir, f"javap-{version}.json"),
+            javap_cache=os.path.join(cache_dir, f"javap-{version}.json"), anchor=anchor_table,
         )
     aliases = os.path.join(tools_dir, f"aliases-{version}.toml")
     legacy = sources.LegacySource(version, legacy_root, aliases)

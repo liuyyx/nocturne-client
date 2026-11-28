@@ -3,7 +3,7 @@
 
 import unittest
 
-from namespaces import Intermediary, ModernResolver
+from namespaces import AnchorResolver, AnchorTable, Intermediary, ModernResolver
 
 
 class AbsentReasonTest(unittest.TestCase):
@@ -88,6 +88,24 @@ class ModernResolverFabricTest(unittest.TestCase):
         self.assertEqual("a", answer["vanilla"][0])
         self.assertNotIn("fabric", answer,
                          "Fabric 运行期不存在规范名，查不到时应省略该命名空间")
+
+    def test_anchor_recovers_a_member_missing_from_mojmap(self):
+        resolver = self.resolver(
+            "v1\tofficial\tintermediary\n"
+            "CLASS\tcmm\tnet/minecraft/class_1\n"
+            "CLASS\tcls\tnet/minecraft/class_2\n"
+            "METHOD\tcls\t()V\ta\tmethod_8320\n")
+        resolver.mojmap.methods = {}
+        anchor = AnchorTable({"classes": {"example/Level": {
+            "names": {"fabric": "net.minecraft.class_2"},
+            "methods": {"getBlockState": {
+                "names": {"fabric": "method_8320"}, "signatures": {"fabric": "()V"}}},
+        }}})
+        resolver.anchor_resolver = AnchorResolver("1.16.5", anchor, resolver.intermediary, None)
+
+        answer = resolver.resolve_method("example/Level", "getBlockState", None)
+        self.assertEqual("a", answer["vanilla"][0])
+        self.assertEqual("method_8320", answer["fabric"][0])
 
 
 if __name__ == "__main__":

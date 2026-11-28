@@ -20,6 +20,15 @@ public abstract class HudModule extends Module {
     /** 当前挂着本模块文本行的汇；未注册（汇缺失或已注销）时为 {@code null}。 */
     private HudSink registeredSink;
 
+    /**
+     * HUD 行只是展示状态，不参与 tick；豁免激活闸门可保证“非活动期启用”不会被
+     * {@link Module#onSuspend()} 立即注销，与汇晚到/替换时的补登记语义一致。
+     */
+    @Override
+    public final boolean runsWhileInactive() {
+        return true;
+    }
+
     /** HUD 接收器使用的稳定 id，必须在各模块间唯一。 */
     protected abstract String hudId();
 

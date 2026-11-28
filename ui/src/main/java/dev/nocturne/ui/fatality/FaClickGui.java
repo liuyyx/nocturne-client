@@ -323,13 +323,21 @@ public final class FaClickGui implements OverlayGui {
     @Override
     public void update(long nowMs, double mouseX, double mouseY) {
         ctx.mouseX = (float) (mouseX / scale);
-        ctx.mouseY = (float) (mouseY / scale);
+        ctx.mouseY = (float) (mouseY / scale) - openLift();
+    }
+
+    /**
+     * 开窗动画把整个窗口（含浮层）向下偏移的量；绘制在 {@link #drawFrame()} 里应用同样的
+     * 平移，因此命中测试必须把屏幕坐标减去这个偏移，否则动画期间点击会落到实际窗口之外。
+     */
+    private float openLift() {
+        return (1.0f - openMotion.value()) * 8.0f;
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         double dx = mx / scale;
-        double dy = my / scale;
+        double dy = my / scale - openLift();
         if (button == 0) {
             mouseDown = true;
         }
@@ -381,7 +389,7 @@ public final class FaClickGui implements OverlayGui {
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         double x = mx / scale;
-        double y = my / scale;
+        double y = my / scale - openLift();
         if (drag == 1) {
             wx = (float) x - dragOffsetX;
             wy = (float) y - dragOffsetY;
@@ -405,7 +413,7 @@ public final class FaClickGui implements OverlayGui {
     @Override
     public boolean mouseScrolled(double mx, double my, double amount) {
         double x = mx / scale;
-        double y = my / scale;
+        double y = my / scale - openLift();
         FaPopup popup = topPopupAt(x, y);
         if (popup != null) {
             return popup.mouseScrolled(ctx, x, y, amount);

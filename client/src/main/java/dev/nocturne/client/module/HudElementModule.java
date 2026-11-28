@@ -23,6 +23,16 @@ public abstract class HudElementModule extends Module {
         return Category.RENDER;
     }
 
+    /**
+     * 只向 UI 发布展示状态，不参与 tick；主菜单/死亡界面关闭激活闸门时，
+     * 不应把已启用模块的元素从汇上摘掉，否则“非活动期启用”与“汇后到/替换”两种路径
+     * 会得到相反结果（前者被 onSuspend 注销，后者又按 isEnabled 补登记）。
+     */
+    @Override
+    public final boolean runsWhileInactive() {
+        return true;
+    }
+
     /** 元素在模块构造期创建一次，此后返回同一实例。 */
     protected abstract HudElement element();
 

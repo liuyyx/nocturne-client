@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -108,6 +109,8 @@ class WindowsAttachStrategyTest {
     @Test
     @DisplayName("原生层就绪时打到真 openProcess（不存在的 pid 按无权限/不存在报告）")
     void nativeLayerOpensRealProcess() throws Exception {
+        Assumptions.assumeTrue(System.getProperty("os.name", "").startsWith("Windows"),
+                "真实 openProcess 依赖 Windows 原生库，其它平台没有该入口");
         WindowsAttachStrategy strategy = new WindowsAttachStrategy();
         File jar = File.createTempFile("agent", ".jar");
         jar.deleteOnExit();

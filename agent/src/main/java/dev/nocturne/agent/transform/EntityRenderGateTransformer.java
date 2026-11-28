@@ -124,6 +124,8 @@ public final class EntityRenderGateTransformer implements ClassFileTransformer {
                     locals[at++] = Opcodes.LONG;
                     break;
                 case Type.DOUBLE:
+                    // verification_type_info 里 long/double 只占一项，局部槽宽度由校验器处理；
+                    // 额外补 TOP 会变成 ClassFormatError: bad type array size。
                     locals[at++] = Opcodes.DOUBLE;
                     break;
                 case Type.ARRAY:

@@ -29,6 +29,15 @@ public final class NocturneModEntry implements ClientModInitializer {
             agent.getMethod("startAsMod", String.class).invoke(null, version);
         } catch (Throwable error) {
             System.out.println("[nocturne] mod entry failed: " + error);
+            // 不能 println 后返回：Mixin 配置已注册，桥/客户端没装上时后续按键只会在
+            // 游戏方法里炸 NoClassDefFoundError。让 loader 明确判定本 mod 加载失败。
+            Throwable cause = error instanceof java.lang.reflect.InvocationTargetException
+                    && ((java.lang.reflect.InvocationTargetException) error).getCause() != null
+                    ? ((java.lang.reflect.InvocationTargetException) error).getCause() : error;
+            if (cause instanceof Error) {
+                throw (Error) cause;
+            }
+            throw new IllegalStateException("Nocturne mod entry failed", cause);
         }
     }
 }

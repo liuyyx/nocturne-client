@@ -112,6 +112,21 @@ class EntityRenderGateTransformerTest {
     }
 
     @Test
+    void doubleArgumentsKeepValidStackMap() throws Exception {
+        String descriptor = "(Ljava/lang/Object;D)V";
+        byte[] patched = new EntityRenderGateTransformer(VOID_TARGET, "hit", descriptor, SINK)
+                .transform(getClass().getClassLoader(), VOID_TARGET, null, null,
+                        framedSubject(VOID_TARGET, descriptor));
+        assertNotNull(patched);
+        Class<?> type = define(VOID_TARGET, patched);
+        Method hit = type.getMethod("hit", Object.class, double.class);
+
+        Sink.allow = true;
+        hit.invoke(null, "entity", 1.0d);
+        assertEquals(java.util.Arrays.asList("gate:entity", "body:entity"), Sink.calls);
+    }
+
+    @Test
     void unsupportedReturnShapeIsRejectedUpFront() {
         try {
             new EntityRenderGateTransformer(VOID_TARGET, "hit", "(Ljava/lang/Object;)F", SINK);

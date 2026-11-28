@@ -15,6 +15,8 @@
   `contains("win")` 误判为 Windows；HotSpot `return code: ` 解析修正；LWJGL2 热键轮询改走 `gameLoader`。
 - 渲染：`ModernRenderer.physicalSize()` 改 `{0,0,w,h}`，Motion Blur/Anti Alias 不再因长度 2 提前返回；
   `GlRenderer` 帧末还原进入前的活动纹理单元。
+- 战斗/Fabric：KillAura 队友检查移出 Hit Select 分支；`NocturneModEntry` 桥安装失败改为明确抛出。
+  W2-P1-09 复核为误报：新增 double 形参帧回归通过，原实现不补 TOP（补了反而 `bad type array size`）。
 - 边界：未做真机注入/游戏内验收；`tools/mapping/cache/` 缺失，`generate.py --check` 的 jar 交叉校验
   未在本机复跑。
 

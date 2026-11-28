@@ -479,8 +479,16 @@
                     }
                 },
                 "onTick": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_1420",
+                        "forge": "func_197981_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ldgn$a;)V",
+                        "fabric": "(Lnet/minecraft/class_3675$class_306;)V",
+                        "forge": "(Lnet/minecraft/client/util/InputMappings$Input;)V"
+                    }
                 },
                 "set": {
                     "names": {
@@ -519,8 +527,16 @@
                     }
                 },
                 "setKeyBindState": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_1416",
+                        "forge": "func_197980_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ldgn$a;Z)V",
+                        "fabric": "(Lnet/minecraft/class_3675$class_306;Z)V",
+                        "forge": "(Lnet/minecraft/client/util/InputMappings$Input;Z)V"
+                    }
                 }
             },
             "fields": {}
@@ -555,8 +571,16 @@
             },
             "methods": {
                 "displayGuiScreen": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_1507",
+                        "forge": "func_147108_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ldqs;)V",
+                        "fabric": "(Lnet/minecraft/class_437;)V",
+                        "forge": "(Lnet/minecraft/client/gui/screen/Screen;)V"
+                    }
                 },
                 "displayInGameMenu": {
                     "absent": true,
@@ -649,12 +673,26 @@
             },
             "fields": {
                 "currentScreen": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "y",
+                        "fabric": "field_1755",
+                        "forge": "field_71462_r"
+                    },
+                    "descriptors": {
+                        "vanilla": "Ldqs;",
+                        "fabric": "Lnet/minecraft/class_437;"
+                    }
                 },
                 "deltaTracker": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "O",
+                        "fabric": "field_1728",
+                        "forge": "field_71428_T"
+                    },
+                    "descriptors": {
+                        "vanilla": "Ldmj;",
+                        "fabric": "Lnet/minecraft/class_317;"
+                    }
                 },
                 "displayHeight": {
                     "absent": true,
@@ -677,8 +715,15 @@
                     }
                 },
                 "fontRenderer": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "g",
+                        "fabric": "field_1772",
+                        "forge": "field_71466_p"
+                    },
+                    "descriptors": {
+                        "vanilla": "Ldmt;",
+                        "fabric": "Lnet/minecraft/class_327;"
+                    }
                 },
                 "gameMode": {
                     "names": {
@@ -1121,8 +1166,15 @@
                     }
                 },
                 "renderPartialTicks": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "field_1970",
+                        "forge": "field_194147_b"
+                    },
+                    "descriptors": {
+                        "vanilla": "F",
+                        "fabric": "F"
+                    }
                 }
             }
         },
@@ -1331,7 +1383,7 @@
                 "mouseClicked": {
                     "names": {
                         "vanilla": "a",
-                        "fabric": "method_20082",
+                        "fabric": "method_25402",
                         "forge": "func_231044_a_"
                     },
                     "signatures": {
@@ -1383,7 +1435,7 @@
                 "render": {
                     "names": {
                         "vanilla": "a",
-                        "fabric": "method_25408",
+                        "fabric": "method_25394",
                         "forge": "func_230430_a_"
                     },
                     "signatures": {
@@ -1443,8 +1495,16 @@
             },
             "methods": {
                 "drawEntityOnScreen": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_2486",
+                        "forge": "func_228187_a_"
+                    },
+                    "signatures": {
+                        "vanilla": "(IIIFFLaoy;)V",
+                        "fabric": "(IIIFFLnet/minecraft/class_1309;)V",
+                        "forge": "(IIIFFLnet/minecraft/entity/LivingEntity;)V"
+                    }
                 },
                 "extractEntityInInventoryFollowsMouse": {
                     "absent": true,
@@ -1561,7 +1621,7 @@
                 "getBlockState": {
                     "names": {
                         "vanilla": "d_",
-                        "fabric": "getBlockState",
+                        "fabric": "method_8320",
                         "forge": "func_180495_p"
                     },
                     "signatures": {
@@ -1573,7 +1633,7 @@
                 "getChunk": {
                     "names": {
                         "vanilla": "a",
-                        "fabric": "method_20783",
+                        "fabric": "method_8392",
                         "forge": "func_212866_a_"
                     },
                     "signatures": {
@@ -1597,7 +1657,7 @@
                 "getScoreboard": {
                     "names": {
                         "vanilla": "D",
-                        "fabric": "getScoreboard",
+                        "fabric": "method_8428",
                         "forge": "func_96441_U"
                     },
                     "signatures": {
@@ -1736,12 +1796,28 @@
                     "absentReason": "verified"
                 },
                 "processRightClick": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_2919",
+                        "forge": "func_187101_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lbec;Lbqb;Lanf;)Lang;",
+                        "fabric": "(Lnet/minecraft/class_1657;Lnet/minecraft/class_1937;Lnet/minecraft/class_1268;)Lnet/minecraft/class_1269;",
+                        "forge": "(Lnet/minecraft/entity/player/PlayerEntity;Lnet/minecraft/world/World;Lnet/minecraft/util/Hand;)Lnet/minecraft/util/ActionResultType;"
+                    }
                 },
                 "processRightClickBlock": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_2896",
+                        "forge": "func_217292_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lebf;Ldym;Lanf;Ldeh;)Lang;",
+                        "fabric": "(Lnet/minecraft/class_746;Lnet/minecraft/class_638;Lnet/minecraft/class_1268;Lnet/minecraft/class_3965;)Lnet/minecraft/class_1269;",
+                        "forge": "(Lnet/minecraft/client/entity/player/ClientPlayerEntity;Lnet/minecraft/client/world/ClientWorld;Lnet/minecraft/util/Hand;Lnet/minecraft/util/math/BlockRayTraceResult;)Lnet/minecraft/util/ActionResultType;"
+                    }
                 },
                 "sendUseItem": {
                     "absent": true,
@@ -1796,8 +1872,16 @@
                     }
                 },
                 "windowClick": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_2906",
+                        "forge": "func_187098_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(IIILbgq;Lbec;)Lbki;",
+                        "fabric": "(IIILnet/minecraft/class_1713;Lnet/minecraft/class_1657;)Lnet/minecraft/class_1799;",
+                        "forge": "(IIILnet/minecraft/inventory/container/ClickType;Lnet/minecraft/entity/player/PlayerEntity;)Lnet/minecraft/item/ItemStack;"
+                    }
                 }
             },
             "fields": {
@@ -1945,7 +2029,7 @@
                 "tick": {
                     "names": {
                         "vanilla": "a",
-                        "fabric": "tick",
+                        "fabric": "method_3129",
                         "forge": "func_225607_a_"
                     },
                     "signatures": {
@@ -1967,7 +2051,7 @@
                 "closeContainer": {
                     "names": {
                         "vanilla": "m",
-                        "fabric": "closeContainer",
+                        "fabric": "method_7346",
                         "forge": "func_71053_j"
                     },
                     "signatures": {
@@ -2047,7 +2131,7 @@
                 "getName": {
                     "names": {
                         "vanilla": "P",
-                        "fabric": "getName",
+                        "fabric": "method_5477",
                         "forge": "func_200200_C_"
                     },
                     "signatures": {
@@ -2059,7 +2143,7 @@
                 "getSpeed": {
                     "names": {
                         "vanilla": "dM",
-                        "fabric": "getSpeed",
+                        "fabric": "method_6029",
                         "forge": "func_70689_ay"
                     },
                     "signatures": {
@@ -2071,7 +2155,7 @@
                 "isShiftKeyDown": {
                     "names": {
                         "vanilla": "bq",
-                        "fabric": "isShiftKeyDown",
+                        "fabric": "method_5715",
                         "forge": "func_225608_bj_"
                     },
                     "signatures": {
@@ -2095,7 +2179,7 @@
                 "isUsingItem": {
                     "names": {
                         "vanilla": "dV",
-                        "fabric": "isUsingItem",
+                        "fabric": "method_6115",
                         "forge": "func_184587_cr"
                     },
                     "signatures": {
@@ -2119,7 +2203,7 @@
                 "respawnPlayer": {
                     "names": {
                         "vanilla": "ex",
-                        "fabric": "respawn",
+                        "fabric": "method_7331",
                         "forge": "func_71004_bE"
                     },
                     "signatures": {
@@ -2129,8 +2213,16 @@
                     }
                 },
                 "sendChatMessage": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "f",
+                        "fabric": "method_3142",
+                        "forge": "func_71165_d"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ljava/lang/String;)V",
+                        "fabric": "(Ljava/lang/String;)V",
+                        "forge": "(Ljava/lang/String;)V"
+                    }
                 },
                 "sendPosition": {
                     "names": {
@@ -2159,7 +2251,7 @@
                 "setSprinting": {
                     "names": {
                         "vanilla": "g",
-                        "fabric": "method_3148",
+                        "fabric": "method_5728",
                         "forge": "func_70031_b"
                     },
                     "signatures": {
@@ -2171,7 +2263,7 @@
                 "swing": {
                     "names": {
                         "vanilla": "a",
-                        "fabric": "method_3145",
+                        "fabric": "method_6104",
                         "forge": "func_184609_a"
                     },
                     "signatures": {
@@ -2183,7 +2275,7 @@
                 "tick": {
                     "names": {
                         "vanilla": "j",
-                        "fabric": "tick",
+                        "fabric": "method_5773",
                         "forge": "func_70071_h_"
                     },
                     "signatures": {
@@ -2383,8 +2475,16 @@
                     }
                 },
                 "hurtCamera": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_3198",
+                        "forge": "func_228380_a_"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ldhl;F)V",
+                        "fabric": "(Lnet/minecraft/class_4587;F)V",
+                        "forge": "(Lcom/mojang/blaze3d/matrix/MatrixStack;F)V"
+                    }
                 },
                 "setupFog": {
                     "absent": true,
@@ -3455,8 +3555,15 @@
                     }
                 },
                 "START_SNEAKING": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "field_12979",
+                        "forge": "PRESS_SHIFT_KEY"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lrz$a;",
+                        "fabric": "Lnet/minecraft/class_2848$class_2849;"
+                    }
                 },
                 "START_SPRINTING": {
                     "names": {
@@ -3471,8 +3578,15 @@
                     }
                 },
                 "STOP_SNEAKING": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "b",
+                        "fabric": "field_12984",
+                        "forge": "RELEASE_SHIFT_KEY"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lrz$a;",
+                        "fabric": "Lnet/minecraft/class_2848$class_2849;"
+                    }
                 },
                 "STOP_SPRINTING": {
                     "names": {
@@ -3647,8 +3761,15 @@
                     }
                 },
                 "NAUSEA": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "i",
+                        "fabric": "field_5916",
+                        "forge": "field_76431_k"
+                    },
+                    "descriptors": {
+                        "vanilla": "Laoe;",
+                        "fabric": "Lnet/minecraft/class_1291;"
+                    }
                 },
                 "NIGHT_VISION": {
                     "names": {
@@ -3663,8 +3784,15 @@
                     }
                 },
                 "SLOWNESS": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "b",
+                        "fabric": "field_5909",
+                        "forge": "field_76421_d"
+                    },
+                    "descriptors": {
+                        "vanilla": "Laoe;",
+                        "fabric": "Lnet/minecraft/class_1291;"
+                    }
                 }
             }
         },
@@ -3738,7 +3866,7 @@
                 "getCustomName": {
                     "names": {
                         "vanilla": "R",
-                        "fabric": "getCustomName",
+                        "fabric": "method_5797",
                         "forge": "func_200201_e"
                     },
                     "signatures": {
@@ -3762,7 +3890,7 @@
                 "getDisplayName": {
                     "names": {
                         "vanilla": "d",
-                        "fabric": "method_23322",
+                        "fabric": "method_5476",
                         "forge": "func_145748_c_"
                     },
                     "signatures": {
@@ -3798,7 +3926,7 @@
                 "getName": {
                     "names": {
                         "vanilla": "P",
-                        "fabric": "getName",
+                        "fabric": "method_5477",
                         "forge": "func_200200_C_"
                     },
                     "signatures": {
@@ -3988,8 +4116,16 @@
                     }
                 },
                 "rayTrace": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_5745",
+                        "forge": "func_213324_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(DFZ)Ldej;",
+                        "fabric": "(DFZ)Lnet/minecraft/class_239;",
+                        "forge": "(DFZ)Lnet/minecraft/util/math/RayTraceResult;"
+                    }
                 },
                 "refreshDimensions": {
                     "names": {
@@ -4126,8 +4262,15 @@
                     }
                 },
                 "isDead": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "y",
+                        "fabric": "field_5988",
+                        "forge": "field_70128_L"
+                    },
+                    "descriptors": {
+                        "vanilla": "Z",
+                        "fabric": "Z"
+                    }
                 },
                 "motionX": {
                     "absent": true,
@@ -4399,7 +4542,7 @@
                 "getEyeHeight": {
                     "names": {
                         "vanilla": "a",
-                        "fabric": "method_6082",
+                        "fabric": "method_18378",
                         "forge": "func_213316_a"
                     },
                     "signatures": {
@@ -4495,7 +4638,7 @@
                 "getName": {
                     "names": {
                         "vanilla": "P",
-                        "fabric": "getName",
+                        "fabric": "method_5477",
                         "forge": "func_200200_C_"
                     },
                     "signatures": {
@@ -4577,8 +4720,16 @@
                     }
                 },
                 "hasLineOfSight": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "D",
+                        "fabric": "method_6057",
+                        "forge": "func_70685_l"
+                    },
+                    "signatures": {
+                        "vanilla": "(Laom;)Z",
+                        "fabric": "(Lnet/minecraft/class_1297;)Z",
+                        "forge": "(Lnet/minecraft/entity/Entity;)Z"
+                    }
                 },
                 "isFallFlying": {
                     "names": {
@@ -4667,7 +4818,7 @@
                 "setSprinting": {
                     "names": {
                         "vanilla": "g",
-                        "fabric": "method_6000",
+                        "fabric": "method_5728",
                         "forge": "func_70031_b"
                     },
                     "signatures": {
@@ -4758,8 +4909,7 @@
                     },
                     "descriptors": {
                         "vanilla": "I",
-                        "fabric": "I",
-                        "forge": "I"
+                        "fabric": "I"
                     }
                 },
                 "jumping": {
@@ -4954,7 +5104,7 @@
                 "getName": {
                     "names": {
                         "vanilla": "P",
-                        "fabric": "getName",
+                        "fabric": "method_5477",
                         "forge": "func_200200_C_"
                     },
                     "signatures": {
@@ -5026,7 +5176,7 @@
                 "setSprinting": {
                     "names": {
                         "vanilla": "g",
-                        "fabric": "method_6000",
+                        "fabric": "method_5728",
                         "forge": "func_70031_b"
                     },
                     "signatures": {
@@ -5251,8 +5401,15 @@
             },
             "fields": {
                 "fuse": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "d",
+                        "fabric": "field_7196",
+                        "forge": "field_70516_a"
+                    },
+                    "descriptors": {
+                        "vanilla": "I",
+                        "fabric": "I"
+                    }
                 }
             }
         },
@@ -5321,13 +5478,21 @@
             },
             "methods": {
                 "changeCurrentItem": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_7373",
+                        "forge": "func_195409_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(D)V",
+                        "fabric": "(D)V",
+                        "forge": "(D)V"
+                    }
                 },
                 "getContainerSize": {
                     "names": {
                         "vanilla": "ab_",
-                        "fabric": "getContainerSize",
+                        "fabric": "method_5439",
                         "forge": "func_70302_i_"
                     },
                     "signatures": {
@@ -5339,7 +5504,7 @@
                 "getItem": {
                     "names": {
                         "vanilla": "a",
-                        "fabric": "method_7373",
+                        "fabric": "method_5438",
                         "forge": "func_70301_a"
                     },
                     "signatures": {
@@ -5349,8 +5514,16 @@
                     }
                 },
                 "getSelectedItem": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "f",
+                        "fabric": "method_7391",
+                        "forge": "func_70448_g"
+                    },
+                    "signatures": {
+                        "vanilla": "()Lbki;",
+                        "fabric": "()Lnet/minecraft/class_1799;",
+                        "forge": "()Lnet/minecraft/item/ItemStack;"
+                    }
                 },
                 "getSelectedSlot": {
                     "absent": true,
@@ -5359,7 +5532,7 @@
                 "setItem": {
                     "names": {
                         "vanilla": "a",
-                        "fabric": "method_7373",
+                        "fabric": "method_5447",
                         "forge": "func_70299_a"
                     },
                     "signatures": {
@@ -5478,7 +5651,7 @@
                 "getName": {
                     "names": {
                         "vanilla": "P",
-                        "fabric": "getName",
+                        "fabric": "method_5477",
                         "forge": "func_200200_C_"
                     },
                     "signatures": {
@@ -5490,7 +5663,7 @@
                 "getSpeed": {
                     "names": {
                         "vanilla": "dM",
-                        "fabric": "getSpeed",
+                        "fabric": "method_6029",
                         "forge": "func_70689_ay"
                     },
                     "signatures": {
@@ -5538,7 +5711,7 @@
                 "isSpectator": {
                     "names": {
                         "vanilla": "a_",
-                        "fabric": "isSpectator",
+                        "fabric": "method_7325",
                         "forge": "func_175149_v"
                     },
                     "signatures": {
@@ -5574,7 +5747,7 @@
                 "playSound": {
                     "names": {
                         "vanilla": "a",
-                        "fabric": "method_17354",
+                        "fabric": "method_5783",
                         "forge": "func_184185_a"
                     },
                     "signatures": {
@@ -5610,7 +5783,7 @@
                 "setSprinting": {
                     "names": {
                         "vanilla": "g",
-                        "fabric": "method_6000",
+                        "fabric": "method_5728",
                         "forge": "func_70031_b"
                     },
                     "signatures": {
@@ -5634,8 +5807,15 @@
             },
             "fields": {
                 "capabilities": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "bJ",
+                        "fabric": "field_7503",
+                        "forge": "field_71075_bZ"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lbdz;",
+                        "fabric": "Lnet/minecraft/class_1656;"
+                    }
                 },
                 "containerMenu": {
                     "names": {
@@ -5827,8 +6007,15 @@
             "methods": {},
             "fields": {
                 "caughtEntity": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "as",
+                        "fabric": "field_7165",
+                        "forge": "field_146043_c"
+                    },
+                    "descriptors": {
+                        "vanilla": "Laom;",
+                        "fabric": "Lnet/minecraft/class_1297;"
+                    }
                 }
             }
         },
@@ -5943,8 +6130,15 @@
                     }
                 },
                 "items": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "c",
+                        "fabric": "field_7764",
+                        "forge": "field_75153_a"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lgi;",
+                        "fabric": "Lnet/minecraft/class_2371;"
+                    }
                 }
             }
         },
@@ -6351,8 +6545,16 @@
                     "absentReason": "verified"
                 },
                 "checkNoEntityCollision": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_8611",
+                        "forge": "func_195585_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(Laom;Ldfg;)Z",
+                        "fabric": "(Lnet/minecraft/class_1297;Lnet/minecraft/class_265;)Z",
+                        "forge": "(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/shapes/VoxelShape;)Z"
+                    }
                 },
                 "clip": {
                     "names": {
@@ -6369,7 +6571,7 @@
                 "dimensionType": {
                     "names": {
                         "vanilla": "m",
-                        "fabric": "method_26372",
+                        "fabric": "method_8597",
                         "forge": "func_230315_m_"
                     },
                     "signatures": {
@@ -6385,7 +6587,7 @@
                 "getBlockState": {
                     "names": {
                         "vanilla": "d_",
-                        "fabric": "getBlockState",
+                        "fabric": "method_8320",
                         "forge": "func_180495_p"
                     },
                     "signatures": {
@@ -6453,7 +6655,7 @@
                 "setBlock": {
                     "names": {
                         "vanilla": "a",
-                        "fabric": "method_20783",
+                        "fabric": "method_8652",
                         "forge": "func_180501_a"
                     },
                     "signatures": {
@@ -6845,8 +7047,16 @@
                     }
                 },
                 "setDayTime": {
-                    "absent": true,
-                    "absentReason": "verified"
+                    "names": {
+                        "vanilla": "b",
+                        "fabric": "method_165",
+                        "forge": "func_239158_b_"
+                    },
+                    "signatures": {
+                        "vanilla": "(J)V",
+                        "fabric": "(J)V",
+                        "forge": "(J)V"
+                    }
                 }
             },
             "fields": {}
@@ -7228,7 +7438,7 @@
                 "getColor": {
                     "names": {
                         "vanilla": "n",
-                        "fabric": "getColor",
+                        "fabric": "method_1202",
                         "forge": "func_178775_l"
                     },
                     "signatures": {

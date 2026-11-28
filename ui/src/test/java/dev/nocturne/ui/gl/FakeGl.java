@@ -332,6 +332,10 @@ public final class FakeGl {
      */
     public static void glGetIntegerv(int target, int[] out) {
         getIntegervCalls++;
+        if (target == 0x84E0 && out != null && out.length >= 1) {
+            out[0] = org.lwjgl.opengl.GL11.activeTexture;
+            return;
+        }
         if (out != null && out.length >= 4) {
             System.arraycopy(viewport, 0, out, 0, 4);
         }

@@ -285,6 +285,8 @@ public final class GlApi {
 
     /** 0 号纹理单元（{@code glClientActiveTexture} 的基址）。 */
     public static final int GL_TEXTURE0 = 0x84C0;
+    /** 当前活动纹理单元（{@code glGetIntegerv} 查询，返回值为 {@code GL_TEXTURE0 + n}）。 */
+    public static final int GL_ACTIVE_TEXTURE = 0x84E0;
     /** 客户态数组：顶点。开启时立即模式（{@code glBegin/glVertex2f}）会被忽略且不报错。 */
     public static final int GL_VERTEX_ARRAY = 0x8074;
     /** 客户态数组：法线。 */
@@ -1557,6 +1559,25 @@ public final class GlApi {
             viewportBuffer.clear();
             Reflect.call(getIntegervBuffer, null, GL_TEXTURE_BINDING_2D, viewportBuffer);
             return viewportBuffer.get(0);
+        }
+        return -1;
+    }
+
+    /** @return 当前活动纹理单元（{@code GL_TEXTURE0 + n}）；查询失败时返回 {@code -1} */
+    public int activeTextureUnit() {
+        flushBatch();   // 状态命令绝不能落在 glBegin/glEnd 之间
+        int[] out = new int[1];
+        if (getIntegerv != null) {
+            Reflect.call(getIntegerv, null, GL_ACTIVE_TEXTURE, out);
+            if (out[0] >= GL_TEXTURE0) {
+                return out[0];
+            }
+        }
+        if (getIntegervBuffer != null) {
+            viewportBuffer.clear();
+            Reflect.call(getIntegervBuffer, null, GL_ACTIVE_TEXTURE, viewportBuffer);
+            int unit = viewportBuffer.get(0);
+            return unit >= GL_TEXTURE0 ? unit : -1;
         }
         return -1;
     }

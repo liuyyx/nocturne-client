@@ -69,6 +69,8 @@ public final class GlRenderer implements UiBackend, PlayerModelPreview {
      * 1.8.9 真机症状：一开界面整个背景变白。
      */
     private int savedTextureBinding = -1;
+    /** 本帧开始时的活动纹理单元（-1 = 查询失败，帧末不强行改写）。 */
+    private int savedActiveTexture = -1;
 
 
 
@@ -376,6 +378,7 @@ public final class GlRenderer implements UiBackend, PlayerModelPreview {
         // 活动纹理单元与纹理矩阵都是全局状态：1.8.9 的光照贴图会在 1 号单元上绑定/启用，
         // 且 EntityRenderer 会切到 GL_TEXTURE 矩阵后不还原。不在这里复位的话，
         // 我们绑定到「错误的单元」或纹理坐标被残留矩阵变换，纹理四边形就会采错区域。
+        savedActiveTexture = gl.activeTextureUnit();
         gl.activeTexture(GlApi.GL_TEXTURE0);
         gl.matrixMode(GlApi.GL_TEXTURE);
         gl.loadIdentity();
@@ -461,6 +464,13 @@ public final class GlRenderer implements UiBackend, PlayerModelPreview {
             restoreCap(GlApi.GL_CULL_FACE, savedCullFace);
             restoreCap(GlApi.GL_BLEND, savedBlend);
             gl.color(1f, 1f, 1f, 1f);
+            // 活动单元最后还原：上面的 bindTexture2D 是在 0 号单元上恢复绑定；
+            // 先切单元会把绑定写进游戏的光照贴图单元。游戏 GlStateManager 的 activeTexture
+            // 缓存不知道我们切过单元，不还原会让它跳过重设、后续绑定全落到错误单元。
+            if (savedActiveTexture >= 0) {
+                gl.activeTexture(savedActiveTexture);
+                savedActiveTexture = -1;
+            }
             // 这里**不再** popAttrib：状态改动都经 GlStateManager（缓存同步），
             // 属性栈回滚只会把真实状态与缓存再拆开一次（见 beginFrame 的说明）。
             statePushed = false;

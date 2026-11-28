@@ -3,6 +3,7 @@ package dev.nocturne.ui.gl;
 import dev.nocturne.ui.render.Color;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,6 +96,20 @@ class GlRendererTest {
         FakeGl.reset();
         text = new RecordingText();
         renderer = new GlRenderer(GlApi.bind(FakeGl.class), text);
+    }
+
+    /** 游戏把活动单元留在 1 时，本帧切到 0 后必须在帧末还原，避免游戏缓存与真实状态脱钩。 */
+    @Test
+    void endFrameRestoresGameActiveTextureUnit() {
+        GL11.reset();
+        GL11.activeTexture = GlApi.GL_TEXTURE0 + 1;
+
+        renderer.beginFrame();
+        assertEquals(GlApi.GL_TEXTURE0, GL11.activeTexture, "绘制统一在 0 号单元上传图集");
+
+        renderer.endFrame();
+        assertEquals(GlApi.GL_TEXTURE0 + 1, GL11.activeTexture,
+                "帧末必须还原游戏进入前的活动单元");
     }
 
     /** 实心矩形发出四个顶点并留在批次里；连续矩形共用同一个批次（合批） */

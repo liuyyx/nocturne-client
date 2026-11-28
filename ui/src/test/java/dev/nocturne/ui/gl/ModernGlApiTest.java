@@ -50,6 +50,22 @@ class ModernGlApiTest {
         assertEquals(1, GL30.getIntegervBufferCalls, "the buffer form must be preferred");
     }
 
+    /** FrameEffects 依赖 {0,0,w,h} 视口形状：长度 2 会让整帧后处理在 readPixels 前直接返回。 */
+    @Test
+    void physicalSizeUsesViewportShape() {
+        ModernRenderer renderer = new ModernRenderer(ModernGlApi.bind(getClass().getClassLoader()), null);
+        assertTrue(renderer.initialise());
+        renderer.beginFrame();
+
+        int[] size = renderer.physicalSize();
+        assertEquals(4, size.length);
+        assertEquals(0, size[0]);
+        assertEquals(0, size[1]);
+        assertEquals(100, size[2]);
+        assertEquals(100, size[3]);
+        renderer.endFrame();
+    }
+
     /** genBuffer 必须按 LWJGL 的单参数组签名调用，并取回非零 id */
     @Test
     void genBufferUsesTheSingleArgumentSignature() {

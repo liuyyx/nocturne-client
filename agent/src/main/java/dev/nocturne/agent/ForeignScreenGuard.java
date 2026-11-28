@@ -398,21 +398,44 @@ final class ForeignScreenGuard implements FrameListener {
     /**
      * 关闭当前 screen。
      *
-     * <p>只按签名找 {@code (…Screen)V}——不用映射名：{@code displayGuiScreen} 在 Forge 下是
-     * {@code func_71411_a}、在 26.x 是 {@code setScreen}，按名字查表只覆盖一种；而这个形状
-     * （单参、参数是 Screen、返回 void）在各代都唯一。
+     * <p>形参匹配不用类名后缀：vanilla/Fabric 下形参是 {@code axu}/{@code class_437}，
+     * {@code endsWith("Screen")} 永不命中。改为「单参 void 且形参类型能接住当前 screen 实例」，
+     * 与各命名空间无关；26.x 的 {@code setScreen} 在 {@code Gui} 上，再对 {@code minecraft.gui}
+     * 试一次同一规则。
      */
-    private static boolean closeScreen(Object minecraft) {
-        for (java.lang.reflect.Method method : minecraft.getClass().getMethods()) {
+    private boolean closeScreen(Object minecraft) {
+        Object screen = nativeScreen(minecraft);
+        if (invokeClose(minecraft, screen)) {
+            return true;
+        }
+        try {
+            if (bridge.mapping() != null && !bridge.mapping().isMemberAbsent(ClassType.HUD, "setScreen")) {
+                Object gui = bridge.readField(minecraft, ClassType.MINECRAFT, "gui");
+                return gui != null && invokeClose(gui, screen);
+            }
+        } catch (Throwable ignored) {
+            // 映射缺失时按无法关闭处理，不把异常带进帧回调。
+        }
+        return false;
+    }
+
+    /** 在 owner 上找 {@code (Screen 超类型)V} 并传入 null；找不到/调用失败返回 false。 */
+    static boolean invokeClose(Object owner, Object screen) {
+        Class<?> screenType = screen == null ? null : screen.getClass();
+        for (java.lang.reflect.Method method : owner.getClass().getMethods()) {
             Class<?>[] parameters = method.getParameterTypes();
-            if (parameters.length != 1
-                    || !parameters[0].getSimpleName().endsWith("Screen")
-                    || method.getReturnType() != void.class) {
+            if (parameters.length != 1 || method.getReturnType() != void.class) {
+                continue;
+            }
+            boolean compatible = screenType != null
+                    ? parameters[0].isAssignableFrom(screenType)
+                    : parameters[0].getSimpleName().endsWith("Screen");
+            if (!compatible) {
                 continue;
             }
             try {
                 method.setAccessible(true);
-                method.invoke(minecraft, new Object[]{null});
+                method.invoke(owner, new Object[]{null});
                 return true;
             } catch (Throwable ignored) {
                 return false;

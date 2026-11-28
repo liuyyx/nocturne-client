@@ -17,6 +17,9 @@
   `GlRenderer` 帧末还原进入前的活动纹理单元。
 - 战斗/Fabric：KillAura 队友检查移出 Hit Select 分支；`NocturneModEntry` 桥安装失败改为明确抛出。
   W2-P1-09 复核为误报：新增 double 形参帧回归通过，原实现不补 TOP（补了反而 `bad type array size`）。
+- agent：agent jar 暴露移到 `selectMapping()` 之后，修掉 agentmain 恒等映射下永不暴露；
+  `startAsMod` 发布 GUI 探测（修 hasScreen 恒 false 双驱动）并失败显式抛出；
+  `ForeignScreenGuard` 按当前 screen 实例类型关界面，26.x 落到 `Gui.setScreen`（混淆/intermediary 名回归通过）。
 - 边界：未做真机注入/游戏内验收；`tools/mapping/cache/` 缺失，`generate.py --check` 的 jar 交叉校验
   未在本机复跑。
 

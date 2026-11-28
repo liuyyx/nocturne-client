@@ -112,12 +112,21 @@ public final class NocturneAgent {
                 throw new IllegalStateException("Fabric mod bridge unavailable");
             }
             selectMapping();
+            // mod 形态没有 installGuiDrawHook 这条带 Instrumentation 的路径，
+            // 但 Mixin 织入的 GuiDrawHook 仍需要候选名做 hasScreen 去重。
+            publishGuiProbe();
             NocturneClient.boot(null);
             installGameplaySinkBridge(null);
             installOverlay(null);
         } catch (Throwable error) {
             STARTED.set(false);
             log("mod initialisation failed: " + error);
+            if (error instanceof Error) {
+                throw (Error) error;
+            }
+            // 交给 NocturneModEntry 终止 mod 加载：println 后正常返回会让 Fabric 以为成功，
+            // 随后首次按键才在已织入的 Mixin 调用里炸 NoClassDefFoundError。
+            throw new IllegalStateException("Nocturne mod initialisation failed", error);
         }
     }
 
@@ -201,7 +210,8 @@ public final class NocturneAgent {
         }
         // Fabric 的隔离加载器会**拦截**来自未"暴露" jar 的类加载请求（直接抛 NoClassDefFoundError，
         // 而不是委托父加载器），因此还要把 agent jar 交给它——否则帧钩子一触发就崩游戏。
-        exposeAgentJarToGameLoader(instrumentation);
+        // 具体暴露放在 init 线程 selectMapping() 之后：agentmain 若在这里用恒等映射找主类，
+        // Fabric intermediary 名下会误判“游戏加载器未找到”而永不暴露。
 
         dev.nocturne.client.runtime.NocturneRuntime.trace(true);
 
@@ -212,6 +222,9 @@ public final class NocturneAgent {
                     // 映射表先选再 boot：下游（boot 内部、叠加层、游戏桥、模块）不应拿到
                     // 兜底的恒等映射再被永久缓存（M-84 注释原意）。
                     selectMapping();
+                    // 暴露依赖映射候选定位游戏主类，必须在 selectMapping 之后；
+                    // premain 若此时加载器尚未建立，awaitGameLoader 还会再试一次。
+                    exposeAgentJarToGameLoader(instrumentation);
                     // premain 阶段游戏类加载器尚未建立，而帧钩子与绘制钩子注入的调用都由**游戏的**
                     // 类加载器解析（它看不到 agent jar）。不等它就注册钩子，钩子一触发就是
                     // NoClassDefFoundError 崩游戏（实测 FrameDispatcher 加载失败）。

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -97,6 +98,51 @@ class ForeignScreenGuardTest {
         }
     }
 
+    @Test
+    void invokeCloseUsesRuntimeScreenTypeNotSimpleName() {
+        ObfuscatedOwner owner = new ObfuscatedOwner();
+        assertTrue(ForeignScreenGuard.invokeClose(owner, new ObfuscatedPanel()),
+                "形参叫 axu/class_437 这类名字时也必须命中");
+        assertTrue(owner.closed);
+        assertNull(owner.received, "关闭界面就是向该方法传 null");
+    }
+
+    @Test
+    void closeScreenUsesGuiSetterWhenMinecraftHasNone() throws Exception {
+        ObfuscatedPanel panel = new ObfuscatedPanel();
+        ScreenHost host = new ScreenHost();
+        GuiHost gui = new GuiHost(panel);
+        host.gui = gui;
+        ScreenHost.instance = host;
+        try {
+            ForeignScreenGuard guard = new ForeignScreenGuard(
+                    new GameBridge(null, new HostMapping()), () -> false);
+            java.lang.reflect.Method close = ForeignScreenGuard.class.getDeclaredMethod(
+                    "closeScreen", Object.class);
+            close.setAccessible(true);
+            assertTrue((Boolean) close.invoke(guard, host), "26.x 必须落到 Gui.setScreen");
+            assertNull(gui.screen());
+        } finally {
+            ScreenHost.instance = null;
+        }
+    }
+
+    public static final class ObfuscatedPanel {
+    }
+
+    public static final class ObfuscatedOwner {
+        boolean closed;
+        Object received;
+
+        public void a(ObfuscatedPanel panel) {
+            closed = true;
+            received = panel;
+        }
+
+        public void unrelated(String value) {
+        }
+    }
+
     public static final class ScreenHost {
         private static ScreenHost instance;
         public Object gui;
@@ -107,7 +153,7 @@ class ForeignScreenGuardTest {
     }
 
     public static final class GuiHost {
-        private final Object screen;
+        private Object screen;
 
         GuiHost(Object screen) {
             this.screen = screen;
@@ -115,6 +161,10 @@ class ForeignScreenGuardTest {
 
         public Object screen() {
             return screen;
+        }
+
+        public void setScreen(ObfuscatedPanel value) {
+            this.screen = value;
         }
     }
 

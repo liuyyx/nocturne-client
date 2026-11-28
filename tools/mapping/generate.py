@@ -66,7 +66,7 @@ VANILLA_ROOT = os.path.join(ROOT, "vendor", "vape", "src", "main", "resources", 
 
 DEFAULT_JAVAP = os.environ.get(
     "NOCTURNE_JAVAP",
-    r"C:\Program Files\Eclipse Adoptium\jdk-25.0.4.7-hotspot\bin\javap.exe",
+    "javap",
 )
 
 #: Oldest version the client supports.  Everything released after it is a

@@ -79,7 +79,9 @@ def _download(url: str, dest: str, attempts: int = 3) -> str:
     for _ in range(max(1, attempts)):
         tmp = dest + ".part"
         try:
-            with urllib.request.urlopen(url, timeout=180) as response, open(tmp, "wb") as out:
+            # Forge maven 对 Python 默认 UA 返回 403；显式 UA 后才给 SRG zip。
+            request = urllib.request.Request(url, headers={"User-Agent": "nocturne-mapping/1.0"})
+            with urllib.request.urlopen(request, timeout=180) as response, open(tmp, "wb") as out:
                 while True:
                     chunk = response.read(1 << 20)
                     if not chunk:

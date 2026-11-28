@@ -72,6 +72,41 @@ class KillAuraModuleTest {
         assertSelectedTargetAttacked();
     }
 
+    @Test
+    void playerTargetIsAttackedWhenHitSelectDisabled() {
+        usePlayerTarget(false);
+        setHitSelect(false);
+        module.onTick();
+        assertSelectedTargetAttacked();
+    }
+
+    @Test
+    void alliedPlayerIsNotAttackedWhenHitSelectDisabled() {
+        usePlayerTarget(true);
+        setHitSelect(false);
+        module.onTick();
+        assertNoAttackOrSwing();
+    }
+
+    private void usePlayerTarget(boolean allied) {
+        target = new Player();
+        game.level.target = target;
+        game.player.hit = new Hit(target);
+        game.player.team = new Object();
+        target.team = new Object();
+        game.player.allied = allied;
+    }
+
+    private void setHitSelect(boolean value) {
+        for (dev.nocturne.client.value.Value<?> setting : module.values()) {
+            if ("Hit Select".equals(setting.name())) {
+                ((dev.nocturne.client.value.BooleanValue) setting).set(value);
+                return;
+            }
+        }
+        throw new AssertionError("Hit Select setting missing");
+    }
+
     private void assertNoAttackOrSwing() {
         assertNull(game.gameMode.attacked);
         assertEquals(0, game.player.swings);
@@ -121,6 +156,8 @@ class KillAuraModuleTest {
         public boolean onGround = true;
         private final Point position;
         boolean usingItem;
+        boolean allied;
+        Object team;
         Hit hit;
         int swings;
 
@@ -131,6 +168,8 @@ class KillAuraModuleTest {
         public Point position() { return position; }
         public float getHealth() { return 20.0f; }
         public boolean isUsingItem() { return usingItem; }
+        public Object getTeam() { return team; }
+        public boolean isAlliedTo(Actor other) { return allied; }
         public Hit pick(double distance, float partialTicks, boolean fluid) { return hit; }
         public void swing() { swings++; }
     }

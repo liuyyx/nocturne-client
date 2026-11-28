@@ -243,15 +243,18 @@ public final class KillAuraModule extends GameModule implements WorldOverlay {
         ActionApi actions = actions();
         Object hit = actions.pick(aimRange.get(), 1.0f);
         Object hitEntity = bridge.hitEntity(hit);
+        // 队友检查属于攻击安全边界，不随 Hit Select 开关：目标筛选只查 Friends，
+        // 关掉 Hit Select 时若把同队玩家放过去，actions.attack 会真实打到队友。
+        if (bridge.isInstance(target.entity(), ClassType.PLAYER)
+                && bridge.isAllied(state.player(), target.entity())) {
+            return;
+        }
         if (hitSelect.get()) {
             if (hitEntity == null || hitEntity != target.entity()) {
                 return;
             }
             if (bridge.isInstance(hitEntity, ClassType.PLAYER)) {
                 Object self = state.player();
-                if (bridge.isAllied(self, hitEntity)) {
-                    return;
-                }
                 // 没有 ping 映射，上游的延迟 tick 按 0 处理；自身受击退时放行。
                 if (bridge.hurtTime(hitEntity) > 1 && bridge.hurtTime(self) < 6) {
                     return;

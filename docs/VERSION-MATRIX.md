@@ -3,7 +3,23 @@
 映射表现已覆盖 **1.8.9 – 26.3 的全部 66 个 release**（含 vanilla/Fabric/Forge/NeoForge 四套命名空间）；
 >下面标注"真机"的行指**实际在机器上跑过**的版本：**1.8.9 / 1.12.2 / 1.16.5 / 1.20.1 / 1.21.1 / 1.21.4 / 1.21.10 / 1.21.11 / 26.2 / 26.3**。
 
-## 2026-11-28 Linux 构建与跨平台修复（已提交，未做真机注入）
+## 26.2 真机复验（2026-11-28，当前构建 `e3f8aa8b`）
+
+- 官方 26.2-Fabric + Java 25 + NVIDIA 620.73.04：CLI `--pid=… --mcVersion=26.2` 实测
+  `attach strategy: jdk-api` → `agent loaded`；日志含 `agent jar exposed to game loader`、
+  `client installed (modules=50)`、`GUI overlay attached; backend=gui-extractor; input=glfw`。
+- 世界内补发 `openGui=true` 后出现 `overlay active; input=glfw; backend=gui-extractor; screen=FaClickGui`；
+  截图实际可见中文 NOCTURNE 面板、模块设置与右侧玩家预览。证据：
+  `tmp/nocturne-26.2-real-20261128.log`、`tmp/nocturne-26.2-real-20261128.png`。
+- 性能：旧构建曾让 Render thread 占 94% 单核，栈反复落在 `getAllLoadedClasses`；
+  修复后 GUI 打开时实测 Render thread **20.9%**、Server thread **11.9%**，
+  本次进程 `Can't keep up=0`、`VerifyError=0`、`NoClassDefFoundError=0`、`NoSuchMethodError=0`。
+  数据：`tmp/nocturne-26.2-real-perf.txt`。
+- 边界：合成右 Shift 只观察到 `hook H7 hit`，未改变 `glfwGetKey` 轮询态；最终走 `openGui`
+  attach 验收，不记为物理快捷键通过。安装期被 LevelLoadingScreen 关闭后，重复 `openGui`
+  现在会真正补开（`e3f8aa8b`）。
+
+## 2026-11-28 Linux 构建与跨平台修复（构建与门禁实测）
 
 - 构建：Temurin JDK 21 + Gradle 9.2.1 下 `gradlew build --console=plain --no-daemon` 实测
   `BUILD SUCCESSFUL`（含全量单测与 `verifyJarBytecode`）；修复前为 6 项单测失败

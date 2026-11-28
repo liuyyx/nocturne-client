@@ -25,7 +25,9 @@
 - 映射/构建：1.12.2 `send` 改真实 MCP 名 `sendPacket`；生成器 `javap` 改走 PATH，
   Forge maven 增加显式 UA/可用镜像，ModernResolver 增加继承链与 anchor 兜底；
   agent 的 Mixin/Loader/asm-tree 编译依赖改 Maven 坐标，不再依赖 Windows AppData 路径。
-- 边界：未做真机注入/游戏内验收；映射缓存已在本机重建，全量重生成与 `--check` 的最终结果见后续记录。
+- 最终验证：`gradlew build` 全绿（含全量单测与 `verifyJarBytecode`）；
+  `generate.py --check` 实测 **66 表 `all tables up to date`，逐版本 `javap` 全部 ok**；
+  CLI `--list-json` 正常输出。当前没有运行中的 Minecraft 进程，因此仍未做真机注入/游戏内验收。
 
 ## GUI 故障复核（2026-11-21，正式 GUI 已恢复，模型预览待修）
 

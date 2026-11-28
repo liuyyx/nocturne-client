@@ -1,7 +1,8 @@
 # nocturne-client
 
 **JVM 注入式 Minecraft 客户端**：单个 jar 既是注入器，也是被注入进游戏的 agent。
-不产出 `fabric.mod.json` / `mods.toml`，不放进 `mods/`，只有 attach 一条路径。
+主路径是 attach / `-javaagent`；同一 jar 还带 `fabric.mod.json` + `nocturne.mixins.json`，
+可作为 Fabric 模组走第二条通道（只由 Mixin 插件手写 ASM 拿钩子）。不产出 Forge/NeoForge 元数据。
 
 - **映射覆盖**：`1.8.9 – 26.3` 全部 66 个 release，每版本带 `vanilla` / `fabric` / `forge` / `neoforge`
   四套运行期名（`client/src/main/resources/mappings-*.json`，由 `tools/mapping/` 生成）。
@@ -10,7 +11,7 @@
 
 ## 三条硬规则
 
-1. **只有注入一条路径**。不做模组形态，不做其它入口花样。
+1. **主路径是注入**；Fabric 模组是第二通道，只用 Mixin 插件手写 ASM，不做 Forge/NeoForge 入口。
 2. **客户端代码不按版本分支**。模块一律按 **Mojmap 规范名**写（`net.minecraft.client.Minecraft`），
    版本差异全部下沉到每版本一份映射表 JSON。
 3. **运行时不探测版本**。目标版本由注入器判定并随 agent 参数传入（`mcVersion=1.8.9`）；

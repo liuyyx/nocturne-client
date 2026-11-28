@@ -9,15 +9,17 @@
 
 覆盖 **Minecraft 1.8.9 – 26.3**，平台 **Windows / macOS / Linux**。
 
-> 项目**没有**模组形态。Fabric / Forge / NeoForge 的入口类与元数据已删除——
-> 模组路径拿不到 `Instrumentation` 就没有帧钩子，而帧回调是整个客户端的驱动源。
+> 主路径是注入（attach / `-javaagent`）；**Fabric 模组是第二条通道**，入口为
+> `NocturneModEntry` + `nocturne.mixins.json`，钩子只由 `NocturneMixinPlugin#postApply`
+> 手写 ASM 织入。模组路径拿不到 `Instrumentation`，因此不用它做帧钩子；
+> Forge/NeoForge 入口不存在。
 
 ## 2. 硬性约束
 
 | 约束 | 原因 |
 |---|---|
 | 目标 JVM 内运行的所有类 **必须编译为 Java 8 字节码（52.0）** | 客户端要注入 1.8.9（JVM 8）。更高版本字节码会被 `UnsupportedClassVersionError` 拒绝 |
-| 不引入 Mixin | 运行时改类统一走 JVMTI + ASM，避免对加载器和版本产生额外耦合 |
+| Mixin 只用于 Fabric 通道，且只在 `IMixinConfigPlugin#postApply` 手写 ASM | attach 主路径统一走 JVMTI + ASM；Knot 用 `defineClass` 定义游戏类，`@Inject` 又会绑定版本专属形参类型 |
 | 只依赖 Java 8 API（目标 JVM 内代码） | 现代 API（`ProcessHandle`、`List.of`…）禁止出现在 `agent/ client/ ui/` |
 | 反射优先 | 1.8.9 与 26.x 的类名/签名差异巨大，跨版本适配层必须能在运行时解析 |
 | ASM 变换不得用 `COMPUTE_FRAMES` | 自定义 ClassLoader 下 `getCommonSuperClass` 会崩。改用 `ClassWriter(reader, COMPUTE_MAXS)` + `reader.accept(visitor, 0)` 保留原 StackMapTable |
@@ -95,8 +97,9 @@ launcher ──→ (无编译期依赖)        (运行期把 dist jar 当子进�
   每个 `Value` 都可用 `visibleWhen` 声明动态 GUI 条件；隐藏行高度归零。`GroupValue` 的展开状态与
   父组、子项自身条件共同决定子行可见性，六类扩展设置均有实际 Fatality 控件。
   分类为 `COMBAT` / `MOVEMENT` / `RENDER` / `WORLD` / `INVENTORY` / `PLAYER` / `MISC`；
-  **模块实现已于 2026-11-12 整体删除，重写中**（当前注册 0 个模块，框架与值体系保留），
-  重写时仍按 `module.modules.<分类小写>` 分包、按分类连续注册。GUI 只为非空分类建立 Tab。
+  **当前注册 50 个模块**（1 个 combat、41 个 render、8 个 HUD 元素；Epsilon 视觉移植阶段 0–10），
+  `TotemAnimationModule` 因无浮空图腾绘制钩子保留源码但不注册。
+  模块按 `module.modules.<分类小写>` 分包、按分类连续注册。GUI 只为非空分类建立 Tab。
 - **模块配置**：`ModuleConfigStore` 持久化 `{version, modules:{name:{enabled,bind,values}}}`，
   `module.name()`/`value.name()` 作键、跳过默认值；路径优先游戏实例目录
   （`user.dir/.nocturne/modules.json`，可用 `-Dnocturne.config.dir` 覆盖），不可写时回退

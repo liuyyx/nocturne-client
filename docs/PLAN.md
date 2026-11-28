@@ -4,7 +4,8 @@
 
 ## 已定架构（不讨论，实现照此）
 
-1. 单 jar，**只有注入**一条路径（无模组形态；P8 的模组入口是后续可选形态，不改动这里的注入主线）。
+1. 单 jar，**主路径是注入**（attach / `-javaagent`）；Fabric 模组入口是已落地的第二通道，
+   只靠 Mixin 插件手写 ASM 拿钩子，不做 Forge/NeoForge 入口。
 2. 客户端代码按 **Mojmap 规范名**写，**不写版本分支**。
 3. 版本差异 → **每版本一份映射表 JSON**（自动生成 + 人工补丁，打进 jar 资源）。
 4. 目标版本 → 注入器判定并传 `mcVersion=`，运行时零探测。
@@ -53,9 +54,9 @@
 | P4 绘制 | A（≤1.12 固定管线）✅ 真机；B（1.13–1.21）⏳ **仍打开**（1.21.11 文字黑块/旧后端未收尾）；C（26.x extractor）✅ 真机，26.3 运行中 attach 也已复验 | B 未关闭 |
 | P4-D 绘制层重构 | D1 完成；D2 已重新接线并在 26.3 真机可见；1.20.1 HUD 钩子/末尾注入已修，但合成键盘无法验收 GUI；D3 已落地，1.16.5 真机验收后**改为默认 gl-core**（`gui-stack` 观感粗糙，降为兜底；双端钩子 + PoseStack 文本缩放 + RenderSystem 裁剪回退仍保留）；D4 未完成 | ⏳ 进行中（= B 的关闭路径） |
 | P5 输入 | 1.8.9 / 26.3 真机；GUI 打开时 1.8.9 压 `inGameHasFocus`、26.3 屏蔽 `MouseHandler#grabMouse`；SDL 滚轮已落地；1.8.9/1.16.5 滚轮与真实点击仍待真人 | 部分 |
-| P6 模块 | 模块实现已整体删除（2026-11-12），框架与 `HudModule` 单测保留；模块层待重写 | 待重做 |
+| P6 模块 | Epsilon 视觉移植阶段 0–10 已落地：当前注册 50 个模块（1 combat + 41 render + 8 HUD）；Totem Animation 因无浮空图腾绘制钩子不注册 | ✅ 当前范围已注册，逐版本真机验收见 VERSION-MATRIX |
 | P7 自实现 attach | Windows 真机；Linux/macOS 已实现未实机；`PayloadPack` 已接生产 | ✅ 已完成（平台待验） |
-| P8 模组形态 | Fabric/Forge/NeoForge 入口 | 未开始（依赖 P4-D） |
+| P8 模组形态 | Fabric 入口已落地（`fabric.mod.json` + Mixin `postApply`）；Forge/NeoForge 入口不做 | ✅ Fabric 已完成（1.21.1 真机） |
 
 ## 2026-11-01 本轮结论
 

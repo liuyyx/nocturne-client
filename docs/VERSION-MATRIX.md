@@ -3,6 +3,21 @@
 映射表现已覆盖 **1.8.9 – 26.3 的全部 66 个 release**（含 vanilla/Fabric/Forge/NeoForge 四套命名空间）；
 >下面标注"真机"的行指**实际在机器上跑过**的版本：**1.8.9 / 1.12.2 / 1.16.5 / 1.20.1 / 1.21.1 / 1.21.4 / 1.21.10 / 1.21.11 / 26.2 / 26.3**。
 
+## 2026-11-28 Linux 构建与跨平台修复（已提交，未做真机注入）
+
+- 构建：Temurin JDK 21 + Gradle 9.2.1 下 `gradlew build --console=plain --no-daemon` 实测
+  `BUILD SUCCESSFUL`（含全量单测与 `verifyJarBytecode`）；修复前为 6 项单测失败
+  （HUD 4、FaLayout 1、Windows 原生 1）。
+- HUD：`HudModule`/`HudElementModule` 豁免激活闸门，修掉 `0f4e263c` 后「非活动期启用立即被
+  onSuspend 注销」与汇迁移语义互相矛盾的问题（4 项测试复绿）。
+- 输入：`FaClickGui` 命中测试扣除开窗动画偏移，消除动画期间点击落空及 `FaLayoutTest` 的时序依赖。
+- core：Unix `javaProcessCommandLines()` 复用 ps args，恢复 `mcVersion`/GUI 版本列；Darwin 不再被
+  `contains("win")` 误判为 Windows；HotSpot `return code: ` 解析修正；LWJGL2 热键轮询改走 `gameLoader`。
+- 渲染：`ModernRenderer.physicalSize()` 改 `{0,0,w,h}`，Motion Blur/Anti Alias 不再因长度 2 提前返回；
+  `GlRenderer` 帧末还原进入前的活动纹理单元。
+- 边界：未做真机注入/游戏内验收；`tools/mapping/cache/` 缺失，`generate.py --check` 的 jar 交叉校验
+  未在本机复跑。
+
 ## GUI 故障复核（2026-11-21，正式 GUI 已恢复，模型预览待修）
 
 - 1.21.1 正式游戏 attach 暴露 `GameplayHook.screenOpen(float)` 与五参数重载的

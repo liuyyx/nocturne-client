@@ -57,6 +57,9 @@ public final class EmbeddedAsmLoader extends ClassLoader {
     /** 首参回调转换器类名（与 {@link CallbackHookTransformer} 的契约一致）。 */
     private static final String CALLBACK_TRANSFORMER_CLASS =
             "dev.nocturne.agent.transform.CallbackHookTransformer";
+    /** entity → renderState 返回关联转换器。 */
+    private static final String ENTITY_EXTRACT_TRANSFORMER_CLASS =
+            "dev.nocturne.agent.transform.EntityExtractHookTransformer";
     /** 通用事件通知/取消转换器。 */
     private static final String GATE_TRANSFORMER_CLASS =
             "dev.nocturne.agent.transform.GateHookTransformer";
@@ -175,6 +178,23 @@ public final class EmbeddedAsmLoader extends ClassLoader {
         } catch (Throwable t) {
             log("could not create deferred callback hook transformer for " + targetInternalName
                     + "." + method + ": " + t + "; callback hook disabled");
+            return null;
+        }
+    }
+
+    /** 创建 entity → renderState 的返回值关联转换器。 */
+    public ClassFileTransformer createEntityExtractTransformer(String targetInternalName,
+                                                               String method, String descriptor,
+                                                               String hookOwner, String hookMethod) {
+        try {
+            Class<?> transformerClass = loadClass(ENTITY_EXTRACT_TRANSFORMER_CLASS);
+            Constructor<?> constructor = transformerClass.getConstructor(
+                    String.class, String.class, String.class, String.class, String.class);
+            return (ClassFileTransformer) constructor.newInstance(
+                    targetInternalName, method, descriptor, hookOwner, hookMethod);
+        } catch (Throwable t) {
+            log("could not create entity extract transformer for " + targetInternalName
+                    + "." + method + ": " + t + "; entity state hook disabled");
             return null;
         }
     }

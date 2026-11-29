@@ -1313,6 +1313,15 @@ public final class NocturneAgent {
     /** {@code EntityRenderDispatcher#shouldRender(Entity, Frustum, double, double, double)Z} 规范签名。 */
     private static final String SHOULD_RENDER_DESCRIPTOR =
             "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z";
+    /** 1.21.4–1.21.8 的 entity-first render 重载；映射表只登记 state 重载时也必须注册。 */
+    private static final String ENTITY_RENDER_DESCRIPTOR =
+            "(Lnet/minecraft/world/entity/Entity;DDDFLcom/mojang/blaze3d/vertex/PoseStack;"
+                    + "Lnet/minecraft/client/renderer/MultiBufferSource;I)V";
+    /** 26.x EntityRenderDispatcher#submit 的状态绘制签名。 */
+    private static final String SUBMIT_RENDER_DESCRIPTOR =
+            "(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;"
+                    + "Lnet/minecraft/client/renderer/state/level/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;"
+                    + "Lnet/minecraft/client/renderer/SubmitNodeCollector;)V";
     /** {@code Camera#getMaxZoom(F)F}（1.16.5–1.21.4 是 {@code (D)D}，那些版本表里有真实签名）。 */
     private static final String CAMERA_MAX_ZOOM_DESCRIPTOR = "(F)F";
     /** {@code Camera#setup(BlockGetter,Entity,boolean,boolean,float)} 的现代规范签名。 */
@@ -1883,10 +1892,10 @@ public final class NocturneAgent {
      *   <li><b>门控</b>走 {@code shouldRender(Entity,Frustum,DDD)Z}：1.21.4+ 每个映射表都有，
      *       而且首参一直是真正的 {@code Entity}；1.21.9+/26.x 连 {@code render} 都 absent，
      *       这是唯一还能拿到实体的入口。</li>
-     *   <li><b>Chams</b>只能挂在真实绘制入口上，即首参为 {@code Entity} 的 {@code render(...)}。
-     *       1.21.5–1.21.8 的首参是 {@code EntityRenderState}（它不持有实体引用），1.21.9+ 的
-     *       {@code render} 根本不存在——这两种情况一律**不注册**，显式登记为不可用。
-     *       把 state 当 Entity 传进 chamsPre 只会"看起来生效"，实际既不透明也不报错，比没有更糟。</li>
+     *   <li><b>Chams</b>在旧版挂 entity-first 的 {@code render(...)}；1.21.5–1.21.8 同时存在
+     *       state 与 entity 两种重载，启动期也必须注册 canonical entity 描述符，不能只看表里的 state。
+     *       1.21.9+ 改为 {@code extractEntity} 建立 state→entity 身份关联，再在 {@code submit}
+     *       调用普通 pre/post。任何情况下都不把 state 本身当 Entity 传给模块。</li>
      * </ul>
      */
     private static void registerEntityRenderHooks(Instrumentation instrumentation, EmbeddedAsmLoader asmLoader) {
@@ -1952,7 +1961,7 @@ public final class NocturneAgent {
                 // 表里的描述符可能缺失/过版本（1.9–1.14.3 表项为空、26.x arity 变化）：
                 // 用已加载类的真实方法名+描述符兜底，否则整条门控/Chams 静默无入口。
                 java.util.LinkedHashSet<String> shapes = descriptorsFor(instrumentation, className,
-                        candidate.name(), descriptor, null);
+                        candidate.name(), descriptor, ENTITY_RENDER_DESCRIPTOR);
                 for (String shape : shapes) {
                     if (!firstParameterIsEntity(mapping, shape)) {
                         // 1.21.5–1.21.8：首参是 EntityRenderState。绝不把它当实体传给任何钩子。
@@ -1989,6 +1998,49 @@ public final class NocturneAgent {
                 }
             }
         }
+        // 26.x 没有旧 render：extractEntity 负责建立 state→entity 关联，submit 消费关联。
+        // 先确认 submit，避免只注册无消费端的提取钩子并虚报能力。
+        if (!mapping.isMemberAbsent(owner, "extractEntity") && !mapping.isMemberAbsent(owner, "submit")) {
+            boolean submitWired = false;
+            boolean extractWired = false;
+            for (String className : classNameCandidates(mapping, owner)) {
+                for (dev.nocturne.client.mapping.MethodCandidate candidate
+                        : mapping.methodCandidates(owner, "submit")) {
+                    String descriptor = candidate.descriptor();
+                    if (descriptor == null || descriptor.isEmpty()) {
+                        descriptor = resolveDescriptor(instrumentation, className, candidate.name(),
+                                SUBMIT_RENDER_DESCRIPTOR);
+                    }
+                    if (descriptor == null && mapping.isIdentity()) {
+                        descriptor = SUBMIT_RENDER_DESCRIPTOR;
+                    }
+                    if (descriptor == null) {
+                        continue;
+                    }
+                    ClassFileTransformer submit = asmLoader.createDeferredCallbackTransformer(
+                            className, candidate.name(), descriptor, GAMEPLAY_HOOK_OWNER,
+                            "chamsStatePre", "chamsPost");
+                    submitWired |= registerGameplayTransformerState(instrumentation, asmLoader, submit,
+                            className, candidate.name(), descriptor, "chamsStatePre") >= HOOK_REGISTERED;
+                }
+            }
+            if (submitWired) {
+                for (String className : classNameCandidates(mapping, owner)) {
+                    for (dev.nocturne.client.mapping.MethodCandidate candidate
+                            : mapping.methodCandidates(owner, "extractEntity")) {
+                        String descriptor = candidate.descriptor();
+                        if (descriptor == null || descriptor.isEmpty()) {
+                            continue;
+                        }
+                        ClassFileTransformer extract = asmLoader.createEntityExtractTransformer(
+                                className, candidate.name(), descriptor, GAMEPLAY_HOOK_OWNER, "chamsExtract");
+                        extractWired |= registerGameplayTransformerState(instrumentation, asmLoader, extract,
+                                className, candidate.name(), descriptor, "chamsExtract") >= HOOK_REGISTERED;
+                    }
+                }
+            }
+            chamsWired |= submitWired && extractWired;
+        }
         if (gateWired) {
             publishHookState("entityRenderGate", true, null);
         } else {
@@ -2000,7 +2052,7 @@ public final class NocturneAgent {
             publishHookState("chams", true, null);
         } else {
             String reason = stateGeneration
-                    ? "entity render entry takes EntityRenderState (1.21.5-1.21.8): no entity-first draw hook"
+                    ? "entity-first render and extract/submit state pipeline are unavailable"
                     : renderMappingEmpty
                     ? "EntityRenderDispatcher#render mapping entry empty (no name/descriptor for this version)"
                     : !sawRender

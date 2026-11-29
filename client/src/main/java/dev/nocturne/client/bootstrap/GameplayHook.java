@@ -196,6 +196,9 @@ public final class GameplayHook {
     /** 实体渲染嵌套捕获栈；每个 chamsPre 压一项，chamsPost 弹一项。 */
     private static final ThreadLocal<java.util.ArrayDeque<Object>> CHAMS_STACK =
             new ThreadLocal<java.util.ArrayDeque<Object>>();
+    /** 26.x extractEntity 返回 state 与其实体的身份关联，仅存在当前渲染线程。 */
+    private static final ThreadLocal<java.util.IdentityHashMap<Object, Object>> CHAMS_ENTITIES =
+            new ThreadLocal<java.util.IdentityHashMap<Object, Object>>();
     /** {@code chamsPre(null)} 的哨兵：ArrayDeque 不接受 null，且 null 也必须占一个配对位。 */
     private static final Object NO_CHAMS_ENTITY = new Object();
     /** Camera#setup 的头尾配对栈；末尾钩子不读取可能被 StackMapTable 裁掉的 this 槽。 */
@@ -303,6 +306,7 @@ public final class GameplayHook {
         ATTACK_CONTEXT.remove();
         INPUT_TICK.remove();
         CHAMS_STACK.remove();
+        CHAMS_ENTITIES.remove();
         CAMERA_STACK.remove();
         WORLD_RENDER_PARTIALS.remove();
         WORLD_CAPTURE_PARTIALS.remove();
@@ -625,6 +629,49 @@ public final class GameplayHook {
         } catch (Throwable t) {
             failure(capture ? "worldRender3DCapture" : "worldRender3D", t);
         }
+    }
+
+    /** 记录 26.x extractEntity 的原实体与返回 state；只按身份关联，避免 equals 介入。 */
+    public static void chamsExtract(Object entity, Object state) {
+        if (entity == null || state == null || GameplaySink.isKilled()) {
+            return;
+        }
+        try {
+            java.util.IdentityHashMap<Object, Object> states = CHAMS_ENTITIES.get();
+            if (states == null) {
+                states = new java.util.IdentityHashMap<Object, Object>();
+                CHAMS_ENTITIES.set(states);
+            }
+            if (states.size() >= 256) {
+                // 被剔除而未进入 submit 的 state 不得跨帧无限保留实体。
+                states.clear();
+            }
+            states.put(state, entity);
+        } catch (Throwable t) {
+            failure("chamsExtract", t);
+        }
+    }
+
+    /** submit 入口取出并删除关联，再复用普通 Chams 的 pre/post 配对与深度恢复。 */
+    public static void chamsStatePre(Object state) {
+        Object entity = null;
+        try {
+            java.util.IdentityHashMap<Object, Object> states = CHAMS_ENTITIES.get();
+            if (states != null) {
+                entity = states.remove(state);
+                if (states.isEmpty()) {
+                    CHAMS_ENTITIES.remove();
+                }
+            }
+        } catch (Throwable t) {
+            failure("chamsStatePre", t);
+        }
+        if (entity == null) {
+            // 状态管线不需要旧 chamsPre(null) 的空 pre 事件，但仍须给 post 留配对位。
+            chamsStack().push(NO_CHAMS_ENTITY);
+            return;
+        }
+        chamsPre(entity);
     }
 
     public static void chamsPre(Object entity) {

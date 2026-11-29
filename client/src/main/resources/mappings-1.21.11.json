@@ -3126,6 +3126,20 @@
                         "forge": "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z",
                         "neoforge": "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z"
                     }
+                },
+                "submit": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_72976",
+                        "forge": "m_417588_",
+                        "neoforge": "submit"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lidf;Likp;DDDLfzm;Lhpo;)V",
+                        "fabric": "(Lnet/minecraft/class_10017;Lnet/minecraft/class_12075;DDDLnet/minecraft/class_4587;Lnet/minecraft/class_11659;)V",
+                        "forge": "(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/client/renderer/state/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V",
+                        "neoforge": "(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/client/renderer/state/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"
+                    }
                 }
             },
             "fields": {}

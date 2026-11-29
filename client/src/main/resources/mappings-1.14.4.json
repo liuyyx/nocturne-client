@@ -2471,6 +2471,10 @@
                         "fabric": "(Lnet/minecraft/class_1297;Lnet/minecraft/class_856;DDD)Z",
                         "forge": "(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;DDD)Z"
                     }
+                },
+                "submit": {
+                    "absent": true,
+                    "absentReason": "verified"
                 }
             },
             "fields": {}

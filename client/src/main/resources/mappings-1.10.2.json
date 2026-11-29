@@ -1959,6 +1959,10 @@
                 "shouldRender": {
                     "absent": true,
                     "absentReason": "unverified"
+                },
+                "submit": {
+                    "absent": true,
+                    "absentReason": "unverified"
                 }
             },
             "fields": {}

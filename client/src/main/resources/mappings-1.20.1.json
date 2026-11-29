@@ -3141,6 +3141,10 @@
                         "forge": "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z",
                         "neoforge": "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z"
                     }
+                },
+                "submit": {
+                    "absent": true,
+                    "absentReason": "verified"
                 }
             },
             "fields": {}

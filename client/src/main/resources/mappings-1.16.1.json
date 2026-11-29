@@ -2654,6 +2654,10 @@
                         "fabric": "(Lnet/minecraft/class_1297;Lnet/minecraft/class_4604;DDD)Z",
                         "forge": "(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ClippingHelper;DDD)Z"
                     }
+                },
+                "submit": {
+                    "absent": true,
+                    "absentReason": "verified"
                 }
             },
             "fields": {}

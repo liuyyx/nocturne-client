@@ -2720,6 +2720,10 @@
                         "fabric": "(Lnet/minecraft/class_1297;Lnet/minecraft/class_4604;DDD)Z",
                         "forge": "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z"
                     }
+                },
+                "submit": {
+                    "absent": true,
+                    "absentReason": "verified"
                 }
             },
             "fields": {}

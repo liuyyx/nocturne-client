@@ -849,7 +849,7 @@ net/minecraft/world/phys/AABB#intersects()
 net/minecraft/network/protocol/Packet
 net/minecraft/network/protocol/Packet#handle()
 
-# 世界/实体渲染事件宿主；26.x 只观察或取消 shouldRender，不在这层调用 GL。
+# 世界/实体渲染事件宿主；26.x 通过 extractEntity/submit 关联实体与状态，不在桥层直接调 GL。
 net/minecraft/client/renderer/LevelRenderer
 net/minecraft/client/renderer/LevelRenderer#renderLevel()
 net/minecraft/client/renderer/LevelRenderer#allChanged()
@@ -860,6 +860,7 @@ net/minecraft/client/renderer/entity/EntityRenderDispatcher
 net/minecraft/client/renderer/entity/EntityRenderDispatcher#shouldRender()
 net/minecraft/client/renderer/entity/EntityRenderDispatcher#render()
 net/minecraft/client/renderer/entity/EntityRenderDispatcher#extractEntity()
+net/minecraft/client/renderer/entity/EntityRenderDispatcher#submit()
 net/minecraft/client/DeltaTracker
 net/minecraft/client/DeltaTracker#timerSpeed
 net/minecraft/client/Minecraft#deltaTracker

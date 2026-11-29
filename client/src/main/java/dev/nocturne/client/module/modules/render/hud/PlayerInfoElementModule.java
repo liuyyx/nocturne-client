@@ -91,7 +91,7 @@ public final class PlayerInfoElementModule extends HudElementModule implements R
         GameBridge b = client == null ? null : client.gameBridge();
         if (b == null || !b.isInstance(event.packet, ClassType.CLIENTBOUND_ENTITY_EVENT)) return;
         int[] data = b.entityEventData(event.packet);
-        if (data != null && data[0] == 35 && data[1] >= 0) pending.offer(data[1]);
+        if (data != null && data.length >= 2 && data[0] == 35 && data[1] >= 0) pending.offer(data[1]);
     }
     @Override public void onTick() {
         NocturneClient client = NocturneClient.get();

@@ -36,7 +36,6 @@ public final class VictoryBannerElementModule extends HudElementModule implement
     private Object target, world;
     private GameBridge scanBridge;
     private int targetId = -1;
-    private boolean found;
     private volatile long started;
     public VictoryBannerElementModule() { super("Victory Banner"); }
     @Override protected HudElement element() { return hud; }
@@ -82,14 +81,17 @@ public final class VictoryBannerElementModule extends HudElementModule implement
         Object latest = attacked.getAndSet(null);
         if (latest != null) { target = latest; targetId = b.entityId(latest); }
         if (targetId < 0 || b.entities() == null) return;
-        found = false; scanBridge = b;
+        scanBridge = b;
         try { RenderSupport.forEachEntity(b, this); } finally { scanBridge = null; }
-        if (!found) { started = System.currentTimeMillis(); }
-        // 无论目标是否仍在列表，本次攻击的观察都已结束；否则 targetId 会让每 tick 永久扫描。
+        // 视距卸载不是死亡证据；只有 visit 观察到真实死亡才允许启动横幅。
+        // 无论结果如何，本次攻击的观察都已结束，避免退化成每 tick 永久扫描。
         target = null;
         targetId = -1;
     }
-    @Override public void visit(Object entity) { if (entity == target && scanBridge.entityId(entity) == targetId) found = true; }
+    @Override public void visit(Object entity) {
+        if (entity != target || scanBridge.entityId(entity) != targetId) return;
+        if (scanBridge.isDeadForRendering(entity)) started = System.currentTimeMillis();
+    }
     private final class Panel implements HudElement {
         public String id() { return name(); }
         public HudAnchor anchor() { return HudAnchor.valueOf(anchor.get()); }

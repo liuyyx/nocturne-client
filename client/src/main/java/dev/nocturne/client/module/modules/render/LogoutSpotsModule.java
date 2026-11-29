@@ -47,6 +47,8 @@ public final class LogoutSpotsModule extends GameModule implements WorldOverlay,
 
     @Override
     protected void onStart() {
+        available = false;
+        checked = false;
         listen(PacketEvent.class, this::packet);
         listen(WorldChangeEvent.class, event -> clear());
     }
@@ -59,12 +61,14 @@ public final class LogoutSpotsModule extends GameModule implements WorldOverlay,
         tabIds = Collections.emptySet(); refreshTab = true;
     }
 
-    private boolean available(GameBridge bridge) {
-        if (!checked && bridge != null) {
+    /** 映射可能晚于模块启用发布；不可用只节流日志，不永久缓存失败。 */
+    boolean available(GameBridge bridge) {
+        if (available || bridge == null) return available;
+        available = !bridge.mapping().isClassAbsent(ClassType.CLIENTBOUND_PLAYER_INFO_REMOVE)
+                && !bridge.mapping().isMemberAbsent(ClassType.CLIENTBOUND_PLAYER_INFO_REMOVE, "profileIds");
+        if (!available && !checked) {
             checked = true;
-            available = !bridge.mapping().isClassAbsent(ClassType.CLIENTBOUND_PLAYER_INFO_REMOVE)
-                    && !bridge.mapping().isMemberAbsent(ClassType.CLIENTBOUND_PLAYER_INFO_REMOVE, "profileIds");
-            if (!available) System.out.println("[nocturne] Logout Spots: player removal packet unavailable on this version (mapping absent)");
+            System.out.println("[nocturne] Logout Spots: player removal packet unavailable on this version (mapping absent)");
         }
         return available;
     }

@@ -37,6 +37,7 @@ public final class TntTimerModule extends GameModule implements WorldOverlay, Re
     private final Map<Object, Timer> cache = new IdentityHashMap<Object, Timer>();
     private final List<Timer> active = new ArrayList<Timer>();
     private final double[] position = new double[3];
+    private final double[] previousPosition = new double[3];
     private final WorldProjection.ScreenPoint bottom = new WorldProjection.ScreenPoint();
     private final WorldProjection.ScreenPoint top = new WorldProjection.ScreenPoint();
     private GameBridge tickBridge;
@@ -59,19 +60,25 @@ public final class TntTimerModule extends GameModule implements WorldOverlay, Re
         if (tickBridge == null) return;
         epoch++;
         RenderSupport.forEachEntity(tickBridge, this);
-        if (cache.size() != active.size()) {
-            java.util.Iterator<Timer> iterator = cache.values().iterator();
-            while (iterator.hasNext()) if (iterator.next().seen != epoch) iterator.remove();
-        }
+        java.util.Iterator<Timer> iterator = cache.values().iterator();
+        while (iterator.hasNext()) if (iterator.next().seen != epoch) iterator.remove();
     }
 
     @Override
     public void visit(Object entity) {
         if (!tickBridge.isInstance(entity, ClassType.PRIMED_TNT)
                 || !tickBridge.entityPosition(entity, position)) return;
+        if (!tickBridge.entityPreviousPosition(entity, previousPosition)) {
+            previousPosition[0] = position[0];
+            previousPosition[1] = position[1];
+            previousPosition[2] = position[2];
+        }
         Timer timer = cache.get(entity);
         if (timer == null) { timer = new Timer(); cache.put(entity, timer); }
         timer.x = position[0]; timer.y = position[1]; timer.z = position[2];
+        timer.previousX = previousPosition[0];
+        timer.previousY = previousPosition[1];
+        timer.previousZ = previousPosition[2];
         timer.height = tickBridge.entityHeight(entity);
         int fuse = Math.max(0, tickBridge.tntFuse(entity));
         if (fuse != timer.fuse) {
@@ -87,9 +94,12 @@ public final class TntTimerModule extends GameModule implements WorldOverlay, Re
     public void drawWorldOverlay(OverlayDraw draw, WorldProjection projection) {
         double seconds = System.nanoTime() / 1_000_000_000.0;
         int count = sphereRings.asInt(), sides = segments.asInt();
+        float partialTicks = projection.partialTicks();
         for (int i = 0; i < active.size(); i++) {
             Timer timer = active.get(i);
-            position[0] = timer.x; position[1] = timer.y; position[2] = timer.z;
+            position[0] = timer.previousX + (timer.x - timer.previousX) * partialTicks;
+            position[1] = timer.previousY + (timer.y - timer.previousY) * partialTicks;
+            position[2] = timer.previousZ + (timer.z - timer.previousZ) * partialTicks;
             float life = Math.max(0f, Math.min(1f, (float) timer.fuse / timer.maximum));
             int rgb = life < .5f ? RenderSupport.blend(0xFFFF4040, 0xFFFFFF40, life * 2)
                     : RenderSupport.blend(0xFFFFFF40, 0xFF40FF40, (life - .5f) * 2);
@@ -144,7 +154,7 @@ public final class TntTimerModule extends GameModule implements WorldOverlay, Re
     }
 
     private static final class Timer {
-        private double x, y, z, height;
+        private double x, y, z, previousX, previousY, previousZ, height;
         private int fuse = Integer.MIN_VALUE;
         private int maximum = 80;
         private int seen;

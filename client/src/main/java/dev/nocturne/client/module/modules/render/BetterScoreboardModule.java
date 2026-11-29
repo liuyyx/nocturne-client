@@ -49,8 +49,14 @@ public final class BetterScoreboardModule extends GameModule implements WorldOve
     private void updateRows() {
         GameBridge bridge = bridge();
         List<GameBridge.ScoreboardRow> current = bridge == null ? null : bridge.scoreboardRows();
+        replaceRows(current);
+    }
+
+    /** 空行必须同时撤销原版隐藏资格，否则世界内计分板消失后会两边都不显示。 */
+    void replaceRows(List<GameBridge.ScoreboardRow> current) {
         if (current == null || current.isEmpty()) {
             rows = new Line[0];
+            hasRows = false;
             return;
         }
         Line[] snapshot = new Line[current.size()];

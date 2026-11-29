@@ -3,6 +3,7 @@ package dev.nocturne.client.module.modules.render;
 import dev.nocturne.client.action.PlayerState;
 import dev.nocturne.client.event.WorldChangeEvent;
 import dev.nocturne.client.game.GameBridge;
+import dev.nocturne.client.mapping.ClassType;
 import dev.nocturne.client.module.Category;
 import dev.nocturne.client.module.GameModule;
 import dev.nocturne.client.render.OverlayDraw;
@@ -15,6 +16,7 @@ import dev.nocturne.client.value.NumberValue;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 单格、双格、四格安全洞与基岩墙的二维投影高亮。
@@ -126,20 +128,24 @@ public final class HoleEspModule extends GameModule implements WorldOverlay {
     }
 
     private List<int[]> scan(GameBridge bridge, Object world, PlayerState state) {
-        int radius = (int) Math.ceil(distance.get()) + 1;
-        int centerX = (int) Math.floor(state.x());
-        int centerY = (int) Math.floor(state.y() + 1.62);
-        int centerZ = (int) Math.floor(state.z());
-        int minX = centerX - radius;
-        int maxX = centerX + radius;
-        int minY = centerY - 3;
-        int maxY = centerY + 3;
-        int minZ = centerZ - radius;
-        int maxZ = centerZ + radius;
-
         if (world == null) {
             return Collections.emptyList();
         }
+        double radius = distance.get();
+        int minX = (int) Math.floor(state.x() - radius);
+        int maxX = (int) Math.floor(state.x() + radius);
+        int minZ = (int) Math.floor(state.z() - radius);
+        int maxZ = (int) Math.floor(state.z() + radius);
+        Object minWorldY = bridge.callMapped(world, ClassType.LEVEL_HEIGHT_ACCESSOR, "getMinY");
+        Object maxWorldY = bridge.callMapped(world, ClassType.LEVEL_HEIGHT_ACCESSOR, "getMaxY");
+        int worldMinY = minWorldY instanceof Number ? ((Number) minWorldY).intValue() : 0;
+        int worldMaxY = maxWorldY instanceof Number ? ((Number) maxWorldY).intValue() : 256;
+        int minY = Math.max(worldMinY + 1, (int) Math.floor(state.y() - radius));
+        int maxY = Math.min(worldMaxY - 2, (int) Math.floor(state.y() + radius));
+        if (maxY < minY) {
+            return Collections.emptyList();
+        }
+
         // 网格向外扩一圈，并多取下方一格、上方两格，供洞侧、洞顶和三连墙判定复用。
         HoleScan.Grid grid = new HoleScan.Grid(
                 minX - 1, minY - 1, minZ - 1, maxX + 1, maxY + 2, maxZ + 1);
@@ -148,15 +154,27 @@ public final class HoleEspModule extends GameModule implements WorldOverlay {
                 for (int z = minZ - 1; z <= maxZ + 1; z++) {
                     Object position = bridge.blockPos(x, y, z);
                     Object blockState = bridge.blockStateAt(world, position);
-                    String description = bridge.blockDescription(blockState);
+                    String description = bridge.blockDescription(blockState).toLowerCase(Locale.ROOT);
                     boolean collision = blockState != null
                             && bridge.hasBlockCollision(world, blockState, position);
                     grid.set(x, y, z, bridge.isAir(blockState), collision,
-                            description.indexOf("bedrock") >= 0);
+                            description.endsWith("bedrock"), isHardDescription(description));
                 }
             }
         }
-        return HoleScan.scan(grid, minX, maxX, minY, maxY, minZ, maxZ);
+        return HoleScan.scan(grid, minX, maxX, minY, maxY, minZ, maxZ,
+                state.x(), state.y(), state.z(), radius * radius);
+    }
+
+    /** 与参考一致的硬质洞壁集合；crying_obsidian 由 obsidian 后缀自然覆盖。 */
+    static boolean isHardDescription(String description) {
+        return description.endsWith("bedrock")
+                || description.endsWith("obsidian")
+                || description.endsWith("ender_chest")
+                || description.endsWith("netherite_block")
+                || description.endsWith("respawn_anchor")
+                || description.endsWith("ancient_debris")
+                || description.endsWith("anvil");
     }
 
     @Override

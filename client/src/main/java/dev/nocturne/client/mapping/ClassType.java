@@ -323,6 +323,8 @@ public enum ClassType {
     CLIP_CONTEXT_FLUID("net.minecraft.world.level.ClipContext$Fluid"),
     /** 世界存档数据；TimeChanger 写入 dayTime。 */
     LEVEL_DATA("net.minecraft.world.level.storage.LevelData"),
+    /** 世界高度接口；getMinY/getMaxY 的真实声明者。 */
+    LEVEL_HEIGHT_ACCESSOR("net.minecraft.world.level.LevelHeightAccessor"),
     /** 世界基类；碰撞与射线入口声明在这里。 */
     LEVEL("net.minecraft.world.level.Level"),
     /** 1.14.4 的客户端世界名；该版本没有 ClientLevel。 */

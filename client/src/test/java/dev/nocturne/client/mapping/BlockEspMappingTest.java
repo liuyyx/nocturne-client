@@ -35,6 +35,15 @@ class BlockEspMappingTest {
         resolved("26.3", load("26.3"), "net/minecraft/world/level/block/ChestBlock", "methods", "getConnectedBlockPos");
     }
 
+    @Test
+    void worldVerticalBoundsResolve() {
+        for (String version : new String[]{"1.21.1", "26.3"}) {
+            JsonObject table = load(version);
+            resolved(version, table, "net/minecraft/world/level/LevelHeightAccessor", "methods", "getMinY");
+            resolved(version, table, "net/minecraft/world/level/LevelHeightAccessor", "methods", "getMaxY");
+        }
+    }
+
     private static JsonObject load(String version) {
         InputStream stream = BlockEspMappingTest.class.getResourceAsStream("/mappings-" + version + ".json");
         assertNotNull(stream, version + " 映射表不在 classpath");

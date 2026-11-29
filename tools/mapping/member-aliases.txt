@@ -57,6 +57,10 @@ net/minecraft/world/entity/Entity#isCrouching() = isVisuallySneaking(), isShiftK
 # 1.8.9–1.12.2 的有效 FOV 方法在 EntityRenderer 上叫 getFOVModifier(F,Z)。
 net/minecraft/client/renderer/GameRenderer#getFov() = getFOVModifier()
 
+# 世界高度：1.17–1.21.11 使用 BuildHeight 后缀，26.x 改为 getMinY/getMaxY。
+net/minecraft/world/level/LevelHeightAccessor#getMinY() = getMinBuildHeight()
+net/minecraft/world/level/LevelHeightAccessor#getMaxY() = getMaxBuildHeight()
+
 # 弹射物：26.x 将箭、投掷物与火球拆入子包；旧版沿原路径解析。
 ABSTRACT_FIREBALL = net/minecraft/world/entity/projectile/AbstractHurtingProjectile, net/minecraft/world/entity/projectile/AbstractFireball
 SNOWBALL = net/minecraft/world/entity/projectile/Snowball

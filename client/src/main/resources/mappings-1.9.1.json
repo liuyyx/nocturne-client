@@ -5034,10 +5034,6 @@
                     "absent": true,
                     "absentReason": "unverified"
                 },
-                "getMinY": {
-                    "absent": true,
-                    "absentReason": "unverified"
-                },
                 "isLoaded": {
                     "names": {
                         "vanilla": "e",
@@ -5121,6 +5117,11 @@
                     }
                 }
             }
+        },
+        "net/minecraft/world/level/LevelHeightAccessor": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
         },
         "net/minecraft/world/level/LevelReader": {
             "names": {

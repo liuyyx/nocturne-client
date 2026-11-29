@@ -34,6 +34,7 @@ final class HoleScan {
         private final boolean[] air;
         private final boolean[] collision;
         private final boolean[] bedrock;
+        private final boolean[] hard;
 
         Grid(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
             if (maxX < minX || maxY < minY || maxZ < minZ) {
@@ -53,10 +54,16 @@ final class HoleScan {
             air = new boolean[length];
             collision = new boolean[length];
             bedrock = new boolean[length];
+            hard = new boolean[length];
         }
 
         void set(int x, int y, int z, boolean isAir,
                  boolean hasCollision, boolean isBedrock) {
+            set(x, y, z, isAir, hasCollision, isBedrock, hasCollision);
+        }
+
+        void set(int x, int y, int z, boolean isAir,
+                 boolean hasCollision, boolean isBedrock, boolean isHard) {
             int index = index(x, y, z);
             if (index < 0) {
                 throw new IndexOutOfBoundsException("cell outside grid");
@@ -64,6 +71,7 @@ final class HoleScan {
             air[index] = isAir;
             collision[index] = hasCollision;
             bedrock[index] = isBedrock;
+            hard[index] = isHard;
         }
 
         boolean air(int x, int y, int z) {
@@ -81,6 +89,11 @@ final class HoleScan {
             return index >= 0 && bedrock[index];
         }
 
+        boolean hard(int x, int y, int z) {
+            int index = index(x, y, z);
+            return index >= 0 && hard[index];
+        }
+
         private int index(int x, int y, int z) {
             int dx = x - minX;
             int dy = y - minY;
@@ -94,12 +107,24 @@ final class HoleScan {
 
     /** 扫描指定闭区间；同一组洞格只会产生一个以最小 x/z 角为原点的包围盒。 */
     static List<int[]> scan(Grid grid, int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {
+        return scan(grid, minX, maxX, minY, maxY, minZ, maxZ,
+                0.0, 0.0, 0.0, Double.POSITIVE_INFINITY);
+    }
+
+    static List<int[]> scan(Grid grid, int minX, int maxX, int minY, int maxY, int minZ, int maxZ,
+                            double centerX, double centerY, double centerZ, double radiusSquared) {
         List<int[]> result = new ArrayList<int[]>();
         Set<Long> consumedHoles = new HashSet<Long>();
         Set<Long> emittedWallSides = new HashSet<Long>();
         for (int y = maxY; y >= minY; y--) {
             for (int x = minX; x <= maxX; x++) {
                 for (int z = minZ; z <= maxZ; z++) {
+                    double dx = x + 0.5 - centerX;
+                    double dy = y + 0.5 - centerY;
+                    double dz = z + 0.5 - centerZ;
+                    if (dx * dx + dy * dy + dz * dz > radiusSquared) {
+                        continue;
+                    }
                     if (isWall(grid, x, y, z)) {
                         result.add(box(x, y, z, x + 1, z + 1, WALL));
                         int side = wallSide(grid, x, y, z);
@@ -111,7 +136,7 @@ final class HoleScan {
                             }
                         }
                     }
-                    if (grid.air(x, y, z) && grid.collision(x, y + 1, z)) {
+                    if (grid.air(x, y, z) && grid.hard(x, y + 1, z)) {
                         result.add(box(x, y, z, x + 1, z + 1, AIR));
                     }
                     if (consumedHoles.contains(key(x, y, z))) {
@@ -133,9 +158,10 @@ final class HoleScan {
         return result;
     }
 
-    /** 洞格下方必须是非空气且有碰撞的方块，本格与上方两格必须是空气。 */
+    /** 洞格下方必须是带碰撞的硬质方块，本格与上方两格必须是空气。 */
     static boolean isHoleCell(Grid grid, int x, int y, int z) {
-        return grid.collision(x, y - 1, z)
+        return grid.hard(x, y - 1, z)
+                && grid.collision(x, y - 1, z)
                 && grid.air(x, y, z)
                 && grid.air(x, y + 1, z)
                 && grid.air(x, y + 2, z);
@@ -186,7 +212,7 @@ final class HoleScan {
                 for (int[] direction : HORIZONTAL) {
                     int sideX = x + dx + direction[0];
                     int sideZ = z + dz + direction[1];
-                    if (!inside(sideX, sideZ, x, z, width, depth) && !grid.collision(sideX, y, sideZ)) {
+                    if (!inside(sideX, sideZ, x, z, width, depth) && !grid.hard(sideX, y, sideZ)) {
                         return null;
                     }
                 }

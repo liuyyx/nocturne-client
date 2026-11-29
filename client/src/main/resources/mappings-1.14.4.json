@@ -6719,10 +6719,6 @@
                         "forge": "()J"
                     }
                 },
-                "getMinY": {
-                    "absent": true,
-                    "absentReason": "verified"
-                },
                 "isLoaded": {
                     "names": {
                         "vanilla": "n",
@@ -6834,6 +6830,11 @@
                     }
                 }
             }
+        },
+        "net/minecraft/world/level/LevelHeightAccessor": {
+            "absent": true,
+            "names": {},
+            "absentReason": "verified"
         },
         "net/minecraft/world/level/LevelReader": {
             "names": {

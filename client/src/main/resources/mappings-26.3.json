@@ -8067,20 +8067,6 @@
                     "absent": true,
                     "absentReason": "verified"
                 },
-                "getMinY": {
-                    "names": {
-                        "vanilla": "getMinY",
-                        "fabric": "getMinY",
-                        "forge": "getMinY",
-                        "neoforge": "getMinY"
-                    },
-                    "signatures": {
-                        "vanilla": "()I",
-                        "fabric": "()I",
-                        "forge": "()I",
-                        "neoforge": "()I"
-                    }
-                },
                 "isLoaded": {
                     "names": {
                         "vanilla": "isLoaded",
@@ -8202,6 +8188,45 @@
                     }
                 }
             }
+        },
+        "net/minecraft/world/level/LevelHeightAccessor": {
+            "names": {
+                "vanilla": "net.minecraft.world.level.LevelHeightAccessor",
+                "fabric": "net.minecraft.world.level.LevelHeightAccessor",
+                "forge": "net.minecraft.world.level.LevelHeightAccessor",
+                "neoforge": "net.minecraft.world.level.LevelHeightAccessor"
+            },
+            "methods": {
+                "getMaxY": {
+                    "names": {
+                        "vanilla": "getMaxY",
+                        "fabric": "getMaxY",
+                        "forge": "getMaxY",
+                        "neoforge": "getMaxY"
+                    },
+                    "signatures": {
+                        "vanilla": "()I",
+                        "fabric": "()I",
+                        "forge": "()I",
+                        "neoforge": "()I"
+                    }
+                },
+                "getMinY": {
+                    "names": {
+                        "vanilla": "getMinY",
+                        "fabric": "getMinY",
+                        "forge": "getMinY",
+                        "neoforge": "getMinY"
+                    },
+                    "signatures": {
+                        "vanilla": "()I",
+                        "fabric": "()I",
+                        "forge": "()I",
+                        "neoforge": "()I"
+                    }
+                }
+            },
+            "fields": {}
         },
         "net/minecraft/world/level/LevelReader": {
             "names": {

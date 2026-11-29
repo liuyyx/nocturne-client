@@ -175,6 +175,41 @@ class HoleScanTest {
     }
 
     @Test
+    void softCollisionFloorOrWallDoesNotFormAnUnsafeHole() {
+        HoleScan.Grid grid = solidGrid();
+        carve(grid, 0, 0, 0);
+        grid.set(0, -1, 0, false, true, false, false);
+        assertTrue(holes(scan(grid)).isEmpty(), "普通石头地板不能构成 Hole ESP 洞");
+
+        grid.set(0, -1, 0, false, true, false, true);
+        grid.set(1, 0, 0, false, true, false, false);
+        assertTrue(holes(scan(grid)).isEmpty(), "普通石头外墙不能构成 Hole ESP 洞");
+    }
+
+    @Test
+    void sphericalDistanceFilterDropsOutsideCells() {
+        HoleScan.Grid grid = solidGrid();
+        carve(grid, 0, 0, 0);
+        carve(grid, 3, 0, 0);
+        List<int[]> result = HoleScan.scan(grid, -3, 3, -2, 3, -3, 3,
+                0.0, 0.0, 0.0, 1.0);
+        assertEquals(1, holes(result).size());
+        assertArrayEquals(new int[]{0, 0, 0, 1, 1, HoleScan.UNSAFE}, holes(result).get(0));
+    }
+
+    @Test
+    void hardBlockIdsMatchTheReferenceSet() {
+        for (String id : new String[]{"bedrock", "obsidian", "crying_obsidian", "ender_chest",
+                "netherite_block", "respawn_anchor", "ancient_debris", "anvil",
+                "chipped_anvil", "damaged_anvil"}) {
+            assertTrue(HoleEspModule.isHardDescription("minecraft:" + id), id);
+        }
+        assertFalse(HoleEspModule.isHardDescription("minecraft:stone"));
+        assertFalse(HoleEspModule.isHardDescription("minecraft:bedrock_marker"));
+        assertFalse(HoleEspModule.isHardDescription("minecraft:obsidian_ore"));
+    }
+
+    @Test
     void fadeIsOpaqueThroughStartThenLinearToZeroAtDistance() {
         assertEquals(1.0, HoleScan.distanceAlpha(4.0, 5.0, 6.0));
         assertEquals(1.0, HoleScan.distanceAlpha(5.0, 5.0, 6.0));

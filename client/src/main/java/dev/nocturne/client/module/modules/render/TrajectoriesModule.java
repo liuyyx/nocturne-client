@@ -893,7 +893,7 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
         }
     }
     private static double worldMinY(GameBridge bridge, Object world) {
-        Object value = bridge.callMapped(world, ClassType.LEVEL, "getMinY");
+        Object value = bridge.callMapped(world, ClassType.LEVEL_HEIGHT_ACCESSOR, "getMinY");
         Number number = value instanceof Number ? (Number) value : null;
         // 未映射时不能假定世界底部为 0（1.18+ 有负 Y 但 getMinY 规范名可能缺映射）；
         // 用 -Infinity 放行，靠模拟步数上限与 isLoaded 门控收尾，避免误截断负高度弹道。

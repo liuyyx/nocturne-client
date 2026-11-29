@@ -947,7 +947,7 @@ net/minecraft/client/player/LocalPlayer#getInventory()
 net/minecraft/world/level/Level#players()
 # Trajectories：1.13–1.16 的 Level.players 是字段（方法在 1.17+），强制按字段也登记一份。
 net/minecraft/world/level/Level#players!field
-net/minecraft/world/level/Level#getMinY()
+# 世界高度方法由 LevelHeightAccessor 的真实声明面扫描登记。
 net/minecraft/world/level/Level#isLoaded()
 net/minecraft/world/entity/LivingEntity#getTicksUsingItem()
 net/minecraft/world/entity/LivingEntity#getEyeHeight()

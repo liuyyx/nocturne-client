@@ -7187,10 +7187,6 @@
                         "forge": "()J"
                     }
                 },
-                "getMinY": {
-                    "absent": true,
-                    "absentReason": "verified"
-                },
                 "isLoaded": {
                     "names": {
                         "vanilla": "o",
@@ -7302,6 +7298,40 @@
                     }
                 }
             }
+        },
+        "net/minecraft/world/level/LevelHeightAccessor": {
+            "names": {
+                "vanilla": "cmo",
+                "fabric": "net.minecraft.class_5539",
+                "forge": "net.minecraft.world.level.LevelHeightAccessor"
+            },
+            "methods": {
+                "getMaxY": {
+                    "names": {
+                        "vanilla": "aj",
+                        "fabric": "method_31600",
+                        "forge": "m_151558_"
+                    },
+                    "signatures": {
+                        "vanilla": "()I",
+                        "fabric": "()I",
+                        "forge": "()I"
+                    }
+                },
+                "getMinY": {
+                    "names": {
+                        "vanilla": "C_",
+                        "fabric": "method_31607",
+                        "forge": "m_141937_"
+                    },
+                    "signatures": {
+                        "vanilla": "()I",
+                        "fabric": "()I",
+                        "forge": "()I"
+                    }
+                }
+            },
+            "fields": {}
         },
         "net/minecraft/world/level/LevelReader": {
             "names": {

@@ -56,10 +56,12 @@ class LogoutSpotsAvailabilityTest {
         LateMapping mapping = new LateMapping();
         GameBridge bridge = new GameBridge(null, mapping);
         LogoutSpotsModule module = new LogoutSpotsModule();
+        assertFalse(module.available(null), "没有桥接时不能报告能力可用");
         assertFalse(module.available(bridge));
         assertFalse(module.available(bridge), "首次缺失不能错误变成可用");
         mapping.present = true;
         assertTrue(module.available(bridge), "映射发布后必须自动恢复");
         assertTrue(module.available(bridge));
+        assertFalse(module.available(null));
     }
 }

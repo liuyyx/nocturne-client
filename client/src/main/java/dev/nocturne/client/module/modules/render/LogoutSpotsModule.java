@@ -20,8 +20,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
  * 玩家列表移除包驱动的退服快照；位置在 tick 更新，离线标签只在移除时构造。
@@ -36,11 +38,12 @@ public final class LogoutSpotsModule extends GameModule implements WorldOverlay,
     private final Map<UUID, Snapshot> online = new HashMap<UUID, Snapshot>();
     private final Map<UUID, Snapshot> loggedOut = new HashMap<UUID, Snapshot>();
     private final List<Snapshot> spots = new ArrayList<Snapshot>();
+    private final Queue<UUID> pendingRemovals = new ConcurrentLinkedQueue<UUID>();
     private final double[] position = new double[3];
     private Set<UUID> tabIds = Collections.emptySet();
-    private boolean refreshTab = true;
-    private boolean checked;
-    private boolean available;
+    private volatile boolean refreshTab = true;
+    private volatile boolean checked;
+    private volatile boolean available;
     private GameBridge tickBridge;
 
     public LogoutSpotsModule() { super("Logout Spots", Category.RENDER); }
@@ -57,13 +60,14 @@ public final class LogoutSpotsModule extends GameModule implements WorldOverlay,
     protected void onStop() { clear(); }
 
     private void clear() {
-        online.clear(); loggedOut.clear(); spots.clear();
+        online.clear(); loggedOut.clear(); spots.clear(); pendingRemovals.clear();
         tabIds = Collections.emptySet(); refreshTab = true;
     }
 
     /** 映射可能晚于模块启用发布；不可用只节流日志，不永久缓存失败。 */
     boolean available(GameBridge bridge) {
-        if (available || bridge == null) return available;
+        if (bridge == null) return false;
+        if (available) return true;
         available = !bridge.mapping().isClassAbsent(ClassType.CLIENTBOUND_PLAYER_INFO_REMOVE)
                 && !bridge.mapping().isMemberAbsent(ClassType.CLIENTBOUND_PLAYER_INFO_REMOVE, "profileIds");
         if (!available && !checked) {
@@ -76,7 +80,7 @@ public final class LogoutSpotsModule extends GameModule implements WorldOverlay,
     @Override
     public void onTick() {
         tickBridge = bridge();
-        if (!available(tickBridge)) return;
+        if (tickBridge == null || tickBridge.world() == null || !available(tickBridge)) return;
         if (refreshTab) {
             tabIds = tickBridge.onlinePlayerUuids();
             refreshTab = false;
@@ -90,6 +94,8 @@ public final class LogoutSpotsModule extends GameModule implements WorldOverlay,
                 }
             }
         }
+        UUID removed;
+        while ((removed = pendingRemovals.poll()) != null) remove(removed, tickBridge);
         RenderSupport.forEachEntity(tickBridge, this);
     }
 
@@ -128,11 +134,11 @@ public final class LogoutSpotsModule extends GameModule implements WorldOverlay,
             refreshTab = true;
             Object ids = bridge.readField(event.packet, ClassType.CLIENTBOUND_PLAYER_INFO_REMOVE, "profileIds");
             if (ids instanceof Iterable) {
-                for (Object id : (Iterable<?>) ids) if (id instanceof UUID) remove((UUID) id, bridge);
+                for (Object id : (Iterable<?>) ids) if (id instanceof UUID) pendingRemovals.add((UUID) id);
             } else if (ids instanceof Object[]) {
-                for (Object id : (Object[]) ids) if (id instanceof UUID) remove((UUID) id, bridge);
+                for (Object id : (Object[]) ids) if (id instanceof UUID) pendingRemovals.add((UUID) id);
             } else if (ids instanceof UUID) {
-                remove((UUID) ids, bridge);
+                pendingRemovals.add((UUID) ids);
             }
         }
     }
@@ -140,7 +146,8 @@ public final class LogoutSpotsModule extends GameModule implements WorldOverlay,
     private void remove(UUID uuid, GameBridge bridge) {
         Snapshot snapshot = online.remove(uuid);
         if (snapshot == null) return;
-        snapshot.label = snapshot.name + " " + snapshot.health + " " + (int) snapshot.x + "/" + (int) snapshot.z;
+        snapshot.label = snapshot.name + " " + String.format(Locale.ROOT, "%.1f", snapshot.health)
+                + " X: " + (int) snapshot.x + " Z: " + (int) snapshot.z;
         Snapshot previous = loggedOut.put(uuid, snapshot);
         if (previous != null) spots.remove(previous);
         spots.add(snapshot);

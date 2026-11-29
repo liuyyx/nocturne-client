@@ -325,7 +325,7 @@ class ExtractorRendererLegacyTest {
     }
 
     @Test
-    void identityMappingPrefersDrawStringOverCenteredOverload() {
+    void missingMappedNameFallsBackToCanonicalDrawString() {
         ExtractorRenderer renderer = bind(FakeGuiIdentityOverloads.class,
                 new LegacyMapping(true));
         assertNotNull(renderer);
@@ -333,7 +333,7 @@ class ExtractorRendererLegacyTest {
         renderer.beginFrame();
         renderer.text("identity", 1f, 2f, 9f, Color.WHITE);
         assertEquals(java.util.Arrays.asList("drawString"), FakeGuiIdentityOverloads.CALLS,
-                "恒等映射不得把同形居中文本方法当作 drawString");
+                "映射名缺失时也不得把同形居中文本方法当作 drawString");
     }
 
     /**

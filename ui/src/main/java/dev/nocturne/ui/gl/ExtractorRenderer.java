@@ -563,6 +563,8 @@ public final class ExtractorRenderer implements UiBackend, PlayerModelPreview {
         }
         Method fill = null;
         Method text = null;
+        int fillScore = 0;
+        int textScore = 0;
         java.util.Set<String> fillNames = mappedNames(mapping, "fill");
         java.util.Set<String> textNames = mappedNames(mapping, "drawString");
         for (Method candidate : guiType.getMethods()) {
@@ -577,8 +579,11 @@ public final class ExtractorRenderer implements UiBackend, PlayerModelPreview {
             if (types[1] == int.class && types[2] == int.class && types[3] == int.class
                     && types[4] == int.class && types[5] == int.class) {
                 // fill(PoseStack, x1, y1, x2, y2, argb)
-                if (fill == null || fillNames.contains(candidate.getName())) {
+                int score = candidate.getName().equals("fill") ? 3
+                        : fillNames.contains(candidate.getName()) ? 2 : 1;
+                if (fill == null || score > fillScore) {
                     fill = candidate;
+                    fillScore = score;
                 }
                 continue;
             }
@@ -586,11 +591,14 @@ public final class ExtractorRenderer implements UiBackend, PlayerModelPreview {
                     || types[5] != int.class || !isFontType(types[1], mapping)) {
                 continue;
             }
-            // drawString(PoseStack, Font, text, x, y, argb)。注意 drawCenteredString 的签名完全相同
-            // （1.16.5：drawString=b、drawCenteredString=a、fill=a），只靠形状会挑错，必须用映射名；
-            // 映射表缺失时退回「先遇到的」（两代里都是无阴影版本，能画对）。
-            if (text == null || textNames.contains(candidate.getName())) {
+            // drawString(PoseStack, Font, text, x, y, argb)。drawCenteredString 的签名完全相同
+            // （1.16.5：drawString=b、drawCenteredString=a），因此按「规范名 > 映射名 > 首个形状」
+            // 打分，反射顺序或缺失的映射名都不能让居中重载冒充普通文本。
+            int score = candidate.getName().equals("drawString") ? 3
+                    : textNames.contains(candidate.getName()) ? 2 : 1;
+            if (text == null || score > textScore) {
                 text = candidate;
+                textScore = score;
             }
         }
         if (fill == null || text == null) {
@@ -683,6 +691,7 @@ public final class ExtractorRenderer implements UiBackend, PlayerModelPreview {
     private static java.util.Set<String> mappedNames(dev.nocturne.client.mapping.Mapping mapping,
                                                      String canonical) {
         java.util.Set<String> names = new java.util.HashSet<String>();
+        names.add(canonical);
         if (mapping instanceof dev.nocturne.client.mapping.ObfuscatedMapping) {
             names.addAll(((dev.nocturne.client.mapping.ObfuscatedMapping) mapping)
                     .methodNameCandidates(dev.nocturne.client.mapping.ClassType.GUI_COMPONENT,
@@ -691,8 +700,7 @@ public final class ExtractorRenderer implements UiBackend, PlayerModelPreview {
             names.add(mapping.methodName(
                     dev.nocturne.client.mapping.ClassType.GUI_COMPONENT, canonical, null));
         }
-        // 恒等映射也必须保留规范名：drawString 与 drawCenteredString 可能同形，
-        // 删除它会让名称优先级失效并退化为反射顺序选择。
+        // 规范名与映射名同时参与匹配：映射项陈旧/缺失时仍能区分同形重载，反射顺序不再决定结果。
         return names;
     }
 

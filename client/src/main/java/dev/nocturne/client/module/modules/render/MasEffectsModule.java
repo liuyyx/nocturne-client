@@ -50,6 +50,7 @@ public final class MasEffectsModule extends GameModule implements WorldOverlay, 
     private final Trail[] trails = new Trail[64];
     private final Box[] boxes = new Box[512];
     private final double[] pos = new double[3];
+    private final double[] prevPos = new double[3];
     private final double[] playerPos = new double[3];
     private GameBridge tickBridge;
     private Object localPlayer;
@@ -100,7 +101,9 @@ public final class MasEffectsModule extends GameModule implements WorldOverlay, 
         for (int i = 0; i < effects.length; i++) effects[i][3] = 0;
         for (int i = 0; i < deadIds.length; i++) deadIds[i] = -1;
         for (Trail trail : trails) trail.id = -1;
-        boxCount = 0; world = null; gliding = false;
+        for (int i = 0; i < tickEvents.length; i++) tickEvents[i] = 0;
+        effectNext = 0;
+        boxCount = 0; tick = 0; world = null; gliding = false;
     }
     @Override public void onTick() {
         GameBridge bridge = bridge();
@@ -129,6 +132,9 @@ public final class MasEffectsModule extends GameModule implements WorldOverlay, 
         boolean living = player || bridge.isInstance(entity, ClassType.LIVING_ENTITY);
         if (!living && !projectile) return;
         if (!bridge.entityPosition(entity, pos)) return;
+        if (!bridge.entityPreviousPosition(entity, prevPos)) {
+            prevPos[0] = pos[0]; prevPos[1] = pos[1]; prevPos[2] = pos[2];
+        }
         int id = bridge.entityId(entity);
         if (id >= 0) {
             for (int i = 0; i < tickEvents.length; i++) if (tickEvents[i] == id + 1) { tickEvents[i] = 0; addEffect(pos[0], pos[1] + bridge.entityHeight(entity) * .5, pos[2], 1); }
@@ -139,16 +145,26 @@ public final class MasEffectsModule extends GameModule implements WorldOverlay, 
             Object owner = bridge.callMapped(entity, ClassType.THROWABLE_PROJECTILE, "getOwner");
             color = owner == localPlayer ? selfColor.argb() : owner != null && bridge.isAllied(localPlayer, owner) ? allyColor.argb() : otherColor.argb();
             if (pearlTrail.get() && id >= 0) recordTrail(id, color);
+        } else if (projectile) {
+            color = 0xFFE6E6FF;
         }
         if (!hitbox.get() || !havePlayerPosition || boxCount == boxes.length) return;
         double distance = Math.sqrt((pos[0] - playerPos[0]) * (pos[0] - playerPos[0]) + (pos[1] - playerPos[1]) * (pos[1] - playerPos[1]) + (pos[2] - playerPos[2]) * (pos[2] - playerPos[2]));
         double fadeDistance = projectile ? projectileDistance.get() : hitboxDistance.get();
-        float fade = fadeDistance <= 0 ? 1f : (float) Math.max(0, 1 - distance / fadeDistance);
+        float fade = distanceFade(distance, fadeDistance);
         float opacity = projectile ? 1f : (player ? playerOpacity.asFloat() : mobOpacity.asFloat());
         double width = bridge.entityWidth(entity), height = bridge.entityHeight(entity);
         if (width <= 0 || height <= 0 || fade <= 0) return;
-        Box box = boxes[boxCount++]; box.x = pos[0]; box.y = pos[1]; box.z = pos[2]; box.radius = width * .5; box.height = height;
+        Box box = boxes[boxCount++];
+        box.x = pos[0]; box.y = pos[1]; box.z = pos[2];
+        box.prevX = prevPos[0]; box.prevY = prevPos[1]; box.prevZ = prevPos[2];
+        box.radius = width * .5; box.height = height;
         box.color = RenderSupport.withAlpha(color, fade * opacity);
+    }
+
+    /** 设置值是保持满不透明的距离；此后 20 格内线性淡出，与参考视觉一致。 */
+    static float distanceFade(double distance, double startDistance) {
+        return (float) Math.max(0, Math.min(1, 1 - (distance - Math.max(0, startDistance)) / 20.0));
     }
     private void trackDeath(GameBridge bridge, Object entity, int id) {
         int slot = -1, empty = -1;
@@ -158,7 +174,8 @@ public final class MasEffectsModule extends GameModule implements WorldOverlay, 
         if (dead) { if (slot < 0) slot = empty; if (slot >= 0) { deadIds[slot] = id; deadSeen[slot] = true; } }
     }
     private void addEffect(double x, double y, double z, int kind) {
-        double[] e = effects[effectNext++ & (effects.length - 1)]; e[0] = x; e[1] = y; e[2] = z; e[3] = System.currentTimeMillis(); e[4] = kind;
+        double[] e = effects[effectNext++ & (effects.length - 1)];
+        e[0] = x; e[1] = y; e[2] = z; e[3] = System.nanoTime() / 1_000_000_000.0; e[4] = kind;
     }
     private void recordTrail(int id, int color) {
         Trail chosen = null, free = null;
@@ -169,27 +186,37 @@ public final class MasEffectsModule extends GameModule implements WorldOverlay, 
     }
     @Override public void drawWorldOverlay(OverlayDraw draw, WorldProjection projection) {
         if (gliding && glide.get()) draw.text("⌁", draw.width() - 22, 8, 16f, 0xFFFFFFFF);
-        if (hitbox.get()) for (int i = 0; i < boxCount; i++) { Box b = boxes[i]; WorldGeometry.box(draw, projection, b.x-b.radius, b.y, b.z-b.radius, b.x+b.radius, b.y+b.height, b.z+b.radius, 1f, b.color); }
+        float partial = projection.partialTicks();
+        if (hitbox.get()) for (int i = 0; i < boxCount; i++) {
+            Box b = boxes[i];
+            double x = b.prevX + (b.x - b.prevX) * partial;
+            double y = b.prevY + (b.y - b.prevY) * partial;
+            double z = b.prevZ + (b.z - b.prevZ) * partial;
+            WorldGeometry.box(draw, projection, x-b.radius, y, z-b.radius, x+b.radius, y+b.height, z+b.radius, 1f, b.color);
+        }
         if (pearlTrail.get()) for (Trail trail : trails) if (trail.id >= 0) {
             int color = RenderSupport.withAlpha(trail.color, pearlOpacity.asFloat());
             for (int i = 1; i < trail.count; i++) { double[] a = trail.points[(trail.next - trail.count + i - 1 + 16) % 16], b = trail.points[(trail.next - trail.count + i + 16) % 16]; WorldGeometry.line(draw, projection, a[0], a[1], a[2], b[0], b[1], b[2], 1f, color); }
         }
-        long now = System.currentTimeMillis();
+        double now = System.nanoTime() / 1_000_000_000.0;
         for (double[] e : effects) {
-            if (e[3] == 0) continue; double t = Math.max(0, (now - e[3]) / 1000.0);
-            if (e[4] == 1 && totem.get() && t < 1.5) {
-                int color = RenderSupport.withAlpha(0xFFFFE77A, (float) ((1 - t / 1.5) * totemOpacity.get()));
+            if (e[3] == 0) continue;
+            double t = now - e[3];
+            double life = e[4] == 3 ? .6 : 1.5;
+            if (t < 0 || t >= life) { e[3] = 0; continue; }
+            if (e[4] == 1 && totem.get()) {
+                int color = RenderSupport.withAlpha(0xFFFFE77A, (float) ((1 - t / life) * totemOpacity.get()));
                 for (int j = 0; j < 8; j++) { double angle = j * Math.PI / 4 + t; WorldGeometry.label(draw, projection, "✦", e[0] + Math.cos(angle) * .5, e[1] + t, e[2] + Math.sin(angle) * .5, 10f, color); }
-            } else if (e[4] == 2 && death.get() && t < 1.5) {
-                int color = RenderSupport.withAlpha(0xFFFFFFFF, (float) (1 - t / 1.5));
+            } else if (e[4] == 2 && death.get()) {
+                int color = RenderSupport.withAlpha(0xFFFFFFFF, (float) (1 - t / life));
                 WorldGeometry.label(draw, projection, "☠", e[0], e[1] + t * .4, e[2], 14f, color);
                 WorldGeometry.label(draw, projection, "✧", e[0] + .3, e[1] + t, e[2], 10f, color);
-            } else if (e[4] == 3 && t < .6) {
-                if (wind.get()) WorldGeometry.circle(draw, projection, e[0], e[1] + .05, e[2], t * 2, 24, 1f, RenderSupport.withAlpha(0xFFBBEFFF, (float) (1 - t / .6)));
-                if (mace.get()) WorldGeometry.circle(draw, projection, e[0], e[1], e[2], t * 3 * maceSize.get(), 32, 2f, RenderSupport.withAlpha(0xFFFFFFFF, (float) ((1 - t / .6) * maceOpacity.get())));
+            } else if (e[4] == 3) {
+                if (wind.get()) WorldGeometry.circle(draw, projection, e[0], e[1] + .05, e[2], t * 2, 24, 1f, RenderSupport.withAlpha(0xFFBBEFFF, (float) (1 - t / life)));
+                if (mace.get()) WorldGeometry.circle(draw, projection, e[0], e[1], e[2], t * 3 * maceSize.get(), 32, 2f, RenderSupport.withAlpha(0xFFFFFFFF, (float) ((1 - t / life) * maceOpacity.get())));
             }
         }
     }
-    private static final class Box { double x, y, z, radius, height; int color; }
+    private static final class Box { double x, y, z, prevX, prevY, prevZ, radius, height; int color; }
     private static final class Trail { int id = -1, next, count, color, seen; final double[][] points = new double[16][3]; }
 }

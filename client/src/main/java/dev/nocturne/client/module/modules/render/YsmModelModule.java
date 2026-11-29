@@ -163,6 +163,9 @@ public final class YsmModelModule extends GameModule implements WorldOverlay, Re
         if (bridge == null || !bridge.isInstance(entity, ClassType.LIVING_ENTITY)
                 || (characterOnly.get() && !bridge.isInstance(entity, ClassType.PLAYER))
                 || (RenderSupport.isSelf(bridge, entity) && bridge.perspective() == 0)
+                || Boolean.FALSE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isAlive"))
+                || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isInvisible"))
+                || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))
                 || !bridge.entityPosition(entity, position)) return;
         Object yawValue = bridge.readField(entity, ClassType.ENTITY, "yRot");
         Object tickValue = bridge.readField(entity, ClassType.ENTITY, "tickCount");

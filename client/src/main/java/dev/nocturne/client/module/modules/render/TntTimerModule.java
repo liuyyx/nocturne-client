@@ -107,13 +107,14 @@ public final class TntTimerModule extends GameModule implements WorldOverlay, Re
             int fillTint = RenderSupport.withAlpha(tint, 1f / count);
             // alpha 最低为 16，但高环数均分后仍可能被 round 成 0；保留最低一层可见度。
             if ((fillTint >>> 24) == 0) fillTint = (tint & 0xFFFFFF) | 0x01000000;
-            double pulseScale = pulse.get() && timer.fuse / 20.0 < pulseThreshold.get()
-                    ? 1 + pulseAmplitude.get() * Math.sin(Math.PI * 2 * pulseSpeed.get() * seconds) : 1;
+            double pulseScale = pulse.get()
+                    ? pulseScale(timer.fuse, pulseThreshold.get(), pulseAmplitude.get(), pulseSpeed.get(), seconds) : 1;
             double radius = dangerRadius.get() * pulseScale;
-            double lethal = lethalRadius.get() * pulseScale;
-            double centerY = position[1] + .5;
+            double lethal = lethalRadius.get();
+            double centerY = position[1] + Math.max(.5, timer.height * .5);
             float outerWidth = Math.max(.5f, outerThickness.asFloat() * 10);
             float innerWidth = Math.max(.5f, innerThickness.asFloat() * 10);
+            int lethalTint = (alpha.asInt() << 24) | 0xFF301F;
             // 约六屏幕像素一段；Segments 仍是上限，远处不再向游戏绘制 API 发数百条不可分辨线段。
             projection.project(position[0], centerY, position[2], bottom);
             projection.project(position[0] + radius, centerY, position[2], top);
@@ -123,7 +124,7 @@ public final class TntTimerModule extends GameModule implements WorldOverlay, Re
             WorldGeometry.circle(draw, projection, position[0], position[1] + .01, position[2],
                     radius, drawnSides, outerWidth, tint);
             WorldGeometry.circle(draw, projection, position[0], position[1] + .02, position[2],
-                    lethal, drawnSides, innerWidth, tint);
+                    lethal, drawnSides, innerWidth, lethalTint);
             if (filledSphere.get() || wireSphere.get()) {
                 for (int ring = 0; ring < count; ring++) {
                     double fraction = -1 + 2.0 * (ring + .5) / count;
@@ -151,6 +152,13 @@ public final class TntTimerModule extends GameModule implements WorldOverlay, Re
             draw.text(timer.text, top.x - draw.textWidth(timer.text, size) * .5f,
                     top.y - draw.textHeight(size), size, rgb);
         }
+    }
+
+    /** 剩余时间越短振幅越大；到阈值时振幅归零，避免脉冲突然启停。 */
+    static double pulseScale(int fuse, double thresholdSeconds, double amplitude, double speed, double seconds) {
+        double threshold = Math.max(.2, thresholdSeconds);
+        double fade = Math.max(0, Math.min(1, 1 - (Math.max(0, fuse) / 20.0) / threshold));
+        return 1 + Math.max(0, amplitude) * Math.sin(Math.PI * 2 * Math.max(.2, speed) * seconds) * fade;
     }
 
     private static final class Timer {

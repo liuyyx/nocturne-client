@@ -80,6 +80,9 @@ final class BlockEntityScan {
     private static Object loadedChunks(GameBridge bridge, Object level) {
         Object source = bridge.callMapped(level, ClassType.CLIENT_LEVEL, "getChunkSource");
         if (source == null) {
+            source = bridge.callMapped(level, ClassType.MULTIPLAYER_LEVEL, "getChunkSource");
+        }
+        if (source == null) {
             return null;
         }
         Object storage = bridge.readField(source, ClassType.CLIENT_CHUNK_CACHE, "storage");

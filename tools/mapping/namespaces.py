@@ -1048,6 +1048,10 @@ class AnchorResolver:
     def resolve_class(self, canonical: str) -> "dict[str, str] | None":
         key = canonical.replace(".", "/")
         inter = self.anchor.classes.get(key)
+        if (key == "net/minecraft/world/level/LevelReader"
+                and self.version in {"1.14", "1.14.1", "1.14.2", "1.14.3"}):
+            # 1.14 的方块读取能力在 IBlockReader（class_1922）上，旧 IWorldReader 锚点不存在。
+            inter = "net/minecraft/class_1922"
         if (key == "net/minecraft/world/phys/BlockHitResult"
                 and self.version in {"1.14", "1.14.1", "1.14.2", "1.14.3"}):
             # 1.12.2 的 RayTraceResult 同时承担命中结果与方块命中结果；1.14 拆出
@@ -1095,6 +1099,12 @@ class AnchorResolver:
                        shape_hint: "int | None") -> "dict[str, tuple] | None":
         key = canonical.replace(".", "/")
         inter = self.anchor.methods.get((key, name))
+        if key == "net/minecraft/world/level/LevelReader" and name == "getBlockState":
+            if self.version in {"1.13", "1.13.1", "1.13.2"}:
+                # 1.13 的 IWorldReader 继承 class_1922；getBlockState 声明在父接口。
+                inter = "method_0_1350"
+            elif self.version in {"1.14", "1.14.1", "1.14.2", "1.14.3"}:
+                inter = "method_8320"
         if (key == "net/minecraft/world/level/Level" and name == "isLoaded"
                 and self.version in {"1.13", "1.13.1", "1.13.2",
                                      "1.14", "1.14.1", "1.14.2", "1.14.3"}):
@@ -1136,6 +1146,11 @@ class AnchorResolver:
     def resolve_field(self, canonical: str, name: str) -> "dict[str, tuple] | None":
         key = canonical.replace(".", "/")
         inter = self.anchor.fields.get((key, name))
+        if (key == "net/minecraft/client/multiplayer/ClientChunkCache" and name == "storage"
+                and self.version in {"1.14", "1.14.1", "1.14.2", "1.14.3"}):
+            # 1.12.2 的 storage 是 List，1.14 起改为 ClientChunkCache$Storage；
+            # 不能沿用旧 List 锚点，应使用 1.14.4 同名字段的稳定 intermediary ID。
+            inter = "field_16246"
         if inter is None:
             return None
         entries = self._owner_filter(key, inter, list(self.intermediary.fields_by_inter.get(inter, ())))

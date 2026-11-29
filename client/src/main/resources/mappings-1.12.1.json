@@ -1243,6 +1243,18 @@
                 "entitiesForRendering": {
                     "absent": true,
                     "absentReason": "unverified"
+                },
+                "getChunkSource": {
+                    "names": {
+                        "vanilla": "f",
+                        "fabric": "method_2935",
+                        "forge": "func_72863_F"
+                    },
+                    "signatures": {
+                        "vanilla": "()Lbrx;",
+                        "fabric": "()Lnet/minecraft/class_631;",
+                        "forge": "()Lnet/minecraft/client/multiplayer/ChunkProviderClient;"
+                    }
                 }
             },
             "fields": {}

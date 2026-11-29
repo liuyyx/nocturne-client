@@ -298,7 +298,6 @@ SDL 世代**鼠标取游戏自己的事件态**（`MouseHandler.xpos/ypos` + `ac
 - 模组形态只有 Fabric 一条（`fabric.mod.json` + Mixin）；Forge/NeoForge 入口不存在。
 - 3D 玩家预览已接游戏原生库存人物渲染入口（1.8.9–1.14.4 固定管线、1.15–1.19.3 PoseStack、1.20+ GuiGraphics），
   但**未逐版本真机验收**；SDL 仍只走游戏绘制队列。
-- 1.14–1.14.3 的 StorageEsp、1.9–1.14.3 的 `ClientLevel#getBlockState` 面缺失（对应功能降级）。
 - 1.21.5–26.3 的 Chams / 部分 Xray：`EntityRenderDispatcher#render`、`BlockRenderDispatcher#renderBatched`
   找不到可织入的描述符时显示 `unavailable`，Xray 只画矿框（日志显式打印，不静默假装生效）。
 - 新 Fatality 界面已删除旧 UI 库；HUD/HUD 编辑器不再存在（`GuiOverlay` 提供新的文本/多行 HUD，

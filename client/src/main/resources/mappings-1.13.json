@@ -1393,6 +1393,18 @@
                 "entitiesForRendering": {
                     "absent": true,
                     "absentReason": "unverified"
+                },
+                "getChunkSource": {
+                    "names": {
+                        "vanilla": "i",
+                        "fabric": "method_2935",
+                        "forge": "func_72863_F"
+                    },
+                    "signatures": {
+                        "vanilla": "()Lcqq;",
+                        "fabric": "()Lnet/minecraft/class_631;",
+                        "forge": "()Lnet/minecraft/client/multiplayer/ChunkProviderClient;"
+                    }
                 }
             },
             "fields": {}
@@ -5652,8 +5664,16 @@
             },
             "methods": {
                 "getBlockState": {
-                    "absent": true,
-                    "absentReason": "unverified"
+                    "names": {
+                        "vanilla": "a_",
+                        "fabric": "method_0_1350",
+                        "forge": "func_180495_p"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lej;)Lbkt;",
+                        "fabric": "(Lnet/minecraft/class_2338;)Lnet/minecraft/class_0_378;",
+                        "forge": "(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/state/IBlockState;"
+                    }
                 }
             },
             "fields": {}

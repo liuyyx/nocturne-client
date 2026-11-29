@@ -502,6 +502,7 @@ net/minecraft/world/phys/Vec3#z
 net/minecraft/client/multiplayer/ClientChunkCache
 net/minecraft/client/multiplayer/ClientChunkCache#storage
 net/minecraft/client/multiplayer/ClientLevel#getChunkSource()
+net/minecraft/client/multiplayer/MultiPlayerLevel#getChunkSource()
 # 方块实体的坐标（StorageEsp 要投影它才知道画在哪）；1.8.9 走别名桥 → TileEntity.getPos
 net/minecraft/world/level/block/entity/BlockEntity#getBlockPos()
 # 已加载区块表在缓存内部：现代是 ClientChunkCache.storage.chunks（AtomicReferenceArray），

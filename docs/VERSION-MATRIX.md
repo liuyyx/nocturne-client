@@ -734,6 +734,8 @@ AntiAlias/Filter/CustomSky/Shaders 后处理与 Game Animation 动画、`GuiOver
 
 ## B2 渲染覆盖层模块验收
 
+- 2026-11-29：补齐 1.9–1.14.3 的方块状态读取与 1.14–1.14.3 的 StorageEsp 区块表；
+  `StorageEspMappingTest` 和 66 版映射 jar 门禁通过，上述旧版尚未真机验收。
 - `SpawnerFinder` 已移植：复用新抽出的 `BlockEntityScan` 遍历已加载区块，按
   `SpawnerBlockEntity#getSpawner` 读刷怪逻辑，优先 `BaseSpawner#getEntityNameToSpawn`，
   26.3 退回 `getOrCreateDisplayEntity`；白名单按 `minecraft:` 命名空间归一化后匹配。

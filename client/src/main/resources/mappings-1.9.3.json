@@ -1122,6 +1122,16 @@
                 "entitiesForRendering": {
                     "absent": true,
                     "absentReason": "unverified"
+                },
+                "getChunkSource": {
+                    "names": {
+                        "vanilla": "f",
+                        "fabric": "method_2935"
+                    },
+                    "signatures": {
+                        "vanilla": "()Lbko;",
+                        "fabric": "()Lnet/minecraft/class_631;"
+                    }
                 }
             },
             "fields": {}

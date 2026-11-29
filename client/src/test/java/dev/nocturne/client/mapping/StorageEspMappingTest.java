@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>版本选取：运行时真机验证过的几代（1.8.9 / 1.16.5 / 26.3）加各条映射路径的代表
  * （1.12.2 走 SRG 别名桥、1.20.1 / 1.21.4 走官方 ProGuard）。
  *
- * <p>不覆盖的已知缺口（另有文档记录，这里不断言）：`1.14–1.14.3` 的区块表字段面在表里缺失；
- * `1.9–1.14.3` 的 `ClientLevel#getBlockState` 面缺失（陷阱箱按普通箱画）。
+ * <p>另覆盖 1.9–1.14.3 的 `LevelReader#getBlockState` 回退与 1.14–1.14.3 改类型后的
+ * `ClientChunkCache#storage`，防止只测真机版本而把旧版静默缺面漏掉。
  */
 class StorageEspMappingTest {
 
@@ -48,7 +48,7 @@ class StorageEspMappingTest {
         // 陷阱箱判定：方块状态 → 方块 → 比类层次
         {"net/minecraft/world/level/block/state/BlockState", "methods", "getBlock"},
         {"net/minecraft/world/level/block/ChestBlock", "class", null},
-        {"net/minecraft/client/multiplayer/ClientLevel", "methods", "getBlockState"},
+        {"net/minecraft/world/level/LevelReader", "methods", "getBlockState"},
     };
 
     /** 每一代都必须有的面（同上），外加 1.14.4 起才有的区块缓存内嵌类。 */
@@ -80,6 +80,21 @@ class StorageEspMappingTest {
                 }
             }
         }
+    }
+
+    @Test
+    void legacyReaderAndStorageFallbacksResolve() {
+        for (String version : new String[]{"1.9", "1.13.2", "1.14", "1.14.3"}) {
+            JsonObject table = load(version);
+            assertResolved(version, table, "net/minecraft/world/level/LevelReader", "methods", "getBlockState");
+            assertResolved(version, table, "net/minecraft/client/multiplayer/ClientChunkCache", "fields", "storage");
+        }
+        for (String version : new String[]{"1.14", "1.14.3"}) {
+            assertResolved(version, load(version), "net/minecraft/client/multiplayer/ClientChunkCache$Storage",
+                    "fields", "chunks");
+        }
+        assertResolved("1.14.4", load("1.14.4"),
+                "net/minecraft/client/multiplayer/MultiPlayerLevel", "methods", "getChunkSource");
     }
 
     /** 版本号大小比较（字符串比较会把 1.8.9 排到 1.11 之后，不能用）。 */

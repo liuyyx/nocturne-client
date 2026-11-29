@@ -60,7 +60,7 @@ class KillEffectDeathTest {
         set("world", world);
         set("target", target);
         set("targetId", Integer.valueOf(7));
-        set("targetSinceMs", Long.valueOf(System.currentTimeMillis()));
+        set("targetSinceNs", Long.valueOf(System.nanoTime()));
         set("positioned", Boolean.TRUE);
         set("x", Double.valueOf(2));
         set("y", Double.valueOf(64));

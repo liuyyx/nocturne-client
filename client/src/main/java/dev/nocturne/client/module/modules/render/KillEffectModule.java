@@ -24,7 +24,7 @@ public final class KillEffectModule extends GameModule implements WorldOverlay, 
     private final double[] position = new double[3];
     private int next;
     private int targetId = -1;
-    private long targetSinceMs;
+    private long targetSinceNs;
     private Object target;
     private Object world;
     private boolean found;
@@ -39,7 +39,7 @@ public final class KillEffectModule extends GameModule implements WorldOverlay, 
     }
     @Override protected void onStop() { clear(); }
     private void clear() {
-        attacked.set(null); target = null; targetId = -1; targetSinceMs = 0L; positioned = false; world = null;
+        attacked.set(null); target = null; targetId = -1; targetSinceNs = 0L; positioned = false; world = null;
         for (int i = 0; i < effects.length; i++) effects[i][3] = 0;
     }
     @Override public void onTick() {
@@ -52,7 +52,7 @@ public final class KillEffectModule extends GameModule implements WorldOverlay, 
             if (id >= 0) {
                 target = latest;
                 targetId = id;
-                targetSinceMs = System.currentTimeMillis();
+                targetSinceNs = System.nanoTime();
                 positioned = bridge.entityPosition(latest, position);
                 if (positioned) { x = position[0]; y = position[1]; z = position[2]; }
             }
@@ -61,7 +61,7 @@ public final class KillEffectModule extends GameModule implements WorldOverlay, 
         found = false;
         tickBridge = bridge;
         try { RenderSupport.forEachEntity(bridge, this); } finally { tickBridge = null; }
-        if (targetId >= 0 && (!found || System.currentTimeMillis() - targetSinceMs > 10_000L)) {
+        if (targetId >= 0 && (!found || System.nanoTime() - targetSinceNs > 10_000_000_000L)) {
             // 视距卸载、维度切换或长期未击杀都不是死亡证据，只放弃这次观察。
             clearTarget();
         }
@@ -76,7 +76,7 @@ public final class KillEffectModule extends GameModule implements WorldOverlay, 
         if (positioned) {
             double[] effect = effects[next++ & 31];
             effect[0] = x; effect[1] = y; effect[2] = z;
-            effect[3] = System.currentTimeMillis();
+            effect[3] = System.nanoTime() / 1_000_000_000.0;
         }
         clearTarget();
     }
@@ -84,14 +84,14 @@ public final class KillEffectModule extends GameModule implements WorldOverlay, 
     private void clearTarget() {
         targetId = -1;
         target = null;
-        targetSinceMs = 0L;
+        targetSinceNs = 0L;
         positioned = false;
     }
     @Override public void drawWorldOverlay(OverlayDraw draw, WorldProjection projection) {
-        long now = System.currentTimeMillis();
+        double now = System.nanoTime() / 1_000_000_000.0;
         for (int i = 0; i < effects.length; i++) {
             double[] e = effects[i]; if (e[3] == 0) continue;
-            double t = Math.max(0, (now - e[3]) / 1000.0); if (t >= 1) continue;
+            double t = now - e[3]; if (t < 0 || t >= 1) { e[3] = 0; continue; }
             if (lightning.get() && t < .3) {
                 int color = RenderSupport.withAlpha(0xFFFFF7AA, (float) (1 - t / .3));
                 for (int j = 0; j < 6; j++) WorldGeometry.line(draw, projection,

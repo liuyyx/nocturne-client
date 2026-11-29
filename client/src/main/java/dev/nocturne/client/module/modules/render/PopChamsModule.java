@@ -14,10 +14,11 @@ import dev.nocturne.client.render.WorldProjection;
 import dev.nocturne.client.value.BooleanValue;
 import dev.nocturne.client.value.ColorValue;
 import dev.nocturne.client.value.NumberValue;
+import java.util.concurrent.atomic.AtomicIntegerArray;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** 图腾触发后绘制玩家包围盒快照；无法替换实体模型，剪影并非原始玩家模型。 */
-public final class PopChamsModule extends GameModule implements WorldOverlay {
+public final class PopChamsModule extends GameModule implements WorldOverlay, RenderSupport.EntityVisitor {
     private final BooleanValue ignoreSelf = add(new BooleanValue("Ignore Self", true));
     private final NumberValue renderTime = add(new NumberValue("Render Time", 1, .1, 6, .1));
     private final NumberValue yModifier = add(new NumberValue("Y Modifier", .75, -4, 4, .05));
@@ -27,6 +28,11 @@ public final class PopChamsModule extends GameModule implements WorldOverlay {
     private final ColorValue lineColor = add(new ColorValue("Line Color", 0x7FFFFFFF));
     private final AtomicReference<State> state = new AtomicReference<State>(
             new State(new Object(), new Snapshot[0]));
+    /** 网络线程只投递实体 id；实体列表、坐标与类型仅在游戏 tick 读取。 */
+    private final AtomicIntegerArray pending = new AtomicIntegerArray(32);
+    private final double[] position = new double[3];
+    private GameBridge tickBridge;
+    private int wantedId = -1;
 
     public PopChamsModule() { super("Pop Chams", Category.RENDER); }
     @Override protected void onStart() {
@@ -36,26 +42,48 @@ public final class PopChamsModule extends GameModule implements WorldOverlay {
     @Override protected void onStop() { clear(); }
     private void clear() {
         state.set(new State(new Object(), new Snapshot[0]));
+        for (int i = 0; i < pending.length(); i++) pending.set(i, 0);
+        wantedId = -1;
+        tickBridge = null;
     }
     private void packet(PacketEvent event) {
         if (event.direction != PacketEvent.Direction.RECEIVE) return;
-        final GameBridge bridge = bridge();
+        GameBridge bridge = bridge();
         if (bridge == null || !bridge.isInstance(event.packet, ClassType.CLIENTBOUND_ENTITY_EVENT)) return;
         int[] data = bridge.entityEventData(event.packet);
-        if (data == null || data.length < 2 || data[0] != 35 || data[1] < 0) return;
-        final int wantedId = data[1];
-        final Object generation = state.get().generation;
-        RenderSupport.forEachEntity(bridge, new RenderSupport.EntityVisitor() {
-            @Override public void visit(Object entity) {
-                if (bridge.entityId(entity) != wantedId || !bridge.isInstance(entity, ClassType.PLAYER)
-                        || (ignoreSelf.get() && RenderSupport.isSelf(bridge, entity))) return;
-                double[] position = new double[3];
-                if (!bridge.entityPosition(entity, position)) return;
-                Snapshot snapshot = new Snapshot(position[0], position[1], position[2],
-                        bridge.entityWidth(entity), bridge.entityHeight(entity), System.currentTimeMillis());
-                publish(generation, snapshot);
+        if (data == null || data.length < 2 || data[0] != 35
+                || data[1] < 0 || data[1] == Integer.MAX_VALUE) return;
+        for (int i = 0; i < pending.length(); i++) {
+            if (pending.compareAndSet(i, 0, data[1] + 1)) break;
+        }
+    }
+
+    @Override public void onTick() {
+        GameBridge bridge = bridge();
+        if (bridge == null || bridge.world() == null) return;
+        tickBridge = bridge;
+        try {
+            for (int i = 0; i < pending.length(); i++) {
+                int packed = pending.getAndSet(i, 0);
+                if (packed == 0) continue;
+                wantedId = packed - 1;
+                RenderSupport.forEachEntity(bridge, this);
             }
-        });
+        } finally {
+            wantedId = -1;
+            tickBridge = null;
+        }
+    }
+
+    @Override public void visit(Object entity) {
+        GameBridge bridge = tickBridge;
+        if (bridge.entityId(entity) != wantedId || !bridge.isInstance(entity, ClassType.PLAYER)
+                || (ignoreSelf.get() && RenderSupport.isSelf(bridge, entity))) return;
+        if (!bridge.entityPosition(entity, position)) return;
+        Object generation = state.get().generation;
+        Snapshot snapshot = new Snapshot(position[0], position[1], position[2],
+                bridge.entityWidth(entity), bridge.entityHeight(entity), System.currentTimeMillis());
+        publish(generation, snapshot);
     }
 
     /** 仅在事件线程创建快照，CAS 避免绘制线程等待，并防止世界切换后写入旧快照。 */

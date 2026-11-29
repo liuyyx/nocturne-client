@@ -16,11 +16,11 @@ class CrystalChamsGeometryTest {
     void crystalBoxStartsAtFeet() throws Exception {
         CrystalChamsModule module = new CrystalChamsModule();
         List<double[]> positions = new ArrayList<double[]>();
-        positions.add(new double[]{0.0, 64.0, 8.0});
+        positions.add(new double[]{0.0, 64.0, 8.0, 0.0, 64.0, 8.0});
         Field positionsField = CrystalChamsModule.class.getDeclaredField("positions");
         positionsField.setAccessible(true);
         positionsField.set(module, positions);
-        Field count = CrystalChamsModule.class.getDeclaredField("count");
+        Field count = CrystalChamsModule.class.getDeclaredField("publishedCount");
         count.setAccessible(true);
         count.setInt(module, 1);
         Field generation = CrystalChamsModule.class.getDeclaredField("publishedGeneration");

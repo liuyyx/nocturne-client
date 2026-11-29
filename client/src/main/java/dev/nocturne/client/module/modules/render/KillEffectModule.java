@@ -13,7 +13,7 @@ import dev.nocturne.client.render.WorldProjection;
 import dev.nocturne.client.value.BooleanValue;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** 目标离开实体列表时播放自绘效果；离开视距亦会触发，并不证明击杀。不会生成原版实体或播放音效。 */
+/** 只在实际观察到被攻击目标死亡时播放自绘效果；离开视距不再冒充击杀。 */
 public final class KillEffectModule extends GameModule implements WorldOverlay, RenderSupport.EntityVisitor {
     private final BooleanValue lightning = add(new BooleanValue("Lightning", true));
     private final BooleanValue explosion = add(new BooleanValue("Explosion", true));
@@ -24,6 +24,7 @@ public final class KillEffectModule extends GameModule implements WorldOverlay, 
     private final double[] position = new double[3];
     private int next;
     private int targetId = -1;
+    private long targetSinceMs;
     private Object target;
     private Object world;
     private boolean found;
@@ -38,7 +39,7 @@ public final class KillEffectModule extends GameModule implements WorldOverlay, 
     }
     @Override protected void onStop() { clear(); }
     private void clear() {
-        attacked.set(null); target = null; targetId = -1; positioned = false; world = null;
+        attacked.set(null); target = null; targetId = -1; targetSinceMs = 0L; positioned = false; world = null;
         for (int i = 0; i < effects.length; i++) effects[i][3] = 0;
     }
     @Override public void onTick() {
@@ -48,20 +49,43 @@ public final class KillEffectModule extends GameModule implements WorldOverlay, 
         Object latest = attacked.getAndSet(null);
         if (latest != null) {
             int id = bridge.entityId(latest);
-            if (id >= 0) { target = latest; targetId = id; positioned = bridge.entityPosition(latest, position); if (positioned) { x = position[0]; y = position[1]; z = position[2]; } }
+            if (id >= 0) {
+                target = latest;
+                targetId = id;
+                targetSinceMs = System.currentTimeMillis();
+                positioned = bridge.entityPosition(latest, position);
+                if (positioned) { x = position[0]; y = position[1]; z = position[2]; }
+            }
         }
         if (targetId < 0 || bridge.entities() == null) return;
-        found = false; tickBridge = bridge;
+        found = false;
+        tickBridge = bridge;
         try { RenderSupport.forEachEntity(bridge, this); } finally { tickBridge = null; }
-        if (!found) {
-            if (positioned) { double[] e = effects[next++ & 31]; e[0] = x; e[1] = y; e[2] = z; e[3] = System.currentTimeMillis(); }
-            targetId = -1; target = null; positioned = false;
+        if (targetId >= 0 && (!found || System.currentTimeMillis() - targetSinceMs > 10_000L)) {
+            // 视距卸载、维度切换或长期未击杀都不是死亡证据，只放弃这次观察。
+            clearTarget();
         }
     }
     @Override public void visit(Object entity) {
         if (entity != target || tickBridge.entityId(entity) != targetId) return;
         found = true;
-        if (tickBridge.entityPosition(entity, position)) { x = position[0]; y = position[1]; z = position[2]; positioned = true; }
+        if (tickBridge.entityPosition(entity, position)) {
+            x = position[0]; y = position[1]; z = position[2]; positioned = true;
+        }
+        if (!tickBridge.isDeadForRendering(entity)) return;
+        if (positioned) {
+            double[] effect = effects[next++ & 31];
+            effect[0] = x; effect[1] = y; effect[2] = z;
+            effect[3] = System.currentTimeMillis();
+        }
+        clearTarget();
+    }
+
+    private void clearTarget() {
+        targetId = -1;
+        target = null;
+        targetSinceMs = 0L;
+        positioned = false;
     }
     @Override public void drawWorldOverlay(OverlayDraw draw, WorldProjection projection) {
         long now = System.currentTimeMillis();

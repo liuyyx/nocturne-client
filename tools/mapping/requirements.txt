@@ -845,6 +845,10 @@ net/minecraft/world/level/block/state/BlockState#getCollisionShape()
 net/minecraft/world/phys/shapes/VoxelShape
 net/minecraft/world/phys/shapes/VoxelShape#isEmpty()
 net/minecraft/world/level/ClipContext
+# staticField 不扫描：弹道真实碰撞形状射线使用的枚举常量。
+net/minecraft/world/level/ClipContext$Block#COLLIDER
+net/minecraft/world/level/ClipContext$Fluid#NONE
+net/minecraft/world/level/ClipContext$Fluid#ANY
 net/minecraft/world/phys/HitResult
 net/minecraft/world/phys/HitResult#getType()
 net/minecraft/world/phys/HitResult#type

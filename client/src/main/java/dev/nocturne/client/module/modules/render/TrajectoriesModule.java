@@ -321,6 +321,7 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
             if (!configured) {
                 continue;
             }
+            simulator.setCollisionSource(player);
             int ignored = isSelf ? ignoreFirstTicks.asInt() : 0;
             if (entities == null) {
                 entities = entitiesList(bridge);
@@ -359,6 +360,7 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
                         (int) tickCount, noGravity)) {
                     continue;
                 }
+                simulator.setCollisionSource(entity);
                 Object owner = bridge.callMapped(entity, ClassType.PROJECTILE, "getOwner");
                 if (owner == null) {
                     owner = bridge.callMapped(entity, ClassType.THROWABLE_PROJECTILE, "getOwner");
@@ -814,6 +816,37 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
         void clear() {
             bridge = null;
             world = null;
+        }
+
+        @Override
+        public boolean clip(double fromX, double fromY, double fromZ,
+                            double toX, double toY, double toZ,
+                            Object collisionSource, boolean includeFluid, ProjectileSimulator.Step out) {
+            Object hit = bridge.clipBlocks(world, collisionSource, includeFluid,
+                    fromX, fromY, fromZ, toX, toY, toZ);
+            if (hit == null) {
+                return false;
+            }
+            if (!bridge.isBlockHit(hit)) {
+                out.set(toX, toY, toZ, -1, 0, false);
+                return true;
+            }
+            Object location = bridge.hitLocation(hit);
+            Object hx = bridge.readField(location, ClassType.VEC3, "x");
+            Object hy = bridge.readField(location, ClassType.VEC3, "y");
+            Object hz = bridge.readField(location, ClassType.VEC3, "z");
+            Object direction = bridge.hitDirection(hit);
+            int dx = (int) number(bridge.callMapped(direction, ClassType.DIRECTION, "getStepX"));
+            int dy = (int) number(bridge.callMapped(direction, ClassType.DIRECTION, "getStepY"));
+            int dz = (int) number(bridge.callMapped(direction, ClassType.DIRECTION, "getStepZ"));
+            int axis = dx != 0 ? 0 : dy != 0 ? 1 : dz != 0 ? 2 : -1;
+            int sign = dx != 0 ? dx : dy != 0 ? dy : dz;
+            if (!(hx instanceof Number) || !(hy instanceof Number) || !(hz instanceof Number) || axis < 0) {
+                return false;
+            }
+            out.set(((Number) hx).doubleValue(), ((Number) hy).doubleValue(), ((Number) hz).doubleValue(),
+                    axis, sign, true);
+            return true;
         }
 
         @Override

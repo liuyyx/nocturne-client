@@ -6998,6 +6998,62 @@
             "methods": {},
             "fields": {}
         },
+        "net/minecraft/world/level/ClipContext$Block": {
+            "names": {
+                "vanilla": "clr$a",
+                "fabric": "net.minecraft.class_3959$class_3960",
+                "forge": "net.minecraft.world.level.ClipContext$Block"
+            },
+            "methods": {},
+            "fields": {
+                "COLLIDER": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "field_17558",
+                        "forge": "COLLIDER"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lclr$a;",
+                        "fabric": "Lnet/minecraft/class_3959$class_3960;",
+                        "forge": "Lnet/minecraft/world/level/ClipContext$Block;"
+                    }
+                }
+            }
+        },
+        "net/minecraft/world/level/ClipContext$Fluid": {
+            "names": {
+                "vanilla": "clr$b",
+                "fabric": "net.minecraft.class_3959$class_242",
+                "forge": "net.minecraft.world.level.ClipContext$Fluid"
+            },
+            "methods": {},
+            "fields": {
+                "ANY": {
+                    "names": {
+                        "vanilla": "c",
+                        "fabric": "field_1347",
+                        "forge": "ANY"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lclr$b;",
+                        "fabric": "Lnet/minecraft/class_3959$class_242;",
+                        "forge": "Lnet/minecraft/world/level/ClipContext$Fluid;"
+                    }
+                },
+                "NONE": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "field_1348",
+                        "forge": "NONE"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lclr$b;",
+                        "fabric": "Lnet/minecraft/class_3959$class_242;",
+                        "forge": "Lnet/minecraft/world/level/ClipContext$Fluid;"
+                    }
+                }
+            }
+        },
         "net/minecraft/world/level/GameType": {
             "names": {
                 "vanilla": "cmf",

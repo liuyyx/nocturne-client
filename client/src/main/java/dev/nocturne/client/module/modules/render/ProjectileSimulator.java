@@ -23,6 +23,16 @@ final class ProjectileSimulator {
         /** 坐标所在区块是否已加载（未加载视为出界停止）。 */
         boolean loaded(double x, double y, double z);
 
+        /**
+         * 可选的游戏原生碰撞形状射线；返回 true 表示已处理（无论命中或未命中），
+         * false 表示该版本/调用上下文不支持，由模拟器回退到体素 DDA。
+         */
+        default boolean clip(double fromX, double fromY, double fromZ,
+                             double toX, double toY, double toZ,
+                             Object collisionSource, boolean includeFluid, Step out) {
+            return false;
+        }
+
         /** 世界最低高度（低于此停止）。 */
         double minY();
     }
@@ -119,8 +129,14 @@ final class ProjectileSimulator {
     private boolean inWater;
     private int ticks;
     private boolean gravityDisabled;
+    private Object collisionSource;
     private final Step step = new Step();
     private final int[] face = new int[2];
+
+    /** 原生 ClipContext 的实体碰撞上下文；纯数学测试可不设置。 */
+    void setCollisionSource(Object collisionSource) {
+        this.collisionSource = collisionSource;
+    }
 
     /**
      * 手持发射配置：从眼睛位置（调用方已把原点抬到眼高 -0.1）沿 yaw/pitch 方向以
@@ -174,6 +190,7 @@ final class ProjectileSimulator {
         gravityDisabled = noGravity;
         ticks = 0;
         inWater = false;
+        collisionSource = null;
         return true;
     }
 
@@ -207,6 +224,7 @@ final class ProjectileSimulator {
         gravityDisabled = false;
         ticks = 0;
         inWater = false;
+        collisionSource = null;
     }
 
     /** 已发射弹射物配置：直接以当前位置/速度接续模拟。 */
@@ -226,6 +244,7 @@ final class ProjectileSimulator {
         gravityDisabled = noGravity;
         ticks = existingTicks;
         inWater = wasInWater;
+        collisionSource = null;
         return true;
     }
 
@@ -300,6 +319,10 @@ final class ProjectileSimulator {
             return step.set(x, y, z, -1, 0, true);
         }
 
+        if (world.clip(previousX, previousY, previousZ, x, y, z,
+                collisionSource, motion.waterDrag == 0.0, step)) {
+            return step;
+        }
         if (walkBlocks(world, previousX, previousY, previousZ, x, y, z, face)) {
             return step.set(x, y, z, face[0], face[1], true);
         }

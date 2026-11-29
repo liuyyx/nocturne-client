@@ -1763,6 +1763,29 @@ public final class GameBridge {
         return "BLOCK".equals(String.valueOf(type));
     }
 
+    /**
+     * 用游戏自己的碰撞形状执行方块射线。旧版没有 ClipContext、或调用方没有实体上下文时
+     * 返回 null，由调用方回退到体素遍历；不在这里伪造命中结果。
+     */
+    public Object clipBlocks(Object world, Object collisionSource, boolean includeFluid,
+                             double fromX, double fromY, double fromZ,
+                             double toX, double toY, double toZ) {
+        if (world == null || collisionSource == null
+                || mapping.isMemberAbsent(ClassType.LEVEL, "clip")) {
+            return null;
+        }
+        Object block = staticField(ClassType.CLIP_CONTEXT_BLOCK, "COLLIDER");
+        Object fluid = staticField(ClassType.CLIP_CONTEXT_FLUID, includeFluid ? "ANY" : "NONE");
+        if (block == null || fluid == null) {
+            return null;
+        }
+        Object from = construct(ClassType.VEC3, fromX, fromY, fromZ);
+        Object to = construct(ClassType.VEC3, toX, toY, toZ);
+        Object context = from == null || to == null ? null
+                : construct(ClassType.CLIP_CONTEXT, from, to, block, fluid, collisionSource);
+        return context == null ? null : callMapped(world, ClassType.LEVEL, "clip", context);
+    }
+
     /** 实体是否能通过游戏射线看见目标；缺失时保守返回 false。 */
     public boolean hasLineOfSight(Object source, Object target) {
         Object result = callMapped(source, ClassType.LIVING_ENTITY, "hasLineOfSight", target);

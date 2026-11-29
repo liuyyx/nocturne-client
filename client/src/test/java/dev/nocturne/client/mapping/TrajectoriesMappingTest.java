@@ -66,6 +66,18 @@ class TrajectoriesMappingTest {
         resolved("26.3", latest, "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownLingeringPotion", "class", null);
     }
 
+    @Test
+    void nativeBlockClipSurfaceResolves() {
+        for (String version : new String[]{"1.14.4", "1.21.1", "26.3"}) {
+            JsonObject table = load(version);
+            resolved(version, table, "net/minecraft/world/level/Level", "methods", "clip");
+            resolved(version, table, "net/minecraft/world/level/ClipContext", "class", null);
+            resolved(version, table, "net/minecraft/world/level/ClipContext$Block", "fields", "COLLIDER");
+            resolved(version, table, "net/minecraft/world/level/ClipContext$Fluid", "fields", "NONE");
+            resolved(version, table, "net/minecraft/world/level/ClipContext$Fluid", "fields", "ANY");
+        }
+    }
+
     private static JsonObject load(String version) {
         InputStream stream = TrajectoriesMappingTest.class.getResourceAsStream("/mappings-" + version + ".json");
         assertNotNull(stream, version + " 映射表不在 classpath");

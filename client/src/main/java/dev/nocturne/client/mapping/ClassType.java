@@ -319,6 +319,8 @@ public enum ClassType {
     VOXEL_SHAPE("net.minecraft.world.phys.shapes.VoxelShape"),
     /** 世界射线上下文；高级搭路与伤害计算使用。 */
     CLIP_CONTEXT("net.minecraft.world.level.ClipContext"),
+    CLIP_CONTEXT_BLOCK("net.minecraft.world.level.ClipContext$Block"),
+    CLIP_CONTEXT_FLUID("net.minecraft.world.level.ClipContext$Fluid"),
     /** 世界存档数据；TimeChanger 写入 dayTime。 */
     LEVEL_DATA("net.minecraft.world.level.storage.LevelData"),
     /** 世界基类；碰撞与射线入口声明在这里。 */

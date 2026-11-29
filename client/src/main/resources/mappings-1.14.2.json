@@ -5866,6 +5866,59 @@
             "methods": {},
             "fields": {}
         },
+        "net/minecraft/world/level/ClipContext$Block": {
+            "names": {
+                "vanilla": "bgw$a",
+                "fabric": "net.minecraft.class_3959$class_3960",
+                "forge": "net.minecraft.util.math.RayTraceContext$BlockMode"
+            },
+            "methods": {},
+            "fields": {
+                "COLLIDER": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "field_17558",
+                        "forge": "COLLIDER"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lbgw$a;",
+                        "fabric": "Lnet/minecraft/class_3959$class_3960;"
+                    }
+                }
+            }
+        },
+        "net/minecraft/world/level/ClipContext$Fluid": {
+            "names": {
+                "vanilla": "bgw$b",
+                "fabric": "net.minecraft.class_3959$class_242",
+                "forge": "net.minecraft.util.math.RayTraceContext$FluidMode"
+            },
+            "methods": {},
+            "fields": {
+                "ANY": {
+                    "names": {
+                        "vanilla": "c",
+                        "fabric": "field_1347",
+                        "forge": "ANY"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lbgw$b;",
+                        "fabric": "Lnet/minecraft/class_3959$class_242;"
+                    }
+                },
+                "NONE": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "field_1348",
+                        "forge": "NONE"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lbgw$b;",
+                        "fabric": "Lnet/minecraft/class_3959$class_242;"
+                    }
+                }
+            }
+        },
         "net/minecraft/world/level/GameType": {
             "names": {
                 "vanilla": "bhf",

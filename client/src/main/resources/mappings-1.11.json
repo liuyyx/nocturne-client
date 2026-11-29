@@ -5531,6 +5531,16 @@
             "names": {},
             "absentReason": "unverified"
         },
+        "net/minecraft/world/level/ClipContext$Block": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
+        "net/minecraft/world/level/ClipContext$Fluid": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
         "net/minecraft/world/level/GameType": {
             "names": {
                 "vanilla": "ajo",

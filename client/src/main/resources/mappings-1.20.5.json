@@ -8040,6 +8040,70 @@
             "methods": {},
             "fields": {}
         },
+        "net/minecraft/world/level/ClipContext$Block": {
+            "names": {
+                "vanilla": "dbi$a",
+                "fabric": "net.minecraft.class_3959$class_3960",
+                "forge": "net.minecraft.world.level.ClipContext$Block",
+                "neoforge": "net.minecraft.world.level.ClipContext$Block"
+            },
+            "methods": {},
+            "fields": {
+                "COLLIDER": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "field_17558",
+                        "forge": "COLLIDER",
+                        "neoforge": "COLLIDER"
+                    },
+                    "descriptors": {
+                        "vanilla": "Ldbi$a;",
+                        "fabric": "Lnet/minecraft/class_3959$class_3960;",
+                        "forge": "Lnet/minecraft/world/level/ClipContext$Block;",
+                        "neoforge": "Lnet/minecraft/world/level/ClipContext$Block;"
+                    }
+                }
+            }
+        },
+        "net/minecraft/world/level/ClipContext$Fluid": {
+            "names": {
+                "vanilla": "dbi$b",
+                "fabric": "net.minecraft.class_3959$class_242",
+                "forge": "net.minecraft.world.level.ClipContext$Fluid",
+                "neoforge": "net.minecraft.world.level.ClipContext$Fluid"
+            },
+            "methods": {},
+            "fields": {
+                "ANY": {
+                    "names": {
+                        "vanilla": "c",
+                        "fabric": "field_1347",
+                        "forge": "ANY",
+                        "neoforge": "ANY"
+                    },
+                    "descriptors": {
+                        "vanilla": "Ldbi$b;",
+                        "fabric": "Lnet/minecraft/class_3959$class_242;",
+                        "forge": "Lnet/minecraft/world/level/ClipContext$Fluid;",
+                        "neoforge": "Lnet/minecraft/world/level/ClipContext$Fluid;"
+                    }
+                },
+                "NONE": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "field_1348",
+                        "forge": "NONE",
+                        "neoforge": "NONE"
+                    },
+                    "descriptors": {
+                        "vanilla": "Ldbi$b;",
+                        "fabric": "Lnet/minecraft/class_3959$class_242;",
+                        "forge": "Lnet/minecraft/world/level/ClipContext$Fluid;",
+                        "neoforge": "Lnet/minecraft/world/level/ClipContext$Fluid;"
+                    }
+                }
+            }
+        },
         "net/minecraft/world/level/GameType": {
             "names": {
                 "vanilla": "dbw",

@@ -292,6 +292,54 @@ class TrajectoriesImpactTest {
         assertEquals(4.2, maxZ.getDouble(hit), 1.0E-9);
     }
 
+    @Test
+    void nativeShapeClipOverridesVoxelFallback() {
+        ProjectileSimulator.WorldView world = new ProjectileSimulator.WorldView() {
+            public boolean solid(double x, double y, double z) { throw new AssertionError("DDA must not run"); }
+            public boolean water(double x, double y, double z) { return false; }
+            public boolean loaded(double x, double y, double z) { return true; }
+            public double minY() { return -64; }
+            @Override
+            public boolean clip(double fromX, double fromY, double fromZ,
+                                double toX, double toY, double toZ,
+                                Object source, boolean fluid, ProjectileSimulator.Step out) {
+                out.set(0.0, 0.5, 0.0, 1, 1, true);
+                return true;
+            }
+        };
+        ProjectileSimulator simulator = new ProjectileSimulator();
+        assertTrue(simulator.configureShot(ProjectileSimulator.WIND_CHARGE,
+                0, 1, 0, 0, 90, 0, 0, 1, 0, false));
+        ProjectileSimulator.Step step = simulator.tick(world);
+        assertTrue(step.stop);
+        assertEquals(0.5, step.y, 1.0E-9);
+        assertEquals(1, step.faceAxis);
+        assertEquals(1, step.faceSign);
+    }
+
+    @Test
+    void nativeShapeMissDoesNotRunVoxelFallback() {
+        ProjectileSimulator.WorldView world = new ProjectileSimulator.WorldView() {
+            public boolean solid(double x, double y, double z) { throw new AssertionError("DDA must not run"); }
+            public boolean water(double x, double y, double z) { return false; }
+            public boolean loaded(double x, double y, double z) { return true; }
+            public double minY() { return -64; }
+            @Override
+            public boolean clip(double fromX, double fromY, double fromZ,
+                                double toX, double toY, double toZ,
+                                Object source, boolean fluid, ProjectileSimulator.Step out) {
+                out.set(toX, toY, toZ, -1, 0, false);
+                return true;
+            }
+        };
+        ProjectileSimulator simulator = new ProjectileSimulator();
+        assertTrue(simulator.configureShot(ProjectileSimulator.WIND_CHARGE,
+                0, 0, 0, 0, 0, 0, 0, 1, 0, false));
+        ProjectileSimulator.Step step = simulator.tick(world);
+        assertFalse(step.stop);
+        assertEquals(1.5, step.z, 1.0E-9);
+    }
+
     private static void setBox(Class<?> type, Object target,
                                double minX, double minY, double minZ,
                                double maxX, double maxY, double maxZ) throws Exception {

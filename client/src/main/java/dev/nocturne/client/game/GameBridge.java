@@ -2279,6 +2279,48 @@ public final class GameBridge {
         return true;
     }
 
+    /** 上一 tick 的实体脚部坐标；用于与当前位置一起计算当帧插值位置。 */
+    public boolean entityPreviousPosition(Object entity, double[] out) {
+        if (entity == null || out == null || out.length < 3) {
+            return false;
+        }
+        Number x = number(readField(entity, ClassType.ENTITY, "xo"));
+        Number y = number(readField(entity, ClassType.ENTITY, "yo"));
+        Number z = number(readField(entity, ClassType.ENTITY, "zo"));
+        if (x == null || y == null || z == null) {
+            return false;
+        }
+        out[0] = x.doubleValue();
+        out[1] = y.doubleValue();
+        out[2] = z.doubleValue();
+        return true;
+    }
+
+    /** 实体当前真实 AABB，按 minX/minY/minZ/maxX/maxY/maxZ 写入复用数组。 */
+    public boolean entityBounds(Object entity, double[] out) {
+        if (entity == null || out == null || out.length < 6) {
+            return false;
+        }
+        Object box = callMapped(entity, ClassType.ENTITY, "getBoundingBox");
+        Number minX = number(readField(box, ClassType.AABB, "minX"));
+        Number minY = number(readField(box, ClassType.AABB, "minY"));
+        Number minZ = number(readField(box, ClassType.AABB, "minZ"));
+        Number maxX = number(readField(box, ClassType.AABB, "maxX"));
+        Number maxY = number(readField(box, ClassType.AABB, "maxY"));
+        Number maxZ = number(readField(box, ClassType.AABB, "maxZ"));
+        if (minX == null || minY == null || minZ == null
+                || maxX == null || maxY == null || maxZ == null) {
+            return false;
+        }
+        out[0] = minX.doubleValue();
+        out[1] = minY.doubleValue();
+        out[2] = minZ.doubleValue();
+        out[3] = maxX.doubleValue();
+        out[4] = maxY.doubleValue();
+        out[5] = maxZ.doubleValue();
+        return true;
+    }
+
     /** 实体三轴速度；不可读取时返回零向量。 */
     public double[] entityVelocity(Object entity) {
         double[] out = new double[3];

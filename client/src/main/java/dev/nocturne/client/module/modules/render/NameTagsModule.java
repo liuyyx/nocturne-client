@@ -42,6 +42,7 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
     private final List<Tag> visible = new ArrayList<Tag>();
     private final double[] selfPosition = new double[3];
     private final double[] position = new double[3];
+    private final double[] previousPosition = new double[3];
     private final WorldProjection.ScreenPoint point = new WorldProjection.ScreenPoint();
     private GameBridge tickBridge;
     private int epoch;
@@ -63,21 +64,27 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
         if (tickBridge == null || !tickBridge.entityPosition(tickBridge.player(), selfPosition)) return;
         epoch++;
         RenderSupport.forEachEntity(tickBridge, this);
-        if (cache.size() != visible.size()) {
-            java.util.Iterator<Tag> iterator = cache.values().iterator();
-            while (iterator.hasNext()) if (iterator.next().seen != epoch) iterator.remove();
-        }
+        java.util.Iterator<Tag> iterator = cache.values().iterator();
+        while (iterator.hasNext()) if (iterator.next().seen != epoch) iterator.remove();
     }
 
     @Override
     public void visit(Object entity) {
         GameBridge bridge = tickBridge;
+        boolean self = RenderSupport.isSelf(bridge, entity);
         if (!bridge.isInstance(entity, ClassType.PLAYER)
-                || (!showSelf.get() && RenderSupport.isSelf(bridge, entity))
+                || (self && (!showSelf.get() || bridge.perspective() == 0))
+                || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))
+                || (bridge.maxHealth(entity) > 0f && bridge.health(entity) <= 0f)
                 || !bridge.entityPosition(entity, position)) return;
         double dx = position[0] - selfPosition[0], dy = position[1] - selfPosition[1];
         double dz = position[2] - selfPosition[2];
         if (dx * dx + dy * dy + dz * dz > range.get() * range.get()) return;
+        if (!bridge.entityPreviousPosition(entity, previousPosition)) {
+            previousPosition[0] = position[0];
+            previousPosition[1] = position[1];
+            previousPosition[2] = position[2];
+        }
         Tag tag = cache.get(entity);
         if (tag == null) {
             tag = new Tag();
@@ -96,9 +103,13 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
         }
         if (tag.health != health) {
             tag.health = health;
-            tag.healthText = showHealth.get() ? " ❤ " + (health / 10) + "." + Math.abs(health % 10) : "";
+            tag.healthText = showHealth.get() ? " ❤ " + (health < 0 ? "-" : "")
+                    + Math.abs(health) / 10 + "." + Math.abs(health % 10) : "";
         }
         tag.x = position[0]; tag.y = position[1]; tag.z = position[2];
+        tag.previousX = previousPosition[0];
+        tag.previousY = previousPosition[1];
+        tag.previousZ = previousPosition[2];
         tag.height = bridge.entityHeight(entity);
         tag.seen = epoch;
         visible.add(tag);
@@ -106,23 +117,31 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
 
     @Override
     public void drawWorldOverlay(OverlayDraw draw, WorldProjection projection) {
-        float size = 8f * scale.asFloat();
+        float partialTicks = projection.partialTicks();
         for (int i = 0; i < visible.size(); i++) {
             Tag tag = visible.get(i);
-            projection.project(tag.x, tag.y + tag.height + heightOffset.get() + .35, tag.z, point);
+            double x = tag.previousX + (tag.x - tag.previousX) * partialTicks;
+            double y = tag.previousY + (tag.y - tag.previousY) * partialTicks;
+            double z = tag.previousZ + (tag.z - tag.previousZ) * partialTicks;
+            projection.project(x, y + tag.height + heightOffset.get() + .35, z, point);
             // project 会把近平面附近的点钳到最多两倍视口；单点名牌不能因此钉在屏幕边缘。
             if (!point.visible || point.x <= 0f || point.y <= 0f
                     || point.x >= draw.width() || point.y >= draw.height()) continue;
+            float perspectiveScale = projection.perspectiveScale(point.depth);
+            if (!Float.isFinite(perspectiveScale) || perspectiveScale <= 0f) continue;
+            float size = Math.max(2f, Math.min(24f, 8f * scale.asFloat() * perspectiveScale));
             float nameWidth = draw.textWidth(tag.name, size);
             float width = nameWidth + draw.textWidth(tag.healthText, size) + 6f;
             float height = draw.textHeight(size) + 4f;
-            float x = point.x - width * .5f, y = point.y - height;
-            draw.roundedRect(x, y, width, height, 2f, backgroundColor.argb());
-            if (outline.get()) draw.outline(x, y, width, height, 1f, outlineColor.argb());
+            float left = point.x - width * .5f, top = point.y - height;
+            if (left + width < 0f || top + height < 0f
+                    || left > draw.width() || top > draw.height()) continue;
+            draw.roundedRect(left, top, width, height, 2f, backgroundColor.argb());
+            if (outline.get()) draw.outline(left, top, width, height, 1f, outlineColor.argb());
             int color = (tag.flags & 1) != 0 ? friendColor.argb()
                     : (tag.flags & 2) != 0 ? teamColor.argb() : nameColor.argb();
-            draw.text(tag.name, x + 3f, y + 2f, size, color);
-            draw.text(tag.healthText, x + 3f + nameWidth, y + 2f, size, healthColor.argb());
+            draw.text(tag.name, left + 3f, top + 2f, size, color);
+            draw.text(tag.healthText, left + 3f + nameWidth, top + 2f, size, healthColor.argb());
         }
     }
 
@@ -130,7 +149,7 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
         private String sourceName = "";
         private String name = "";
         private String healthText = "";
-        private double x, y, z, height;
+        private double x, y, z, previousX, previousY, previousZ, height;
         private int flags = -1;
         private int seen;
         private int health = Integer.MIN_VALUE;

@@ -35,7 +35,9 @@ public final class Esp2DModule extends GameModule implements WorldOverlay, Rende
     private final ColorValue othersColor = add(new ColorValue("Others Color", 0xFFFF0062));
     private final ColorValue healthColor = add(new ColorValue("Health Color", 0xFF2FFF00));
     private final double[] position = new double[3];
-    private final WorldProjection.ScreenPoint[] points = new WorldProjection.ScreenPoint[8];
+    private final double[] previousPosition = new double[3];
+    private final double[] entityBounds = new double[6];
+    private final float[] screenBounds = new float[4];
     private final java.util.Map<Object, Entry> cache = new java.util.IdentityHashMap<Object, Entry>();
     private final java.util.List<Entry> visible = new java.util.ArrayList<Entry>();
     private GameBridge tickBridge;
@@ -43,7 +45,6 @@ public final class Esp2DModule extends GameModule implements WorldOverlay, Rende
 
     public Esp2DModule() {
         super("ESP 2D", Category.RENDER);
-        for (int i = 0; i < points.length; i++) points[i] = new WorldProjection.ScreenPoint();
     }
 
     @Override
@@ -63,33 +64,56 @@ public final class Esp2DModule extends GameModule implements WorldOverlay, Rende
         if (tickBridge == null) return;
         epoch++;
         RenderSupport.forEachEntity(tickBridge, this);
-        if (cache.size() != visible.size()) {
-            java.util.Iterator<Entry> iterator = cache.values().iterator();
-            while (iterator.hasNext()) if (iterator.next().seen != epoch) iterator.remove();
-        }
+        java.util.Iterator<Entry> iterator = cache.values().iterator();
+        while (iterator.hasNext()) if (iterator.next().seen != epoch) iterator.remove();
     }
 
     @Override
     public void visit(Object entity) {
         GameBridge bridge = tickBridge;
-        if (RenderSupport.isSelf(bridge, entity)) return;
+        if (RenderSupport.isSelf(bridge, entity)
+                || !bridge.isInstance(entity, ClassType.LIVING_ENTITY)
+                || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))) return;
+        float maximum = bridge.maxHealth(entity);
+        if (maximum > 0f && bridge.health(entity) <= 0f) return;
         long selected = color(bridge, entity);
         if (selected < 0 || !bridge.entityPosition(entity, position)) return;
+        if (!bridge.entityPreviousPosition(entity, previousPosition)) {
+            previousPosition[0] = position[0];
+            previousPosition[1] = position[1];
+            previousPosition[2] = position[2];
+        }
         Entry entry = cache.get(entity);
         if (entry == null) {
             entry = new Entry();
             cache.put(entity, entry);
         }
         entry.x = position[0]; entry.y = position[1]; entry.z = position[2];
-        entry.radius = bridge.entityWidth(entity) * .5;
-        entry.height = bridge.entityHeight(entity);
+        entry.previousX = previousPosition[0];
+        entry.previousY = previousPosition[1];
+        entry.previousZ = previousPosition[2];
+        if (bridge.entityBounds(entity, entityBounds)) {
+            entry.minX = entityBounds[0] - position[0];
+            entry.minY = entityBounds[1] - position[1];
+            entry.minZ = entityBounds[2] - position[2];
+            entry.maxX = entityBounds[3] - position[0];
+            entry.maxY = entityBounds[4] - position[1];
+            entry.maxZ = entityBounds[5] - position[2];
+        } else {
+            double radius = bridge.entityWidth(entity) * .5;
+            entry.minX = -radius; entry.maxX = radius;
+            entry.minY = 0; entry.maxY = bridge.entityHeight(entity);
+            entry.minZ = -radius; entry.maxZ = radius;
+        }
         entry.color = (int) selected;
         entry.healthRatio = -1f;
-        if (renderHealth.get() && bridge.isInstance(entity, ClassType.LIVING_ENTITY)) {
-            float maximum = bridge.maxHealth(entity);
-            if (maximum > 0f) {
-                entry.healthRatio = Math.max(0f, Math.min(1f, bridge.health(entity) / maximum));
-            }
+        if (renderHealth.get()) {
+            Object absorptionValue = bridge.callMapped(entity, ClassType.LIVING_ENTITY, "getAbsorptionAmount");
+            float absorption = absorptionValue instanceof Number
+                    ? Math.max(0f, ((Number) absorptionValue).floatValue()) : 0f;
+            float totalMaximum = Math.max(1f, maximum + absorption);
+            entry.healthRatio = Math.max(0f, Math.min(1f,
+                    (Math.max(0f, bridge.health(entity)) + absorption) / totalMaximum));
         }
         entry.seen = epoch;
         visible.add(entry);
@@ -97,35 +121,35 @@ public final class Esp2DModule extends GameModule implements WorldOverlay, Rende
 
     @Override
     public void drawWorldOverlay(OverlayDraw draw, WorldProjection projection) {
+        float partialTicks = projection.partialTicks();
         for (int index = 0; index < visible.size(); index++) {
             Entry entry = visible.get(index);
-            float left = Float.POSITIVE_INFINITY, top = Float.POSITIVE_INFINITY;
-            float right = Float.NEGATIVE_INFINITY, bottom = Float.NEGATIVE_INFINITY;
-            for (int i = 0; i < 8; i++) {
-                WorldProjection.ScreenPoint point = points[i];
-                projection.project(entry.x + ((i & 1) == 0 ? -entry.radius : entry.radius),
-                        entry.y + ((i & 2) == 0 ? 0 : entry.height),
-                        entry.z + ((i & 4) == 0 ? -entry.radius : entry.radius), point);
-                if (!point.visible) continue;
-                left = Math.min(left, point.x); top = Math.min(top, point.y);
-                right = Math.max(right, point.x); bottom = Math.max(bottom, point.y);
-            }
-            if (left == Float.POSITIVE_INFINITY || right <= left || bottom <= top) continue;
+            double x = entry.previousX + (entry.x - entry.previousX) * partialTicks;
+            double y = entry.previousY + (entry.y - entry.previousY) * partialTicks;
+            double z = entry.previousZ + (entry.z - entry.previousZ) * partialTicks;
+            if (!projection.projectBounds(x + entry.minX, y + entry.minY, z + entry.minZ,
+                    x + entry.maxX, y + entry.maxY, z + entry.maxZ, screenBounds)) continue;
+            float left = screenBounds[0], top = screenBounds[1];
+            float right = screenBounds[2], bottom = screenBounds[3];
             float width = right - left, screenHeight = bottom - top;
             if (renderBox.get()) {
                 if (boxOutline.get()) draw.outline(left, top, width, screenHeight, 3.2f, 0xFF000000);
                 draw.outline(left, top, width, screenHeight, 1.2f, entry.color);
             }
             if (entry.healthRatio < 0f) continue;
-            float barWidth = healthWidth.asFloat(), x = left - barWidth - 3f;
-            draw.rect(x, top, barWidth, screenHeight, 0x80000000);
+            float distanceScale = screenHeight / 45f;
+            float barWidth = healthWidth.asFloat() * distanceScale;
+            float gap = 3f * distanceScale;
+            float outline = healthOutline.get() ? healthOutlineWidth.asFloat() * distanceScale : 0f;
+            float barX = left - gap - outline - barWidth;
             if (healthOutline.get()) {
-                float outline = healthOutlineWidth.asFloat();
-                draw.outline(x - outline, top - outline, barWidth + outline * 2,
-                        screenHeight + outline * 2, outline, 0xFF000000);
+                draw.rect(barX - outline, top - outline, barWidth + outline * 2,
+                        screenHeight + outline * 2, 0xFF000000);
+            } else {
+                draw.rect(barX, top, barWidth, screenHeight, 0xFF000000);
             }
-            draw.rect(x, bottom - screenHeight * entry.healthRatio, barWidth,
-                    screenHeight * entry.healthRatio, healthColor.argb());
+            float fillY = bottom - screenHeight * entry.healthRatio;
+            draw.rect(barX, fillY, barWidth, bottom - fillY, healthColor.argb());
         }
     }
 
@@ -145,7 +169,8 @@ public final class Esp2DModule extends GameModule implements WorldOverlay, Rende
     }
 
     private static final class Entry {
-        private double x, y, z, radius, height;
+        private double x, y, z, previousX, previousY, previousZ;
+        private double minX, minY, minZ, maxX, maxY, maxZ;
         private float healthRatio;
         private int color, seen;
     }

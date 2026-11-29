@@ -49,7 +49,20 @@ public final class WorldProjection {
     private double aspect;
     /** 覆盖层专用宽高比覆写；0 表示用视口实际比例。只影响自绘 2D 覆盖层，不改游戏投影。 */
     private double aspectOverride;
-    /** 近平面：比这更近的点算不可见（在相机背后或贴着镜头）。 */
+    /** 当帧实体插值量；由 CameraState 在相机刷新后发布。 */
+    private float partialTicks;
+    /** AABB 投影的角点世界坐标与相机深度，避免每次计算分配临时对象。 */
+    private final double[] cornerX = new double[8];
+    private final double[] cornerY = new double[8];
+    private final double[] cornerZ = new double[8];
+    private final double[] cornerDepth = new double[8];
+    private final ScreenPoint boundsPoint = new ScreenPoint();
+    private static final int[][] BOUNDS_EDGES = {
+            {0, 1}, {2, 3}, {4, 5}, {6, 7},
+            {0, 2}, {1, 3}, {4, 6}, {5, 7},
+            {0, 4}, {1, 5}, {2, 6}, {3, 7}
+    };
+    /** 近平面：比这更近的点算不可见（在相机背后或贴着镜头时）。 */
     private static final double NEAR_PLANE = 0.05;
 
     /** 一个世界点投影到屏幕后的结果。 */
@@ -265,5 +278,82 @@ public final class WorldProjection {
         out.x = clamp(rawX, 0f, viewportWidth);
         out.y = clamp(rawY, 0f, viewportHeight);
         out.visible = true;
+    }
+
+    /** 发布当帧实体插值量；缺计时器的版本由 CameraState 写入 0。 */
+    public void setPartialTicks(float partialTicks) {
+        this.partialTicks = partialTicks >= 0f && partialTicks <= 1f ? partialTicks : 0f;
+    }
+
+    /** @return 当帧实体插值量，供覆盖层把 tick 快照对齐到渲染帧。 */
+    public float partialTicks() {
+        return partialTicks;
+    }
+
+    /** @return 与参考世界坐标转屏幕实现一致的透视 UI 缩放；近裁剪面内为 0。 */
+    public float perspectiveScale(double depth) {
+        if (!isReady() || depth < NEAR_PLANE) return 0f;
+        return (float) (viewportHeight * focal / (40d * depth));
+    }
+
+    /**
+     * 投影真实世界 AABB 的屏幕边界。八个角之外还计算十二条边与近平面的交点，
+     * 避免相机贴近或进入包围盒时框消失、翻转或被剩余角点撑成错误矩形。
+     * 输出顺序为 left/top/right/bottom，全部夹在视口内；复用数组，不分配角点对象。
+     */
+    public boolean projectBounds(double minX, double minY, double minZ,
+                                 double maxX, double maxY, double maxZ, float[] out) {
+        if (out == null || out.length < 4 || !isReady()) return false;
+        out[0] = Float.POSITIVE_INFINITY;
+        out[1] = Float.POSITIVE_INFINITY;
+        out[2] = Float.NEGATIVE_INFINITY;
+        out[3] = Float.NEGATIVE_INFINITY;
+        for (int i = 0; i < 8; i++) {
+            double x = (i & 1) == 0 ? minX : maxX;
+            double y = (i & 2) == 0 ? minY : maxY;
+            double z = (i & 4) == 0 ? minZ : maxZ;
+            cornerX[i] = x;
+            cornerY[i] = y;
+            cornerZ[i] = z;
+            cornerDepth[i] = forwardDepth(x, y, z);
+            if (cornerDepth[i] >= NEAR_PLANE) {
+                project(x, y, z, boundsPoint);
+                includeBounds(boundsPoint, out);
+            }
+        }
+        for (int i = 0; i < BOUNDS_EDGES.length; i++) {
+            int first = BOUNDS_EDGES[i][0], second = BOUNDS_EDGES[i][1];
+            double firstDepth = cornerDepth[first], secondDepth = cornerDepth[second];
+            if ((firstDepth >= NEAR_PLANE) == (secondDepth >= NEAR_PLANE)) continue;
+            double delta = secondDepth - firstDepth;
+            if (delta == 0d) continue;
+            double progress = (NEAR_PLANE - firstDepth) / delta;
+            double x = cornerX[first] + (cornerX[second] - cornerX[first]) * progress;
+            double y = cornerY[first] + (cornerY[second] - cornerY[first]) * progress;
+            double z = cornerZ[first] + (cornerZ[second] - cornerZ[first]) * progress;
+            project(x, y, z, boundsPoint);
+            includeBounds(boundsPoint, out);
+        }
+        if (!Float.isFinite(out[0]) || !Float.isFinite(out[1])
+                || !Float.isFinite(out[2]) || !Float.isFinite(out[3])
+                || out[2] < 0f || out[3] < 0f
+                || out[0] > viewportWidth || out[1] > viewportHeight) return false;
+        out[0] = clamp(out[0], 0f, viewportWidth);
+        out[1] = clamp(out[1], 0f, viewportHeight);
+        out[2] = clamp(out[2], 0f, viewportWidth);
+        out[3] = clamp(out[3], 0f, viewportHeight);
+        return out[2] > out[0] && out[3] > out[1];
+    }
+
+    private double forwardDepth(double worldX, double worldY, double worldZ) {
+        return (worldX - eyeX) * lookX + (worldY - eyeY) * lookY + (worldZ - eyeZ) * lookZ;
+    }
+
+    private static void includeBounds(ScreenPoint point, float[] out) {
+        if (!Float.isFinite(point.rawX) || !Float.isFinite(point.rawY)) return;
+        out[0] = Math.min(out[0], point.rawX);
+        out[1] = Math.min(out[1], point.rawY);
+        out[2] = Math.max(out[2], point.rawX);
+        out[3] = Math.max(out[3], point.rawY);
     }
 }

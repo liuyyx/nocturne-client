@@ -57,4 +57,24 @@ class WorldProjectionNearPlaneTest {
             }
         }
     }
+
+    @Test
+    void boxCrossingTheCameraIncludesClippedEdgeIntersections() {
+        WorldProjection projection = projection();
+        float[] bounds = new float[4];
+        assertTrue(projection.projectBounds(-0.25, -0.25, -0.5,
+                0.25, 0.25, 2.0, bounds));
+        assertEquals(0f, bounds[0], 0.001f);
+        assertEquals(0f, bounds[1], 0.001f);
+        assertEquals(800f, bounds[2], 0.001f);
+        assertEquals(600f, bounds[3], 0.001f);
+    }
+
+    @Test
+    void boxBehindOrOutsideTheViewportIsRejected() {
+        WorldProjection projection = projection();
+        float[] bounds = new float[4];
+        assertFalse(projection.projectBounds(-1, -1, -3, 1, 1, -1, bounds));
+        assertFalse(projection.projectBounds(100, 100, 4, 101, 101, 5, bounds));
+    }
 }

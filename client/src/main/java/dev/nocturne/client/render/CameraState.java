@@ -83,6 +83,7 @@ public final class CameraState {
         // 改 fov，开关模块时框会整体移动（同一帧两种投影）。要真正改宽高比应该改游戏投影本身。
         projection.update(camera.eyeX(), camera.eyeY(), camera.eyeZ(), camera.yaw(),
                 camera.pitch(), camera.fov(), width, height);
+        projection.setPartialTicks(camera.partialTicks());
         if (System.getProperty("nocturne.debug.camera") != null && !cameraProbeLogged) {
             cameraProbeLogged = true;
             // 一次打印相机输入：投影算错时先看这里——yaw/pitch 合理范围、eye 与玩家位置一致、

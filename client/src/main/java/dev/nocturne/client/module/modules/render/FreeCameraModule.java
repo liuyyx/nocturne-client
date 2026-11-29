@@ -14,6 +14,7 @@ import dev.nocturne.client.render.CameraOverride;
 import dev.nocturne.client.value.BooleanValue;
 import dev.nocturne.client.value.NumberValue;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 将移动输入用于独立相机，不改变玩家坐标。
@@ -34,6 +35,7 @@ public final class FreeCameraModule extends GameModule implements CameraOverride
     private float previousYaw, previousPitch;
     private volatile float forward, strafe;
     private volatile boolean jump, sneak;
+    private final AtomicBoolean disableRequested = new AtomicBoolean();
     private int lastHurt;
     private boolean warned;
 
@@ -46,6 +48,7 @@ public final class FreeCameraModule extends GameModule implements CameraOverride
 
     @Override protected void onStart() {
         initialized = false; forward = 0; strafe = 0; jump = false; sneak = false; lastHurt = 0; warned = false;
+        disableRequested.set(false);
         listen(MovementInputEvent.class, this::input);
         listen(ScrollEvent.class, this::scroll);
         listen(PacketEvent.class, this::packet);
@@ -56,6 +59,7 @@ public final class FreeCameraModule extends GameModule implements CameraOverride
 
     @Override protected void onStop() {
         initialized = false; forward = 0; strafe = 0; jump = false; sneak = false;
+        disableRequested.set(false);
         GameBridge bridge = bridge();
         if (bridge != null && reload.get()) bridge.reloadChunks();
     }
@@ -78,13 +82,17 @@ public final class FreeCameraModule extends GameModule implements CameraOverride
         Object ids = bridge.readField(event.packet, ClassType.CLIENTBOUND_PLAYER_INFO_REMOVE, "profileIds");
         if (uuid == null) return;
         if (ids instanceof Iterable) {
-            for (Object id : (Iterable<?>) ids) if (uuid.equals(id)) { setEnabled(false); return; }
+            for (Object id : (Iterable<?>) ids) if (uuid.equals(id)) { disableRequested.set(true); return; }
         } else if (ids instanceof Object[]) {
-            for (Object id : (Object[]) ids) if (uuid.equals(id)) { setEnabled(false); return; }
-        } else if (uuid.equals(ids)) setEnabled(false);
+            for (Object id : (Object[]) ids) if (uuid.equals(id)) { disableRequested.set(true); return; }
+        } else if (uuid.equals(ids)) disableRequested.set(true);
     }
 
     @Override public void onTick() {
+        if (disableRequested.compareAndSet(true, false)) {
+            setEnabled(false);
+            return;
+        }
         GameBridge bridge = bridge();
         if (bridge == null) return;
         if (!GameplayHook.isWired("cameraAligned")) {

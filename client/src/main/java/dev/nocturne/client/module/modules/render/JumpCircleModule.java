@@ -14,12 +14,10 @@ import dev.nocturne.client.value.BooleanValue;
 import dev.nocturne.client.value.ModeValue;
 import dev.nocturne.client.value.NumberValue;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 /**
- * 玩家落地后扩散的五秒圆环；上游贴图四边形降级成两层 48 段圆环与四段双色弧。
+ * 玩家离地后扩散的 5/6 秒圆环；上游贴图四边形降级成两层 48 段圆环与四段双色弧。
  * 动画使用构造期建立的 256 个槽，拥挤场景覆盖最旧槽，不逐帧创建粒子对象。
  */
 public final class JumpCircleModule extends GameModule implements WorldOverlay, RenderSupport.EntityVisitor {
@@ -28,7 +26,7 @@ public final class JumpCircleModule extends GameModule implements WorldOverlay, 
     private final NumberValue rotateSpeed = add(new NumberValue("Rotate Speed", 2, .5, 5, .1));
     private final NumberValue circleScale = add(new NumberValue("Circle Scale", 1, .5, 5, .1));
     private final BooleanValue onlySelf = add(new BooleanValue("Only Self", false));
-    private final Map<UUID, GroundState> ground = new HashMap<UUID, GroundState>();
+    private final JumpTracker tracker = new JumpTracker();
     private final Ring[] rings = new Ring[256];
     private final double[] position = new double[3];
     private GameBridge tickBridge;
@@ -47,7 +45,7 @@ public final class JumpCircleModule extends GameModule implements WorldOverlay, 
     protected void onStop() { clear(); }
 
     private void clear() {
-        ground.clear();
+        tracker.clear();
         for (int i = 0; i < rings.length; i++) rings[i].born = 0L;
         nextRing = 0;
         tick = 0;
@@ -59,35 +57,28 @@ public final class JumpCircleModule extends GameModule implements WorldOverlay, 
         if (tickBridge == null) return;
         tick++;
         RenderSupport.forEachEntity(tickBridge, this);
-        java.util.Iterator<GroundState> iterator = ground.values().iterator();
-        while (iterator.hasNext()) if (tick - iterator.next().seen > 40) iterator.remove();
+        tracker.prune(tick);
     }
 
     @Override
     public void visit(Object entity) {
         GameBridge bridge = tickBridge;
         if (!bridge.isInstance(entity, ClassType.PLAYER)
-                || (onlySelf.get() && !RenderSupport.isSelf(bridge, entity))) return;
+                || (onlySelf.get() && !RenderSupport.isSelf(bridge, entity))
+                || Boolean.FALSE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isAlive"))) return;
         UUID uuid = bridge.entityUuid(entity);
         Object value = bridge.readField(entity, ClassType.ENTITY, "onGround");
         if (uuid == null || !(value instanceof Boolean)) return;
         boolean current = (Boolean) value;
-        GroundState state = ground.get(uuid);
-        if (state == null) {
-            state = new GroundState();
-            state.ground = current;
-            state.seen = tick;
-            ground.put(uuid, state);
-            return;
-        }
-        state.seen = tick;
-        boolean previous = state.ground;
-        state.ground = current;
-        // 落地是 onGround 的 false→true；首个采样不制造一次虚假的落地。
-        if (previous || !current || !bridge.entityPosition(entity, position)) return;
+        boolean positionAvailable = bridge.entityPosition(entity, position);
+        JumpTracker.GroundState jump = tracker.observe(uuid, current, positionAvailable,
+                position[0], position[1], position[2], tick);
+        if (jump == null) return;
         Ring ring = rings[nextRing];
         nextRing = (nextRing + 1) % rings.length;
-        ring.x = position[0]; ring.y = Math.floor(position[1]) + .001; ring.z = position[2];
+        ring.x = jump.x();
+        ring.y = jump.y();
+        ring.z = jump.z();
         ring.born = System.nanoTime();
         ring.phase = (uuid.hashCode() & 255) / 255.0;
     }
@@ -95,25 +86,31 @@ public final class JumpCircleModule extends GameModule implements WorldOverlay, 
     @Override
     public void drawWorldOverlay(OverlayDraw draw, WorldProjection projection) {
         long now = System.nanoTime();
+        boolean easing = easeOut.get();
+        double lifetime = easing ? 5.0 : 6.0;
+        double scale = circleScale.get();
+        double rotation = rotateSpeed.get();
+        int first = mode.is("Portal") ? 0xFF9D55FF : 0xFF56E8FF;
+        int second = mode.is("Portal") ? 0xFFFF7ED7 : 0xFFF2FFFF;
         for (int i = 0; i < rings.length; i++) {
             Ring ring = rings[i];
             if (ring.born == 0L) continue;
             double seconds = (now - ring.born) / 1_000_000_000.0;
-            double progress = seconds / 5.0;
+            double progress = seconds / lifetime;
             if (progress >= 1) { ring.born = 0L; continue; }
-            double expansion = easeOut.get() ? 1 - Math.pow(1 - progress, 4) : progress;
-            double radius = circleScale.get() * (.15 + expansion * 1.85);
-            int first = mode.is("Portal") ? 0xFF9D55FF : 0xFF56E8FF;
-            int second = mode.is("Portal") ? 0xFFFF7ED7 : 0xFFF2FFFF;
+            double sizeProgress = Math.min(1.0, seconds * (easing ? 2.0 : 1.0) / 5.0);
+            double expansion = 1 - Math.pow(1 - sizeProgress, 4);
+            double radius = scale * (.15 + expansion * 1.85);
+            double opacity = Math.max(0.0, 1.0 - seconds / 6.0);
             for (int layer = 0; layer < 2; layer++) {
-                double phase = (seconds * rotateSpeed.get() + ring.phase) * (layer == 0 ? 1 : -1);
+                double phase = (seconds * rotation + ring.phase) * (layer == 0 ? 1 : -1);
                 double layerRadius = radius * (layer == 0 ? 1 : .82);
                 for (int segment = 0; segment < 48; segment++) {
                     double angle = segment * Math.PI * 2 / 48 + phase;
                     double next = (segment + 1) * Math.PI * 2 / 48 + phase;
                     float mix = (float) ((Math.sin((segment / 12) * Math.PI * .5 + phase) + 1) * .5);
                     int color = RenderSupport.withAlpha(RenderSupport.blend(first, second, mix),
-                            (float) ((1 - progress) * (layer == 0 ? 1 : .65)));
+                            (float) (opacity * (layer == 0 ? 1 : .65)));
                     WorldGeometry.line(draw, projection,
                             ring.x + Math.cos(angle) * layerRadius, ring.y, ring.z + Math.sin(angle) * layerRadius,
                             ring.x + Math.cos(next) * layerRadius, ring.y, ring.z + Math.sin(next) * layerRadius,
@@ -121,11 +118,6 @@ public final class JumpCircleModule extends GameModule implements WorldOverlay, 
                 }
             }
         }
-    }
-
-    private static final class GroundState {
-        private boolean ground;
-        private int seen;
     }
 
     private static final class Ring {

@@ -36,6 +36,11 @@ public final class FrameEffects {
         return module instanceof MotionBlurModule ? (MotionBlurModule) module : null;
     }
 
+    /** 第三人称关闭时只允许第一人称；负值表示未知，按第一人称处理。 */
+    static boolean perspectiveAllowed(boolean allowThirdPerson, int perspective) {
+        return allowThirdPerson || perspective <= 0;
+    }
+
     public void render(OverlayDraw draw, NocturneClient client) {
         MotionBlurModule motionModule = motion(client);
         Module antiAlias = client == null ? null : client.modules().get("Anti Alias");
@@ -44,7 +49,7 @@ public final class FrameEffects {
         // perspective()==-1 表示"人称不可读"，按未知放行，不能误当第三人称禁掉第一人称。
         boolean motionActive = motionModule != null && motionModule.isEnabled()
                 && client.gameBridge() != null
-                && (motionModule.thirdPerson() || client.gameBridge().perspective() != 1);
+                && perspectiveAllowed(motionModule.thirdPerson(), client.gameBridge().perspective());
         if (!motionActive && !antiAliasActive) {
             history = null;
             return;

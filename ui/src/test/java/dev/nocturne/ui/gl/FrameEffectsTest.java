@@ -51,4 +51,14 @@ class FrameEffectsTest {
         assertTrue(FrameEffects.tooDark(null));
         assertTrue(FrameEffects.tooDark(new int[0]));
     }
+
+    @Test
+    void firstPersonOnlyModeRejectsBothThirdPersonViews() {
+        assertTrue(FrameEffects.perspectiveAllowed(false, 0));
+        assertTrue(FrameEffects.perspectiveAllowed(false, -1), "未知人称不能误判为第三人称");
+        assertFalse(FrameEffects.perspectiveAllowed(false, 1));
+        assertFalse(FrameEffects.perspectiveAllowed(false, 2));
+        assertTrue(FrameEffects.perspectiveAllowed(true, 1));
+        assertTrue(FrameEffects.perspectiveAllowed(true, 2));
+    }
 }

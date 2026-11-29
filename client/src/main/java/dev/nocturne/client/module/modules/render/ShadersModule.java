@@ -46,28 +46,29 @@ public final class ShadersModule extends GameModule implements WorldOverlay, Ren
     private final ColorValue friendsColor = add(new ColorValue("Friends Color", 0xFF30FF00));
     private final List<Box> boxes = new ArrayList<Box>();
     private final double[] position = new double[3];
+    private final double[] previousPosition = new double[3];
+    private final double[] entityBounds = new double[6];
     private final double[] origin = new double[3];
     private final AtomicInteger generation = new AtomicInteger();
     private volatile int publishedGeneration = -1;
     private GameBridge tickBridge;
     private int count;
+    private int publishedCount;
     private long ticks;
 
     public ShadersModule() { super("Shaders", Category.RENDER); }
     @Override protected void onStart() { listen(WorldChangeEvent.class, event -> clear()); }
     @Override protected void onStop() { clear(); }
-    private void clear() { generation.incrementAndGet(); }
+    private void clear() { generation.incrementAndGet(); count = publishedCount = 0; }
 
     @Override public void onTick() {
         int current = generation.get();
+        boolean complete = false;
         count = 0;
         ticks++;
         tickBridge = bridge();
         try {
-            if (tickBridge == null || !tickBridge.entityPosition(tickBridge.player(), origin)) {
-                publishedGeneration = current;
-                return;
-            }
+            if (tickBridge == null || !tickBridge.entityPosition(tickBridge.player(), origin)) return;
             RenderSupport.forEachEntity(tickBridge, this);
             if (chests.get()) {
                 List<Object> blocks = BlockEntityScan.loadedBlockEntities(tickBridge);
@@ -81,18 +82,24 @@ public final class ShadersModule extends GameModule implements WorldOverlay, Ren
                         addBox(xyz[0] + .5, xyz[1], xyz[2] + .5, 1, 1, false);
                 }
             }
+            publishedCount = count;
             publishedGeneration = current;
-        } finally { tickBridge = null; }
+            complete = true;
+        } finally {
+            tickBridge = null;
+            if (!complete && publishedGeneration == current) publishedGeneration = -1;
+        }
     }
 
     @Override public void visit(Object entity) {
         GameBridge bridge = tickBridge;
         if (bridge == null || !bridge.entityPosition(entity, position)
-                || !inRange(position[0], position[1], position[2])) return;
+                || !inRange(position[0], position[1], position[2])
+                || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))) return;
         boolean friend = false;
         if (bridge.isInstance(entity, ClassType.PLAYER)) {
             if (entity == bridge.player()) {
-                if (!players.get() || !self.get()) return;
+                if (!players.get() || !self.get() || bridge.perspective() == 0) return;
             } else {
                 friend = Friends.isFriend(bridge, entity) || bridge.isAllied(bridge.player(), entity);
                 if (!(friend ? friends.get() : players.get())) return;
@@ -107,48 +114,89 @@ public final class ShadersModule extends GameModule implements WorldOverlay, Ren
                 default: if (!others.get()) return; break;
             }
         }
-        addBox(position[0], position[1], position[2], bridge.entityWidth(entity), bridge.entityHeight(entity), friend);
+        if (bridge.isInstance(entity, ClassType.LIVING_ENTITY)
+                && bridge.maxHealth(entity) > 0f && bridge.health(entity) <= 0f) return;
+        Box box = addBox(position[0], position[1], position[2],
+                bridge.entityWidth(entity), bridge.entityHeight(entity), friend);
+        if (!bridge.entityPreviousPosition(entity, previousPosition)) {
+            previousPosition[0] = position[0];
+            previousPosition[1] = position[1];
+            previousPosition[2] = position[2];
+        }
+        box.previousX = previousPosition[0];
+        box.previousY = previousPosition[1];
+        box.previousZ = previousPosition[2];
+        if (bridge.entityBounds(entity, entityBounds)) {
+            box.minX = entityBounds[0] - position[0];
+            box.minY = entityBounds[1] - position[1];
+            box.minZ = entityBounds[2] - position[2];
+            box.maxX = entityBounds[3] - position[0];
+            box.maxY = entityBounds[4] - position[1];
+            box.maxZ = entityBounds[5] - position[2];
+        }
     }
 
     private boolean inRange(double x, double y, double z) {
         double dx = x - origin[0], dy = y - origin[1], dz = z - origin[2], r = range.get();
         return dx * dx + dy * dy + dz * dz <= r * r;
     }
-    private void addBox(double x, double y, double z, double width, double height, boolean friend) {
+    private Box addBox(double x, double y, double z, double width, double height, boolean friend) {
         if (count == boxes.size()) boxes.add(new Box());
         Box box = boxes.get(count++);
-        box.x = x; box.y = y; box.z = z; box.radius = width * .5; box.height = height; box.friend = friend;
+        box.x = box.previousX = x;
+        box.y = box.previousY = y;
+        box.z = box.previousZ = z;
+        double radius = width * .5;
+        box.minX = box.minZ = -radius;
+        box.maxX = box.maxZ = radius;
+        box.minY = 0;
+        box.maxY = height;
+        box.friend = friend;
+        return box;
     }
 
     @Override public void drawWorldOverlay(OverlayDraw draw, WorldProjection projection) {
         if (publishedGeneration != generation.get()) return;
         float width = Math.max(.5f, Math.min(4f, lineWidth.asFloat() / 2f));
         int fillColor = (fill.argb() & 0xFFFFFF) | (fillAlpha.asInt() << 24);
-        for (int i = 0; i < count; i++) {
+        float partialTicks = projection.partialTicks();
+        for (int i = 0; i < publishedCount; i++) {
             Box b = boxes.get(i);
-            double x0 = b.x - b.radius, x1 = b.x + b.radius, z0 = b.z - b.radius, z1 = b.z + b.radius, y1 = b.y + b.height;
+            double x = b.previousX + (b.x - b.previousX) * partialTicks;
+            double y = b.previousY + (b.y - b.previousY) * partialTicks;
+            double z = b.previousZ + (b.z - b.previousZ) * partialTicks;
+            double x0 = x + b.minX, x1 = x + b.maxX;
+            double z0 = z + b.minZ, z1 = z + b.maxZ;
+            double y1 = y + b.maxY;
+            double baseY = y + b.minY;
+            double boxHeight = y1 - baseY;
             int line = b.friend ? friendsColor.argb() : outlineMode.is("Glow") ? glow.argb() : outline.argb();
             if (mode.is("Smoke")) {
                 float t = (float) (.5 + .5 * Math.sin(ticks * .12));
                 line = RenderSupport.blend(line, fillColor, t * .5f);
-                WorldGeometry.silhouette(draw, projection, x0, b.y, z0, x1, y1, z1, RenderSupport.withAlpha(fillColor, .5f + t * .5f));
+                WorldGeometry.silhouette(draw, projection, x0, baseY, z0, x1, y1, z1, RenderSupport.withAlpha(fillColor, .5f + t * .5f));
             } else if (mode.is("Gradient") || mode.is("Fade")) {
                 int top = mode.is("Gradient") ? (fillAlpha.asInt() << 24) | (glow.argb() & 0xFFFFFF) : RenderSupport.withAlpha(fillColor, 0f);
-                WorldGeometry.silhouetteFade(draw, projection, x0, b.y, z0, x1, y1, z1, top, fillColor);
+                WorldGeometry.silhouetteFade(draw, projection, x0, baseY, z0, x1, y1, z1, top, fillColor);
             } else {
-                WorldGeometry.silhouette(draw, projection, x0, b.y, z0, x1, y1, z1, fillColor);
+                WorldGeometry.silhouette(draw, projection, x0, baseY, z0, x1, y1, z1, fillColor);
             }
             if (mode.is("Snow")) {
                 for (int j = 0; j < 12; j++) {
-                    double y = b.y + b.height * ((j * 7 + ticks) % 13) / 13.0;
-                    double x = (j & 1) == 0 ? x0 : x1, z = (j & 2) == 0 ? z0 : z1;
-                    WorldGeometry.line(draw, projection, x, y, z, x, y + Math.min(.05, b.height / 20), z, width, line);
+                    double snowY = baseY + boxHeight * ((j * 7 + ticks) % 13) / 13.0;
+                    double snowX = (j & 1) == 0 ? x0 : x1, snowZ = (j & 2) == 0 ? z0 : z1;
+                    WorldGeometry.line(draw, projection, snowX, snowY, snowZ,
+                            snowX, snowY + Math.min(.05, boxHeight / 20), snowZ, width, line);
                 }
             } else {
-                if (outlineMode.is("Glow")) WorldGeometry.box(draw, projection, x0, b.y, z0, x1, y1, z1, width + 4f, RenderSupport.withAlpha(line, .25f));
-                WorldGeometry.box(draw, projection, x0, b.y, z0, x1, y1, z1, width, line);
+                if (outlineMode.is("Glow")) WorldGeometry.box(draw, projection, x0, baseY, z0, x1, y1, z1, width + 4f, RenderSupport.withAlpha(line, .25f));
+                WorldGeometry.box(draw, projection, x0, baseY, z0, x1, y1, z1, width, line);
             }
         }
     }
-    private static final class Box { double x, y, z, radius, height; boolean friend; }
+    private static final class Box {
+        double x, y, z, previousX, previousY, previousZ;
+        double minX, minY, minZ, maxX, maxY, maxZ;
+        boolean friend;
+    }
 }

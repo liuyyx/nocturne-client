@@ -31,6 +31,10 @@ public final class HatModule extends GameModule implements WorldOverlay, RenderS
     private final double[] ringX = new double[181];
     private final double[] ringZ = new double[181];
     private final double[] position = new double[3];
+    private final double[] previousPosition = new double[3];
+    private final double[] tipPoint = new double[3];
+    private final double[] ringPoint = new double[3];
+    private final double[] nextPoint = new double[3];
     private int cachedPoints;
     private double cachedRadius = -1;
     private long ticks;
@@ -69,19 +73,42 @@ public final class HatModule extends GameModule implements WorldOverlay, RenderS
         GameBridge bridge = frameBridge;
         if (!bridge.isInstance(entity, ClassType.PLAYER)
                 || (thirdPerson.get() && RenderSupport.isSelf(bridge, entity) && bridge.perspective() == 0)
+                || Boolean.FALSE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isAlive"))
+                || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isInvisible"))
+                || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))
                 || !bridge.entityPosition(entity, position)) return;
-        Object yawValue = bridge.readField(entity, ClassType.ENTITY, "yRot");
-        double yaw = Math.toRadians(yawValue instanceof Number ? ((Number) yawValue).doubleValue() : 0);
-        double cosine = Math.cos(yaw), sine = Math.sin(yaw);
-        double tip = position[1] + bridge.entityHeight(entity) - .15;
-        if (Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isCrouching"))) tip -= .2;
-        double base = tip - cachedRadius * .5;
+        double px = position[0];
+        double py = position[1];
+        double pz = position[2];
+        float partialTicks = frameProjection.partialTicks();
+        if (bridge.entityPreviousPosition(entity, previousPosition)) {
+            px = previousPosition[0] + (px - previousPosition[0]) * partialTicks;
+            py = previousPosition[1] + (py - previousPosition[1]) * partialTicks;
+            pz = previousPosition[2] + (pz - previousPosition[2]) * partialTicks;
+        }
+        double yaw = number(bridge.readField(entity, ClassType.LIVING_ENTITY, "yHeadRot"));
+        double oldYaw = number(bridge.readField(entity, ClassType.LIVING_ENTITY, "yHeadRotO"));
+        double pitch = number(bridge.readField(entity, ClassType.ENTITY, "xRot"));
+        double oldPitch = number(bridge.readField(entity, ClassType.ENTITY, "xRotO"));
+        yaw = interpolateAngle(oldYaw, yaw, partialTicks);
+        pitch = oldPitch + (pitch - oldPitch) * partialTicks;
+        double pitchRadians = Math.toRadians(pitch) / 3.0;
+        double yawRadians = Math.toRadians(yaw);
+        double cosPitch = Math.cos(pitchRadians);
+        double sinPitch = Math.sin(pitchRadians);
+        double cosYaw = Math.cos(yawRadians);
+        double sinYaw = Math.sin(yawRadians);
+        double pitchOffset = pitch / 270.0;
+        double baseY = py + 1.9;
+        if (Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isCrouching"))) baseY -= .2;
+        transformPoint(0, cachedRadius * .5, 0, cosPitch, sinPitch, cosYaw, sinYaw,
+                pitchOffset, px, baseY, pz, tipPoint);
         double phase = ticks * .01 + offset.get() / 1000.0;
         for (int i = 0; i < cachedPoints; i++) {
-            double x = position[0] + ringX[i] * cosine - ringZ[i] * sine;
-            double z = position[2] + ringX[i] * sine + ringZ[i] * cosine;
-            double nextX = position[0] + ringX[i + 1] * cosine - ringZ[i + 1] * sine;
-            double nextZ = position[2] + ringX[i + 1] * sine + ringZ[i + 1] * cosine;
+            transformPoint(ringX[i], 0, ringZ[i], cosPitch, sinPitch, cosYaw, sinYaw,
+                    pitchOffset, px, baseY, pz, ringPoint);
+            transformPoint(ringX[i + 1], 0, ringZ[i + 1], cosPitch, sinPitch, cosYaw, sinYaw,
+                    pitchOffset, px, baseY, pz, nextPoint);
             int tint;
             if (mode.is("Astolfo")) {
                 double hue = (phase + (double) i / cachedPoints) * ASTOLFO.length;
@@ -94,8 +121,36 @@ public final class HatModule extends GameModule implements WorldOverlay, RenderS
                 tint = RenderSupport.blend(color.argb(), secondColor.argb(),
                         (float) ((Math.sin(phase * Math.PI * 2 + i * Math.PI * 2 / cachedPoints) + 1) * .5));
             }
-            WorldGeometry.line(frameDraw, frameProjection, x, base, z, nextX, base, nextZ, 1f, tint);
-            WorldGeometry.line(frameDraw, frameProjection, position[0], tip, position[2], x, base, z, 1f, tint);
+            WorldGeometry.line(frameDraw, frameProjection,
+                    ringPoint[0], ringPoint[1], ringPoint[2], nextPoint[0], nextPoint[1], nextPoint[2], 1f, tint);
+            WorldGeometry.line(frameDraw, frameProjection,
+                    tipPoint[0], tipPoint[1], tipPoint[2], ringPoint[0], ringPoint[1], ringPoint[2], 1f, tint);
         }
+    }
+
+    /** 局部头部坐标依次应用 pitch 位移、pitch/3 旋转与头部 yaw。 */
+    static void transformPoint(double x, double y, double z,
+                               double cosPitch, double sinPitch, double cosYaw, double sinYaw,
+                               double pitchOffset, double baseX, double baseY, double baseZ, double[] out) {
+        double localZ = z + pitchOffset;
+        double rotatedY = y * cosPitch - localZ * sinPitch;
+        double rotatedZ = y * sinPitch + localZ * cosPitch;
+        out[0] = baseX + x * cosYaw + rotatedZ * sinYaw;
+        out[1] = baseY + rotatedY;
+        out[2] = baseZ - x * sinYaw + rotatedZ * cosYaw;
+    }
+
+    static double interpolateAngle(double previous, double current, double partialTicks) {
+        double delta = (current - previous) % 360.0;
+        if (delta >= 180.0) {
+            delta -= 360.0;
+        } else if (delta < -180.0) {
+            delta += 360.0;
+        }
+        return previous + delta * partialTicks;
+    }
+
+    private static double number(Object value) {
+        return value instanceof Number ? ((Number) value).doubleValue() : 0.0;
     }
 }

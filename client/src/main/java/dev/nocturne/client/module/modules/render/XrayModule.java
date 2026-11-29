@@ -65,6 +65,9 @@ public final class XrayModule extends GameModule implements WorldOverlay {
     private volatile int[][] targets = NO_TARGETS;
     private long nextScan;
     private long settingsStamp;
+    private ScanVolume scan;
+    private Object scanWorld;
+    private final List<int[]> found = new ArrayList<int[]>();
     /** attach 晚于模块配置启用，故只能在 tick 中持续确认，不能在 onStart 固化结论。 */
     private volatile boolean cullingWired;
     private boolean unavailableLogged;
@@ -76,13 +79,13 @@ public final class XrayModule extends GameModule implements WorldOverlay {
     @Override
     protected void onStart() {
         targets = NO_TARGETS;
-        nextScan = 0L;
+        resetScan();
         settingsStamp = currentSettingsStamp();
         cullingWired = false;
         unavailableLogged = false;
         listen(WorldChangeEvent.class, event -> {
             targets = NO_TARGETS;
-            nextScan = 0L;
+            resetScan();
         });
         reloadChunks();
     }
@@ -90,8 +93,15 @@ public final class XrayModule extends GameModule implements WorldOverlay {
     @Override
     protected void onStop() {
         targets = NO_TARGETS;
-        nextScan = 0L;
+        resetScan();
         reloadChunks();
+    }
+
+    private void resetScan() {
+        scan = null;
+        scanWorld = null;
+        found.clear();
+        nextScan = 0L;
     }
 
     private void reloadChunks() {
@@ -135,55 +145,65 @@ public final class XrayModule extends GameModule implements WorldOverlay {
         long stamp = currentSettingsStamp();
         if (stamp != settingsStamp) {
             settingsStamp = stamp;
+            targets = NO_TARGETS;
+            scan = null;
+            scanWorld = null;
+            found.clear();
             nextScan = 0L;
             reloadChunks();
         }
-        if (now < nextScan) {
-            return;
-        }
-        nextScan = now + delay.asInt();
-
         int mask = targetMask();
-        if (mask == 0) {
-            targets = NO_TARGETS;
-            return;
-        }
         GameBridge bridge = bridge();
         PlayerState player = state();
-        if (bridge == null || !player.present()) {
+        Object world = bridge == null ? null : bridge.world();
+        if (mask == 0 || bridge == null || !player.present() || world == null) {
             targets = NO_TARGETS;
+            resetScan();
             return;
         }
 
         int centerX = (int) Math.floor(player.x());
         int centerY = (int) Math.floor(player.y());
         int centerZ = (int) Math.floor(player.z());
-        int horizontal = radius.asInt();
-        int upward = up.asInt();
-        int downward = down.asInt();
-        int step = fast.get() ? 2 : 1;
-        Object world = bridge.world();
-        if (world == null) {
+        if (scan != null && (scanWorld != world || !scan.centeredAt(centerX, centerY, centerZ))) {
+            // 旧中心/旧世界的半成品不能与新区混合；保留完整旧快照也会造成幽灵矿框。
             targets = NO_TARGETS;
-            return;
+            scan = null;
+            scanWorld = null;
+            found.clear();
+            nextScan = 0L;
         }
-        List<int[]> found = new ArrayList<int[]>();
-        for (int x = centerX - horizontal; x <= centerX + horizontal; x += step) {
-            for (int y = centerY - downward; y <= centerY + upward; y += step) {
-                for (int z = centerZ - horizontal; z <= centerZ + horizontal; z += step) {
-                    Object blockState = bridge.blockStateAt(world, x, y, z);
-                    if (blockState == null) {
-                        continue;
-                    }
-                    String description = bridge.blockDescription(blockState);
-                    int color = description.isEmpty() ? 0 : selectedColor(description, mask);
-                    if (color != 0) {
-                        found.add(new int[]{x, y, z, color});
-                    }
-                }
+        if (scan == null) {
+            if (now < nextScan) return;
+            scan = new ScanVolume(centerX, centerY, centerZ,
+                    radius.asInt(), up.asInt(), down.asInt());
+            scanWorld = world;
+            found.clear();
+        }
+
+        // Fast 只提高每 tick 的时间预算；两种模式都逐格访问，绝不靠隔格采样漏矿。
+        long deadline = System.nanoTime() + (fast.get() ? 4_000_000L : 1_000_000L);
+        int processed = 0;
+        while (scan != null && !scan.finished()) {
+            int x = scan.x(), y = scan.y(), z = scan.z();
+            Object blockState = bridge.blockStateAt(world, x, y, z);
+            if (blockState != null) {
+                String description = bridge.blockDescription(blockState);
+                int color = description.isEmpty() ? 0 : selectedColor(description, mask);
+                if (color != 0) found.add(new int[]{x, y, z, color});
+            }
+            scan.advance();
+            processed++;
+            if (!scan.finished() && (processed & 63) == 0 && System.nanoTime() >= deadline) {
+                return;
             }
         }
-        targets = found.isEmpty() ? NO_TARGETS : found.toArray(new int[found.size()][]);
+        if (scan != null && scan.finished()) {
+            targets = found.isEmpty() ? NO_TARGETS : found.toArray(new int[found.size()][]);
+            scan = null;
+            scanWorld = null;
+            nextScan = now + delay.asInt();
+        }
     }
 
     @Override
@@ -202,6 +222,49 @@ public final class XrayModule extends GameModule implements WorldOverlay {
                 WorldGeometry.silhouette(draw, projection, x, y, z, x + 1.0, y + 1.0, z + 1.0,
                         color & 0x00FFFFFF | 0x28000000);
             }
+        }
+    }
+
+    /** 可暂停/续扫的闭区间体素游标；生产扫描与回归共用，杜绝 Fast 隔格漏目标。 */
+    static final class ScanVolume {
+        private final int centerX, centerY, centerZ;
+        private final int minY, minZ, maxX, maxY, maxZ;
+        private int x, y, z;
+        private boolean finished;
+
+        ScanVolume(int centerX, int centerY, int centerZ, int horizontal, int upward, int downward) {
+            this.centerX = centerX;
+            this.centerY = centerY;
+            this.centerZ = centerZ;
+            this.x = centerX - horizontal;
+            this.y = centerY - downward;
+            this.z = centerZ - horizontal;
+            this.minY = centerY - downward;
+            this.minZ = centerZ - horizontal;
+            this.maxX = centerX + horizontal;
+            this.maxY = centerY + upward;
+            this.maxZ = centerZ + horizontal;
+        }
+
+        boolean centeredAt(int x, int y, int z) {
+            return centerX == x && centerY == y && centerZ == z;
+        }
+
+        int x() { return x; }
+        int y() { return y; }
+        int z() { return z; }
+        boolean finished() { return finished; }
+
+        void advance() {
+            if (finished) return;
+            z++;
+            if (z <= maxZ) return;
+            z = minZ;
+            y++;
+            if (y <= maxY) return;
+            y = minY;
+            x++;
+            if (x > maxX) finished = true;
         }
     }
 

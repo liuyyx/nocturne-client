@@ -67,17 +67,22 @@ public final class ParticlesModule extends GameModule implements WorldOverlay {
     }
 
     private void update(GameBridge bridge, Object current, Particle[] particles, int limit, boolean fly) {
+        double range = fly ? 8 : 24;
+        double rangeSquared = range * range;
         for (int i = 0; i < particles.length; i++) {
             Particle p = particles[i];
             if (i >= limit) { p.active = false; continue; }
-            if (!p.active) reset(p);
+            if (!p.active) reset(bridge, current, p, fly);
+            p.prevX = p.x; p.prevY = p.y; p.prevZ = p.z;
             p.x += p.vx; p.y += p.vy; p.z += p.vz;
-            if (physics.is("Drop")) p.vy -= .001;
+            if (!fly && physics.is("Drop")) p.vy -= .001;
             p.vx *= .9; p.vy *= .9; p.vz *= .9;
             p.age++;
             double dx = p.x - playerPosition[0], dy = p.y - playerPosition[1], dz = p.z - playerPosition[2];
             Object state = bridge.blockStateAt(current, (int) Math.floor(p.x), (int) Math.floor(p.y), (int) Math.floor(p.z));
-            if (dx * dx + dy * dy + dz * dz > 16 || (state != null && !bridge.isAir(state))) reset(p);
+            if (dx * dx + dy * dy + dz * dz > rangeSquared || (state != null && !bridge.isAir(state))) {
+                reset(bridge, current, p, fly);
+            }
             if (fly && tick % 3 == 0) {
                 Trail trail = trails[nextTrail];
                 nextTrail = (nextTrail + 1) % (Math.max(1, (int) ffCount.get().doubleValue()) * 3);
@@ -87,14 +92,20 @@ public final class ParticlesModule extends GameModule implements WorldOverlay {
         }
     }
 
-    private void reset(Particle p) {
+    private void reset(GameBridge bridge, Object current, Particle p, boolean fly) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        // 球内采样保证初始化后不会立即因超过四格而重置。
         double angle = random.nextDouble() * Math.PI * 2;
-        double radius = Math.sqrt(random.nextDouble()) * 3.4;
+        double radius = Math.sqrt(random.nextDouble()) * (fly ? 5.5 : 18);
+        double y = playerPosition[1] + (fly ? .5 + random.nextDouble() * 3 : .25 + random.nextDouble() * 5);
         p.x = playerPosition[0] + Math.cos(angle) * radius;
-        p.y = playerPosition[1] + random.nextDouble() * 4 - 2;
         p.z = playerPosition[2] + Math.sin(angle) * radius;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            Object state = bridge.blockStateAt(current, (int) Math.floor(p.x), (int) Math.floor(y), (int) Math.floor(p.z));
+            if (state == null || bridge.isAir(state)) break;
+            y += 1;
+        }
+        p.y = y;
+        p.prevX = p.x; p.prevY = p.y; p.prevZ = p.z;
         p.vx = (random.nextDouble() - .5) * .08;
         p.vy = (random.nextDouble() - .5) * .08;
         p.vz = (random.nextDouble() - .5) * .08;
@@ -111,38 +122,47 @@ public final class ParticlesModule extends GameModule implements WorldOverlay {
                 int age = tick - trail.born;
                 if (!trail.active || age < 0 || age >= 9) continue;
                 drawParticle(draw, projection, "✧", trail.x, trail.y, trail.z,
-                        (float) ffSize.get().doubleValue(), base, (1f - age / 9f) * .45f);
+                        trail.x, trail.y, trail.z, (float) ffSize.get().doubleValue(), base,
+                        (1f - age / 9f) * .45f, 8);
             }
-            drawParticles(draw, projection, flies, (int) ffCount.get().doubleValue(), "✧", (float) ffSize.get().doubleValue(), base);
+            drawParticles(draw, projection, flies, (int) ffCount.get().doubleValue(), "✧",
+                    (float) ffSize.get().doubleValue(), base, 8);
         }
         if (!mode.is("Off")) {
             String glyph = mode.is("Stars") ? "✦" : mode.is("Hearts") ? "❤"
                     : mode.is("Dollars") ? "$" : mode.is("Bloom") ? "✿" : "❄";
-            drawParticles(draw, projection, field, (int) count.get().doubleValue(), glyph, (float) size.get().doubleValue(), base);
+            drawParticles(draw, projection, field, (int) count.get().doubleValue(), glyph,
+                    (float) size.get().doubleValue(), base, 24);
         }
     }
 
     private void drawParticles(OverlayDraw draw, WorldProjection projection, Particle[] particles,
-                               int limit, String glyph, float size, int color) {
+                               int limit, String glyph, float size, int color, double range) {
         for (int i = 0; i < limit; i++) {
             Particle p = particles[i];
-            if (p.active) drawParticle(draw, projection, glyph, p.x, p.y, p.z, size, color,
-                    Math.min(1f, p.age / 20f));
+            if (p.active) drawParticle(draw, projection, glyph, p.x, p.y, p.z,
+                    p.prevX, p.prevY, p.prevZ, size, color, Math.min(1f, p.age / 20f), range);
         }
     }
 
     private void drawParticle(OverlayDraw draw, WorldProjection projection, String glyph,
-                              double x, double y, double z, float size, int color, float alpha) {
-        double dx = x - playerPosition[0], dy = y - playerPosition[1], dz = z - playerPosition[2];
+                              double x, double y, double z, double prevX, double prevY, double prevZ,
+                              float size, int color, float alpha, double range) {
+        float partial = projection.partialTicks();
+        double renderX = prevX + (x - prevX) * partial;
+        double renderY = prevY + (y - prevY) * partial;
+        double renderZ = prevZ + (z - prevZ) * partial;
+        double dx = renderX - playerPosition[0], dy = renderY - playerPosition[1], dz = renderZ - playerPosition[2];
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (distance > 4) alpha *= (float) Math.max(0, 1 - (distance - 4));
+        double fadeStart = range * .75;
+        if (distance > fadeStart) alpha *= (float) Math.max(0, 1 - (distance - fadeStart) / (range - fadeStart));
         if (alpha <= 0) return;
-        projection.project(x, y, z, point);
+        projection.project(renderX, renderY, renderZ, point);
         if (point.visible) draw.text(glyph, point.x, point.y, size, RenderSupport.withAlpha(color, alpha));
     }
 
     private static final class Particle {
-        double x, y, z, vx, vy, vz;
+        double x, y, z, prevX, prevY, prevZ, vx, vy, vz;
         int age;
         boolean active;
     }

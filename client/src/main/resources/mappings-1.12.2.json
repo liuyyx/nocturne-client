@@ -1782,6 +1782,14 @@
                 "forge": "net.minecraft.util.EnumFacing"
             },
             "methods": {
+                "getClockWise": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
+                "getCounterClockWise": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "getStepX": {
                     "absent": true,
                     "absentReason": "unverified"
@@ -4979,8 +4987,22 @@
                 "fabric": "net.minecraft.class_2281",
                 "forge": "net.minecraft.block.BlockChest"
             },
-            "methods": {},
-            "fields": {}
+            "methods": {
+                "getConnectedBlockPos": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                }
+            },
+            "fields": {
+                "FACING": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
+                "TYPE": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                }
+            }
         },
         "net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity": {
             "names": {
@@ -5118,6 +5140,14 @@
                     }
                 },
                 "getCollisionShape": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
+                "getShape": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
+                "getValue": {
                     "absent": true,
                     "absentReason": "unverified"
                 },

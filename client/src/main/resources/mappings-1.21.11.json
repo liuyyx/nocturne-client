@@ -3215,6 +3215,34 @@
                 "neoforge": "net.minecraft.core.Direction"
             },
             "methods": {
+                "getClockWise": {
+                    "names": {
+                        "vanilla": "h",
+                        "fabric": "method_10170",
+                        "forge": "m_122427_",
+                        "neoforge": "getClockWise"
+                    },
+                    "signatures": {
+                        "vanilla": "()Liz;",
+                        "fabric": "()Lnet/minecraft/class_2350;",
+                        "forge": "()Lnet/minecraft/core/Direction;",
+                        "neoforge": "()Lnet/minecraft/core/Direction;"
+                    }
+                },
+                "getCounterClockWise": {
+                    "names": {
+                        "vanilla": "i",
+                        "fabric": "method_10160",
+                        "forge": "m_122428_",
+                        "neoforge": "getCounterClockWise"
+                    },
+                    "signatures": {
+                        "vanilla": "()Liz;",
+                        "fabric": "()Lnet/minecraft/class_2350;",
+                        "forge": "()Lnet/minecraft/core/Direction;",
+                        "neoforge": "()Lnet/minecraft/core/Direction;"
+                    }
+                },
                 "getStepX": {
                     "names": {
                         "vanilla": "j",
@@ -8443,8 +8471,52 @@
                 "forge": "net.minecraft.world.level.block.ChestBlock",
                 "neoforge": "net.minecraft.world.level.block.ChestBlock"
             },
-            "methods": {},
-            "fields": {}
+            "methods": {
+                "getConnectedBlockPos": {
+                    "names": {
+                        "vanilla": "b",
+                        "fabric": "method_72581",
+                        "forge": "m_416769_",
+                        "neoforge": "getConnectedBlockPos"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lis;Leoh;)Lis;",
+                        "fabric": "(Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Lnet/minecraft/class_2338;",
+                        "forge": "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/core/BlockPos;",
+                        "neoforge": "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/core/BlockPos;"
+                    }
+                }
+            },
+            "fields": {
+                "FACING": {
+                    "names": {
+                        "vanilla": "c",
+                        "fabric": "field_10768",
+                        "forge": "f_51478_",
+                        "neoforge": "FACING"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lepf;",
+                        "fabric": "Lnet/minecraft/class_2754;",
+                        "forge": "Lnet/minecraft/world/level/block/state/properties/EnumProperty;",
+                        "neoforge": "Lnet/minecraft/world/level/block/state/properties/EnumProperty;"
+                    }
+                },
+                "TYPE": {
+                    "names": {
+                        "vanilla": "d",
+                        "fabric": "field_10770",
+                        "forge": "f_51479_",
+                        "neoforge": "TYPE"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lepf;",
+                        "fabric": "Lnet/minecraft/class_2754;",
+                        "forge": "Lnet/minecraft/world/level/block/state/properties/EnumProperty;",
+                        "neoforge": "Lnet/minecraft/world/level/block/state/properties/EnumProperty;"
+                    }
+                }
+            }
         },
         "net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity": {
             "names": {
@@ -8624,6 +8696,34 @@
                         "fabric": "(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Lnet/minecraft/class_265;",
                         "forge": "(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
                         "neoforge": "(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;"
+                    }
+                },
+                "getShape": {
+                    "names": {
+                        "vanilla": "f",
+                        "fabric": "method_26218",
+                        "forge": "m_60808_",
+                        "neoforge": "getShape"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ldvt;Lis;)Lfug;",
+                        "fabric": "(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Lnet/minecraft/class_265;",
+                        "forge": "(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
+                        "neoforge": "(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;"
+                    }
+                },
+                "getValue": {
+                    "names": {
+                        "vanilla": "c",
+                        "fabric": "method_11654",
+                        "forge": "m_61143_",
+                        "neoforge": "getValue"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lepk;)Ljava/lang/Comparable;",
+                        "fabric": "(Lnet/minecraft/class_2769;)Ljava/lang/Comparable;",
+                        "forge": "(Lnet/minecraft/world/level/block/state/properties/Property;)Ljava/lang/Comparable;",
+                        "neoforge": "(Lnet/minecraft/world/level/block/state/properties/Property;)Ljava/lang/Comparable;"
                     }
                 },
                 "isAir": {
@@ -9091,6 +9191,20 @@
                 "neoforge": "net.minecraft.world.phys.shapes.VoxelShape"
             },
             "methods": {
+                "bounds": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_1107",
+                        "forge": "m_83215_",
+                        "neoforge": "bounds"
+                    },
+                    "signatures": {
+                        "vanilla": "()Lfth;",
+                        "fabric": "()Lnet/minecraft/class_238;",
+                        "forge": "()Lnet/minecraft/world/phys/AABB;",
+                        "neoforge": "()Lnet/minecraft/world/phys/AABB;"
+                    }
+                },
                 "isEmpty": {
                     "names": {
                         "vanilla": "c",

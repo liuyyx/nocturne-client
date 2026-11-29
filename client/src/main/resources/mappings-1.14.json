@@ -2411,6 +2411,14 @@
                 "forge": "net.minecraft.util.Direction"
             },
             "methods": {
+                "getClockWise": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
+                "getCounterClockWise": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "getStepX": {
                     "absent": true,
                     "absentReason": "unverified"
@@ -6183,8 +6191,22 @@
                 "fabric": "net.minecraft.class_2281",
                 "forge": "net.minecraft.block.ChestBlock"
             },
-            "methods": {},
-            "fields": {}
+            "methods": {
+                "getConnectedBlockPos": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                }
+            },
+            "fields": {
+                "FACING": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
+                "TYPE": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                }
+            }
         },
         "net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity": {
             "names": {
@@ -6655,6 +6677,18 @@
                 "forge": "net.minecraft.util.math.shapes.VoxelShape"
             },
             "methods": {
+                "bounds": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_1107",
+                        "forge": "func_197752_a"
+                    },
+                    "signatures": {
+                        "vanilla": "()Lcrq;",
+                        "fabric": "()Lnet/minecraft/class_238;",
+                        "forge": "()Lnet/minecraft/util/math/AxisAlignedBB;"
+                    }
+                },
                 "isEmpty": {
                     "names": {
                         "vanilla": "b",

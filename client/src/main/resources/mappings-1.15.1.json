@@ -2728,6 +2728,30 @@
                 "forge": "net.minecraft.util.Direction"
             },
             "methods": {
+                "getClockWise": {
+                    "names": {
+                        "vanilla": "f",
+                        "fabric": "method_10170",
+                        "forge": "func_176746_e"
+                    },
+                    "signatures": {
+                        "vanilla": "()Lfp;",
+                        "fabric": "()Lnet/minecraft/class_2350;",
+                        "forge": "()Lnet/minecraft/util/Direction;"
+                    }
+                },
+                "getCounterClockWise": {
+                    "names": {
+                        "vanilla": "g",
+                        "fabric": "method_10160",
+                        "forge": "func_176735_f"
+                    },
+                    "signatures": {
+                        "vanilla": "()Lfp;",
+                        "fabric": "()Lnet/minecraft/class_2350;",
+                        "forge": "()Lnet/minecraft/util/Direction;"
+                    }
+                },
                 "getStepX": {
                     "names": {
                         "vanilla": "h",
@@ -7088,8 +7112,38 @@
                 "fabric": "net.minecraft.class_2281",
                 "forge": "net.minecraft.block.ChestBlock"
             },
-            "methods": {},
-            "fields": {}
+            "methods": {
+                "getConnectedBlockPos": {
+                    "absent": true,
+                    "absentReason": "verified"
+                }
+            },
+            "fields": {
+                "FACING": {
+                    "names": {
+                        "vanilla": "b",
+                        "fabric": "field_10768",
+                        "forge": "field_176459_a"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lbzb;",
+                        "fabric": "Lnet/minecraft/class_2753;",
+                        "forge": "Lnet/minecraft/state/DirectionProperty;"
+                    }
+                },
+                "TYPE": {
+                    "names": {
+                        "vanilla": "c",
+                        "fabric": "field_10770",
+                        "forge": "field_196314_b"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lbze;",
+                        "fabric": "Lnet/minecraft/class_2754;",
+                        "forge": "Lnet/minecraft/state/EnumProperty;"
+                    }
+                }
+            }
         },
         "net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity": {
             "names": {
@@ -7248,6 +7302,30 @@
                         "vanilla": "(Lbjd;Lfk;)Lcwc;",
                         "fabric": "(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Lnet/minecraft/class_265;",
                         "forge": "(Lnet/minecraft/world/IBlockReader;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/math/shapes/VoxelShape;"
+                    }
+                },
+                "getShape": {
+                    "names": {
+                        "vanilla": "h",
+                        "fabric": "method_17770",
+                        "forge": "func_196954_c"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lbjd;Lfk;)Lcwc;",
+                        "fabric": "(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Lnet/minecraft/class_265;",
+                        "forge": "(Lnet/minecraft/world/IBlockReader;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/math/shapes/VoxelShape;"
+                    }
+                },
+                "getValue": {
+                    "names": {
+                        "vanilla": "c",
+                        "fabric": "method_11654",
+                        "forge": "func_177229_b"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lbzj;)Ljava/lang/Comparable;",
+                        "fabric": "(Lnet/minecraft/class_2769;)Ljava/lang/Comparable;",
+                        "forge": "(Lnet/minecraft/state/IProperty;)Ljava/lang/Comparable;"
                     }
                 },
                 "isAir": {
@@ -7665,6 +7743,18 @@
                 "forge": "net.minecraft.util.math.shapes.VoxelShape"
             },
             "methods": {
+                "bounds": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_1107",
+                        "forge": "func_197752_a"
+                    },
+                    "signatures": {
+                        "vanilla": "()Lcvc;",
+                        "fabric": "()Lnet/minecraft/class_238;",
+                        "forge": "()Lnet/minecraft/util/math/AxisAlignedBB;"
+                    }
+                },
                 "isEmpty": {
                     "names": {
                         "vanilla": "b",

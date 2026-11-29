@@ -533,6 +533,9 @@ net/minecraft/world/level/block/AirBlock
 net/minecraft/world/level/block/state/BlockState#isAir()
 net/minecraft/world/level/block/state/BlockState#getBlock()
 net/minecraft/world/level/block/ChestBlock
+# staticField 不扫描：双箱连接方向与类型。
+net/minecraft/world/level/block/ChestBlock#TYPE
+net/minecraft/world/level/block/ChestBlock#FACING
 
 # 方块身份（Search 名单匹配用）：描述 id 是跨代际最稳的面——1.8.9/1.12.2 返回 tile.oreGold，
 # 1.13 起返回 block.minecraft.gold_ore（两套字符串都由各版本 jar 的 en_us 语言文件核对过）。

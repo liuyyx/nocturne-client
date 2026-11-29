@@ -19,6 +19,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Epsilon Block ESP：主 tick 扫描已加载区块中的容器方块实体，绘制低透明填充与十二边描边。
@@ -36,6 +38,7 @@ public final class BlockEspModule extends GameModule implements WorldOverlay {
     private static final String SHULKER_BOX = "Shulker Box";
     private static final String DYED_SHULKER_BOX = "Dyed Shulker Box";
     private static final long SCAN_INTERVAL_NANOS = 1_000_000_000L;
+    private static final int MAX_BOXES = 4096;
 
     private final MultiBoolValue blockList = add(new MultiBoolValue("Block List",
             Arrays.asList(CHEST, TRAPPED_CHEST, COPPER_CHEST, ENDER_CHEST, BARREL,
@@ -46,9 +49,10 @@ public final class BlockEspModule extends GameModule implements WorldOverlay {
     private final ColorValue sideColor = add(new ColorValue("Side Color", 0x1EA0D2FF));
     private final ColorValue lineColor = add(new ColorValue("Line Color", 0xB4A0D2FF));
 
-    /** 不可变坐标快照；绘制线程只读，不在绘制期访问游戏对象。 */
-    private volatile List<int[]> boxes = Collections.emptyList();
+    /** 不可变世界坐标边界快照；绘制线程只读，不在绘制期访问游戏对象。 */
+    private volatile List<double[]> boxes = Collections.emptyList();
     private long lastScanNanos;
+    private boolean limitLogged;
     private volatile double playerX;
     private volatile double playerY;
     private volatile double playerZ;
@@ -73,6 +77,7 @@ public final class BlockEspModule extends GameModule implements WorldOverlay {
         boxes = Collections.emptyList();
         lastScanNanos = 0L;
         playerPresent = false;
+        limitLogged = false;
         BlockEntityScan.clear();
     }
 
@@ -100,8 +105,10 @@ public final class BlockEspModule extends GameModule implements WorldOverlay {
             boxes = Collections.emptyList();
             return;
         }
+        Object world = bridge.world();
         List<Object> blockEntities = BlockEntityScan.loadedBlockEntities(bridge);
-        List<int[]> found = new ArrayList<int[]>();
+        List<double[]> found = new ArrayList<double[]>();
+        Set<Long> processedChests = new HashSet<Long>();
         double maximumDistance = range.get();
         double maximumDistanceSquared = maximumDistance * maximumDistance;
         for (int i = 0; i < blockEntities.size(); i++) {
@@ -112,7 +119,7 @@ public final class BlockEspModule extends GameModule implements WorldOverlay {
             }
             Object blockPos = bridge.callMapped(blockEntity, ClassType.BLOCK_ENTITY, "getBlockPos");
             int[] coordinates = bridge.blockCoordinates(blockPos);
-            if (coordinates == null) {
+            if (coordinates == null || family == 1 && processedChests.contains(positionKey(coordinates))) {
                 continue;
             }
             double dx = coordinates[0] + 0.5 - player.x();
@@ -121,13 +128,123 @@ public final class BlockEspModule extends GameModule implements WorldOverlay {
             if (dx * dx + dy * dy + dz * dz > maximumDistanceSquared) {
                 continue;
             }
-            String description = bridge.blockDescription(bridge.blockStateAt(
-                    coordinates[0], coordinates[1], coordinates[2])).toLowerCase(Locale.ROOT);
-            if (selected(family, description)) {
-                found.add(coordinates);
+            Object state = bridge.blockStateAt(world, coordinates[0], coordinates[1], coordinates[2]);
+            String description = bridge.blockDescription(state).toLowerCase(Locale.ROOT);
+            if (!selected(family, description)) {
+                continue;
+            }
+            double[] bounds = shapeBounds(bridge, world, blockPos, coordinates, state);
+            if (family == 1) {
+                mergeConnectedChest(bridge, world, blockPos, coordinates, state, bounds, processedChests);
+            }
+            found.add(bounds);
+        }
+        if (found.size() > MAX_BOXES) {
+            final double px = player.x();
+            final double py = player.y();
+            final double pz = player.z();
+            found.sort((left, right) -> Double.compare(distanceSquared(left, px, py, pz),
+                    distanceSquared(right, px, py, pz)));
+            found.subList(MAX_BOXES, found.size()).clear();
+            if (!limitLogged) {
+                limitLogged = true;
+                System.out.println("[nocturne] Block ESP: result capped at " + MAX_BOXES + " nearest boxes");
             }
         }
         boxes = Collections.unmodifiableList(found);
+    }
+
+    /** 原版 outline shape 可用时使用真实高度；旧版缺失时回退整格。 */
+    private static double[] shapeBounds(GameBridge bridge, Object world, Object blockPos,
+                                        int[] coordinates, Object state) {
+        double[] out = {coordinates[0], coordinates[1], coordinates[2],
+                coordinates[0] + 1.0, coordinates[1] + 1.0, coordinates[2] + 1.0};
+        bridge.blockShapeBounds(world, state, blockPos, coordinates, out);
+        return out;
+    }
+
+    /** 双向校验连接关系后合并双箱，并把另一半标为已处理，避免重叠描边。 */
+    private void mergeConnectedChest(GameBridge bridge, Object world, Object blockPos, int[] coordinates,
+                                     Object state, double[] bounds, Set<Long> processed) {
+        processed.add(positionKey(coordinates));
+        Object connectedPos = connectedChestPos(bridge, blockPos, coordinates, state);
+        int[] otherCoordinates = bridge.blockCoordinates(connectedPos);
+        if (otherCoordinates == null || samePosition(coordinates, otherCoordinates)) {
+            return;
+        }
+        Object otherState = bridge.blockStateAt(world, otherCoordinates);
+        Object block = bridge.callMapped(state, ClassType.BLOCK_STATE, "getBlock");
+        Object otherBlock = bridge.callMapped(otherState, ClassType.BLOCK_STATE, "getBlock");
+        if (block == null || block != otherBlock) {
+            return;
+        }
+        Object reciprocal = connectedChestPos(bridge, connectedPos, otherCoordinates, otherState);
+        if (!samePosition(coordinates, bridge.blockCoordinates(reciprocal))) {
+            return;
+        }
+        String otherDescription = bridge.blockDescription(otherState).toLowerCase(Locale.ROOT);
+        if (!selected(1, otherDescription)) {
+            return;
+        }
+        mergeBounds(bounds, shapeBounds(bridge, world, connectedPos, otherCoordinates, otherState));
+        processed.add(positionKey(otherCoordinates));
+    }
+
+    /** 26.x 直接用 ChestBlock 工具方法；旧版从 TYPE/FACING 计算同一连接位置。 */
+    private static Object connectedChestPos(GameBridge bridge, Object blockPos,
+                                            int[] coordinates, Object state) {
+        if (!bridge.mapping().isMemberAbsent(ClassType.CHEST_BLOCK, "getConnectedBlockPos")) {
+            Object direct = bridge.callStaticMapped(ClassType.CHEST_BLOCK,
+                    "getConnectedBlockPos", blockPos, state);
+            if (direct != null) {
+                return direct;
+            }
+        }
+        Object typeProperty = bridge.staticField(ClassType.CHEST_BLOCK, "TYPE");
+        Object facingProperty = bridge.staticField(ClassType.CHEST_BLOCK, "FACING");
+        if (typeProperty == null || facingProperty == null) {
+            return null;
+        }
+        Object type = bridge.callMapped(state, ClassType.BLOCK_STATE, "getValue", typeProperty);
+        Object facing = bridge.callMapped(state, ClassType.BLOCK_STATE, "getValue", facingProperty);
+        String kind = String.valueOf(type);
+        if (!"LEFT".equals(kind) && !"RIGHT".equals(kind)) {
+            return blockPos;
+        }
+        Object connectedFacing = "LEFT".equals(kind)
+                ? bridge.callMapped(facing, ClassType.DIRECTION, "getClockWise")
+                : bridge.callMapped(facing, ClassType.DIRECTION, "getCounterClockWise");
+        Object dx = bridge.callMapped(connectedFacing, ClassType.DIRECTION, "getStepX");
+        Object dz = bridge.callMapped(connectedFacing, ClassType.DIRECTION, "getStepZ");
+        if (!(dx instanceof Number) || !(dz instanceof Number)) {
+            return null;
+        }
+        return bridge.blockPos(coordinates[0] + ((Number) dx).intValue(),
+                coordinates[1], coordinates[2] + ((Number) dz).intValue());
+    }
+
+    static void mergeBounds(double[] target, double[] other) {
+        for (int i = 0; i < 3; i++) {
+            target[i] = Math.min(target[i], other[i]);
+            target[i + 3] = Math.max(target[i + 3], other[i + 3]);
+        }
+    }
+
+    static long positionKey(int[] pos) {
+        return ((long) pos[0] & 0x3FFFFFFL) << 38
+                | ((long) pos[2] & 0x3FFFFFFL) << 12 | (long) pos[1] & 0xFFFL;
+    }
+
+    private static boolean samePosition(int[] first, int[] second) {
+        return first != null && second != null && first[0] == second[0]
+                && first[1] == second[1] && first[2] == second[2];
+    }
+
+    static double distanceSquared(double[] box, double x, double y, double z) {
+        double dx = (box[0] + box[3]) * 0.5 - x;
+        double dy = (box[1] + box[4]) * 0.5 - y;
+        double dz = (box[2] + box[5]) * 0.5 - z;
+        return dx * dx + dy * dy + dz * dz;
     }
 
     /** 先用方块实体类型排除非容器；具体箱子与潜影盒变体再由描述 id 区分。 */
@@ -172,11 +289,11 @@ public final class BlockEspModule extends GameModule implements WorldOverlay {
     }
 
     /** 原版未染色盒名为 shulker_box，十六种染色变体均带颜色前缀。 */
-    private static boolean isDyedShulker(String description) {
+    static boolean isDyedShulker(String description) {
         if (description.isEmpty()) {
             return false;
         }
-        int separator = description.lastIndexOf('.');
+        int separator = Math.max(description.lastIndexOf('.'), description.lastIndexOf(':'));
         String blockName = separator < 0 ? description : description.substring(separator + 1);
         return blockName.endsWith("shulker_box") && !"shulker_box".equals(blockName);
     }
@@ -186,7 +303,7 @@ public final class BlockEspModule extends GameModule implements WorldOverlay {
         if (!playerPresent) {
             return;
         }
-        List<int[]> snapshot = boxes;
+        List<double[]> snapshot = boxes;
         int side = sideColor.argb();
         int line = lineColor.argb();
         double x = playerX;
@@ -195,17 +312,14 @@ public final class BlockEspModule extends GameModule implements WorldOverlay {
         double maximumDistance = range.get();
         double maximumDistanceSquared = maximumDistance * maximumDistance;
         for (int i = 0; i < snapshot.size(); i++) {
-            int[] pos = snapshot.get(i);
-            double dx = pos[0] + 0.5 - x;
-            double dy = pos[1] + 0.5 - y;
-            double dz = pos[2] + 0.5 - z;
-            if (dx * dx + dy * dy + dz * dz > maximumDistanceSquared) {
+            double[] box = snapshot.get(i);
+            if (distanceSquared(box, x, y, z) > maximumDistanceSquared) {
                 continue;
             }
             WorldGeometry.silhouette(draw, projection,
-                    pos[0], pos[1], pos[2], pos[0] + 1.0, pos[1] + 1.0, pos[2] + 1.0, side);
+                    box[0], box[1], box[2], box[3], box[4], box[5], side);
             WorldGeometry.box(draw, projection,
-                    pos[0], pos[1], pos[2], pos[0] + 1.0, pos[1] + 1.0, pos[2] + 1.0, 1.0f, line);
+                    box[0], box[1], box[2], box[3], box[4], box[5], 1.0f, line);
         }
     }
 }

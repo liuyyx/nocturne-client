@@ -2884,6 +2884,34 @@ public final class GameBridge {
         return !Double.isNaN(value) && !Double.isInfinite(value);
     }
 
+    /** 读取方块 outline shape 的世界坐标边界；不支持该能力的旧版返回 false。 */
+    public boolean blockShapeBounds(Object world, Object blockState, Object blockPos,
+                                    int[] coordinates, double[] out) {
+        if (world == null || blockState == null || blockPos == null
+                || coordinates == null || coordinates.length < 3 || out == null || out.length < 6) {
+            return false;
+        }
+        Object shape = callMapped(blockState, ClassType.BLOCK_STATE, "getShape", world, blockPos);
+        Object box = callMapped(shape, ClassType.VOXEL_SHAPE, "bounds");
+        Number minX = number(readField(box, ClassType.AABB, "minX"));
+        Number minY = number(readField(box, ClassType.AABB, "minY"));
+        Number minZ = number(readField(box, ClassType.AABB, "minZ"));
+        Number maxX = number(readField(box, ClassType.AABB, "maxX"));
+        Number maxY = number(readField(box, ClassType.AABB, "maxY"));
+        Number maxZ = number(readField(box, ClassType.AABB, "maxZ"));
+        if (minX == null || minY == null || minZ == null
+                || maxX == null || maxY == null || maxZ == null) {
+            return false;
+        }
+        out[0] = coordinates[0] + minX.doubleValue();
+        out[1] = coordinates[1] + minY.doubleValue();
+        out[2] = coordinates[2] + minZ.doubleValue();
+        out[3] = coordinates[0] + maxX.doubleValue();
+        out[4] = coordinates[1] + maxY.doubleValue();
+        out[5] = coordinates[2] + maxZ.doubleValue();
+        return true;
+    }
+
     /**
      * 方块是否有碰撞形状；形状面不可用时按"可替换方块无碰撞"判定。
      *

@@ -2316,6 +2316,28 @@
             },
             "fields": {}
         },
+        "net/minecraft/client/renderer/block/ModelBlockRenderer": {
+            "names": {
+                "vanilla": "dlk",
+                "fabric": "net.minecraft.class_778",
+                "forge": "net.minecraft.client.renderer.BlockModelRenderer"
+            },
+            "methods": {
+                "tesselateBlock": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_3374",
+                        "forge": "func_217631_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lbgu;Ldwb;Lbvo;Lev;Lcup;ZLjava/util/Random;J)Z",
+                        "fabric": "(Lnet/minecraft/class_1920;Lnet/minecraft/class_1087;Lnet/minecraft/class_2680;Lnet/minecraft/class_2338;Lnet/minecraft/class_287;ZLjava/util/Random;J)Z",
+                        "forge": "(Lnet/minecraft/world/IEnviromentBlockReader;Lnet/minecraft/client/renderer/model/IBakedModel;Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/client/renderer/BufferBuilder;ZLjava/util/Random;J)Z"
+                    }
+                }
+            },
+            "fields": {}
+        },
         "net/minecraft/client/renderer/entity/EntityRenderDispatcher": {
             "names": {
                 "vanilla": "dpm",

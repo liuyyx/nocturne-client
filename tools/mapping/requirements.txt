@@ -856,6 +856,8 @@ net/minecraft/client/renderer/LevelRenderer#allChanged()
 net/minecraft/client/Minecraft#levelRenderer
 net/minecraft/client/renderer/block/BlockRenderDispatcher
 net/minecraft/client/renderer/block/BlockRenderDispatcher#renderBatched()
+net/minecraft/client/renderer/block/ModelBlockRenderer
+net/minecraft/client/renderer/block/ModelBlockRenderer#tesselateBlock()
 net/minecraft/client/renderer/entity/EntityRenderDispatcher
 net/minecraft/client/renderer/entity/EntityRenderDispatcher#shouldRender()
 net/minecraft/client/renderer/entity/EntityRenderDispatcher#render()

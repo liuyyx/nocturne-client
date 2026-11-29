@@ -1752,6 +1752,11 @@
             },
             "fields": {}
         },
+        "net/minecraft/client/renderer/block/ModelBlockRenderer": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
         "net/minecraft/client/renderer/entity/EntityRenderDispatcher": {
             "names": {
                 "vanilla": "biu",

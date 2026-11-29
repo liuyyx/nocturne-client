@@ -1746,6 +1746,25 @@
             },
             "fields": {}
         },
+        "net/minecraft/client/renderer/block/ModelBlockRenderer": {
+            "names": {
+                "vanilla": "bob",
+                "fabric": "net.minecraft.class_778"
+            },
+            "methods": {
+                "tesselateBlock": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_3374"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lahx;Lbxl;Larc;Lcj;Lbmw;ZJ)Z",
+                        "fabric": "(Lnet/minecraft/class_0_105;Lnet/minecraft/class_1087;Lnet/minecraft/class_0_378;Lnet/minecraft/class_2338;Lnet/minecraft/class_287;ZJ)Z"
+                    }
+                }
+            },
+            "fields": {}
+        },
         "net/minecraft/client/renderer/entity/EntityRenderDispatcher": {
             "names": {
                 "vanilla": "brj",

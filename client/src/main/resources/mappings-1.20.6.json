@@ -3094,6 +3094,31 @@
             },
             "fields": {}
         },
+        "net/minecraft/client/renderer/block/ModelBlockRenderer": {
+            "names": {
+                "vanilla": "gem",
+                "fabric": "net.minecraft.class_778",
+                "forge": "net.minecraft.client.renderer.block.ModelBlockRenderer",
+                "neoforge": "net.minecraft.client.renderer.block.ModelBlockRenderer"
+            },
+            "methods": {
+                "tesselateBlock": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_3374",
+                        "forge": "m_234379_",
+                        "neoforge": "tesselateBlock"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ldbd;Lgrc;Ldse;Liz;Lfaa;Lfae;ZLazh;JI)V",
+                        "fabric": "(Lnet/minecraft/class_1920;Lnet/minecraft/class_1087;Lnet/minecraft/class_2680;Lnet/minecraft/class_2338;Lnet/minecraft/class_4587;Lnet/minecraft/class_4588;ZLnet/minecraft/class_5819;JI)V",
+                        "forge": "(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V",
+                        "neoforge": "(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V"
+                    }
+                }
+            },
+            "fields": {}
+        },
         "net/minecraft/client/renderer/entity/EntityRenderDispatcher": {
             "names": {
                 "vanilla": "gix",

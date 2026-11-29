@@ -314,6 +314,8 @@ public enum ClassType {
     MULTIPLAYER_LEVEL("net.minecraft.client.multiplayer.MultiPlayerLevel"),
     /** 方块渲染调度器；XRay 在真实渲染入口按 BlockState 剔除。 */
     BLOCK_RENDER_DISPATCHER("net.minecraft.client.renderer.block.BlockRenderDispatcher"),
+    /** 26.x 的方块 tessellation 宿主；BlockState/BlockPos 位置由描述符定位。 */
+    MODEL_BLOCK_RENDERER("net.minecraft.client.renderer.block.ModelBlockRenderer"),
     /** 实体渲染调度器；实体渲染事件的映射宿主。 */
     ENTITY_RENDER_DISPATCHER("net.minecraft.client.renderer.entity.EntityRenderDispatcher"),
     /** 世界渲染入口；世界空间事件的映射宿主。 */

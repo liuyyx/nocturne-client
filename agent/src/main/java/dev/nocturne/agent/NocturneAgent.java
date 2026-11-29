@@ -1338,6 +1338,12 @@ public final class NocturneAgent {
                     + "Lnet/minecraft/world/level/BlockAndTintGetter;"
                     + "Lcom/mojang/blaze3d/vertex/PoseStack;"
                     + "Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLjava/util/List;)V";
+    /** 26.x ModelBlockRenderer#tesselateBlock；BlockState 第 7 参、BlockPos 第 6 参。 */
+    private static final String TESSELATE_BLOCK_DESCRIPTOR =
+            "(Lnet/minecraft/client/renderer/block/BlockQuadOutput;FFF"
+                    + "Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;"
+                    + "Lnet/minecraft/world/level/block/state/BlockState;"
+                    + "Lnet/minecraft/client/renderer/block/dispatch/BlockStateModel;J)V";
     /**
      * {@code EntityRenderer#renderWorld(FJ)V}：1.8.9/1.12.2 世界绘制尾点。
      *
@@ -1700,66 +1706,66 @@ public final class NocturneAgent {
         }
     }
 
-    /**
-     * XRay 在真实方块渲染入口按 BlockState 决定是否剔除。
-     *
-     * <p>26.1+ 的映射表把 {@code BlockRenderDispatcher} 整个标记为 absent，任何版本条件都写不出
-     * 入口——此时必须显式降级（只剩矿石框），不能继续假装剔除生效。
-     */
+    /** XRay 在真实方块渲染入口按 BlockState 决定是否剔除；26.x 使用 ModelBlockRenderer。 */
     private static void registerXrayHooks(Instrumentation instrumentation, EmbeddedAsmLoader asmLoader) {
-        dev.nocturne.client.mapping.ClassType owner =
-                dev.nocturne.client.mapping.ClassType.BLOCK_RENDER_DISPATCHER;
+        dev.nocturne.client.mapping.ClassType[] owners = {
+                dev.nocturne.client.mapping.ClassType.BLOCK_RENDER_DISPATCHER,
+                dev.nocturne.client.mapping.ClassType.MODEL_BLOCK_RENDERER
+        };
+        String[] methods = {"renderBatched", "tesselateBlock"};
+        String[] fallbacks = {RENDER_BATCHED_DESCRIPTOR, TESSELATE_BLOCK_DESCRIPTOR};
         dev.nocturne.client.mapping.Mapping mapping = currentMapping();
         boolean wired = false;
         boolean sawMethod = false;
-        for (String className : classNameCandidates(mapping, owner)) {
-            for (dev.nocturne.client.mapping.MethodCandidate candidate
-                    : mapping.methodCandidates(owner, "renderBatched")) {
-                sawMethod = true;
-                String descriptor = candidate.descriptor();
-                if (descriptor == null || descriptor.isEmpty()) {
-                    descriptor = resolveDescriptor(instrumentation, className, candidate.name(),
-                            RENDER_BATCHED_DESCRIPTOR);
+        for (int ownerIndex = 0; ownerIndex < owners.length; ownerIndex++) {
+            dev.nocturne.client.mapping.ClassType owner = owners[ownerIndex];
+            for (String className : classNameCandidates(mapping, owner)) {
+                for (dev.nocturne.client.mapping.MethodCandidate candidate
+                        : mapping.methodCandidates(owner, methods[ownerIndex])) {
+                    sawMethod = true;
+                    String descriptor = candidate.descriptor();
+                    if (descriptor == null || descriptor.isEmpty()) {
+                        descriptor = resolveDescriptor(instrumentation, className, candidate.name(),
+                                fallbacks[ownerIndex]);
+                    }
+                    if (descriptor == null && mapping.isIdentity()) {
+                        descriptor = fallbacks[ownerIndex];
+                    }
+                    if (descriptor == null) {
+                        log("xray block hook: no descriptor for " + className + "."
+                                + candidate.name() + " (mapping face missing)");
+                        continue;
+                    }
+                    // renderBatched 是前两参，tesselateBlock 是第 7/6 参；按类型定位，不写版本分支。
+                    int stateIndex = descriptorArgumentIndex(descriptor,
+                            typeInternalNames(dev.nocturne.client.mapping.ClassType.BLOCK_STATE));
+                    int posIndex = descriptorArgumentIndex(descriptor,
+                            typeInternalNames(dev.nocturne.client.mapping.ClassType.BLOCK_POS));
+                    if (stateIndex < 0) {
+                        log("xray block hook: no BlockState parameter in " + className + "."
+                                + candidate.name() + descriptor + " (ore boxes only)");
+                        continue;
+                    }
+                    if (posIndex < 0) {
+                        posIndex = stateIndex == 0 ? 1 : 0;
+                    }
+                    ClassFileTransformer transformer = asmLoader.createFirstArgumentGateTransformer(
+                            className, candidate.name(), descriptor, GAMEPLAY_HOOK_OWNER, "xrayBlock",
+                            stateIndex, posIndex);
+                    int state = registerGameplayTransformerState(instrumentation, asmLoader, transformer,
+                            className, candidate.name(), descriptor, "xrayBlock");
+                    wired |= state >= HOOK_REGISTERED;
                 }
-                if (descriptor == null && mapping.isIdentity()) {
-                    descriptor = RENDER_BATCHED_DESCRIPTOR;
-                }
-                if (descriptor == null) {
-                    log("xray block hook: no descriptor for " + className + "."
-                            + candidate.name() + " (mapping face missing)");
-                    continue;
-                }
-                // BlockState/BlockPos 的位置随版本变化（renderBatched 是前两参，
-                // 26.x 的 ModelBlockRenderer#tesselateBlock 里 BlockState 是第 7 参）：
-                // 按描述符里的类型定位，不写版本判断。
-                int stateIndex = descriptorArgumentIndex(descriptor,
-                        typeInternalNames(dev.nocturne.client.mapping.ClassType.BLOCK_STATE));
-                int posIndex = descriptorArgumentIndex(descriptor,
-                        typeInternalNames(dev.nocturne.client.mapping.ClassType.BLOCK_POS));
-                if (stateIndex < 0) {
-                    log("xray block hook: no BlockState parameter in " + className + "."
-                            + candidate.name() + descriptor + " (ore boxes only)");
-                    continue;
-                }
-                if (posIndex < 0) {
-                    posIndex = stateIndex == 0 ? 1 : 0;
-                }
-                ClassFileTransformer transformer = asmLoader.createFirstArgumentGateTransformer(
-                        className, candidate.name(), descriptor, GAMEPLAY_HOOK_OWNER, "xrayBlock",
-                        stateIndex, posIndex);
-                int state = registerGameplayTransformerState(instrumentation, asmLoader, transformer, className,
-                        candidate.name(), descriptor, "xrayBlock");
-                wired |= state >= HOOK_REGISTERED;
             }
         }
         if (wired) {
             publishHookState("xrayBlock", true, null);
         } else {
-            publishHookState("xrayBlock", false, sawMethod
-                    ? "BlockRenderDispatcher#renderBatched has no usable descriptor"
-                    : "BlockRenderDispatcher absent (26.1+): block culling unavailable");
-            log("xray block culling unavailable on this version ("
-                    + (sawMethod ? "no usable descriptor" : "BlockRenderDispatcher absent")
+            String reason = sawMethod
+                    ? "block tessellation entry has no usable BlockState/BlockPos descriptor"
+                    : "BlockRenderDispatcher/ModelBlockRenderer tessellation entry missing";
+            publishHookState("xrayBlock", false, reason);
+            log("xray block culling unavailable on this version (" + reason
                     + "); Xray falls back to ore boxes only");
         }
     }

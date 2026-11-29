@@ -322,7 +322,7 @@ public final class GameplayEvents implements GameplayHook.Sink {
                 || !module.isEnabled()) return true;
         try {
             return !((dev.nocturne.client.module.modules.render.NoGhostBlocksModule) module)
-                    .shouldSuppressDestroy();
+                    .shouldSuppressDestroy(blockPos);
         } catch (Throwable t) {
             warnReceive("destroyBlock", "local block destruction gate failed; preserving original behaviour: " + t);
             return true;

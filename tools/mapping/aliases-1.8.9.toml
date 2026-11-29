@@ -180,6 +180,10 @@ version = "1.8.9"
 #   srg   = pin an exact SRG name when one human name is overloaded
 # --------------------------------------------------------------------------
 
+[methods.isLocalServer]
+mcp = "isSingleplayer"
+scope = "net/minecraft/client/Minecraft"
+
 [methods.getInstance]
 mcp = "getMinecraft"
 scope = "net/minecraft/client/Minecraft"
@@ -350,6 +354,11 @@ scope = "net/minecraft/entity/Entity"
 mcp = "isSneaking"
 scope = "net/minecraft/entity/Entity"
 note = "1.8.9 的下蹲键状态就叫 isSneaking()"
+
+[methods.playerWillDestroy]
+mcp = "onBlockHarvested"
+srg = "func_176208_a"
+scope = "net/minecraft/block/Block"
 
 [methods.getName]
 mcp = "getName"

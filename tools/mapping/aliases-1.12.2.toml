@@ -189,6 +189,10 @@ version = "1.12.2"
 #   srg   = pin an exact SRG name when one human name is overloaded
 # --------------------------------------------------------------------------
 
+[methods.isLocalServer]
+mcp = "isSingleplayer"
+scope = "net/minecraft/client/Minecraft"
+
 [methods.getInstance]
 mcp = "getMinecraft"
 scope = "net/minecraft/client/Minecraft"
@@ -337,6 +341,11 @@ scope = "net/minecraft/entity/Entity"
 [methods.isPickable]
 mcp = "canBeCollidedWith"
 scope = "net/minecraft/entity/Entity"
+
+[methods.playerWillDestroy]
+mcp = "onBlockHarvested"
+srg = "func_176208_a"
+scope = "net/minecraft/block/Block"
 
 [methods.getName]
 mcp = "getName"

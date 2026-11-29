@@ -738,6 +738,20 @@
                         "neoforge": "()Lcom/mojang/blaze3d/platform/Window;"
                     }
                 },
+                "isLocalServer": {
+                    "names": {
+                        "vanilla": "T",
+                        "fabric": "method_1542",
+                        "forge": "m_91090_",
+                        "neoforge": "isLocalServer"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z",
+                        "forge": "()Z",
+                        "neoforge": "()Z"
+                    }
+                },
                 "renderFrame": {
                     "absent": true,
                     "absentReason": "verified"
@@ -8291,10 +8305,6 @@
                         "neoforge": "(Lnet/minecraft/world/entity/Entity;)Z"
                     }
                 },
-                "playerWillDestroy": {
-                    "absent": true,
-                    "absentReason": "verified"
-                },
                 "players": {
                     "names": {
                         "vanilla": "y",
@@ -8489,6 +8499,20 @@
                         "fabric": "()Ljava/lang/String;",
                         "forge": "()Ljava/lang/String;",
                         "neoforge": "()Ljava/lang/String;"
+                    }
+                },
+                "playerWillDestroy": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_9576",
+                        "forge": "m_5707_",
+                        "neoforge": "playerWillDestroy"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ldhh;Ljh;Ldxu;Lcpw;)Ldxu;",
+                        "fabric": "(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_1657;)Lnet/minecraft/class_2680;",
+                        "forge": "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/level/block/state/BlockState;",
+                        "neoforge": "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/level/block/state/BlockState;"
                     }
                 }
             },

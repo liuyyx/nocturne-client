@@ -543,7 +543,7 @@ net/minecraft/world/level/block/Blocks
 net/minecraft/world/level/block/Blocks#AIR
 net/minecraft/world/level/block/Block#getDefaultState
 net/minecraft/world/level/Level#setBlock()
-net/minecraft/world/level/Level#playerWillDestroy()
+net/minecraft/world/level/block/Block#playerWillDestroy()
 net/minecraft/world/level/block/Block
 net/minecraft/world/level/block/Block#getDescriptionId()
 # 区块内逐格读方块：走 LevelReader 面而不是 ClientLevel 面——后者在 1.9–1.14.3 缺（锚点学不到）。

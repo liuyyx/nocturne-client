@@ -494,6 +494,18 @@
                     "absent": true,
                     "absentReason": "unverified"
                 },
+                "isLocalServer": {
+                    "names": {
+                        "vanilla": "z",
+                        "fabric": "method_1496",
+                        "forge": "func_71356_B"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z",
+                        "forge": "()Z"
+                    }
+                },
                 "renderFrame": {
                     "absent": true,
                     "absentReason": "unverified"
@@ -6035,10 +6047,6 @@
                     "absent": true,
                     "absentReason": "unverified"
                 },
-                "playerWillDestroy": {
-                    "absent": true,
-                    "absentReason": "unverified"
-                },
                 "players": {
                     "absent": true,
                     "absentReason": "unverified"
@@ -6162,6 +6170,18 @@
                         "vanilla": "()Ljava/lang/String;",
                         "fabric": "()Ljava/lang/String;",
                         "forge": "()Ljava/lang/String;"
+                    }
+                },
+                "playerWillDestroy": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_9576",
+                        "forge": "func_176208_a"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lbhi;Lev;Lbvk;Lavy;)V",
+                        "fabric": "(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_1657;)V",
+                        "forge": "(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Lnet/minecraft/entity/player/PlayerEntity;)V"
                     }
                 }
             },

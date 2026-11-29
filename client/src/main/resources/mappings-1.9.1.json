@@ -200,6 +200,16 @@
                     "absent": true,
                     "absentReason": "unverified"
                 },
+                "isLocalServer": {
+                    "names": {
+                        "vanilla": "E",
+                        "fabric": "method_1496"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z"
+                    }
+                },
                 "renderFrame": {
                     "absent": true,
                     "absentReason": "unverified"
@@ -5048,10 +5058,6 @@
                     "absent": true,
                     "absentReason": "unverified"
                 },
-                "playerWillDestroy": {
-                    "absent": true,
-                    "absentReason": "unverified"
-                },
                 "players": {
                     "absent": true,
                     "absentReason": "unverified"
@@ -5168,6 +5174,16 @@
                     "signatures": {
                         "vanilla": "()Ljava/lang/String;",
                         "fabric": "()Ljava/lang/String;"
+                    }
+                },
+                "playerWillDestroy": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_9576"
+                    },
+                    "signatures": {
+                        "vanilla": "(Laht;Lcj;Larc;Lzj;)V",
+                        "fabric": "(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_0_378;Lnet/minecraft/class_1657;)V"
                     }
                 }
             },

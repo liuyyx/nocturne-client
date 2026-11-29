@@ -639,6 +639,18 @@
                         "forge": "()Lcom/mojang/blaze3d/platform/Window;"
                     }
                 },
+                "isLocalServer": {
+                    "names": {
+                        "vanilla": "G",
+                        "fabric": "method_1542",
+                        "forge": "m_91090_"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z",
+                        "forge": "()Z"
+                    }
+                },
                 "renderFrame": {
                     "absent": true,
                     "absentReason": "verified"
@@ -7087,10 +7099,6 @@
                         "forge": "(Lnet/minecraft/world/entity/Entity;)Z"
                     }
                 },
-                "playerWillDestroy": {
-                    "absent": true,
-                    "absentReason": "verified"
-                },
                 "players": {
                     "names": {
                         "vanilla": "z",
@@ -7261,6 +7269,18 @@
                         "vanilla": "()Ljava/lang/String;",
                         "fabric": "()Ljava/lang/String;",
                         "forge": "()Ljava/lang/String;"
+                    }
+                },
+                "playerWillDestroy": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_9576",
+                        "forge": "m_5707_"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lcad;Lgh;Lcoc;Lbnr;)V",
+                        "fabric": "(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_1657;)V",
+                        "forge": "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)V"
                     }
                 }
             },

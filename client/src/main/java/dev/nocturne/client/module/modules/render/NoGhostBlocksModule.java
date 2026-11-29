@@ -1,5 +1,7 @@
 package dev.nocturne.client.module.modules.render;
 
+import dev.nocturne.client.game.GameBridge;
+import dev.nocturne.client.mapping.ClassType;
 import dev.nocturne.client.module.Category;
 import dev.nocturne.client.module.GameModule;
 import dev.nocturne.client.value.BooleanValue;
@@ -15,6 +17,7 @@ public final class NoGhostBlocksModule extends GameModule {
     private final BooleanValue breaking = add(new BooleanValue("Breaking", true));
     private boolean available;
     private boolean unavailableLogged;
+    private boolean effectUnavailableLogged;
 
     public NoGhostBlocksModule() {
         super("No Ghost Blocks", Category.RENDER);
@@ -24,6 +27,7 @@ public final class NoGhostBlocksModule extends GameModule {
     protected void onStart() {
         available = false;
         unavailableLogged = false;
+        effectUnavailableLogged = false;
     }
 
     @Override
@@ -37,7 +41,25 @@ public final class NoGhostBlocksModule extends GameModule {
     }
 
     /** @return 是否等待服务端确认，而不立即移除客户端方块。 */
-    public boolean shouldSuppressDestroy() {
-        return available && breaking.get();
+    public boolean shouldSuppressDestroy(Object blockPos) {
+        if (!available || !breaking.get()) return false;
+        GameBridge bridge = bridge();
+        if (bridge == null) return false;
+        Object localServer = bridge.callMapped(bridge.minecraft(), ClassType.MINECRAFT, "isLocalServer");
+        if (Boolean.TRUE.equals(localServer)) return false;
+
+        Object world = bridge.world();
+        Object state = bridge.blockStateAt(world, blockPos);
+        Object block = bridge.callMapped(state, ClassType.BLOCK_STATE, "getBlock");
+        boolean effect = bridge.callMappedStatus(block, ClassType.BLOCK,
+                "playerWillDestroy", world, blockPos, state, bridge.player());
+        if (!effect) {
+            if (!effectUnavailableLogged) {
+                effectUnavailableLogged = true;
+                System.out.println("[nocturne] No Ghost Blocks: playerWillDestroy unavailable; preserving vanilla destroy");
+            }
+            return false;
+        }
+        return true;
     }
 }

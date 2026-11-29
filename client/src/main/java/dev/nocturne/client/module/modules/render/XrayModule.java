@@ -63,7 +63,7 @@ public final class XrayModule extends GameModule implements WorldOverlay {
 
     /** 每个元素为 {x, y, z, 0xAARRGGBB}；发布后不再修改，供渲染线程读取。 */
     private volatile int[][] targets = NO_TARGETS;
-    private long nextScan;
+    private long nextScanNs;
     private long settingsStamp;
     private ScanVolume scan;
     private Object scanWorld;
@@ -101,7 +101,7 @@ public final class XrayModule extends GameModule implements WorldOverlay {
         scan = null;
         scanWorld = null;
         found.clear();
-        nextScan = 0L;
+        nextScanNs = 0L;
     }
 
     private void reloadChunks() {
@@ -141,7 +141,7 @@ public final class XrayModule extends GameModule implements WorldOverlay {
     @Override
     public void onTick() {
         updateCullingAvailability();
-        long now = System.currentTimeMillis();
+        long now = System.nanoTime();
         long stamp = currentSettingsStamp();
         if (stamp != settingsStamp) {
             settingsStamp = stamp;
@@ -149,7 +149,7 @@ public final class XrayModule extends GameModule implements WorldOverlay {
             scan = null;
             scanWorld = null;
             found.clear();
-            nextScan = 0L;
+            nextScanNs = 0L;
             reloadChunks();
         }
         int mask = targetMask();
@@ -171,10 +171,10 @@ public final class XrayModule extends GameModule implements WorldOverlay {
             scan = null;
             scanWorld = null;
             found.clear();
-            nextScan = 0L;
+            nextScanNs = 0L;
         }
         if (scan == null) {
-            if (now < nextScan) return;
+            if (now < nextScanNs) return;
             scan = new ScanVolume(centerX, centerY, centerZ,
                     radius.asInt(), up.asInt(), down.asInt());
             scanWorld = world;
@@ -202,7 +202,7 @@ public final class XrayModule extends GameModule implements WorldOverlay {
             targets = found.isEmpty() ? NO_TARGETS : found.toArray(new int[found.size()][]);
             scan = null;
             scanWorld = null;
-            nextScan = now + delay.asInt();
+            nextScanNs = System.nanoTime() + delay.asInt() * 1_000_000L;
         }
     }
 
@@ -295,7 +295,7 @@ public final class XrayModule extends GameModule implements WorldOverlay {
     }
 
     /** 返回固定不透明基色；0 表示当前描述不属于已启用的目标。 */
-    private static int selectedColor(String description, int mask) {
+    static int selectedColor(String description, int mask) {
         if ((mask & NETHERITE) != 0 && (contains(description, "ancient_debris")
                 || contains(description, "ancientdebris")
                 || contains(description, "netherite_scrap")

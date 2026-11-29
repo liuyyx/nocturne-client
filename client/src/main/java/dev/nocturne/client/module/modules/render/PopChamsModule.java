@@ -82,7 +82,7 @@ public final class PopChamsModule extends GameModule implements WorldOverlay, Re
         if (!bridge.entityPosition(entity, position)) return;
         Object generation = state.get().generation;
         Snapshot snapshot = new Snapshot(position[0], position[1], position[2],
-                bridge.entityWidth(entity), bridge.entityHeight(entity), System.currentTimeMillis());
+                bridge.entityWidth(entity), bridge.entityHeight(entity), System.nanoTime());
         publish(generation, snapshot);
     }
 
@@ -101,16 +101,19 @@ public final class PopChamsModule extends GameModule implements WorldOverlay, Re
     }
     @Override public void drawWorldOverlay(OverlayDraw draw, WorldProjection projection) {
             Snapshot[] snapshots = state.get().snapshots;
-            long now = System.currentTimeMillis();
-            double duration = renderTime.get() * 1000;
+            long now = System.nanoTime();
+            double durationSeconds = renderTime.get();
+            double durationNanos = durationSeconds * 1_000_000_000.0;
             for (int i = 0; i < snapshots.length; i++) {
                 Snapshot s = snapshots[i];
                 if (s == null) continue;
-                double progress = Math.max(0, (now - s.startMs) / duration);
+                double progress = Math.max(0, Math.min(1, (now - s.startNanos) / durationNanos));
                 if (progress >= 1) continue;
-                double factor = Math.max(0, 1 + scaleModifier.get() * progress);
+                double elapsed = progress * durationSeconds;
+                double factor = 1 + scaleModifier.get() * elapsed;
+                if (factor <= 0) continue;
                 double radius = s.width * factor * .5;
-                double y = s.y + yModifier.get() * progress;
+                double y = s.y + yModifier.get() * durationSeconds * easeInOutExpo(progress);
                 double height = s.height * factor;
                 float alpha = fadeOut.get() ? (float) (1 - progress) : 1f;
                 WorldGeometry.silhouette(draw, projection, s.x-radius, y, s.z-radius,
@@ -118,6 +121,14 @@ public final class PopChamsModule extends GameModule implements WorldOverlay, Re
                 WorldGeometry.box(draw, projection, s.x-radius, y, s.z-radius,
                         s.x+radius, y+height, s.z+radius, 1f, RenderSupport.withAlpha(lineColor.argb(), alpha));
             }
+    }
+
+    /** 参考默认的 EASE_IN_OUT_EXPO；端点严格落在 0/1。 */
+    static double easeInOutExpo(double progress) {
+        double p = Math.max(0, Math.min(1, progress));
+        if (p == 0) return 0;
+        if (p == 1) return 1;
+        return p < .5 ? Math.pow(2, 20 * p - 10) * .5 : (2 - Math.pow(2, -20 * p + 10)) * .5;
     }
     private static final class State {
         final Object generation;
@@ -129,10 +140,9 @@ public final class PopChamsModule extends GameModule implements WorldOverlay, Re
     }
     private static final class Snapshot {
         final double x, y, z, width, height;
-        final long startMs;
-        Snapshot(double x, double y, double z, double width, double height, long startMs) {
-            this.x = x; this.y = y; this.z = z;
-            this.width = width; this.height = height; this.startMs = startMs;
+        final long startNanos;
+        Snapshot(double x, double y, double z, double width, double height, long startNanos) {
+            this.x = x; this.y = y; this.z = z; this.width = width; this.height = height; this.startNanos = startNanos;
         }
     }
 }

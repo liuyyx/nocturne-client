@@ -241,6 +241,11 @@ final class ProjectileSimulator {
         return z;
     }
 
+    /** 实体命中盒外扩量：发射初期较小，随后逐渐升至 0.3。 */
+    double collisionMargin() {
+        return Math.max(0.0, Math.min(0.3, (ticks - 2) / 20.0));
+    }
+
     /**
      * 推进一个 tick：按运动表顺序结算重力/阻力/位移，随后做水状态更新与方块碰撞。
      * 命中时位置被钳到进入格子的边界点，{@link Step#faceAxis}/{@link Step#faceSign}

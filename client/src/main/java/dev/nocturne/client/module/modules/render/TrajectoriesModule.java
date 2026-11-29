@@ -20,13 +20,15 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Epsilon Trajectories：手持弹射物的预测弹道线与命中点标记。
  *
- * <p>上游降级：穿透/多重射击附魔读取跨版本不可靠，弩恒按单发箭、穿透恒 0；已发射弹道
- * （Fired Projectiles）不做凋灵头颅之外的类型细分；Impact 的面片填充用投影四边形近似
- * 上游的 3D 面片。模拟本体见 {@link ProjectileSimulator}（纯数学，可单测）。
+ * <p>上游降级：穿透/多重射击附魔读取跨版本不可靠，弩只画单条内容物弹道、穿透恒 0；
+ * 未识别的已发射实体不画；Impact 的面片填充用投影四边形近似上游的 3D 面片。
+ * 模拟本体见 {@link ProjectileSimulator}（纯数学，可单测）。
  */
 public final class TrajectoriesModule extends GameModule implements WorldOverlay {
     private static final String BOW = "Bow";
@@ -146,6 +148,9 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
     private final double[] motionScratch = new double[3];
     private final ArrayList<Object> entityScratch = new ArrayList<Object>();
     private final ArrayList<Object> playersScratch = new ArrayList<Object>();
+    /** 已装填弩的内容物类型；弱键避免旧物品栈滞留，未知能力不缓存。 */
+    private final Map<Object, Boolean> crossbowFireworkCache = new WeakHashMap<Object, Boolean>();
+    private boolean crossbowUnavailableLogged;
     // 绘制只在渲染线程执行，投影暂存可跨帧复用。
     private final WorldProjection.ScreenPoint previous = new WorldProjection.ScreenPoint();
     private final WorldProjection.ScreenPoint current = new WorldProjection.ScreenPoint();
@@ -160,13 +165,19 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
 
     @Override
     protected void onStart() {
-        paths = Collections.emptyList();
-        listen(WorldChangeEvent.class, event -> paths = Collections.emptyList());
+        clearTransient();
+        crossbowUnavailableLogged = false;
+        listen(WorldChangeEvent.class, event -> clearTransient());
     }
 
     @Override
     protected void onStop() {
+        clearTransient();
+    }
+
+    private void clearTransient() {
         paths = Collections.emptyList();
+        crossbowFireworkCache.clear();
     }
 
     /** 物品描述 → 弹道类别键；不支持的物品返回 null。 */
@@ -289,7 +300,20 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
                     }
                     power = charge * 3.0;
                 } else if (kind == CROSSBOW) {
-                    power = 3.15;
+                    Object charged = bridge.callStaticMapped(ClassType.CROSSBOW_ITEM, "isCharged", stack);
+                    if (!Boolean.TRUE.equals(charged)) {
+                        if (charged == null) {
+                            logCrossbowUnavailable();
+                        }
+                        continue;
+                    }
+                    Boolean firework = crossbowFirework(bridge, stack);
+                    if (firework == null) {
+                        logCrossbowUnavailable();
+                        continue;
+                    }
+                    data = firework.booleanValue() ? ProjectileSimulator.FIREWORK : ProjectileSimulator.ARROW;
+                    power = firework.booleanValue() ? 1.6 : 3.15;
                 }
                 configured = simulator.configureShot(data, power, feet[0], originY, feet[2],
                         yaw, pitch, 0.0, 0.0, 1.0, 0.0, false);
@@ -335,7 +359,10 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
                         (int) tickCount, noGravity)) {
                     continue;
                 }
-                Object owner = bridge.callMapped(entity, ClassType.THROWABLE_PROJECTILE, "getOwner");
+                Object owner = bridge.callMapped(entity, ClassType.PROJECTILE, "getOwner");
+                if (owner == null) {
+                    owner = bridge.callMapped(entity, ClassType.THROWABLE_PROJECTILE, "getOwner");
+                }
                 List<EntityTarget> targets = collectTargets(bridge, entities, entity, owner);
                 PathData path = out.acquire();
                 simulate(simulator, view, 0, targets, path);
@@ -347,13 +374,63 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
 
     }
 
+    /** 返回弩是否装填烟花；读取面不可用时返回 null，绝不按箭伪造轨迹。 */
+    private Boolean crossbowFirework(GameBridge bridge, Object stack) {
+        Boolean cached = crossbowFireworkCache.get(stack);
+        if (cached != null) {
+            return cached;
+        }
+        Boolean result = null;
+        if (!bridge.mapping().isMemberAbsent(ClassType.ITEM_STACK, "getOrDefault")) {
+            Object componentType = bridge.staticField(ClassType.DATA_COMPONENTS, "CHARGED_PROJECTILES");
+            Object empty = bridge.staticField(ClassType.CHARGED_PROJECTILES, "EMPTY");
+            Object charged = componentType == null || empty == null ? null
+                    : bridge.callMapped(stack, ClassType.ITEM_STACK, "getOrDefault", componentType, empty);
+            Object firework = bridge.staticField(ClassType.ITEMS, "FIREWORK_ROCKET");
+            Object contains = charged == null || firework == null ? null
+                    : bridge.callMapped(charged, ClassType.CHARGED_PROJECTILES, "contains", firework);
+            if (contains instanceof Boolean) {
+                result = (Boolean) contains;
+            }
+        }
+        if (result == null && !bridge.mapping().isMemberAbsent(ClassType.ITEM_STACK, "getTag")) {
+            Object tag = bridge.callMapped(stack, ClassType.ITEM_STACK, "getTag");
+            Object list = bridge.callMapped(tag, ClassType.COMPOUND_TAG,
+                    "getList", "ChargedProjectiles", 10);
+            Number count = number(bridge.callMapped(list, ClassType.LIST_TAG, "size"));
+            if (count != null && count.intValue() > 0) {
+                Object entry = bridge.callMapped(list, ClassType.LIST_TAG, "getCompound", 0);
+                Object projectile = bridge.callStaticMapped(ClassType.ITEM_STACK, "of", entry);
+                String description = bridge.itemDescription(projectile);
+                if (!description.isEmpty()) {
+                    result = Boolean.valueOf(description.toLowerCase(Locale.ROOT).endsWith("firework_rocket"));
+                }
+            }
+        }
+        if (result != null) {
+            crossbowFireworkCache.put(stack, result);
+        }
+        return result;
+    }
+
+    private void logCrossbowUnavailable() {
+        if (!crossbowUnavailableLogged) {
+            crossbowUnavailableLogged = true;
+            System.out.println("[nocturne] Trajectories: charged crossbow projectile unavailable; path skipped");
+        }
+    }
+
     /** 供 simulate 的实体命中目标集合；excludeA/excludeB 为射手或弹射物自身及其 owner。 */
     private List<EntityTarget> collectTargets(GameBridge bridge, List<Object> entities,
                                               Object excludeA, Object excludeB) {
         targetScratch.clear();
         for (int i = 0; i < entities.size(); i++) {
             Object entity = entities.get(i);
-            if (entity == excludeA || entity == excludeB) {
+            if (entity == excludeA || entity == excludeB
+                    || !bridge.isInstance(entity, ClassType.LIVING_ENTITY)
+                    || bridge.isDeadForRendering(entity)
+                    || Boolean.FALSE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isAlive"))
+                    || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))) {
                 continue;
             }
             if (!bridge.entityPosition(entity, targetPosition)) {
@@ -366,12 +443,12 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
                 targetPool.add(new EntityTarget());
             }
             EntityTarget target = targetPool.get(index);
-            target.minX = targetPosition[0] - width * 0.5 - 1.0;
-            target.maxX = targetPosition[0] + width * 0.5 + 1.0;
-            target.minY = targetPosition[1] - 1.0;
-            target.maxY = targetPosition[1] + height + 1.0;
-            target.minZ = targetPosition[2] - width * 0.5 - 1.0;
-            target.maxZ = targetPosition[2] + width * 0.5 + 1.0;
+            target.minX = targetPosition[0] - width * 0.5;
+            target.maxX = targetPosition[0] + width * 0.5;
+            target.minY = targetPosition[1];
+            target.maxY = targetPosition[1] + height;
+            target.minZ = targetPosition[2] - width * 0.5;
+            target.maxZ = targetPosition[2] + width * 0.5;
             targetScratch.add(target);
         }
         return targetScratch;
@@ -405,7 +482,11 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
         if (bridge.isInstance(entity, ClassType.THROWN_EXPERIENCE_BOTTLE)) {
             return ProjectileSimulator.EXPERIENCE_BOTTLE;
         }
-        if (bridge.isInstance(entity, ClassType.THROWN_POTION)) {
+        if (bridge.isInstance(entity, ClassType.THROWN_LINGERING_POTION)) {
+            return ProjectileSimulator.LINGERING_POTION;
+        }
+        if (bridge.isInstance(entity, ClassType.THROWN_SPLASH_POTION)
+                || bridge.isInstance(entity, ClassType.THROWN_POTION)) {
             return ProjectileSimulator.SPLASH_POTION;
         }
         if (bridge.isInstance(entity, ClassType.THROWN_TRIDENT)) {
@@ -416,6 +497,12 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
         }
         if (bridge.isInstance(entity, ClassType.ABSTRACT_ARROW)) {
             return ProjectileSimulator.ARROW;
+        }
+        if (bridge.isInstance(entity, ClassType.ABSTRACT_WIND_CHARGE)) {
+            return ProjectileSimulator.WIND_CHARGE;
+        }
+        if (bridge.isInstance(entity, ClassType.LLAMA_SPIT)) {
+            return ProjectileSimulator.LLAMA_SPIT;
         }
         if (bridge.isInstance(entity, ClassType.WITHER_SKULL)) {
             return ignoreWitherSkulls.get() ? null : ProjectileSimulator.EXPLOSIVE;
@@ -470,24 +557,20 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
         limit = Math.max(1, Math.min(limit <= 0 ? 5000 : limit, 5000));
         append(path, simulator.x(), simulator.y(), simulator.z());
         for (int i = 0; i < limit; i++) {
+            double fromX = simulator.x();
+            double fromY = simulator.y();
+            double fromZ = simulator.z();
             ProjectileSimulator.Step step = simulator.tick(view);
             if (step.stop && step.faceAxis < 0 && path.count == 1
                     && step.x == path.points[0] && step.y == path.points[1] && step.z == path.points[2]) {
                 break;
             }
             append(path, step.x, step.y, step.z);
-            if (step.stop) {
-                if (step.faceAxis >= 0) {
-                    path.blockImpact = true;
-                    path.impactX = step.x;
-                    path.impactY = step.y;
-                    path.impactZ = step.z;
-                    path.faceAxis = step.faceAxis;
-                    path.faceSign = step.faceSign;
-                }
+            if (step.stop && step.faceAxis < 0) {
                 break;
             }
-            EntityTarget hit = hitTarget(targets, step.x, step.y, step.z);
+            EntityTarget hit = hitTarget(targets, fromX, fromY, fromZ,
+                    step.x, step.y, step.z, simulator.collisionMargin());
             if (hit != null) {
                 path.entityImpact = true;
                 path.hitTarget.minX = hit.minX;
@@ -499,21 +582,109 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
                 path.entity = path.hitTarget;
                 break;
             }
+            if (step.stop) {
+                path.blockImpact = true;
+                path.impactX = step.x;
+                path.impactY = step.y;
+                path.impactZ = step.z;
+                path.faceAxis = step.faceAxis;
+                path.faceSign = step.faceSign;
+                break;
+            }
         }
         path.startIndex = Math.max(0, Math.min(path.count - 2, ignoredTicks));
     }
 
-    /** 点是否落在任一目标扩展盒内（上游 search box inflate(1.0) 的等价判定）。 */
-    private static EntityTarget hitTarget(List<EntityTarget> targets, double x, double y, double z) {
+    /** 返回本 tick 线段最先命中的实体；不能只测终点，否则高速箭会穿过目标。 */
+    private static EntityTarget hitTarget(List<EntityTarget> targets,
+                                          double fromX, double fromY, double fromZ,
+                                          double toX, double toY, double toZ, double margin) {
+        EntityTarget nearest = null;
+        double nearestFraction = Double.POSITIVE_INFINITY;
         for (int i = 0; i < targets.size(); i++) {
             EntityTarget target = targets.get(i);
-            if (x >= target.minX && x <= target.maxX
-                    && y >= target.minY && y <= target.maxY
-                    && z >= target.minZ && z <= target.maxZ) {
-                return target;
+            double fraction = segmentFraction(target, fromX, fromY, fromZ, toX, toY, toZ, margin);
+            if (!Double.isNaN(fraction) && fraction < nearestFraction) {
+                nearest = target;
+                nearestFraction = fraction;
             }
         }
-        return null;
+        return nearest;
+    }
+
+    /** slab 法求线段与实体盒的进入比例；盒外扩量与原版 ProjectileUtil 一致。 */
+    private static double segmentFraction(EntityTarget target,
+                                          double fromX, double fromY, double fromZ,
+                                          double toX, double toY, double toZ, double margin) {
+        double enter = 0.0;
+        double exit = 1.0;
+
+        double min = target.minX - margin;
+        double max = target.maxX + margin;
+        double delta = toX - fromX;
+        if (Math.abs(delta) < 1.0E-9) {
+            if (fromX < min || fromX > max) {
+                return Double.NaN;
+            }
+        } else {
+            double a = (min - fromX) / delta;
+            double b = (max - fromX) / delta;
+            if (a > b) {
+                double swap = a;
+                a = b;
+                b = swap;
+            }
+            enter = Math.max(enter, a);
+            exit = Math.min(exit, b);
+            if (enter > exit) {
+                return Double.NaN;
+            }
+        }
+
+        min = target.minY - margin;
+        max = target.maxY + margin;
+        delta = toY - fromY;
+        if (Math.abs(delta) < 1.0E-9) {
+            if (fromY < min || fromY > max) {
+                return Double.NaN;
+            }
+        } else {
+            double a = (min - fromY) / delta;
+            double b = (max - fromY) / delta;
+            if (a > b) {
+                double swap = a;
+                a = b;
+                b = swap;
+            }
+            enter = Math.max(enter, a);
+            exit = Math.min(exit, b);
+            if (enter > exit) {
+                return Double.NaN;
+            }
+        }
+
+        min = target.minZ - margin;
+        max = target.maxZ + margin;
+        delta = toZ - fromZ;
+        if (Math.abs(delta) < 1.0E-9) {
+            if (fromZ < min || fromZ > max) {
+                return Double.NaN;
+            }
+        } else {
+            double a = (min - fromZ) / delta;
+            double b = (max - fromZ) / delta;
+            if (a > b) {
+                double swap = a;
+                a = b;
+                b = swap;
+            }
+            enter = Math.max(enter, a);
+            exit = Math.min(exit, b);
+            if (enter > exit) {
+                return Double.NaN;
+            }
+        }
+        return enter;
     }
 
     private static void append(PathData path, double x, double y, double z) {

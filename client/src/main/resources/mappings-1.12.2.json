@@ -1871,6 +1871,21 @@
                 }
             }
         },
+        "net/minecraft/core/component/DataComponents": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
+        "net/minecraft/nbt/CompoundTag": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
+        "net/minecraft/nbt/ListTag": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
         "net/minecraft/network/Connection": {
             "names": {
                 "vanilla": "gw",
@@ -2693,6 +2708,10 @@
                         "fabric": "()Ljava/util/UUID;",
                         "forge": "()Ljava/util/UUID;"
                     }
+                },
+                "isAlive": {
+                    "absent": true,
+                    "absentReason": "unverified"
                 },
                 "isAlliedTo": {
                     "names": {
@@ -4249,6 +4268,16 @@
                 }
             }
         },
+        "net/minecraft/world/entity/projectile/LlamaSpit": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
+        "net/minecraft/world/entity/projectile/Projectile": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
         "net/minecraft/world/entity/projectile/Snowball": {
             "names": {
                 "vanilla": "aet",
@@ -4291,12 +4320,77 @@
             "names": {},
             "absentReason": "unverified"
         },
+        "net/minecraft/world/entity/projectile/arrow/AbstractArrow": {
+            "names": {
+                "vanilla": "aeh",
+                "fabric": "net.minecraft.class_1665",
+                "forge": "net.minecraft.entity.projectile.EntityArrow"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/arrow/ThrownTrident": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
+        "net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile": {
+            "names": {
+                "vanilla": "ael",
+                "fabric": "net.minecraft.class_1668",
+                "forge": "net.minecraft.entity.projectile.EntityFireball"
+            },
+            "methods": {},
+            "fields": {}
+        },
         "net/minecraft/world/entity/projectile/hurtingprojectile/WitherSkull": {
             "absent": true,
             "names": {},
             "absentReason": "unverified"
         },
-        "net/minecraft/world/entity/projectile/windcharge/AbstractWindCharge": {
+        "net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/Snowball": {
+            "names": {
+                "vanilla": "aet",
+                "fabric": "net.minecraft.class_1680",
+                "forge": "net.minecraft.entity.projectile.EntitySnowball"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg": {
+            "names": {
+                "vanilla": "aew",
+                "fabric": "net.minecraft.class_1681",
+                "forge": "net.minecraft.entity.projectile.EntityEgg"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl": {
+            "names": {
+                "vanilla": "aex",
+                "fabric": "net.minecraft.class_1684",
+                "forge": "net.minecraft.entity.item.EntityEnderPearl"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownExperienceBottle": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownLingeringPotion": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownSplashPotion": {
             "absent": true,
             "names": {},
             "absentReason": "unverified"
@@ -4394,6 +4488,11 @@
             },
             "methods": {},
             "fields": {}
+        },
+        "net/minecraft/world/item/CrossbowItem": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
         },
         "net/minecraft/world/item/EggItem": {
             "names": {
@@ -4505,6 +4604,14 @@
                         "forge": "()I"
                     }
                 },
+                "getOrDefault": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
+                "getTag": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "getUseDuration": {
                     "names": {
                         "vanilla": "m",
@@ -4520,6 +4627,10 @@
                 "isEmpty": {
                     "absent": true,
                     "absentReason": "verified"
+                },
+                "of": {
+                    "absent": true,
+                    "absentReason": "unverified"
                 },
                 "setCount": {
                     "absent": true,
@@ -4543,7 +4654,12 @@
                 "forge": "net.minecraft.init.Items"
             },
             "methods": {},
-            "fields": {}
+            "fields": {
+                "FIREWORK_ROCKET": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                }
+            }
         },
         "net/minecraft/world/item/SnowballItem": {
             "names": {
@@ -4553,6 +4669,11 @@
             },
             "methods": {},
             "fields": {}
+        },
+        "net/minecraft/world/item/component/ChargedProjectiles": {
+            "absent": true,
+            "names": {},
+            "absentReason": "unverified"
         },
         "net/minecraft/world/level/BaseSpawner": {
             "names": {

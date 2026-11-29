@@ -465,6 +465,10 @@ net/minecraft/world/item/SnowballItem
 net/minecraft/world/item/EggItem
 
 net/minecraft/world/item/Items
+# staticField 不在 scan.py 的字段扫描面内，弩内容物常量必须显式登记。
+net/minecraft/world/item/Items#FIREWORK_ROCKET
+net/minecraft/core/component/DataComponents#CHARGED_PROJECTILES
+net/minecraft/world/item/component/ChargedProjectiles#EMPTY
 
 net/minecraft/world/level/GameType
 net/minecraft/world/level/GameType#SPECTATOR

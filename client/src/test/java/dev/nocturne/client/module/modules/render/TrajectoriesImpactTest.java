@@ -230,4 +230,77 @@ class TrajectoriesImpactTest {
         module.drawWorldOverlay(draw, projection);
         assertEquals(0, lines[0]);
     }
+
+    @Test
+    void sweptEntityHitSelectsNearestTargetRatherThanListOrder() throws Exception {
+        Class<?> targetType = Class.forName(TrajectoriesModule.class.getName() + "$EntityTarget");
+        Constructor<?> constructor = targetType.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        Object farther = constructor.newInstance();
+        Object nearer = constructor.newInstance();
+        setBox(targetType, farther, -0.4, -1.0, 8.0, 0.4, 1.0, 8.2);
+        setBox(targetType, nearer, -0.4, -1.0, 4.0, 0.4, 1.0, 4.2);
+        Method hitTarget = TrajectoriesModule.class.getDeclaredMethod("hitTarget", java.util.List.class,
+                double.class, double.class, double.class, double.class, double.class, double.class, double.class);
+        hitTarget.setAccessible(true);
+        Object hit = hitTarget.invoke(null, java.util.Arrays.asList(farther, nearer),
+                0.0, 0.0, 0.0, 0.0, 0.0, 10.0, 0.0);
+        assertSame(nearer, hit, "高速线段必须命中沿途最近实体，不能只检查终点或列表首项");
+    }
+
+    @Test
+    void entityHitBeforeBlockWinsAndKeepsRealBounds() throws Exception {
+        TrajectoriesModule module = new TrajectoriesModule();
+        Class<?> pathType = Class.forName(TrajectoriesModule.class.getName() + "$PathData");
+        Class<?> targetType = Class.forName(TrajectoriesModule.class.getName() + "$EntityTarget");
+        Constructor<?> pathConstructor = pathType.getDeclaredConstructor();
+        Constructor<?> targetConstructor = targetType.getDeclaredConstructor();
+        pathConstructor.setAccessible(true);
+        targetConstructor.setAccessible(true);
+        Object path = pathConstructor.newInstance();
+        Object target = targetConstructor.newInstance();
+        setBox(targetType, target, -0.4, -1.0, 3.8, 0.4, 1.0, 4.2);
+        ProjectileSimulator.WorldView world = new ProjectileSimulator.WorldView() {
+            public boolean solid(double x, double y, double z) { return z >= 5.0; }
+            public boolean water(double x, double y, double z) { return false; }
+            public boolean loaded(double x, double y, double z) { return true; }
+            public double minY() { return -64; }
+        };
+        ProjectileSimulator simulator = new ProjectileSimulator();
+        assertTrue(simulator.configureShot(ProjectileSimulator.WIND_CHARGE, 10.0,
+                0, 0, 0, 0, 0, 0, 0, 1, 0, false));
+        Method simulate = TrajectoriesModule.class.getDeclaredMethod("simulate",
+                ProjectileSimulator.class, ProjectileSimulator.WorldView.class,
+                int.class, java.util.List.class, pathType);
+        simulate.setAccessible(true);
+        simulate.invoke(module, simulator, world, 0, java.util.Collections.singletonList(target), path);
+        Field entityImpact = pathType.getDeclaredField("entityImpact");
+        Field blockImpact = pathType.getDeclaredField("blockImpact");
+        Field entity = pathType.getDeclaredField("entity");
+        entityImpact.setAccessible(true);
+        blockImpact.setAccessible(true);
+        entity.setAccessible(true);
+        assertTrue(entityImpact.getBoolean(path), "同一运动段内方块前的实体不能被方块命中吞掉");
+        assertFalse(blockImpact.getBoolean(path));
+        Object hit = entity.get(path);
+        assertNotNull(hit);
+        Field minZ = targetType.getDeclaredField("minZ");
+        Field maxZ = targetType.getDeclaredField("maxZ");
+        minZ.setAccessible(true);
+        maxZ.setAccessible(true);
+        assertEquals(3.8, minZ.getDouble(hit), 1.0E-9);
+        assertEquals(4.2, maxZ.getDouble(hit), 1.0E-9);
+    }
+
+    private static void setBox(Class<?> type, Object target,
+                               double minX, double minY, double minZ,
+                               double maxX, double maxY, double maxZ) throws Exception {
+        double[] values = {minX, minY, minZ, maxX, maxY, maxZ};
+        String[] names = {"minX", "minY", "minZ", "maxX", "maxY", "maxZ"};
+        for (int i = 0; i < names.length; i++) {
+            Field field = type.getDeclaredField(names[i]);
+            field.setAccessible(true);
+            field.setDouble(target, values[i]);
+        }
+    }
 }

@@ -57,6 +57,17 @@ net/minecraft/world/entity/Entity#isCrouching() = isVisuallySneaking(), isShiftK
 # 1.8.9–1.12.2 的有效 FOV 方法在 EntityRenderer 上叫 getFOVModifier(F,Z)。
 net/minecraft/client/renderer/GameRenderer#getFov() = getFOVModifier()
 
+# 弹射物：26.x 将箭、投掷物与火球拆入子包；旧版沿原路径解析。
+ABSTRACT_FIREBALL = net/minecraft/world/entity/projectile/AbstractHurtingProjectile, net/minecraft/world/entity/projectile/AbstractFireball
+SNOWBALL = net/minecraft/world/entity/projectile/Snowball
+EGG = net/minecraft/world/entity/projectile/ThrownEgg, net/minecraft/world/entity/projectile/Egg
+THROWN_ENDER_PEARL = net/minecraft/world/entity/projectile/ThrownEnderpearl
+THROWN_EXPERIENCE_BOTTLE = net/minecraft/world/entity/projectile/ThrownExperienceBottle
+ABSTRACT_ARROW = net/minecraft/world/entity/projectile/AbstractArrow
+THROWN_TRIDENT = net/minecraft/world/entity/projectile/ThrownTrident
+WITHER_SKULL = net/minecraft/world/entity/projectile/WitherSkull
+ABSTRACT_WIND_CHARGE = net/minecraft/world/entity/projectile/windcharge/AbstractWindCharge
+
 # 目标分类：这些基类在 1.14–1.21.11 的 Mojmap 路径与最新规范名不同。
 VILLAGER = net/minecraft/world/entity/npc/Villager
 WATER_MOB = net/minecraft/world/entity/animal/WaterAnimal

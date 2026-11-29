@@ -110,6 +110,14 @@ public enum ClassType {
     FONT("net.minecraft.client.gui.Font"),
     /** 物品栈。 */
     ITEM_STACK("net.minecraft.world.item.ItemStack"),
+    /** 弩的静态装填检查。 */
+    CROSSBOW_ITEM("net.minecraft.world.item.CrossbowItem"),
+    /** 1.20.5+ 的弩装填组件。 */
+    CHARGED_PROJECTILES("net.minecraft.world.item.component.ChargedProjectiles"),
+    DATA_COMPONENTS("net.minecraft.core.component.DataComponents"),
+    /** 旧版弩的 NBT 装填列表。 */
+    COMPOUND_TAG("net.minecraft.nbt.CompoundTag"),
+    LIST_TAG("net.minecraft.nbt.ListTag"),
     /** 物品基类；FastPlace 的方块/投掷物分类判定。 */
     ITEM("net.minecraft.world.item.Item"),
     /** 方块物品。 */
@@ -197,27 +205,32 @@ public enum ClassType {
     VEC2("net.minecraft.world.phys.Vec2"),
     /** 准星命中基类；旧版 MovingObjectPosition 也携带命中类型。 */
     HIT_RESULT("net.minecraft.world.phys.HitResult"),
-    /** 火焰弹、雪球、鸡蛋、喷溅药水；Indicators/Projectiles 使用。 */
-    ABSTRACT_FIREBALL("net.minecraft.world.entity.projectile.AbstractFireball"),
-    SNOWBALL("net.minecraft.world.entity.projectile.Snowball"),
-    EGG("net.minecraft.world.entity.projectile.Egg"),
+    /** 火焰弹共同基类；26.x 移到 hurtingprojectile 子包。 */
+    ABSTRACT_FIREBALL("net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile"),
+    SNOWBALL("net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball"),
+    EGG("net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg"),
+    /** 1.14–1.21.10 的药水共同类型；26.x 拆成下面两种。 */
     THROWN_POTION("net.minecraft.world.entity.projectile.ThrownPotion"),
+    THROWN_SPLASH_POTION("net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion"),
+    THROWN_LINGERING_POTION("net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownLingeringPotion"),
     /** 方块更新包；PropHunt 记录近期变化位置。 */
     CLIENTBOUND_BLOCK_UPDATE("net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket"),
     CLIENTBOUND_BLOCK_EVENT("net.minecraft.network.protocol.game.ClientboundBlockEventPacket"),
     /** 珍珠实体；AutoPearl/PearlCatch 轨迹目标。 */
-    THROWN_ENDER_PEARL("net.minecraft.world.entity.projectile.ThrownEnderpearl"),
+    THROWN_ENDER_PEARL("net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl"),
+    PROJECTILE("net.minecraft.world.entity.projectile.Projectile"),
     THROWABLE_PROJECTILE("net.minecraft.world.entity.projectile.ThrowableProjectile"),
+    LLAMA_SPIT("net.minecraft.world.entity.projectile.LlamaSpit"),
     /** 鱼钩实体；AutoFish 读取玩家 fishing 字段。 */
     FISHING_HOOK("net.minecraft.world.entity.projectile.FishingHook"),
     /** 箭实体；AntiFireball/Arrows 的目标。 */
-    ABSTRACT_ARROW("net.minecraft.world.entity.projectile.AbstractArrow"),
+    ABSTRACT_ARROW("net.minecraft.world.entity.projectile.arrow.AbstractArrow"),
     /** 三叉戟实体；Trajectories 已发射弹道取三叉戟运动参数。 */
-    THROWN_TRIDENT("net.minecraft.world.entity.projectile.ThrownTrident"),
+    THROWN_TRIDENT("net.minecraft.world.entity.projectile.arrow.ThrownTrident"),
     /** 凋灵头颅；Trajectories 的 Ignore Wither Skulls 过滤目标。 */
     WITHER_SKULL("net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull"),
     /** 经验瓶实体；已发射弹道归类。 */
-    THROWN_EXPERIENCE_BOTTLE("net.minecraft.world.entity.projectile.ThrownExperienceBottle"),
+    THROWN_EXPERIENCE_BOTTLE("net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle"),
     /** 玩家队伍及队伍关系判定。 */
     PLAYER_TEAM("net.minecraft.world.scores.PlayerTeam"),
     /** 动物实体分类。 */
@@ -237,7 +250,7 @@ public enum ClassType {
     /** TNT 实体；TNTTimer 读取引信。 */
     PRIMED_TNT("net.minecraft.world.entity.item.PrimedTnt"),
     /** 风弹共同基类；旧版本不存在。 */
-    ABSTRACT_WIND_CHARGE("net.minecraft.world.entity.projectile.windcharge.AbstractWindCharge"),
+    ABSTRACT_WIND_CHARGE("net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge"),
     /** 全部移动包基类；Freecam 仅拦截这些包。 */
     SERVERBOUND_MOVE_PLAYER("net.minecraft.network.protocol.game.ServerboundMovePlayerPacket"),
     /** 玩家挖掘/释放物品动作包；NoItemRelease 读取 action。 */

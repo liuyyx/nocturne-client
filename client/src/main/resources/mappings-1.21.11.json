@@ -3398,6 +3398,93 @@
                 }
             }
         },
+        "net/minecraft/core/component/DataComponents": {
+            "names": {
+                "vanilla": "ki",
+                "fabric": "net.minecraft.class_9334",
+                "forge": "net.minecraft.core.component.DataComponents",
+                "neoforge": "net.minecraft.core.component.DataComponents"
+            },
+            "methods": {},
+            "fields": {
+                "CHARGED_PROJECTILES": {
+                    "names": {
+                        "vanilla": "W",
+                        "fabric": "field_49649",
+                        "forge": "f_314625_",
+                        "neoforge": "CHARGED_PROJECTILES"
+                    },
+                    "descriptors": {
+                        "vanilla": "Lkh;",
+                        "fabric": "Lnet/minecraft/class_9331;",
+                        "forge": "Lnet/minecraft/core/component/DataComponentType;",
+                        "neoforge": "Lnet/minecraft/core/component/DataComponentType;"
+                    }
+                }
+            }
+        },
+        "net/minecraft/nbt/CompoundTag": {
+            "names": {
+                "vanilla": "uz",
+                "fabric": "net.minecraft.class_2487",
+                "forge": "net.minecraft.nbt.CompoundTag",
+                "neoforge": "net.minecraft.nbt.CompoundTag"
+            },
+            "methods": {
+                "getList": {
+                    "names": {
+                        "vanilla": "o",
+                        "fabric": "method_10554",
+                        "forge": "m_128437_",
+                        "neoforge": "getList"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ljava/lang/String;)Ljava/util/Optional;",
+                        "fabric": "(Ljava/lang/String;)Ljava/util/Optional;",
+                        "forge": "(Ljava/lang/String;)Ljava/util/Optional;",
+                        "neoforge": "(Ljava/lang/String;)Ljava/util/Optional;"
+                    }
+                }
+            },
+            "fields": {}
+        },
+        "net/minecraft/nbt/ListTag": {
+            "names": {
+                "vanilla": "vf",
+                "fabric": "net.minecraft.class_2499",
+                "forge": "net.minecraft.nbt.ListTag",
+                "neoforge": "net.minecraft.nbt.ListTag"
+            },
+            "methods": {
+                "getCompound": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_10602",
+                        "forge": "m_128728_",
+                        "neoforge": "getCompound"
+                    },
+                    "signatures": {
+                        "vanilla": "(I)Ljava/util/Optional;",
+                        "fabric": "(I)Ljava/util/Optional;",
+                        "forge": "(I)Ljava/util/Optional;",
+                        "neoforge": "(I)Ljava/util/Optional;"
+                    }
+                },
+                "size": {
+                    "names": {
+                        "vanilla": "size",
+                        "forge": "size",
+                        "neoforge": "size"
+                    },
+                    "signatures": {
+                        "vanilla": "()I",
+                        "forge": "()I",
+                        "neoforge": "()I"
+                    }
+                }
+            },
+            "fields": {}
+        },
         "net/minecraft/network/Connection": {
             "names": {
                 "vanilla": "wu",
@@ -4645,6 +4732,20 @@
                         "fabric": "()Ljava/util/UUID;",
                         "forge": "()Ljava/util/UUID;",
                         "neoforge": "()Ljava/util/UUID;"
+                    }
+                },
+                "isAlive": {
+                    "names": {
+                        "vanilla": "cb",
+                        "fabric": "method_5805",
+                        "forge": "m_6084_",
+                        "neoforge": "isAlive"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z",
+                        "forge": "()Z",
+                        "neoforge": "()Z"
                     }
                 },
                 "isAlliedTo": {
@@ -7139,6 +7240,41 @@
                 }
             }
         },
+        "net/minecraft/world/entity/projectile/LlamaSpit": {
+            "names": {
+                "vanilla": "deb",
+                "fabric": "net.minecraft.class_1673",
+                "forge": "net.minecraft.world.entity.projectile.LlamaSpit",
+                "neoforge": "net.minecraft.world.entity.projectile.LlamaSpit"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/Projectile": {
+            "names": {
+                "vanilla": "dec",
+                "fabric": "net.minecraft.class_1676",
+                "forge": "net.minecraft.world.entity.projectile.Projectile",
+                "neoforge": "net.minecraft.world.entity.projectile.Projectile"
+            },
+            "methods": {
+                "getOwner": {
+                    "names": {
+                        "vanilla": "p",
+                        "fabric": "method_24921",
+                        "forge": "m_19749_",
+                        "neoforge": "getOwner"
+                    },
+                    "signatures": {
+                        "vanilla": "()Lcgk;",
+                        "fabric": "()Lnet/minecraft/class_1297;",
+                        "forge": "()Lnet/minecraft/world/entity/Entity;",
+                        "neoforge": "()Lnet/minecraft/world/entity/Entity;"
+                    }
+                }
+            },
+            "fields": {}
+        },
         "net/minecraft/world/entity/projectile/Snowball": {
             "absent": true,
             "names": {},
@@ -7189,6 +7325,36 @@
             "names": {},
             "absentReason": "verified"
         },
+        "net/minecraft/world/entity/projectile/arrow/AbstractArrow": {
+            "names": {
+                "vanilla": "deh",
+                "fabric": "net.minecraft.class_1665",
+                "forge": "net.minecraft.world.entity.projectile.arrow.AbstractArrow",
+                "neoforge": "net.minecraft.world.entity.projectile.arrow.AbstractArrow"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/arrow/ThrownTrident": {
+            "names": {
+                "vanilla": "dek",
+                "fabric": "net.minecraft.class_1685",
+                "forge": "net.minecraft.world.entity.projectile.arrow.ThrownTrident",
+                "neoforge": "net.minecraft.world.entity.projectile.arrow.ThrownTrident"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile": {
+            "names": {
+                "vanilla": "dem",
+                "fabric": "net.minecraft.class_1668",
+                "forge": "net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile",
+                "neoforge": "net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile"
+            },
+            "methods": {},
+            "fields": {}
+        },
         "net/minecraft/world/entity/projectile/hurtingprojectile/WitherSkull": {
             "names": {
                 "vanilla": "der",
@@ -7199,10 +7365,75 @@
             "methods": {},
             "fields": {}
         },
-        "net/minecraft/world/entity/projectile/windcharge/AbstractWindCharge": {
-            "absent": true,
-            "names": {},
-            "absentReason": "verified"
+        "net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge": {
+            "names": {
+                "vanilla": "det",
+                "fabric": "net.minecraft.class_9236",
+                "forge": "net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge",
+                "neoforge": "net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/Snowball": {
+            "names": {
+                "vanilla": "dez",
+                "fabric": "net.minecraft.class_1680",
+                "forge": "net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball",
+                "neoforge": "net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg": {
+            "names": {
+                "vanilla": "dfb",
+                "fabric": "net.minecraft.class_1681",
+                "forge": "net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg",
+                "neoforge": "net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl": {
+            "names": {
+                "vanilla": "dfc",
+                "fabric": "net.minecraft.class_1684",
+                "forge": "net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl",
+                "neoforge": "net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownExperienceBottle": {
+            "names": {
+                "vanilla": "dfd",
+                "fabric": "net.minecraft.class_1683",
+                "forge": "net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle",
+                "neoforge": "net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownLingeringPotion": {
+            "names": {
+                "vanilla": "dfe",
+                "fabric": "net.minecraft.class_10690",
+                "forge": "net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownLingeringPotion",
+                "neoforge": "net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownLingeringPotion"
+            },
+            "methods": {},
+            "fields": {}
+        },
+        "net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownSplashPotion": {
+            "names": {
+                "vanilla": "dff",
+                "fabric": "net.minecraft.class_10691",
+                "forge": "net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion",
+                "neoforge": "net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion"
+            },
+            "methods": {},
+            "fields": {}
         },
         "net/minecraft/world/inventory/AbstractContainerMenu": {
             "names": {
@@ -7405,6 +7636,31 @@
             "methods": {},
             "fields": {}
         },
+        "net/minecraft/world/item/CrossbowItem": {
+            "names": {
+                "vanilla": "dkm",
+                "fabric": "net.minecraft.class_1764",
+                "forge": "net.minecraft.world.item.CrossbowItem",
+                "neoforge": "net.minecraft.world.item.CrossbowItem"
+            },
+            "methods": {
+                "isCharged": {
+                    "names": {
+                        "vanilla": "g",
+                        "fabric": "method_7781",
+                        "forge": "m_40932_",
+                        "neoforge": "isCharged"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ldlt;)Z",
+                        "fabric": "(Lnet/minecraft/class_1799;)Z",
+                        "forge": "(Lnet/minecraft/world/item/ItemStack;)Z",
+                        "neoforge": "(Lnet/minecraft/world/item/ItemStack;)Z"
+                    }
+                }
+            },
+            "fields": {}
+        },
         "net/minecraft/world/item/EggItem": {
             "names": {
                 "vanilla": "dkt",
@@ -7560,6 +7816,24 @@
                         "neoforge": "()I"
                     }
                 },
+                "getOrDefault": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_58695",
+                        "forge": "m_319031_",
+                        "neoforge": "getOrDefault"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lkh;Ljava/lang/Object;)Ljava/lang/Object;",
+                        "fabric": "(Lnet/minecraft/class_9331;Ljava/lang/Object;)Ljava/lang/Object;",
+                        "forge": "(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;",
+                        "neoforge": "(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;"
+                    }
+                },
+                "getTag": {
+                    "absent": true,
+                    "absentReason": "verified"
+                },
                 "getUseDuration": {
                     "names": {
                         "vanilla": "a",
@@ -7587,6 +7861,10 @@
                         "forge": "()Z",
                         "neoforge": "()Z"
                     }
+                },
+                "of": {
+                    "absent": true,
+                    "absentReason": "verified"
                 },
                 "setCount": {
                     "names": {
@@ -7628,7 +7906,22 @@
                 "neoforge": "net.minecraft.world.item.Items"
             },
             "methods": {},
-            "fields": {}
+            "fields": {
+                "FIREWORK_ROCKET": {
+                    "names": {
+                        "vanilla": "wG",
+                        "fabric": "field_8639",
+                        "forge": "f_42688_",
+                        "neoforge": "FIREWORK_ROCKET"
+                    },
+                    "descriptors": {
+                        "vanilla": "Ldlp;",
+                        "fabric": "Lnet/minecraft/class_1792;",
+                        "forge": "Lnet/minecraft/world/item/Item;",
+                        "neoforge": "Lnet/minecraft/world/item/Item;"
+                    }
+                }
+            }
         },
         "net/minecraft/world/item/SnowballItem": {
             "names": {
@@ -7639,6 +7932,46 @@
             },
             "methods": {},
             "fields": {}
+        },
+        "net/minecraft/world/item/component/ChargedProjectiles": {
+            "names": {
+                "vanilla": "doa",
+                "fabric": "net.minecraft.class_9278",
+                "forge": "net.minecraft.world.item.component.ChargedProjectiles",
+                "neoforge": "net.minecraft.world.item.component.ChargedProjectiles"
+            },
+            "methods": {
+                "contains": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_57438",
+                        "forge": "m_319117_",
+                        "neoforge": "contains"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ldlp;)Z",
+                        "fabric": "(Lnet/minecraft/class_1792;)Z",
+                        "forge": "(Lnet/minecraft/world/item/Item;)Z",
+                        "neoforge": "(Lnet/minecraft/world/item/Item;)Z"
+                    }
+                }
+            },
+            "fields": {
+                "EMPTY": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "field_49298",
+                        "forge": "f_316210_",
+                        "neoforge": "EMPTY"
+                    },
+                    "descriptors": {
+                        "vanilla": "Ldoa;",
+                        "fabric": "Lnet/minecraft/class_9278;",
+                        "forge": "Lnet/minecraft/world/item/component/ChargedProjectiles;",
+                        "neoforge": "Lnet/minecraft/world/item/component/ChargedProjectiles;"
+                    }
+                }
+            }
         },
         "net/minecraft/world/level/BaseSpawner": {
             "names": {

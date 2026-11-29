@@ -1,6 +1,5 @@
 package dev.nocturne.client.module.modules.render;
 
-import dev.nocturne.client.action.ActionApi;
 import dev.nocturne.client.game.GameBridge;
 import dev.nocturne.client.mapping.ClassType;
 import dev.nocturne.client.module.Category;
@@ -15,7 +14,7 @@ import dev.nocturne.client.value.NumberValue;
 
 import java.util.Locale;
 
-/** 方块与命中面的投影高亮；上游面填充降级成四角投影包围矩形，法向缺失则回退整格。 */
+/** 方块真实轮廓与命中面的投影高亮；法向缺失则回退整体轮廓。 */
 public final class BlockHighlightModule extends GameModule implements WorldOverlay {
     private static final int[] EDGE_ORDER = {0, 1, 3, 2, 0};
     private final ModeValue mode = add(new ModeValue("Mode", "Outline",
@@ -25,8 +24,8 @@ public final class BlockHighlightModule extends GameModule implements WorldOverl
     private final NumberValue lineWidth = add(new NumberValue("Line Width", 2, 0, 5, .5));
     private final WorldProjection.ScreenPoint[] points = new WorldProjection.ScreenPoint[4];
     private boolean hit;
-    private boolean warned;
-    private int x, y, z, normalX, normalY, normalZ;
+    private final double[] bounds = new double[6];
+    private int normalX, normalY, normalZ;
     private Object lastDirection;
 
     public BlockHighlightModule() {
@@ -40,20 +39,24 @@ public final class BlockHighlightModule extends GameModule implements WorldOverl
     @Override
     public void onTick() {
         GameBridge bridge = bridge();
-        ActionApi actions = actions();
         hit = false;
-        if (bridge == null || actions == null) return;
-        Object picked = actions.pick(4.5, 1f);
+        if (bridge == null) return;
+        Object picked = bridge.readField(bridge.minecraft(), ClassType.MINECRAFT, "hitResult");
         int[] coordinates = bridge.hitBlockPosition(picked);
-        if (coordinates == null) {
-            if (!actions.isAvailable("pick") && !warned) {
-                warned = true;
-                System.out.println("[nocturne] Block Highlight: pick unavailable on this version (action binding missing)");
-            }
-            return;
-        }
+        if (coordinates == null) return;
+
+        Object blockPos = bridge.blockPos(coordinates[0], coordinates[1], coordinates[2]);
+        Object world = bridge.world();
+        Object state = bridge.blockStateAt(world, blockPos);
+        bounds[0] = coordinates[0];
+        bounds[1] = coordinates[1];
+        bounds[2] = coordinates[2];
+        bounds[3] = coordinates[0] + 1.0;
+        bounds[4] = coordinates[1] + 1.0;
+        bounds[5] = coordinates[2] + 1.0;
+        bridge.blockShapeBounds(world, state, blockPos, coordinates, bounds);
         hit = true;
-        x = coordinates[0]; y = coordinates[1]; z = coordinates[2];
+
         Object direction = bridge.hitDirection(picked);
         if (direction == lastDirection) return;
         lastDirection = direction;
@@ -78,28 +81,40 @@ public final class BlockHighlightModule extends GameModule implements WorldOverl
         boolean outline = !mode.is("Fill") && !mode.is("FilledSide") && lineWidth.get() > 0;
         boolean side = mode.is("BothSide") || mode.is("FilledSide") || mode.is("OutlinedSide");
         if (!side || (normalX == 0 && normalY == 0 && normalZ == 0)) {
-            if (fill) WorldGeometry.silhouette(draw, projection, x, y, z, x + 1, y + 1, z + 1, color.argb());
-            if (outline) WorldGeometry.box(draw, projection, x, y, z, x + 1, y + 1, z + 1,
+            if (fill) WorldGeometry.silhouette(draw, projection,
+                    bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5], color.argb());
+            if (outline) WorldGeometry.box(draw, projection,
+                    bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5],
                     lineWidth.asFloat(), lineColor.argb());
             return;
         }
-        float left = Float.POSITIVE_INFINITY, top = Float.POSITIVE_INFINITY;
-        float right = Float.NEGATIVE_INFINITY, bottom = Float.NEGATIVE_INFINITY;
+        boolean visible = true;
         for (int i = 0; i < 4; i++) {
-            double px, py, pz;
+            double u = i & 1;
+            double v = (i >> 1) & 1;
+            double px;
+            double py;
+            double pz;
             if (normalX != 0) {
-                px = x + (normalX > 0 ? 1 : 0); py = y + (i & 1); pz = z + ((i >> 1) & 1);
+                px = normalX > 0 ? bounds[3] : bounds[0];
+                py = bounds[1] + u * (bounds[4] - bounds[1]);
+                pz = bounds[2] + v * (bounds[5] - bounds[2]);
             } else if (normalY != 0) {
-                px = x + (i & 1); py = y + (normalY > 0 ? 1 : 0); pz = z + ((i >> 1) & 1);
+                px = bounds[0] + u * (bounds[3] - bounds[0]);
+                py = normalY > 0 ? bounds[4] : bounds[1];
+                pz = bounds[2] + v * (bounds[5] - bounds[2]);
             } else {
-                px = x + (i & 1); py = y + ((i >> 1) & 1); pz = z + (normalZ > 0 ? 1 : 0);
+                px = bounds[0] + u * (bounds[3] - bounds[0]);
+                py = bounds[1] + v * (bounds[4] - bounds[1]);
+                pz = normalZ > 0 ? bounds[5] : bounds[2];
             }
             projection.project(px, py, pz, points[i]);
-            if (!points[i].visible) continue;
-            left = Math.min(left, points[i].x); top = Math.min(top, points[i].y);
-            right = Math.max(right, points[i].x); bottom = Math.max(bottom, points[i].y);
+            visible &= points[i].visible;
         }
-        if (fill && left != Float.POSITIVE_INFINITY) draw.rect(left, top, right - left, bottom - top, color.argb());
+        if (fill && visible) {
+            draw.quad(points[0].x, points[0].y, points[1].x, points[1].y,
+                    points[3].x, points[3].y, points[2].x, points[2].y, color.argb());
+        }
         if (outline) {
             for (int i = 0; i < 4; i++) {
                 WorldProjection.ScreenPoint first = points[EDGE_ORDER[i]], second = points[EDGE_ORDER[i + 1]];

@@ -14,6 +14,7 @@ import dev.nocturne.client.value.ColorValue;
 import dev.nocturne.client.value.ModeValue;
 import dev.nocturne.client.value.NumberValue;
 
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** 受击贴图降级为投影文字；缺少受伤计时字段时不制造虚假的受击效果。 */
@@ -28,7 +29,9 @@ public final class HitParticlesModule extends GameModule implements WorldOverlay
     private final NumberValue speed = add(new NumberValue("Speed", 2, 1, 20, 1));
     private final NumberValue scale = add(new NumberValue("Scale", 3, 1, 10, .1));
     private final Particle[] particles = new Particle[256];
+    private final HurtTracker tracker = new HurtTracker();
     private final double[] position = new double[3];
+    private int tick;
     private final WorldProjection.ScreenPoint point = new WorldProjection.ScreenPoint();
     private GameBridge tickBridge;
     private Object world;
@@ -44,6 +47,8 @@ public final class HitParticlesModule extends GameModule implements WorldOverlay
 
     private void clear() {
         for (Particle particle : particles) particle.born = 0;
+        tracker.clear();
+        tick = 0;
         next = 0;
         world = null;
         tickBridge = null;
@@ -54,30 +59,37 @@ public final class HitParticlesModule extends GameModule implements WorldOverlay
         Object current = bridge == null ? null : bridge.world();
         if (current != world) { clear(); world = current; }
         if (current == null) return;
+        tick++;
+        tracker.prune(tick);
         tickBridge = bridge;
-        RenderSupport.forEachEntity(bridge, this);
-        tickBridge = null;
+        try {
+            RenderSupport.forEachEntity(bridge, this);
+        } finally {
+            tickBridge = null;
+        }
     }
 
     @Override public void visit(Object entity) {
         GameBridge bridge = tickBridge;
         if (bridge == null || !bridge.isInstance(entity, ClassType.LIVING_ENTITY)
-                || (onlySelf.get() && entity != bridge.player())) return;
-        Object maximum = bridge.readField(entity, ClassType.LIVING_ENTITY, "hurtDuration");
-        if (!(maximum instanceof Number) || ((Number) maximum).intValue() <= 1
-                || bridge.hurtTime(entity) != ((Number) maximum).intValue() - 1
+                || (onlySelf.get() && entity != bridge.player())
+                || Boolean.FALSE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isAlive"))
+                || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isInvisible"))
+                || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))) return;
+        UUID id = bridge.entityUuid(entity);
+        if (!tracker.observe(id, bridge.hurtTime(entity), tick)
                 || !bridge.entityPosition(entity, position)) return;
         ThreadLocalRandom random = ThreadLocalRandom.current();
         double height = Math.max(0, bridge.entityHeight(entity));
-        double velocity = speed.get() * .1;
+        double velocity = speed.get() / 50.0;
         long now = System.nanoTime();
         for (int i = 0, count = (int) amount.get().doubleValue(); i < count; i++) {
             Particle p = particles[next];
             next = (next + 1) % particles.length;
             p.x = position[0]; p.y = position[1] + height * (.25 + random.nextDouble() * .5); p.z = position[2];
-            p.vx = (random.nextDouble() - .5) * velocity;
-            p.vy = random.nextDouble() * velocity;
-            p.vz = (random.nextDouble() - .5) * velocity;
+            p.vx = (random.nextDouble() - .5) * 2 * velocity;
+            p.vy = (random.nextDouble() - .5) * 2 * velocity;
+            p.vz = (random.nextDouble() - .5) * 2 * velocity;
             p.phase = random.nextDouble(); p.born = now;
             p.fall = physics.is("Fall");
         }

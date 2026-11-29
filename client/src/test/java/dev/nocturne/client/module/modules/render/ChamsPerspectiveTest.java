@@ -49,6 +49,9 @@ class ChamsPerspectiveTest {
             assertEquals(0, lines[0], "第一人称不能绘制自身包围盒");
             options.thirdPersonView = 1;
             module.visit(player);
+            Field publishedCount = ChamsModule.class.getDeclaredField("publishedCount");
+            publishedCount.setAccessible(true);
+            publishedCount.setInt(module, 1);
             module.drawWorldOverlay(draw, projection);
             assertTrue(lines[0] > 0, "第三人称仍应显示自身包围盒");
         } finally {

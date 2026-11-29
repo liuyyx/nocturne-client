@@ -330,6 +330,14 @@ mcp = "NIGHT_VISION"
 scope = "net/minecraft/init/MobEffects"
 srg = "field_76439_r"
 
+[methods.isAlive]
+mcp = "isEntityAlive"
+scope = "net/minecraft/entity/Entity"
+
+[methods.isPickable]
+mcp = "canBeCollidedWith"
+scope = "net/minecraft/entity/Entity"
+
 [methods.getName]
 mcp = "getName"
 scope = "net/minecraft/entity/Entity"

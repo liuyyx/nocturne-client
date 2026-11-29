@@ -67,6 +67,15 @@ class TrajectoriesMappingTest {
     }
 
     @Test
+    void entityPickabilitySurfaceResolves() {
+        for (String version : new String[]{"1.8.9", "1.14.4", "26.3"}) {
+            JsonObject table = load(version);
+            resolved(version, table, "net/minecraft/world/entity/Entity", "methods", "isAlive");
+            resolved(version, table, "net/minecraft/world/entity/Entity", "methods", "isPickable");
+        }
+    }
+
+    @Test
     void nativeBlockClipSurfaceResolves() {
         for (String version : new String[]{"1.14.4", "1.21.1", "26.3"}) {
             JsonObject table = load(version);

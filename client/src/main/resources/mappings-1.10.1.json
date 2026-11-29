@@ -2933,8 +2933,14 @@
                     }
                 },
                 "isAlive": {
-                    "absent": true,
-                    "absentReason": "unverified"
+                    "names": {
+                        "vanilla": "au",
+                        "fabric": "method_5805"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z"
+                    }
                 },
                 "isAlliedTo": {
                     "names": {
@@ -2983,6 +2989,16 @@
                 "isPassenger": {
                     "absent": true,
                     "absentReason": "unverified"
+                },
+                "isPickable": {
+                    "names": {
+                        "vanilla": "aq",
+                        "fabric": "method_5863"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z"
+                    }
                 },
                 "isShiftKeyDown": {
                     "names": {

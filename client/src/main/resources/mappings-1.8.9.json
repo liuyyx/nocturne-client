@@ -2730,8 +2730,16 @@
                     }
                 },
                 "isAlive": {
-                    "absent": true,
-                    "absentReason": "unverified"
+                    "names": {
+                        "vanilla": "ai",
+                        "fabric": "method_5805",
+                        "forge": "func_70089_S"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z",
+                        "forge": "()Z"
+                    }
                 },
                 "isAlliedTo": {
                     "absent": true,
@@ -2780,6 +2788,18 @@
                 "isPassenger": {
                     "absent": true,
                     "absentReason": "unverified"
+                },
+                "isPickable": {
+                    "names": {
+                        "vanilla": "ad",
+                        "fabric": "method_5863",
+                        "forge": "func_70067_L"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z",
+                        "forge": "()Z"
+                    }
                 },
                 "isShiftKeyDown": {
                     "names": {

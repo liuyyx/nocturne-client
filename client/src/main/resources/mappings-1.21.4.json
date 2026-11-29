@@ -4868,6 +4868,20 @@
                         "neoforge": "()Z"
                     }
                 },
+                "isPickable": {
+                    "names": {
+                        "vanilla": "bH",
+                        "fabric": "method_5863",
+                        "forge": "m_6087_",
+                        "neoforge": "isPickable"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z",
+                        "forge": "()Z",
+                        "neoforge": "()Z"
+                    }
+                },
                 "isShiftKeyDown": {
                     "names": {
                         "vanilla": "cd",

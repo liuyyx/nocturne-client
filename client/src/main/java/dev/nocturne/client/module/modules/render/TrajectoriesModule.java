@@ -429,10 +429,9 @@ public final class TrajectoriesModule extends GameModule implements WorldOverlay
         for (int i = 0; i < entities.size(); i++) {
             Object entity = entities.get(i);
             if (entity == excludeA || entity == excludeB
-                    || !bridge.isInstance(entity, ClassType.LIVING_ENTITY)
-                    || bridge.isDeadForRendering(entity)
                     || Boolean.FALSE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isAlive"))
-                    || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))) {
+                    || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))
+                    || Boolean.FALSE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isPickable"))) {
                 continue;
             }
             if (!bridge.entityPosition(entity, targetPosition)) {

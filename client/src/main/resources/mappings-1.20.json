@@ -4356,6 +4356,18 @@
                         "forge": "()Z"
                     }
                 },
+                "isPickable": {
+                    "names": {
+                        "vanilla": "bo",
+                        "fabric": "method_5863",
+                        "forge": "m_6087_"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z",
+                        "forge": "()Z"
+                    }
+                },
                 "isShiftKeyDown": {
                     "names": {
                         "vanilla": "bP",

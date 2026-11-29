@@ -4700,6 +4700,20 @@
                         "neoforge": "()Z"
                     }
                 },
+                "isPickable": {
+                    "names": {
+                        "vanilla": "isPickable",
+                        "fabric": "isPickable",
+                        "forge": "isPickable",
+                        "neoforge": "isPickable"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z",
+                        "forge": "()Z",
+                        "neoforge": "()Z"
+                    }
+                },
                 "isShiftKeyDown": {
                     "names": {
                         "vanilla": "isShiftKeyDown",

@@ -3910,6 +3910,18 @@
                         "forge": "()Z"
                     }
                 },
+                "isPickable": {
+                    "names": {
+                        "vanilla": "aH",
+                        "fabric": "method_5863",
+                        "forge": "func_70067_L"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z",
+                        "forge": "()Z"
+                    }
+                },
                 "isShiftKeyDown": {
                     "names": {
                         "vanilla": "bg",

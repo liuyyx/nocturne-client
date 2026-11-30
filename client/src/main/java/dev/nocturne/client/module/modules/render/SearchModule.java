@@ -71,6 +71,9 @@ public final class SearchModule extends GameModule implements WorldOverlay {
         if (rules.isEmpty()) {
             reset();
             lastRules = rules;
+            lastRange = horizontal;
+            lastUp = upward;
+            lastDown = downward;
             return;
         }
         GameBridge bridge = bridge();

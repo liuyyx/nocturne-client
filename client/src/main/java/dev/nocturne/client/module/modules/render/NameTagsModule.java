@@ -40,6 +40,12 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
     private final ColorValue outlineColor = add(new ColorValue("Outline Color", 0x1CFFFFFF));
     private final Map<Object, Tag> cache = new IdentityHashMap<Object, Tag>();
     private final List<Tag> visible = new ArrayList<Tag>();
+    /** 远的先画、近的后画，避免远处名牌盖住近处。 */
+    private static final java.util.Comparator<Tag> FAR_TO_NEAR = new java.util.Comparator<Tag>() {
+        @Override public int compare(Tag first, Tag second) {
+            return Double.compare(second.distanceSq, first.distanceSq);
+        }
+    };
     private final double[] selfPosition = new double[3];
     private final double[] position = new double[3];
     private final double[] previousPosition = new double[3];
@@ -66,6 +72,7 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
         RenderSupport.forEachEntity(tickBridge, this);
         java.util.Iterator<Tag> iterator = cache.values().iterator();
         while (iterator.hasNext()) if (iterator.next().seen != epoch) iterator.remove();
+        java.util.Collections.sort(visible, FAR_TO_NEAR);
     }
 
     @Override
@@ -79,7 +86,8 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
                 || !bridge.entityPosition(entity, position)) return;
         double dx = position[0] - selfPosition[0], dy = position[1] - selfPosition[1];
         double dz = position[2] - selfPosition[2];
-        if (dx * dx + dy * dy + dz * dz > range.get() * range.get()) return;
+        double distanceSq = dx * dx + dy * dy + dz * dz;
+        if (distanceSq > range.get() * range.get()) return;
         if (!bridge.entityPreviousPosition(entity, previousPosition)) {
             previousPosition[0] = position[0];
             previousPosition[1] = position[1];
@@ -94,7 +102,11 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
         boolean friend = friendStatus.get() && Friends.isFriend(bridge, entity);
         boolean team = teamStatus.get() && bridge.isAllied(bridge.player(), entity);
         int flags = (friend ? 1 : 0) | (team ? 2 : 0) | (showHealth.get() ? 4 : 0);
-        int health = Math.round(bridge.health(entity) * 10f);
+        Object absorptionValue = bridge.callMapped(entity, ClassType.LIVING_ENTITY, "getAbsorptionAmount");
+        float absorption = absorptionValue instanceof Number
+                ? ((Number) absorptionValue).floatValue() : 0f;
+        if (!Float.isFinite(absorption) || absorption < 0f) absorption = 0f;
+        int health = Math.round((bridge.health(entity) + absorption) * 10f);
         if (!name.equals(tag.sourceName) || flags != tag.flags) {
             tag.sourceName = name;
             tag.flags = flags;
@@ -111,6 +123,7 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
         tag.previousY = previousPosition[1];
         tag.previousZ = previousPosition[2];
         tag.height = bridge.entityHeight(entity);
+        tag.distanceSq = distanceSq;
         tag.seen = epoch;
         visible.add(tag);
     }
@@ -149,7 +162,7 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
         private String sourceName = "";
         private String name = "";
         private String healthText = "";
-        private double x, y, z, previousX, previousY, previousZ, height;
+        private double x, y, z, previousX, previousY, previousZ, height, distanceSq;
         private int flags = -1;
         private int seen;
         private int health = Integer.MIN_VALUE;

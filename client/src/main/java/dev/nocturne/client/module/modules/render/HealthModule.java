@@ -37,8 +37,11 @@ public final class HealthModule extends GameModule implements WorldOverlay {
         Object player = bridge == null ? null : bridge.player();
         if (player == null) { text = null; return; }
         float health = bridge.health(player), maximum = bridge.maxHealth(player);
+        if (!Float.isFinite(health)) health = 0f;
+        if (!Float.isFinite(maximum) || maximum < 0f) maximum = 0f;
         Object amount = bridge.callMapped(player, ClassType.LIVING_ENTITY, "getAbsorptionAmount");
         float absorption = amount instanceof Number ? ((Number) amount).floatValue() : 0f;
+        if (!Float.isFinite(absorption) || absorption < 0f) absorption = 0f;
         int nextHealth = Math.round(health * 10f), nextAbsorption = Math.round(absorption * 10f);
         if (text == null || nextHealth != healthTenths || nextAbsorption != absorptionTenths) {
             healthTenths = nextHealth;
@@ -46,11 +49,22 @@ public final class HealthModule extends GameModule implements WorldOverlay {
             text = "♥ " + String.format(Locale.ROOT, "%.1f", health * .5f)
                     + (absorption > 0f ? " + " + String.format(Locale.ROOT, "%.1f", absorption * .5f) : "");
         }
-        ratio = maximum <= 0f ? 0f : Math.max(0f, Math.min(1f, health / maximum));
+        ratio = healthRatio(health, maximum, absorption);
         int hurt = bridge.hurtTime(player);
         if (hurt > lastHurt) hurtAt = age;
         lastHurt = hurt;
         age++;
+    }
+
+    /** 吸收值同样吃满血条；最大生命为 0 时退回 0，非有限输入不得污染颜色/坐标。 */
+    static float healthRatio(float health, float maximum, float absorption) {
+        if (!Float.isFinite(health) || !Float.isFinite(maximum) || !Float.isFinite(absorption)
+                || maximum <= 0f) {
+            return 0f;
+        }
+        float total = Math.max(0f, health) + Math.max(0f, absorption);
+        float cap = maximum + Math.max(0f, absorption);
+        return Math.max(0f, Math.min(1f, total / cap));
     }
 
     @Override

@@ -70,7 +70,7 @@ public final class VictoryBannerElementModule extends HudElementModule implement
             text = b.systemChatText(e.packet); triggers = chatTriggers;
         } else return;
         if (text == null) return;
-        for (int i = 0; i < TRIGGERS.size(); i++) { String trigger = TRIGGERS.get(i); if (triggers.selected(trigger) && text.contains(trigger)) { started = System.currentTimeMillis(); return; } }
+        for (int i = 0; i < TRIGGERS.size(); i++) { String trigger = TRIGGERS.get(i); if (triggers.selected(trigger) && text.contains(trigger)) { started = System.nanoTime(); return; } }
     }
     @Override public void onTick() {
         NocturneClient c = NocturneClient.get(); GameBridge b = c == null ? null : c.gameBridge();
@@ -90,12 +90,22 @@ public final class VictoryBannerElementModule extends HudElementModule implement
     }
     @Override public void visit(Object entity) {
         if (entity != target || scanBridge.entityId(entity) != targetId) return;
-        if (scanBridge.isDeadForRendering(entity)) started = System.currentTimeMillis();
+        if (scanBridge.isDeadForRendering(entity)) started = System.nanoTime();
     }
     private final class Panel implements HudElement {
         public String id() { return name(); }
         public HudAnchor anchor() { return HudAnchor.valueOf(anchor.get()); }
-        private float opacity() { if (started == 0) return 0; long age = System.currentTimeMillis() - started; double end = 200 + hold.get() * 1000; return age < 200 ? Math.max(0, age / 200f) : age < end ? 1 : (float) Math.max(0, 1 - (age - end) / 300); }
+        private float opacity() {
+            if (started == 0) return 0;
+            long age = System.nanoTime() - started;
+            long fadeIn = 200_000_000L;
+            long holdNanos = (long) (hold.get() * 1_000_000_000L);
+            long end = fadeIn + holdNanos;
+            long fadeOut = 300_000_000L;
+            if (age < fadeIn) return Math.max(0, age / (float) fadeIn);
+            if (age < end) return 1;
+            return (float) Math.max(0, 1 - (age - end) / (double) fadeOut);
+        }
         private float ts() { return 10 * scale.asFloat() * titleScale.asFloat(); }
         private float ss() { return 10 * scale.asFloat() * subtitleScale.asFloat(); }
         public float width(OverlayDraw d) { return opacity() <= 0 ? 0 : Math.max(d.textWidth(title.get(), ts()), d.textWidth(subtitle.get(), ss())) + 40 * scale.asFloat(); }

@@ -47,7 +47,7 @@ public final class TargetHudElementModule extends HudElementModule {
     @Override public void onTick() {
         NocturneClient client = NocturneClient.get();
         GameBridge bridge = client == null ? null : client.gameBridge();
-        long now = System.currentTimeMillis();
+        long now = System.nanoTime();
         TargetManager.Target next = bridge == null ? null : client.targets().find(client, options);
         if (next == null) { target = null; return; }
         Object entity = next.entity();
@@ -56,8 +56,8 @@ public final class TargetHudElementModule extends HudElementModule {
         if (target != entity) { delayed = value; damageAt = now; }
         else if (value < ratio) damageAt = now;
         if (value > delayed) delayed = value;
-        if (!delayWait.get() || now - damageAt >= delayTime.get()) {
-            double dt = lastTick == 0 ? 0 : Math.min(1, (now - lastTick) / 1000.0);
+        if (!delayWait.get() || now - damageAt >= (long) (delayTime.get() * 1_000_000L)) {
+            double dt = lastTick == 0 ? 0 : Math.min(1, (now - lastTick) / 1_000_000_000.0);
             delayed += (value - delayed) * (float) (1 - Math.exp(-delaySpeed.get() * dt));
         }
         target = entity; ratio = value; lastSeen = now; lastTick = now;
@@ -73,7 +73,7 @@ public final class TargetHudElementModule extends HudElementModule {
     private final class Panel implements HudElement {
         public String id() { return name(); }
         public HudAnchor anchor() { return HudAnchor.valueOf(anchor.get()); }
-        private float alpha() { return target != null ? 1 : lastSeen == 0 ? 0 : Math.max(0, Math.min(1, 1 - (System.currentTimeMillis() - lastSeen) / 200f)); }
+        private float alpha() { return target != null ? 1 : lastSeen == 0 ? 0 : Math.max(0, Math.min(1, 1 - (System.nanoTime() - lastSeen) / 200_000_000f)); }
         public float width(OverlayDraw d) { return alpha() > 0 ? width.asFloat() * scale.asFloat() : 0; }
         public float height(OverlayDraw d) { return alpha() > 0 ? (height.asFloat() + (style.is("Akrien") ? 10 : 0)) * scale.asFloat() : 0; }
         public void draw(OverlayDraw d, float x, float y) {

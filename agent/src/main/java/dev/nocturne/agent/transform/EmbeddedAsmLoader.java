@@ -491,6 +491,21 @@ public final class EmbeddedAsmLoader extends ClassLoader {
         }
     }
 
+    /** 创建返回对象回调转换器（用于 26.x {@code Projection#getMatrix}）。 */
+    public ClassFileTransformer createProjectionMatrixTransformer(String targetInternalName,
+            String method, String descriptor, String hookOwner, String hookMethod) {
+        try {
+            Class<?> type = loadClass("dev.nocturne.agent.transform.ProjectionMatrixHookTransformer");
+            return (ClassFileTransformer) type.getConstructor(String.class, String.class, String.class,
+                    String.class, String.class).newInstance(targetInternalName, method, descriptor,
+                    hookOwner, hookMethod);
+        } catch (Throwable t) {
+            log("could not create projection matrix hook for " + targetInternalName + "." + method
+                    + ": " + t);
+            return null;
+        }
+    }
+
     public ClassFileTransformer createTransformer(String targetInternalName, String method,
                                                   String descriptor) {
         try {

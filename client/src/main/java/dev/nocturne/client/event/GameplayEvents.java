@@ -231,6 +231,25 @@ public final class GameplayEvents implements GameplayHook.Sink {
     }
 
     @Override
+    public void aspectProjection(Object projection, Object matrix) {
+        if (!active() || projection == null || matrix == null) {
+            return;
+        }
+        dev.nocturne.client.module.Module module = client.modules().get("Aspect Ratio");
+        if (!(module instanceof dev.nocturne.client.module.modules.render.AspectRatioModule)
+                || !module.isEnabled()) {
+            return;
+        }
+        try {
+            ((dev.nocturne.client.module.modules.render.AspectRatioModule) module)
+                    .applyProjection(projection, matrix);
+        } catch (Throwable t) {
+            warnReceive("aspectProjection",
+                    "aspect ratio projection failed; preserving original matrix: " + t);
+        }
+    }
+
+    @Override
     public void cameraAligned(Object camera) {
         if (!active() || camera == null) {
             return;

@@ -787,6 +787,7 @@ public final class NocturneAgent {
         EmbeddedAsmLoader asmLoader = EmbeddedAsmLoader.create();
         if (asmLoader != null) {
             installGameplayHooks(instrumentation, asmLoader);
+            registerAspectRatioHook(instrumentation, asmLoader);
         }
         installInputBlocks(instrumentation);
         if (isSdlStack(instrumentation, gameClassLoader(instrumentation))) {
@@ -1559,6 +1560,46 @@ public final class NocturneAgent {
                             + " missing from the mapping table");
             log("hand transform hook unavailable: "
                     + "FirstPersonHandsAndItemsRenderer/ItemInHandRenderer#applyItemArmTransform");
+        }
+    }
+
+    /**
+     * 26.1+ 的透视投影入口。先确认目标类在当前游戏里存在，再注册；旧版本没有这个类时
+     * 明确标记不可用，覆盖层保持真实宽高比，不会出现「只把 ESP 拉歪」的假效果。
+     */
+    private static void registerAspectRatioHook(Instrumentation instrumentation,
+                                                EmbeddedAsmLoader asmLoader) {
+        String className = "net.minecraft.client.renderer.Projection";
+        String method = "getMatrix";
+        String descriptor = "(Lorg/joml/Matrix4f;)Lorg/joml/Matrix4f;";
+        boolean present = findLoadedClass(instrumentation, className) != null;
+        if (!present) {
+            ClassLoader loader = cachedGameLoader;
+            if (loader == null) {
+                loader = gameClassLoader(instrumentation);
+            }
+            if (loader != null) {
+                present = loader.getResource("net/minecraft/client/renderer/Projection.class") != null;
+            }
+        }
+        if (!present) {
+            String reason = "Projection#getMatrix requires Minecraft 26.1+";
+            publishHookState("aspectRatio", false, reason);
+            log("aspect ratio hook unavailable: " + reason);
+            return;
+        }
+        ClassFileTransformer transformer = asmLoader.createProjectionMatrixTransformer(
+                className, method, descriptor, GAMEPLAY_HOOK_OWNER, "aspectProjection");
+        int state = registerGameplayTransformerState(instrumentation, asmLoader, transformer,
+                className, method, descriptor, "aspectProjection");
+        if (state >= HOOK_REGISTERED) {
+            publishHookState("aspectRatio", true, null);
+            log("aspect ratio hook " + (state == HOOK_WOVEN ? "woven: " : "registered: ")
+                    + className + "." + method + descriptor);
+        } else {
+            String reason = "Projection#getMatrix could not be woven";
+            publishHookState("aspectRatio", false, reason);
+            log("aspect ratio hook unavailable: " + reason);
         }
     }
 

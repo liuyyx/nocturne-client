@@ -134,6 +134,8 @@ public final class GuiOverlay implements FrameListener, dev.nocturne.client.hud.
     private boolean worldOverlayDrawLogged;
     /** 整帧后处理异常是否已记录过（限流，避免每帧刷屏）。 */
     private boolean frameEffectsErrorLogged;
+    /** 宽高比模块已开启但游戏投影入口不可用时是否已说明（只记一次）。 */
+    private boolean aspectRatioUnavailableLogged;
 
     /** 可打印键上一帧是否按下，下标与 {@link KeyChars#keys()} 对齐。 */
     private final boolean[] charWasDown;
@@ -1460,14 +1462,26 @@ public final class GuiOverlay implements FrameListener, dev.nocturne.client.hud.
             }
             return;
         }
-        // Aspect Ratio 只改自绘覆盖层的横向投影；每帧按模块开关写一次,关闭时清空覆写。
+        // 宽高比覆写必须来自真实游戏投影钩子：只有钩子已接线时才让覆盖层使用同一比例。
+        // 旧版本没有 Projection#getMatrix，若仍改自绘投影，ESP 会与游戏画面错位。
         {
             Module aspect = client.modules().get("Aspect Ratio");
+            boolean enabled = aspect instanceof
+                    dev.nocturne.client.module.modules.render.AspectRatioModule
+                    && aspect.isEnabled();
+            boolean wired = dev.nocturne.client.bootstrap.GameplayHook.isWired("aspectRatio");
             camera.projection().setAspectOverride(
-                    aspect instanceof dev.nocturne.client.module.modules.render.AspectRatioModule
-                            && aspect.isEnabled()
+                    enabled && wired
                             ? ((dev.nocturne.client.module.modules.render.AspectRatioModule) aspect).ratio()
                             : 0f);
+            if (enabled && !wired && !aspectRatioUnavailableLogged) {
+                aspectRatioUnavailableLogged = true;
+                String reason = dev.nocturne.client.bootstrap.GameplayHook
+                        .unavailableReason("aspectRatio");
+                logWorldOverlay("Aspect Ratio enabled but game projection hook is unavailable"
+                        + (reason == null ? "" : " (" + reason + ")")
+                        + "; overlays keep the real viewport aspect");
+            }
         }
         long beforeDrawCalls = overlayDraw.drawCalls();
         int drawn = 0;

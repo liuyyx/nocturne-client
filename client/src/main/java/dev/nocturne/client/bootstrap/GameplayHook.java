@@ -77,6 +77,15 @@ public final class GameplayHook {
             return distance;
         }
 
+        /**
+         * 透视投影矩阵返回前回调；矩阵由游戏复制到调用方提供的实例，原地修改不会污染下一帧。
+         *
+         * @param projection 游戏投影对象，用于读取当前宽高与透视标志
+         * @param matrix     即将返回的 JOML 矩阵
+         */
+        default void aspectProjection(Object projection, Object matrix) {
+        }
+
         /** Camera#setup 完成后回调；相机对象由方法头捕获，末尾无参消费。 */
         default void cameraAligned(Object camera) {
         }
@@ -466,6 +475,18 @@ public final class GameplayHook {
         } catch (Throwable t) {
             failure("cameraZoom", t);
             return distance;
+        }
+    }
+
+    /** 透视投影返回矩阵的原位回调；异常时保留游戏原始矩阵。 */
+    public static void aspectProjection(Object projection, Object matrix) {
+        try {
+            Sink current = sink();
+            if (current != null && projection != null && matrix != null) {
+                current.aspectProjection(projection, matrix);
+            }
+        } catch (Throwable t) {
+            failure("aspectProjection", t);
         }
     }
 

@@ -67,7 +67,7 @@ public final class ServerGuardModule extends GameModule implements WorldOverlay,
         flashStart = flashEnd = 0; ticks = 0; tabIds.clear();
     }
     private void use(UseItemEvent event) {
-        if (event.post || !swallowBlock.get()) return;
+        if (event.post || event.cancelled || !swallowBlock.get()) return;
         GameBridge bridge = bridge();
         ActionApi actions = actions();
         if (bridge == null || actions == null) return;
@@ -143,7 +143,7 @@ public final class ServerGuardModule extends GameModule implements WorldOverlay,
             alert(bridge, "Server Guard: server position correction exceeds range", 2, now);
     }
     private void attack(AttackEvent event) {
-        if (!swallowAttack.get() || !event.post || event.target == null) return;
+        if (!swallowAttack.get() || !event.post || event.cancelled || event.target == null) return;
         GameBridge bridge = bridge();
         if (bridge == null || !bridge.isInstance(event.target, ClassType.LIVING_ENTITY)) return;
         Object hurt = bridge.readField(event.target, ClassType.LIVING_ENTITY, "hurtTime");

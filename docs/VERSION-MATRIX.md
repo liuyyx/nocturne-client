@@ -5,9 +5,11 @@
 
 ## 2026-11-30 渲染/HUD 修复（静态验证，无真机）
 
-- 代码提交至 `bd116216`。`gradlew build --console=plain --no-daemon` 通过（含全量单测、
+- 代码提交至 `4808f2ae`。`gradlew build --console=plain --no-daemon` 通过（含全量单测、
   `distJar`/`launcherJar` 与 `verifyJarBytecode`）；`generate.py --check` 输出
   **66 表 `all tables up to date`**，逐版本 `javap` 全部 ok。
+- 映射新增 `PlayerInfo#getLatency`（1.8.9/1.12.2 桥到 `getResponseTime`）；NameTags 可选 ping，
+  ESP2D 增加 Max Distance 与 4px 最小框。
 - 26.1+ 真实入口：`Projection#getMatrix` 的宽高比、`Lightmap#render` 的 LightMap 接管、
   `SkyRenderer#extractRenderState` 的天空颜色；首次成功回调后才标记 wired。旧版本明确标记不可用，
   ESP/名牌不被单独拉伸，Filter/CustomSky 保留屏幕色带降级并记录原因。

@@ -119,11 +119,11 @@ public final class HoleEspModule extends GameModule implements WorldOverlay {
             scannedWorld = world;
             nextScanAt = 0L;
         }
-        long now = System.currentTimeMillis();
+        long now = System.nanoTime();
         if (now < nextScanAt) {
             return;
         }
-        nextScanAt = now + updateDelay.asInt();
+        nextScanAt = now + updateDelay.asInt() * 1_000_000L;
         snapshots = scan(bridge, world, state);
     }
 

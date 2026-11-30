@@ -113,8 +113,8 @@ public final class YsmModelModule extends GameModule implements WorldOverlay, Re
                             result = YsmGeometry.parse(new String(
                                     Files.readAllBytes(Paths.get(requestedPath)), StandardCharsets.UTF_8));
                         } catch (Exception ex) {
-                            long now = System.currentTimeMillis(), previous = LAST_ERROR.get();
-                            if (now - previous >= 5000 && LAST_ERROR.compareAndSet(previous, now)) {
+                            long now = System.nanoTime(), previous = LAST_ERROR.get();
+                            if (now - previous >= 5_000_000_000L && LAST_ERROR.compareAndSet(previous, now)) {
                                 System.err.println("[Nocturne] Ysm Model 无法读取 " + requestedPath + ": " + ex);
                             }
                         }

@@ -2051,6 +2051,7 @@ public final class NocturneAgent {
                 // 用已加载类的真实方法名+描述符兜底，否则整条门控/Chams 静默无入口。
                 java.util.LinkedHashSet<String> shapes = descriptorsFor(instrumentation, className,
                         candidate.name(), descriptor, ENTITY_RENDER_DESCRIPTOR);
+                addEntityFirstRenderVariants(mapping, descriptor, shapes);
                 for (String shape : shapes) {
                     if (!firstParameterIsEntity(mapping, shape)) {
                         // 1.21.5–1.21.8：首参是 EntityRenderState。绝不把它当实体传给任何钩子。
@@ -2152,6 +2153,37 @@ public final class NocturneAgent {
             publishHookState("chams", false, reason);
             log("chams unavailable: " + reason);
         }
+    }
+
+    /**
+     * 从映射表登记的 state 重载推导同名的 entity-first 重载。
+     *
+     * <p>1.21.5–1.21.8 的映射源只登记 {@code render(State,DDD,PoseStack,MultiBufferSource,I)}，
+     * 但运行期同一个方法名还有 {@code render(Entity,DDD,F,PoseStack,MultiBufferSource,I)}。
+     * premain 阶段目标类尚未加载，{@code descriptorsFor} 看不到运行期方法；只按 state 形状注册
+     * 会把 Chams 误判为不可用。这里用映射里的 Entity 运行期候选名替换首参并插入 partial tick，
+     * 让转换器在类首次加载时仍有正确的 entity-first 目标。
+     */
+    static void addEntityFirstRenderVariants(dev.nocturne.client.mapping.Mapping mapping,
+                                             String stateDescriptor,
+                                             java.util.Set<String> out) {
+        if (stateDescriptor == null || stateDescriptor.length() < 3
+                || stateDescriptor.charAt(0) != '(' || stateDescriptor.charAt(1) != 'L') {
+            return;
+        }
+        int firstEnd = stateDescriptor.indexOf(';');
+        if (firstEnd < 0) return;
+        String suffix = stateDescriptor.substring(firstEnd + 1);
+        if (!suffix.startsWith("DDD")) return;
+        if (suffix.length() <= 3 || suffix.charAt(3) != 'F') {
+            suffix = "DDD" + "F" + suffix.substring(3);
+        }
+        for (String name : mapping.classNameCandidates(
+                dev.nocturne.client.mapping.ClassType.ENTITY)) {
+            out.add("(L" + name.replace('.', '/') + ";" + suffix);
+        }
+        out.add("(L" + dev.nocturne.client.mapping.ClassType.ENTITY.canonicalName()
+                .replace('.', '/') + ";" + suffix);
     }
 
     /** 注册 Entity.move 实参改写；双倍的旧形状与 Vec3 新形状由同一转换器覆盖。 */

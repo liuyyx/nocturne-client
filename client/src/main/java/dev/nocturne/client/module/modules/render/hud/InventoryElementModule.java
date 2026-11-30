@@ -46,7 +46,12 @@ public final class InventoryElementModule extends HudElementModule {
     };
     public InventoryElementModule() { super("Inventory"); }
     @Override protected HudElement element() { return element; }
-    @Override protected void onHudStop() { available = false; }
+    @Override protected void onHudStop() {
+        available = false;
+        java.util.Arrays.fill(names, null);
+        java.util.Arrays.fill(counts, null);
+        java.util.Arrays.fill(amounts, 0);
+    }
     @Override public void onTick() {
         NocturneClient client = NocturneClient.get();
         GameBridge bridge = client == null ? null : client.gameBridge();

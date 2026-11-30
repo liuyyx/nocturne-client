@@ -42,9 +42,10 @@ public final class WatermarkElementModule extends HudElementModule {
         public float width(OverlayDraw d) { return d.textWidth(cached, size()); }
         public float height(OverlayDraw d) { return d.textHeight(size()); }
         public void draw(OverlayDraw d, float x, float y) {
-            float size = size(), w = width(d), h = height(d); long phase = System.currentTimeMillis() / 80;
+            float size = size(), w = width(d), h = height(d);
+            long phase = System.nanoTime() / 80_000_000L;
             if (style.is("Sakura")) {
-                y += (float) Math.sin(System.currentTimeMillis() / 700.0) * scale.asFloat();
+                y += (float) Math.sin(System.nanoTime() / 700_000_000.0) * scale.asFloat();
                 if (colorMode.is("Single")) d.text(cached, x, y, size, color.argb());
                 else {
                     for (int i = 0; i < 8; i++) {

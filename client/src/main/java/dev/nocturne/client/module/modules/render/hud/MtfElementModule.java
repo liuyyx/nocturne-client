@@ -18,7 +18,8 @@ public final class MtfElementModule extends HudElementModule {
 
     public MtfElementModule() { super("MTF"); }
     @Override protected HudElement element() { return element; }
-    @Override protected void onHudStart() { element.lastNanos = 0; }
+    @Override protected void onHudStart() { element.lastNanos = 0; element.phase = 0; }
+    @Override protected void onHudStop() { element.lastNanos = 0; element.phase = 0; }
 
     private final class Element implements HudElement {
         private long lastNanos;

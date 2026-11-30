@@ -25,6 +25,9 @@
   不再因 `0.1.0-SNAPSHOT` 相同而混装。
 - **未完成**：本机没有运行中的 Minecraft/账号，以上全部不计入任何版本的真机视觉通过；
   26.1–26.3、1.21.5–1.21.8 的新钩子仍需逐版本截图与日志证据。
+- 阻塞项：无真实游戏/账号 → 无法生成新视觉截图；Linux attach 与 macOS 无实机；
+  `git push` 因 `git@ssh.github.com: Permission denied (publickey)` 失败，本地提交未推送。
+  AntiAlias 仍是 4× 降采样近似，Shaders 是实体盒/剪影近似，均未变成真正的后处理着色器。
 
 ## 26.2 真机复验（2026-11-28，当前构建 `e3f8aa8b`）
 

@@ -19,6 +19,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * 用既有 {@code AttackEvent}/{@code UseItemEvent} 近似判定动作瞬间。
  */
 public final class DerpModule extends GameModule {
+    /** 旋转仲裁器里本模块的优先级；只释放自己的请求。 */
+    private static final int ROTATION_PRIORITY = 0;
     private final ModeValue yawMode = add(new ModeValue("Yaw", "Random", "Static", "Offset", "Random", "Jitter", "Spin"));
     private final ModeValue pitchMode = add(new ModeValue("Pitch", "Random", "Static", "Offset", "Random"));
     private final BooleanValue notSprint = add(new BooleanValue("Not During Sprint", true));
@@ -43,17 +45,37 @@ public final class DerpModule extends GameModule {
         listen(WorldChangeEvent.class, event -> reset());
     }
 
-    private void reset() { actionAt = 0; yawRemaining = pitchRemaining = jitterTick = 0; spin = 0; }
+    @Override protected void onStop() {
+        reset();
+    }
+
+    private void reset() {
+        releaseRotation();
+        actionAt = 0;
+        yawRemaining = pitchRemaining = jitterTick = 0;
+        spin = 0;
+    }
+
+    /** 只释放本模块的请求；更高优先级的瞄准不会被打断。 */
+    private void releaseRotation() {
+        if (client() != null) {
+            client().rotations().release(ROTATION_PRIORITY);
+        }
+    }
 
     @Override public void onTick() {
         GameBridge bridge = bridge();
         PlayerState state = state();
-        if (bridge == null || state == null || !state.present() || client() == null) return;
+        if (bridge == null || state == null || !state.present() || client() == null) {
+            releaseRotation();
+            return;
+        }
         Object player = state.player();
         Object using = bridge.callMapped(player, ClassType.LIVING_ENTITY, "isUsingItem");
         if (!(using instanceof Boolean)) using = bridge.callMapped(player, ClassType.PLAYER, "isUsingItem");
         Object sprint = notSprint.get() ? bridge.callMapped(player, ClassType.ENTITY, "isSprinting") : Boolean.FALSE;
         if (!(using instanceof Boolean) || !(sprint instanceof Boolean)) {
+            releaseRotation();
             if (!warned) {
                 warned = true;
                 System.out.println("[nocturne] Derp: using-item or sprint state unavailable; rotation suspended");
@@ -61,7 +83,11 @@ public final class DerpModule extends GameModule {
             return;
         }
         if (Boolean.TRUE.equals(using) || Boolean.TRUE.equals(sprint)
-                || (actionAt != 0 && System.nanoTime() - actionAt < 50_000_000L)) return;
+                || (actionAt != 0 && System.nanoTime() - actionAt < 50_000_000L)) {
+            // 只停止续期会让上一请求继续按 TTL 生效；交互/疾跑必须当刻回到真实视角。
+            releaseRotation();
+            return;
+        }
         ThreadLocalRandom random = ThreadLocalRandom.current();
         if (--yawRemaining <= 0) { randomYaw = random.nextInt(-180, 180); yawRemaining = random.nextInt(10, 31); }
         if (--pitchRemaining <= 0) { randomPitch = random.nextInt(-90, 91); pitchRemaining = random.nextInt(10, 31); }
@@ -76,6 +102,6 @@ public final class DerpModule extends GameModule {
         else yaw = randomYaw;
         float pitch = pitchMode.is("Static") ? pitchValue.asFloat()
                 : pitchMode.is("Offset") ? state.pitch() + pitchOffset.asFloat() : randomPitch;
-        client().rotations().request(yaw, pitch, 0, 200_000_000L);
+        client().rotations().request(yaw, pitch, ROTATION_PRIORITY, 200_000_000L);
     }
 }

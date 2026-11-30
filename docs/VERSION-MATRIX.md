@@ -19,6 +19,10 @@
   Motion Blur 首帧只建历史，Strength=0 不再误模糊。AntiAlias 仍是 4× 降采样近似，不是 FXAA。
 - 世界/HUD：生命值与吸收值统一口径；NameTags 远→近绘制；PlayerInfo 图腾按 UUID 统计；
   TargetHud/VictoryBanner/Watermark 动画改单调时钟；Inventory/MTF 停用时清理缓存。
+- 覆盖层补齐：`Tracers`、`Item ESP`、`Storage ESP`、`Search` 已注册；Item/Storage 分类与
+  Search 规则有确定性单测。Tracers/Item ESP 用 tick 快照插值，Search 为 1ms/tick 时间分片。
+- bootstrap 桥版本加入 10 个桥类资源的内容指纹；同进程再次注入不同构建会拒绝旧桥，
+  不再因 `0.1.0-SNAPSHOT` 相同而混装。
 - **未完成**：本机没有运行中的 Minecraft/账号，以上全部不计入任何版本的真机视觉通过；
   26.1–26.3、1.21.5–1.21.8 的新钩子仍需逐版本截图与日志证据。
 

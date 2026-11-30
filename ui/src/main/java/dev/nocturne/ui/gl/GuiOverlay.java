@@ -290,6 +290,13 @@ public final class GuiOverlay implements FrameListener, dev.nocturne.client.hud.
         return false;
     }
 
+    @Override
+    public long contextGeneration() {
+        return renderer instanceof ModernRenderer
+                ? ((ModernRenderer) renderer).contextGeneration()
+                : 0L;
+    }
+
     /** 注册或替换一行实时 HUD 文本。 */
     @Override
     public void add(String id, java.util.function.Supplier<String> text) {
@@ -1213,7 +1220,7 @@ public final class GuiOverlay implements FrameListener, dev.nocturne.client.hud.
         // 界面关着时本方法此前直接 return，于是 beginFrame() 根本不执行、覆盖层一帧都不画——
         // 世界里什么都看不到，日志里也没有半句线索。
         if (!needsFrame(guiOpen, hasWorldOverlays(), !hudLines.isEmpty(), !hudElements.isEmpty(),
-                frameEffects.active(NocturneClient.get()))) {
+                frameEffects.active(NocturneClient.get()) || frameEffects.hasResources())) {
             return;
         }
         Integer wantedScale = Integer.getInteger("nocturne.ui.scale", 0);
@@ -1236,7 +1243,12 @@ public final class GuiOverlay implements FrameListener, dev.nocturne.client.hud.
             long overlayStart = System.nanoTime();
             // 世界覆盖物画在最底下：GUI 菜单要盖住它们，否则 ESP 的框会糊在面板上。
             try {
-                frameEffects.render(overlayDraw, NocturneClient.get());
+                if (frameEffects.active(NocturneClient.get())) {
+                    frameEffects.render(overlayDraw, NocturneClient.get());
+                } else {
+                    // 模块刚关闭：借用本轮 beginFrame 释放跨帧纹理，避免永久占一张 GPU 纹理。
+                    frameEffects.release(overlayDraw, contextGeneration());
+                }
             } catch (Throwable t) {
                 // 整帧后处理异常不得中断本帧后续覆盖层与 HUD 绘制（注入帧代码异常不外泄）。
                 if (!frameEffectsErrorLogged) {

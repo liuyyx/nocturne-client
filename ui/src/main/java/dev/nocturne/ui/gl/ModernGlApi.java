@@ -74,6 +74,8 @@ public final class ModernGlApi {
     public static final int GL_TEXTURE_MAG_FILTER = 0x2800;
     /** 过滤模式：最近邻。 */
     public static final int GL_NEAREST = 0x2600;
+    /** 过滤模式：双线性。 */
+    public static final int GL_LINEAR = 0x2601;
     /** 纹理环绕参数：S 轴。 */
     public static final int GL_TEXTURE_WRAP_S = 0x2802;
     /** 纹理环绕参数：T 轴。 */

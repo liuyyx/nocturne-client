@@ -84,6 +84,11 @@ public final class BackendOverlayDraw implements OverlayDraw {
     }
 
     @Override
+    public int uploadTexture(int id, int width, int height, int[] argb, boolean smooth) {
+        return backend.uploadTexture(id, width, height, argb, smooth);
+    }
+
+    @Override
     public void deleteTexture(int id) {
         renderer.deleteTexture(id);
     }

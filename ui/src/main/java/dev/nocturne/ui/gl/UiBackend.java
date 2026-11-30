@@ -18,6 +18,16 @@ import dev.nocturne.ui.render.Renderer;
  */
 public interface UiBackend extends Renderer {
 
+    /**
+     * 上传纹理并指定放大过滤。
+     *
+     * <p>默认忽略 {@code smooth}，保持各后端原有过滤；核心 profile 后端显式实现，
+     * 供整帧后处理使用线性采样，同时不改变字形图集的最近邻。
+     */
+    default int uploadTexture(int id, int width, int height, int[] argb, boolean smooth) {
+        return uploadTexture(id, width, height, argb);
+    }
+
     /** 应用每帧的 GL 状态；在绘制组件树之前调用一次。 */
     void beginFrame();
 

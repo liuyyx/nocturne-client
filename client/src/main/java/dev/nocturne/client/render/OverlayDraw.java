@@ -126,6 +126,19 @@ public interface OverlayDraw {
     /** 上传或更新一张 ARGB 纹理；返回可供 texturedQuad 使用的正句柄，失败时 ≤0。 */
     int uploadTexture(int id, int width, int height, int[] argb);
 
+    /**
+     * 上传纹理并指定放大时是否线性过滤。
+     *
+     * <p>字形/图标必须保持最近邻；整帧降采样后处理需要线性过滤，否则 4× 缩小的画面
+     * 放大后只会得到块状边缘，反而不是抗锯齿。默认忽略 {@code smooth}，由后端决定。
+     *
+     * @param smooth true 表示放大时线性插值
+     * @return 可供 texturedQuad 使用的正句柄，失败时 ≤0
+     */
+    default int uploadTexture(int id, int width, int height, int[] argb, boolean smooth) {
+        return uploadTexture(id, width, height, argb);
+    }
+
     /** 删除不再使用的纹理；无效句柄由后端忽略。 */
     void deleteTexture(int id);
 

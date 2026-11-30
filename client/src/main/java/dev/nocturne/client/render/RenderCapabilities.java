@@ -21,4 +21,12 @@ public interface RenderCapabilities {
     void polygonOffset(boolean enabled);
     int[] frameSize();
     boolean readPixels(int width, int height, int[] out);
+
+    /**
+     * 当前 GL 上下文的代数。上下文重建后必须变化，整帧后处理据此丢弃旧纹理句柄。
+     * 不管理 GPU 上下文的后端返回 0。
+     */
+    default long contextGeneration() {
+        return 0L;
+    }
 }

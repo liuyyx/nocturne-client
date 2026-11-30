@@ -2,6 +2,8 @@ package dev.nocturne.ui.gl;
 
 import org.junit.jupiter.api.Test;
 
+import dev.nocturne.ui.FakeBackend;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -60,5 +62,30 @@ class FrameEffectsTest {
         assertFalse(FrameEffects.perspectiveAllowed(false, 2));
         assertTrue(FrameEffects.perspectiveAllowed(true, 1));
         assertTrue(FrameEffects.perspectiveAllowed(true, 2));
+    }
+
+    @Test
+    void releaseDeletesTextureOnlyInTheSameContext() throws Exception {
+        FakeBackend backend = new FakeBackend(320, 240);
+        BackendOverlayDraw draw = new BackendOverlayDraw(backend);
+        FrameEffects effects = new FrameEffects();
+        set(effects, "texture", 7);
+        set(effects, "textureGeneration", 3L);
+
+        effects.release(draw, 4L);
+        assertEquals(0, backend.renderer.deleteCalls, "上下文已重建，旧句柄不能删");
+        assertFalse(effects.hasResources());
+
+        set(effects, "texture", 8);
+        set(effects, "textureGeneration", 4L);
+        effects.release(draw, 4L);
+        assertEquals(1, backend.renderer.deleteCalls);
+        assertFalse(effects.hasResources());
+    }
+
+    private static void set(FrameEffects effects, String name, Object value) throws Exception {
+        java.lang.reflect.Field field = FrameEffects.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(effects, value);
     }
 }

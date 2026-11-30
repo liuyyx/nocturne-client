@@ -18,6 +18,9 @@ public final class FrameEffects {
     static final int TOO_DARK_LUMA = 6;
     /** 上一次绘制时所在的世界；用于切换维度/世界时作废历史帧。 */
     private Object lastWorld;
+    /** 帧纹理所属的 GL 上下文代数；上下文重建后旧句柄不能再删除。 */
+    private long contextGeneration;
+    private long textureGeneration;
     /** 固定管线跳过整帧后处理的提示是否已打印（只打一次）。 */
     private final java.util.concurrent.atomic.AtomicBoolean fixedPipelineNotice =
             new java.util.concurrent.atomic.AtomicBoolean();
@@ -53,12 +56,26 @@ public final class FrameEffects {
         float weight = motionActive ? motionModule.historyWeight() : 0f;
         boolean blurActive = motionActive && weight > 0f;
         if (!blurActive && !antiAliasActive) {
-            history = null;
+            RenderCapabilities inactive = client.renderCapabilities();
+            release(draw, inactive == null ? 0L : inactive.contextGeneration());
             return;
         }
         RenderCapabilities capabilities = client.renderCapabilities();
         if (capabilities == null || !draw.supportsTextures()) {
             return;
+        }
+        long generation = capabilities.contextGeneration();
+        if (generation != contextGeneration) {
+            // 旧上下文里的纹理句柄在新上下文里可能正好是别人的 id：只丢弃，不删除。
+            contextGeneration = generation;
+            texture = 0;
+            textureGeneration = generation;
+            width = 0;
+            height = 0;
+            current = null;
+            small = null;
+            history = null;
+            lastWorld = null;
         }
         // 固定管线（1.8.9–1.12）不做整帧后处理：回读到的帧会再以 ~63% 不透明度盖回去，
         // 而该后端的整帧 alpha 混合实测不可靠（同帧叠加/退化成不透明）——开了任何一个后期模块
@@ -114,7 +131,8 @@ public final class FrameEffects {
         }
         downsample(current, historyReady ? history : null, w, h, small, smallW, smallH,
                 historyReady ? weight : 0f);
-        texture = draw.uploadTexture(texture, smallW, smallH, small);
+        texture = draw.uploadTexture(texture, smallW, smallH, small, true);
+        textureGeneration = generation;
         if (texture > 0) {
             draw.texturedQuad(texture, 0, 0, draw.width(), draw.height(),
                     0, 1, 1, 0, 0xA0FFFFFF);
@@ -127,6 +145,39 @@ public final class FrameEffects {
         } else {
             history = null;
         }
+    }
+
+    /** @return 是否仍持有跨帧纹理或 CPU 缓冲，供关闭模块后驱动一次释放帧。 */
+    boolean hasResources() {
+        return texture > 0 || current != null || small != null || history != null;
+    }
+
+    /**
+     * 释放整帧后处理占用的纹理与 CPU 缓冲。
+     *
+     * <p>上下文重建后旧纹理句柄不能交给新上下文删除，否则可能删掉别人的纹理；只有
+     * {@code generation} 与创建纹理时一致才真正 delete。
+     *
+     * @param draw       当前绘制面
+     * @param generation 当前上下文代数
+     */
+    void release(OverlayDraw draw, long generation) {
+        if (texture > 0 && generation == textureGeneration && draw != null) {
+            try {
+                draw.deleteTexture(texture);
+            } catch (Throwable ignored) {
+                // 后端已销毁时删除失败不影响下一帧重建。
+            }
+        }
+        texture = 0;
+        textureGeneration = generation;
+        contextGeneration = generation;
+        current = null;
+        small = null;
+        history = null;
+        width = 0;
+        height = 0;
+        lastWorld = null;
     }
 
     /**

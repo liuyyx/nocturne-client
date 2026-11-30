@@ -103,6 +103,8 @@ public final class ModernRenderer implements UiBackend, PlayerModelPreview {
     private boolean whiteTextureFailed;
     /** 着色器与缓冲是否已创建成功；未就绪时所有绘制调用都会被跳过。 */
     private boolean ready;
+    /** 成功初始化次数；上下文重建后变化，跨帧资源据此作废。 */
+    private long contextGeneration;
     /** 初始化失败计数；达到上限后停止重试（避免无限重试的产生与清理泄漏）。 */
     private int initFailures;
     /** 初始化重试上限：超过即视为环境不支持，永久放弃（真实驱动失败不会短暂恢复）。 */
@@ -371,7 +373,13 @@ public final class ModernRenderer implements UiBackend, PlayerModelPreview {
         }
 
         ready = true;
+        contextGeneration++;
         return true;
+    }
+
+    /** @return 成功初始化次数；上下文重建后变化。 */
+    public long contextGeneration() {
+        return contextGeneration;
     }
 
     /** 建一张 1×1 的不透明白色纹理；失败返回 0（此时纹理路径整体不可用）。 */
@@ -959,6 +967,11 @@ public final class ModernRenderer implements UiBackend, PlayerModelPreview {
 
     @Override
     public int uploadTexture(int id, int width, int height, int[] argb) {
+        return uploadTexture(id, width, height, argb, false);
+    }
+
+    @Override
+    public int uploadTexture(int id, int width, int height, int[] argb, boolean smooth) {
         // 上传纹理要改纹理绑定与解包状态，先画掉批里的几何。
         flushBatch();
         if (!gl.hasTextures() || width <= 0 || height <= 0 || argb == null) {
@@ -968,12 +981,11 @@ public final class ModernRenderer implements UiBackend, PlayerModelPreview {
         if (handle <= 0) {
             return id;
         }
+        int filter = smooth ? ModernGlApi.GL_LINEAR : ModernGlApi.GL_NEAREST;
         gl.activeTexture(ModernGlApi.GL_TEXTURE0);
         gl.bindTexture2D(handle);
-        gl.texParameteri(ModernGlApi.GL_TEXTURE_2D, ModernGlApi.GL_TEXTURE_MIN_FILTER,
-                ModernGlApi.GL_NEAREST);
-        gl.texParameteri(ModernGlApi.GL_TEXTURE_2D, ModernGlApi.GL_TEXTURE_MAG_FILTER,
-                ModernGlApi.GL_NEAREST);
+        gl.texParameteri(ModernGlApi.GL_TEXTURE_2D, ModernGlApi.GL_TEXTURE_MIN_FILTER, filter);
+        gl.texParameteri(ModernGlApi.GL_TEXTURE_2D, ModernGlApi.GL_TEXTURE_MAG_FILTER, filter);
         gl.texParameteri(ModernGlApi.GL_TEXTURE_2D, ModernGlApi.GL_TEXTURE_WRAP_S,
                 ModernGlApi.GL_CLAMP_TO_EDGE);
         gl.texParameteri(ModernGlApi.GL_TEXTURE_2D, ModernGlApi.GL_TEXTURE_WRAP_T,

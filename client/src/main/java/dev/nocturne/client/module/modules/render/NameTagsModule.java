@@ -82,8 +82,11 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
         if (!bridge.isInstance(entity, ClassType.PLAYER)
                 || (self && (!showSelf.get() || bridge.perspective() == 0))
                 || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))
-                || (bridge.maxHealth(entity) > 0f && bridge.health(entity) <= 0f)
                 || !bridge.entityPosition(entity, position)) return;
+        float maximum = bridge.maxHealth(entity);
+        float currentHealth = bridge.health(entity);
+        if (!Float.isFinite(currentHealth)) currentHealth = 0f;
+        if (Float.isFinite(maximum) && maximum > 0f && currentHealth <= 0f) return;
         double dx = position[0] - selfPosition[0], dy = position[1] - selfPosition[1];
         double dz = position[2] - selfPosition[2];
         double distanceSq = dx * dx + dy * dy + dz * dz;
@@ -106,7 +109,7 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
         float absorption = absorptionValue instanceof Number
                 ? ((Number) absorptionValue).floatValue() : 0f;
         if (!Float.isFinite(absorption) || absorption < 0f) absorption = 0f;
-        int health = Math.round((bridge.health(entity) + absorption) * 10f);
+        int health = Math.round((currentHealth + absorption) * 10f);
         if (!name.equals(tag.sourceName) || flags != tag.flags) {
             tag.sourceName = name;
             tag.flags = flags;

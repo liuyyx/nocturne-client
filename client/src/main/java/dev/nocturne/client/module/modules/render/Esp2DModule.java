@@ -75,7 +75,10 @@ public final class Esp2DModule extends GameModule implements WorldOverlay, Rende
                 || !bridge.isInstance(entity, ClassType.LIVING_ENTITY)
                 || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))) return;
         float maximum = bridge.maxHealth(entity);
-        if (maximum > 0f && bridge.health(entity) <= 0f) return;
+        if (!Float.isFinite(maximum) || maximum < 0f) maximum = 0f;
+        float health = bridge.health(entity);
+        if (!Float.isFinite(health)) health = 0f;
+        if (maximum > 0f && health <= 0f) return;
         long selected = color(bridge, entity);
         if (selected < 0 || !bridge.entityPosition(entity, position)) return;
         if (!bridge.entityPreviousPosition(entity, previousPosition)) {
@@ -110,10 +113,9 @@ public final class Esp2DModule extends GameModule implements WorldOverlay, Rende
         if (renderHealth.get()) {
             Object absorptionValue = bridge.callMapped(entity, ClassType.LIVING_ENTITY, "getAbsorptionAmount");
             float absorption = absorptionValue instanceof Number
-                    ? Math.max(0f, ((Number) absorptionValue).floatValue()) : 0f;
-            float totalMaximum = Math.max(1f, maximum + absorption);
-            entry.healthRatio = Math.max(0f, Math.min(1f,
-                    (Math.max(0f, bridge.health(entity)) + absorption) / totalMaximum));
+                    ? ((Number) absorptionValue).floatValue() : 0f;
+            if (!Float.isFinite(absorption) || absorption < 0f) absorption = 0f;
+            entry.healthRatio = HealthModule.healthRatio(health, maximum, absorption);
         }
         entry.seen = epoch;
         visible.add(entry);

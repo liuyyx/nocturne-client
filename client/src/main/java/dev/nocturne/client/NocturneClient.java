@@ -303,6 +303,7 @@ public final class NocturneClient {
         modules.register(new dev.nocturne.client.module.modules.render.TntTimerModule());
         modules.register(new dev.nocturne.client.module.modules.render.LogoutSpotsModule());
         modules.register(new dev.nocturne.client.module.modules.render.BlockEspModule());
+        modules.register(new dev.nocturne.client.module.modules.render.StorageEspModule());
         modules.register(new dev.nocturne.client.module.modules.render.SearchModule());
         modules.register(new dev.nocturne.client.module.modules.render.HoleEspModule());
         modules.register(new dev.nocturne.client.module.modules.render.XrayModule());

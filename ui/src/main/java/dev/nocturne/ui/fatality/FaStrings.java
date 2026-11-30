@@ -600,6 +600,10 @@ final class FaStrings {
         term("ncp", "NCP"); term("polar", "Polar"); term("telly", "跳跃搭路"); term("elowen", "Elowen");
         term("raven", "Raven"); term("mace", "重锤"); term("spear", "长矛"); term("bed", "床");
         term("chest", "箱子"); term("chests", "箱子"); term("furnace", "熔炉"); term("furnaces", "熔炉");
+        term("containers", "容器"); term("container", "容器"); term("storage", "存储");
+        term("dispenser", "发射器"); term("dropper", "投掷器"); term("hopper", "漏斗");
+        term("shulker", "潜影盒"); term("shulker box", "潜影盒");
+        term("brewing", "酿造"); term("brewing stand", "酿造台"); term("beacon", "信标");
         term("spawner", "刷怪笼"); term("ore", "矿物"); term("diamond", "钻石"); term("emerald", "绿宝石");
         term("gold", "金"); term("iron", "铁"); term("coal", "煤"); term("redstone", "红石");
         term("lapis", "青金石"); term("quartz", "石英"); term("netherite", "下界合金"); term("leather", "皮革");

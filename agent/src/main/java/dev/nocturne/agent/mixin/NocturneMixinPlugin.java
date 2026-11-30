@@ -3,6 +3,9 @@ package dev.nocturne.agent.mixin;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
@@ -11,6 +14,7 @@ import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -31,6 +35,9 @@ import java.util.Set;
  * 与 agent 侧的 {@code NocturneAgent} 不是同一个类加载器，静态字段也不会共享，因此必须显式传递。
  */
 public final class NocturneMixinPlugin implements IMixinConfigPlugin {
+
+    /** 模组形态下与 bootstrap 汇通信的钩子类内部名。 */
+    private static final String GAMEPLAY_HOOK = "dev/nocturne/client/bootstrap/GameplayHook";
 
     /** 目标类内部名（斜杠形式）。 */
     private static volatile String targetClass;
@@ -93,7 +100,26 @@ public final class NocturneMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
-        return null;
+        // attach 形态由 Instrumentation 改写；额外目标只在 mod 形态按类存在性追加。
+        if (targetClass != null) {
+            return null;
+        }
+        ClassLoader loader = getClass().getClassLoader();
+        List<String> extra = new ArrayList<String>();
+        if (hasResource(loader, "net/minecraft/client/renderer/Projection.class")) {
+            extra.add("ProjectionMixin");
+        }
+        if (hasResource(loader, "net/minecraft/client/renderer/Lightmap.class")) {
+            extra.add("LightmapMixin");
+        }
+        if (hasResource(loader, "net/minecraft/client/renderer/SkyRenderer.class")) {
+            extra.add("SkyRendererMixin");
+        }
+        return extra.isEmpty() ? null : extra;
+    }
+
+    private static boolean hasResource(ClassLoader loader, String path) {
+        return loader != null && loader.getResource(path) != null;
     }
 
     @Override
@@ -116,6 +142,18 @@ public final class NocturneMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void postApply(String targetClassName, ClassNode node, String mixinClassName,
                           IMixinInfo mixinInfo) {
+        if (mixinClassName.endsWith(".ProjectionMixin")) {
+            applyProjectionMatrix(node, mixinClassName);
+            return;
+        }
+        if (mixinClassName.endsWith(".LightmapMixin")) {
+            applyLightmapFilter(node, mixinClassName);
+            return;
+        }
+        if (mixinClassName.endsWith(".SkyRendererMixin")) {
+            applySkyState(node, mixinClassName);
+            return;
+        }
         if (targetClass != null && !mixinClassName.endsWith(".ScreenRenderMixin")) {
             return;
         }
@@ -244,6 +282,84 @@ public final class NocturneMixinPlugin implements IMixinConfigPlugin {
             patched++;
         }
         System.out.println("[nocturne] mixin input guard: " + node.name + " methods=" + patched);
+    }
+
+    /** 26.x 透视投影：在每个 ARETURN 前把返回矩阵与 this 交给汇。 */
+    private static void applyProjectionMatrix(ClassNode node, String mixinClassName) {
+        if (node == null) return;
+        for (MethodNode candidate : node.methods) {
+            if (!"getMatrix".equals(candidate.name)
+                    || !"(Lorg/joml/Matrix4f;)Lorg/joml/Matrix4f;".equals(candidate.desc)) {
+                continue;
+            }
+            for (AbstractInsnNode insn : candidate.instructions.toArray()) {
+                if (insn.getOpcode() != Opcodes.ARETURN) continue;
+                InsnList hook = new InsnList();
+                hook.add(new InsnNode(Opcodes.DUP));
+                hook.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                hook.add(new InsnNode(Opcodes.SWAP));
+                hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, GAMEPLAY_HOOK,
+                        "aspectProjection", "(Ljava/lang/Object;Ljava/lang/Object;)V", false));
+                candidate.instructions.insertBefore(insn, hook);
+            }
+            candidate.maxStack = Math.max(candidate.maxStack + 2, 3);
+            System.out.println("[nocturne] mixin woven: " + node.name + ".getMatrix -> aspectProjection");
+            return;
+        }
+        System.out.println("[nocturne] mixin " + mixinClassName + ": Projection#getMatrix descriptor missing");
+    }
+
+    /** 26.x 光照图：头部询问汇，false 时直接 RETURN 取消原渲染。 */
+    private static void applyLightmapFilter(ClassNode node, String mixinClassName) {
+        if (node == null) return;
+        for (MethodNode candidate : node.methods) {
+            if (!"render".equals(candidate.name)
+                    || !"(Lnet/minecraft/client/renderer/state/LightmapRenderState;)V"
+                    .equals(candidate.desc)) {
+                continue;
+            }
+            LabelNode allow = new LabelNode();
+            InsnList entry = new InsnList();
+            entry.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            entry.add(new MethodInsnNode(Opcodes.INVOKESTATIC, GAMEPLAY_HOOK,
+                    "filterLightmap", "(Ljava/lang/Object;)Z", false));
+            entry.add(new JumpInsnNode(Opcodes.IFNE, allow));
+            entry.add(new InsnNode(Opcodes.RETURN));
+            entry.add(allow);
+            candidate.instructions.insert(entry);
+            candidate.maxStack = Math.max(candidate.maxStack, 2);
+            System.out.println("[nocturne] mixin woven: " + node.name + ".render -> filterLightmap");
+            return;
+        }
+        System.out.println("[nocturne] mixin " + mixinClassName + ": Lightmap#render descriptor missing");
+    }
+
+    /** 26.x 天空：头部捕获 SkyRenderState，每个 RETURN 前消费。 */
+    private static void applySkyState(ClassNode node, String mixinClassName) {
+        if (node == null) return;
+        String descriptor = "(Lnet/minecraft/client/multiplayer/ClientLevel;F"
+                + "Lnet/minecraft/client/Camera;"
+                + "Lnet/minecraft/client/renderer/state/level/SkyRenderState;)V";
+        for (MethodNode candidate : node.methods) {
+            if (!"extractRenderState".equals(candidate.name) || !descriptor.equals(candidate.desc)) {
+                continue;
+            }
+            InsnList head = new InsnList();
+            head.add(new VarInsnNode(Opcodes.ALOAD, 4));
+            head.add(new MethodInsnNode(Opcodes.INVOKESTATIC, GAMEPLAY_HOOK,
+                    "skyStateBegin", "(Ljava/lang/Object;)V", false));
+            candidate.instructions.insert(head);
+            for (AbstractInsnNode insn : candidate.instructions.toArray()) {
+                if (insn.getOpcode() != Opcodes.RETURN) continue;
+                candidate.instructions.insertBefore(insn, new MethodInsnNode(Opcodes.INVOKESTATIC,
+                        GAMEPLAY_HOOK, "skyStateEnd", "()V", false));
+            }
+            candidate.maxStack = Math.max(candidate.maxStack + 1, 2);
+            System.out.println("[nocturne] mixin woven: " + node.name + ".extractRenderState -> skyState");
+            return;
+        }
+        System.out.println("[nocturne] mixin " + mixinClassName
+                + ": SkyRenderer#extractRenderState descriptor missing");
     }
 
     private static void autoApply(ClassNode node, String owner, String hook) {

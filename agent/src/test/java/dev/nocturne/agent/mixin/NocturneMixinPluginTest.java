@@ -19,6 +19,79 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class NocturneMixinPluginTest {
 
     @Test
+    void projectionMixinScalesEveryReturnMatrix() {
+        NocturneMixinPlugin.configure(null, null, null, null, null);
+        ClassNode node = new ClassNode();
+        node.name = "net/minecraft/client/renderer/Projection";
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "getMatrix",
+                "(Lorg/joml/Matrix4f;)Lorg/joml/Matrix4f;", null, null);
+        method.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+        method.instructions.add(new InsnNode(Opcodes.ARETURN));
+        method.maxStack = 1;
+        method.maxLocals = 2;
+        node.methods.add(method);
+
+        new NocturneMixinPlugin().postApply(node.name, node,
+                "dev.nocturne.agent.mixin.ProjectionMixin", null);
+
+        assertTrue(hasInvoke(method, "aspectProjection"));
+        assertTrue(method.maxStack >= 3);
+    }
+
+    @Test
+    void lightmapMixinCancelsBeforeOriginalRender() {
+        NocturneMixinPlugin.configure(null, null, null, null, null);
+        ClassNode node = new ClassNode();
+        node.name = "net/minecraft/client/renderer/Lightmap";
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "render",
+                "(Lnet/minecraft/client/renderer/state/LightmapRenderState;)V", null, null);
+        method.instructions.add(new InsnNode(Opcodes.RETURN));
+        method.maxStack = 0;
+        method.maxLocals = 2;
+        node.methods.add(method);
+
+        new NocturneMixinPlugin().postApply(node.name, node,
+                "dev.nocturne.agent.mixin.LightmapMixin", null);
+
+        assertTrue(hasInvoke(method, "filterLightmap"));
+        assertTrue(method.instructions.getFirst().getOpcode() == Opcodes.ALOAD);
+        assertTrue(method.maxStack >= 2);
+    }
+
+    @Test
+    void skyMixinCapturesStateAndConsumesOnReturn() {
+        NocturneMixinPlugin.configure(null, null, null, null, null);
+        ClassNode node = new ClassNode();
+        node.name = "net/minecraft/client/renderer/SkyRenderer";
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "extractRenderState",
+                "(Lnet/minecraft/client/multiplayer/ClientLevel;F"
+                        + "Lnet/minecraft/client/Camera;"
+                        + "Lnet/minecraft/client/renderer/state/level/SkyRenderState;)V",
+                null, null);
+        method.instructions.add(new InsnNode(Opcodes.RETURN));
+        method.maxStack = 0;
+        method.maxLocals = 5;
+        node.methods.add(method);
+
+        new NocturneMixinPlugin().postApply(node.name, node,
+                "dev.nocturne.agent.mixin.SkyRendererMixin", null);
+
+        assertTrue(hasInvoke(method, "skyStateBegin"));
+        assertTrue(hasInvoke(method, "skyStateEnd"));
+        assertTrue(method.maxStack >= 1);
+    }
+
+    private static boolean hasInvoke(MethodNode method, String name) {
+        for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null;
+             insn = insn.getNext()) {
+            if (insn instanceof MethodInsnNode && name.equals(((MethodInsnNode) insn).name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Test
     void agentShapeOnlyAppliesScreenMixin() {
         NocturneMixinPlugin.configure("net/minecraft/client/gui/screens/Screen",
                 "render", "()V", null, null);

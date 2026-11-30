@@ -116,6 +116,7 @@ public final class StorageEspModule extends GameModule implements WorldOverlay {
         if (description == null) return null;
         String value = description.toLowerCase(Locale.ROOT);
         if (matches(value, "ender_chest")) return Kind.ENDER_CHEST;
+        if (matches(value, "copper_chest")) return Kind.CHEST;
         if (matches(value, "trapped_chest") || matches(value, "chest")) return Kind.CHEST;
         if (value.contains("shulker_box")) return Kind.SHULKER;
         if (matches(value, "barrel")) return Kind.BARREL;

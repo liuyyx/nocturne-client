@@ -10,6 +10,7 @@ class StorageEspKindTest {
     @Test void classifiesContainers() {
         assertEquals(StorageEspModule.Kind.CHEST, StorageEspModule.kind("minecraft:chest"));
         assertEquals(StorageEspModule.Kind.CHEST, StorageEspModule.kind("minecraft:trapped_chest"));
+        assertEquals(StorageEspModule.Kind.CHEST, StorageEspModule.kind("minecraft:copper_chest"));
         assertEquals(StorageEspModule.Kind.ENDER_CHEST, StorageEspModule.kind("minecraft:ender_chest"));
         assertEquals(StorageEspModule.Kind.SHULKER, StorageEspModule.kind("minecraft:purple_shulker_box"));
         assertEquals(StorageEspModule.Kind.BARREL, StorageEspModule.kind("minecraft:barrel"));

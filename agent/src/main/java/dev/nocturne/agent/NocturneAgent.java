@@ -788,6 +788,7 @@ public final class NocturneAgent {
         if (asmLoader != null) {
             installGameplayHooks(instrumentation, asmLoader);
             registerAspectRatioHook(instrumentation, asmLoader);
+            registerFilterLightmapHook(instrumentation, asmLoader);
         }
         installInputBlocks(instrumentation);
         if (isSdlStack(instrumentation, gameClassLoader(instrumentation))) {
@@ -1600,6 +1601,47 @@ public final class NocturneAgent {
             String reason = "Projection#getMatrix could not be woven";
             publishHookState("aspectRatio", false, reason);
             log("aspect ratio hook unavailable: " + reason);
+        }
+    }
+
+    /**
+     * 26.1+ 的光照图渲染入口；Filter 的 LightMap 模式在这里清空纹理并取消原渲染。
+     * 能力状态在第一次真实回调后才标记 wired，避免注册成功但描述符未命中时假成功。
+     */
+    private static void registerFilterLightmapHook(Instrumentation instrumentation,
+                                                   EmbeddedAsmLoader asmLoader) {
+        String className = "net.minecraft.client.renderer.Lightmap";
+        String method = "render";
+        String descriptor = "(Lnet/minecraft/client/renderer/state/LightmapRenderState;)V";
+        boolean present = findLoadedClass(instrumentation, className) != null;
+        if (!present) {
+            ClassLoader loader = cachedGameLoader;
+            if (loader == null) {
+                loader = gameClassLoader(instrumentation);
+            }
+            if (loader != null) {
+                present = loader.getResource("net/minecraft/client/renderer/Lightmap.class") != null;
+            }
+        }
+        if (!present) {
+            String reason = "Lightmap#render requires Minecraft 26.1+";
+            publishHookState("filterLightmap", false, reason);
+            log("filter lightmap hook unavailable: " + reason);
+            return;
+        }
+        ClassFileTransformer transformer = asmLoader.createGateTransformer(className, method,
+                descriptor, GAMEPLAY_HOOK_OWNER, "filterLightmap", "Z", false, true);
+        int state = registerGameplayTransformerState(instrumentation, asmLoader, transformer,
+                className, method, descriptor, "filterLightmap");
+        if (state >= HOOK_REGISTERED) {
+            publishHookState("filterLightmap", false,
+                    "registered; waiting for first Lightmap#render call");
+            log("filter lightmap hook " + (state == HOOK_WOVEN ? "woven: " : "registered: ")
+                    + className + "." + method + descriptor);
+        } else {
+            String reason = "Lightmap#render could not be woven";
+            publishHookState("filterLightmap", false, reason);
+            log("filter lightmap hook unavailable: " + reason);
         }
     }
 

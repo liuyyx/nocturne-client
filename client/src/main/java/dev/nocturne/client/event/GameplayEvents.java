@@ -250,6 +250,29 @@ public final class GameplayEvents implements GameplayHook.Sink {
     }
 
     @Override
+    public boolean filterLightmap(Object lightmap) {
+        if (!active() || lightmap == null) {
+            return true;
+        }
+        dev.nocturne.client.module.Module module = client.modules().get("Filter");
+        if (!(module instanceof dev.nocturne.client.module.modules.render.FilterModule)
+                || !module.isEnabled()) {
+            return true;
+        }
+        try {
+            boolean allow = ((dev.nocturne.client.module.modules.render.FilterModule) module)
+                    .filterLightmap(lightmap);
+            if (!allow) {
+                dev.nocturne.client.bootstrap.GameplayHook.markWired("filterLightmap");
+            }
+            return allow;
+        } catch (Throwable t) {
+            warnReceive("filterLightmap", "lightmap filter failed; preserving original: " + t);
+            return true;
+        }
+    }
+
+    @Override
     public void cameraAligned(Object camera) {
         if (!active() || camera == null) {
             return;

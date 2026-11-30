@@ -86,6 +86,16 @@ public final class GameplayHook {
         default void aspectProjection(Object projection, Object matrix) {
         }
 
+        /**
+         * 光照图渲染头部；返回 false 时取消原版渲染，调用方已接管光照纹理。
+         *
+         * @param lightmap 游戏光照图对象
+         * @return true 表示继续原版渲染
+         */
+        default boolean filterLightmap(Object lightmap) {
+            return true;
+        }
+
         /** Camera#setup 完成后回调；相机对象由方法头捕获，末尾无参消费。 */
         default void cameraAligned(Object camera) {
         }
@@ -487,6 +497,17 @@ public final class GameplayHook {
             }
         } catch (Throwable t) {
             failure("aspectProjection", t);
+        }
+    }
+
+    /** 光照图渲染头部；异常时放行原版渲染。 */
+    public static boolean filterLightmap(Object lightmap) {
+        try {
+            Sink current = sink();
+            return current == null || lightmap == null || current.filterLightmap(lightmap);
+        } catch (Throwable t) {
+            failure("filterLightmap", t);
+            return true;
         }
     }
 

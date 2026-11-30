@@ -293,6 +293,8 @@ public final class NocturneClient {
     private void registerModules() {
         modules.register(new dev.nocturne.client.module.modules.combat.KillAuraModule());
         modules.register(new dev.nocturne.client.module.modules.render.Esp2DModule());
+        modules.register(new dev.nocturne.client.module.modules.render.TracersModule());
+        modules.register(new dev.nocturne.client.module.modules.render.ItemEspModule());
         modules.register(new dev.nocturne.client.module.modules.render.NameTagsModule());
         modules.register(new dev.nocturne.client.module.modules.render.HealthModule());
         modules.register(new dev.nocturne.client.module.modules.render.JumpCircleModule());

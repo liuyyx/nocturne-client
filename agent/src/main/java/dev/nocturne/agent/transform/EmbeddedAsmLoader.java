@@ -506,6 +506,22 @@ public final class EmbeddedAsmLoader extends ClassLoader {
         }
     }
 
+    /** 创建捕获 SkyRenderState、返回点消费的转换器。 */
+    public ClassFileTransformer createSkyStateTransformer(String targetInternalName,
+            String method, String descriptor, String hookOwner, String beginMethod,
+            String endMethod, int stateSlot) {
+        try {
+            Class<?> type = loadClass("dev.nocturne.agent.transform.SkyStateHookTransformer");
+            return (ClassFileTransformer) type.getConstructor(String.class, String.class, String.class,
+                    String.class, String.class, String.class, int.class).newInstance(
+                    targetInternalName, method, descriptor, hookOwner, beginMethod, endMethod,
+                    Integer.valueOf(stateSlot));
+        } catch (Throwable t) {
+            log("could not create sky state hook for " + targetInternalName + "." + method + ": " + t);
+            return null;
+        }
+    }
+
     public ClassFileTransformer createTransformer(String targetInternalName, String method,
                                                   String descriptor) {
         try {

@@ -789,6 +789,7 @@ public final class NocturneAgent {
             installGameplayHooks(instrumentation, asmLoader);
             registerAspectRatioHook(instrumentation, asmLoader);
             registerFilterLightmapHook(instrumentation, asmLoader);
+            registerCustomSkyHook(instrumentation, asmLoader);
         }
         installInputBlocks(instrumentation);
         if (isSdlStack(instrumentation, gameClassLoader(instrumentation))) {
@@ -1642,6 +1643,48 @@ public final class NocturneAgent {
             String reason = "Lightmap#render could not be woven";
             publishHookState("filterLightmap", false, reason);
             log("filter lightmap hook unavailable: " + reason);
+        }
+    }
+
+    /**
+     * 26.1+ 的天空状态入口：在 {@code extractRenderState} 返回点替换 skyColor。
+     * 第一次真实回调后才标记 wired，避免类存在但签名变化时把色带降级误报成真实天空。
+     */
+    private static void registerCustomSkyHook(Instrumentation instrumentation,
+                                              EmbeddedAsmLoader asmLoader) {
+        String className = "net.minecraft.client.renderer.SkyRenderer";
+        String method = "extractRenderState";
+        String descriptor = "(Lnet/minecraft/client/multiplayer/ClientLevel;FLnet/minecraft/client/Camera;"
+                + "Lnet/minecraft/client/renderer/state/level/SkyRenderState;)V";
+        boolean present = findLoadedClass(instrumentation, className) != null;
+        if (!present) {
+            ClassLoader loader = cachedGameLoader;
+            if (loader == null) {
+                loader = gameClassLoader(instrumentation);
+            }
+            if (loader != null) {
+                present = loader.getResource("net/minecraft/client/renderer/SkyRenderer.class") != null;
+            }
+        }
+        if (!present) {
+            String reason = "SkyRenderer#extractRenderState requires Minecraft 26.1+";
+            publishHookState("customSky", false, reason);
+            log("custom sky hook unavailable: " + reason);
+            return;
+        }
+        ClassFileTransformer transformer = asmLoader.createSkyStateTransformer(className, method,
+                descriptor, GAMEPLAY_HOOK_OWNER, "skyStateBegin", "skyStateEnd", 4);
+        int state = registerGameplayTransformerState(instrumentation, asmLoader, transformer,
+                className, method, descriptor, "skyStateEnd");
+        if (state >= HOOK_REGISTERED) {
+            publishHookState("customSky", false,
+                    "registered; waiting for first SkyRenderer#extractRenderState call");
+            log("custom sky hook " + (state == HOOK_WOVEN ? "woven: " : "registered: ")
+                    + className + "." + method + descriptor);
+        } else {
+            String reason = "SkyRenderer#extractRenderState could not be woven";
+            publishHookState("customSky", false, reason);
+            log("custom sky hook unavailable: " + reason);
         }
     }
 

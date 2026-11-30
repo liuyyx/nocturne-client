@@ -273,6 +273,26 @@ public final class GameplayEvents implements GameplayHook.Sink {
     }
 
     @Override
+    public void skyState(Object state) {
+        if (!active() || state == null) {
+            return;
+        }
+        dev.nocturne.client.module.Module module = client.modules().get("CustomSky");
+        if (!(module instanceof dev.nocturne.client.module.modules.render.CustomSkyModule)
+                || !module.isEnabled()) {
+            return;
+        }
+        try {
+            if (((dev.nocturne.client.module.modules.render.CustomSkyModule) module)
+                    .applySkyState(state)) {
+                dev.nocturne.client.bootstrap.GameplayHook.markWired("customSky");
+            }
+        } catch (Throwable t) {
+            warnReceive("skyState", "custom sky state failed; preserving original sky: " + t);
+        }
+    }
+
+    @Override
     public void cameraAligned(Object camera) {
         if (!active() || camera == null) {
             return;

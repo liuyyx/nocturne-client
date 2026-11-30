@@ -96,6 +96,14 @@ public final class GameplayHook {
             return true;
         }
 
+        /**
+         * 天空状态已由游戏填充完毕；可原地替换 {@code skyColor} 等公开字段。
+         *
+         * @param state 游戏 {@code SkyRenderState}
+         */
+        default void skyState(Object state) {
+        }
+
         /** Camera#setup 完成后回调；相机对象由方法头捕获，末尾无参消费。 */
         default void cameraAligned(Object camera) {
         }
@@ -228,6 +236,8 @@ public final class GameplayHook {
     /** 世界绘制与相机捕获各自保存参数栈，避免嵌套方法覆盖另一条链的 partialTicks。 */
     private static final ThreadLocal<float[]> WORLD_RENDER_PARTIALS = new ThreadLocal<float[]>();
     private static final ThreadLocal<float[]> WORLD_CAPTURE_PARTIALS = new ThreadLocal<float[]>();
+    /** {@code SkyRenderer#extractRenderState} 头部捕获、返回点消费的天空状态。 */
+    private static final ThreadLocal<Object> SKY_STATE = new ThreadLocal<Object>();
     /** 异常退出不经过 RETURN，限制残留捕获项，避免跨帧无限增长。 */
     private static final int WORLD_MAX_DEPTH = 64;
 
@@ -329,6 +339,7 @@ public final class GameplayHook {
         CAMERA_STACK.remove();
         WORLD_RENDER_PARTIALS.remove();
         WORLD_CAPTURE_PARTIALS.remove();
+        SKY_STATE.remove();
     }
 
     /** @return 是否已进入自销毁状态 */
@@ -508,6 +519,30 @@ public final class GameplayHook {
         } catch (Throwable t) {
             failure("filterLightmap", t);
             return true;
+        }
+    }
+
+    /** 天空状态捕获：头部压栈，返回点无参消费，保证与 StackMapTable 裁剪局部槽无关。 */
+    public static void skyStateBegin(Object state) {
+        if (state == null) {
+            SKY_STATE.remove();
+        } else {
+            SKY_STATE.set(state);
+        }
+    }
+
+    /** 天空状态返回点：取出头部捕获的 state 并交给汇。 */
+    public static void skyStateEnd() {
+        Object state = SKY_STATE.get();
+        SKY_STATE.remove();
+        if (state == null) return;
+        try {
+            Sink current = sink();
+            if (current != null) {
+                current.skyState(state);
+            }
+        } catch (Throwable t) {
+            failure("skyState", t);
         }
     }
 

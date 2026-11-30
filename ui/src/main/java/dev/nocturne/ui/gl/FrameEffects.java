@@ -50,7 +50,9 @@ public final class FrameEffects {
         boolean motionActive = motionModule != null && motionModule.isEnabled()
                 && client.gameBridge() != null
                 && perspectiveAllowed(motionModule.thirdPerson(), client.gameBridge().perspective());
-        if (!motionActive && !antiAliasActive) {
+        float weight = motionActive ? motionModule.historyWeight() : 0f;
+        boolean blurActive = motionActive && weight > 0f;
+        if (!blurActive && !antiAliasActive) {
             history = null;
             return;
         }
@@ -103,14 +105,21 @@ public final class FrameEffects {
         if (small == null || small.length != required) {
             small = new int[required];
         }
-        float weight = motionActive ? motionModule.historyWeight() : 0f;
-        downsample(current, motionActive ? history : null, w, h, small, smallW, smallH, weight);
+        boolean historyReady = blurActive && history != null && history.length == current.length;
+        if (blurActive && !historyReady) {
+            history = new int[current.length];
+            System.arraycopy(current, 0, history, 0, current.length);
+            // 没有上一帧就没有运动信息；只建立历史，不在首帧糊一层静态降采样。
+            if (!antiAliasActive) return;
+        }
+        downsample(current, historyReady ? history : null, w, h, small, smallW, smallH,
+                historyReady ? weight : 0f);
         texture = draw.uploadTexture(texture, smallW, smallH, small);
         if (texture > 0) {
             draw.texturedQuad(texture, 0, 0, draw.width(), draw.height(),
                     0, 1, 1, 0, 0xA0FFFFFF);
         }
-        if (motionActive) {
+        if (blurActive) {
             if (history == null || history.length != current.length) {
                 history = new int[current.length];
             }

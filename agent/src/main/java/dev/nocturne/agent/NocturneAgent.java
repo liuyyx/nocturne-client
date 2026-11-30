@@ -566,15 +566,50 @@ public final class NocturneAgent {
      * @return 清单 {@code Implementation-Version}；没有清单（测试/classes 目录）时返回 {@code "dev"}
      */
     static String bridgeVersion() {
+        String base = "dev";
         try {
             String version = NocturneAgent.class.getPackage().getImplementationVersion();
             if (version != null && !version.trim().isEmpty()) {
-                return version.trim();
+                base = version.trim();
             }
         } catch (Throwable ignored) {
             // 无包信息：按开发构建处理。
         }
-        return "dev";
+        return base + "+" + bridgeFingerprint();
+    }
+
+    /**
+     * 桥类资源的内容指纹。同版本号的不同构建（尤其 {@code 0.1.0-SNAPSHOT}）必须得到不同版本，
+     * 否则同进程二次注入会接受旧桥，新织入代码调用旧桥缺失的方法直接 NoSuchMethodError。
+     */
+    private static String bridgeFingerprint() {
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            for (String path : BRIDGE_FINGERPRINT_RESOURCES) {
+                try (java.io.InputStream in = NocturneAgent.class.getClassLoader()
+                        .getResourceAsStream(path)) {
+                    if (in == null) {
+                        digest.update((byte) 0);
+                        continue;
+                    }
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        digest.update(buffer, 0, read);
+                    }
+                }
+            }
+            byte[] hash = digest.digest();
+            StringBuilder out = new StringBuilder(16);
+            for (int i = 0; i < 8; i++) {
+                int value = hash[i] & 0xFF;
+                if (value < 16) out.append('0');
+                out.append(Integer.toHexString(value));
+            }
+            return out.toString();
+        } catch (Throwable failure) {
+            return "unknown";
+        }
     }
 
     /**
@@ -1369,6 +1404,19 @@ public final class NocturneAgent {
 
     /** 桥 jar 内的版本资源路径；用于阻止「同进程新旧 jar 混装」（见 installBootstrapBridge）。 */
     static final String BRIDGE_VERSION_ENTRY = "nocturne-bootstrap/bridge.version";
+    /** 参与桥版本指纹的类资源：任何一个变化都必须让同进程旧桥被拒绝。 */
+    private static final String[] BRIDGE_FINGERPRINT_RESOURCES = {
+            "dev/nocturne/agent/GuiDrawHook.class",
+            "nocturne-bootstrap/KeySink.class",
+            "nocturne-bootstrap/GameplaySink.class",
+            "nocturne-bootstrap/LegacyMouse.class",
+            "dev/nocturne/client/runtime/FrameDispatcher.class",
+            "dev/nocturne/client/runtime/FrameListener.class",
+            "dev/nocturne/client/runtime/InputBlock.class",
+            "dev/nocturne/client/runtime/ScrollState.class",
+            "nocturne-bootstrap/GameplayHook.class",
+            "nocturne-bootstrap/GameplayHook$Sink.class",
+    };
 
     /** mod 形态只导出交付 jar 中没有顶层副本的五个类，避免与现有运行时类重复定义。 */
     private static final String[][] MOD_BRIDGE_ENTRIES = {

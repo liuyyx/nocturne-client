@@ -58,6 +58,19 @@ class PlayerInfoRecoveryTest {
         assertEquals(0, getInt(module, "count"), "默认隐藏自己时主扫描仍应正常完成");
     }
 
+    @Test
+    void startingHudClearsStaleTotemCounts() throws Exception {
+        NocturneClient client = NocturneClient.boot(null);
+        PlayerInfoElementModule module = (PlayerInfoElementModule) client.modules().get("PlayerInfo");
+        @SuppressWarnings("unchecked")
+        java.util.Map<java.util.UUID, Integer> pops =
+                (java.util.Map<java.util.UUID, Integer>) get(module, "pops");
+        pops.put(java.util.UUID.randomUUID(), 3);
+        module.onHudStart();
+        assertTrue(pops.isEmpty(), "重新启用必须清空上次会话的图腾计数");
+        module.onHudStop();
+    }
+
     public static final class FakePlayer {
         public double x;
         public double y;

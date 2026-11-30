@@ -17,6 +17,7 @@ import dev.nocturne.client.value.ModeValue;
 import dev.nocturne.client.value.NumberValue;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
@@ -40,7 +41,7 @@ public final class PlayerInfoElementModule extends HudElementModule implements R
     private final double[] distances = new double[20], localPos = new double[3], pos = new double[3];
     private final String[] names = new String[20], distanceText = new String[20], healthText = new String[20];
     private final int[] colors = new int[20];
-    private final Map<String, Integer> pops = new HashMap<String, Integer>();
+    private final Map<UUID, Integer> pops = new HashMap<UUID, Integer>();
     private final ConcurrentLinkedQueue<Integer> pending = new ConcurrentLinkedQueue<Integer>();
     private EventBus.Subscription packetSubscription;
     private GameBridge bridge;
@@ -77,6 +78,7 @@ public final class PlayerInfoElementModule extends HudElementModule implements R
     @Override protected void onHudStart() {
         pendingId = -1;
         pending.clear();
+        pops.clear();
         NocturneClient client = NocturneClient.get();
         if (client != null) packetSubscription = client.events().subscribe(PacketEvent.class, this::packet);
     }
@@ -118,7 +120,8 @@ public final class PlayerInfoElementModule extends HudElementModule implements R
         for (int i = 0; i < count; i++) {
             Object entity = entities[i];
             String name = bridge.entityName(entity);
-            Integer pop = pops.get(name);
+            UUID uuid = bridge.entityUuid(entity);
+            Integer pop = uuid == null ? null : pops.get(uuid);
             String label = pop == null ? name : name + " (" + pop + ")";
             if (!label.equals(names[i])) names[i] = label;
             String distance = Math.round(Math.sqrt(distances[i])) + "m";
@@ -133,10 +136,10 @@ public final class PlayerInfoElementModule extends HudElementModule implements R
     @Override public void visit(Object entity) {
         if (pendingId >= 0) {
             if (bridge.isInstance(entity, ClassType.PLAYER) && bridge.entityId(entity) == pendingId) {
-                String name = bridge.entityName(entity);
-                if (!name.isEmpty()) {
-                    Integer old = pops.get(name);
-                    pops.put(name, old == null ? 1 : old + 1);
+                UUID uuid = bridge.entityUuid(entity);
+                if (uuid != null) {
+                    Integer old = pops.get(uuid);
+                    pops.put(uuid, old == null ? 1 : old + 1);
                 }
             }
             return;

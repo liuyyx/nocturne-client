@@ -31,6 +31,7 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
     private final BooleanValue friendStatus = add(new BooleanValue("Friend Status", true));
     private final BooleanValue teamStatus = add(new BooleanValue("Team Status", true));
     private final BooleanValue showHealth = add(new BooleanValue("Show Health", true));
+    private final BooleanValue showPing = add(new BooleanValue("Show Ping", false));
     private final BooleanValue outline = add(new BooleanValue("Outline", true));
     private final ColorValue nameColor = add(new ColorValue("Name Color", 0xF5F7F9FC));
     private final ColorValue friendColor = add(new ColorValue("Friend Color", 0xF569E5A6));
@@ -110,6 +111,11 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
                 ? ((Number) absorptionValue).floatValue() : 0f;
         if (!Float.isFinite(absorption) || absorption < 0f) absorption = 0f;
         int health = Math.round((currentHealth + absorption) * 10f);
+        int ping = showPing.get() ? bridge.playerPing(bridge.entityUuid(entity)) : -1;
+        if (ping != tag.ping) {
+            tag.ping = ping;
+            tag.pingText = ping >= 0 ? " " + ping + "ms" : "";
+        }
         if (!name.equals(tag.sourceName) || flags != tag.flags) {
             tag.sourceName = name;
             tag.flags = flags;
@@ -147,7 +153,8 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
             if (!Float.isFinite(perspectiveScale) || perspectiveScale <= 0f) continue;
             float size = Math.max(2f, Math.min(24f, 8f * scale.asFloat() * perspectiveScale));
             float nameWidth = draw.textWidth(tag.name, size);
-            float width = nameWidth + draw.textWidth(tag.healthText, size) + 6f;
+            float pingWidth = draw.textWidth(tag.pingText, size);
+            float width = nameWidth + pingWidth + draw.textWidth(tag.healthText, size) + 6f;
             float height = draw.textHeight(size) + 4f;
             float left = point.x - width * .5f, top = point.y - height;
             if (left + width < 0f || top + height < 0f
@@ -157,7 +164,10 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
             int color = (tag.flags & 1) != 0 ? friendColor.argb()
                     : (tag.flags & 2) != 0 ? teamColor.argb() : nameColor.argb();
             draw.text(tag.name, left + 3f, top + 2f, size, color);
-            draw.text(tag.healthText, left + 3f + nameWidth, top + 2f, size, healthColor.argb());
+            if (!tag.pingText.isEmpty()) {
+                draw.text(tag.pingText, left + 3f + nameWidth, top + 2f, size, nameColor.argb());
+            }
+            draw.text(tag.healthText, left + 3f + nameWidth + pingWidth, top + 2f, size, healthColor.argb());
         }
     }
 
@@ -165,6 +175,8 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
         private String sourceName = "";
         private String name = "";
         private String healthText = "";
+        private String pingText = "";
+        private int ping = Integer.MIN_VALUE;
         private double x, y, z, previousX, previousY, previousZ, height, distanceSq;
         private int flags = -1;
         private int seen;

@@ -2009,6 +2009,18 @@
                         "forge": "()Lnet/minecraft/world/level/GameType;"
                     }
                 },
+                "getLatency": {
+                    "names": {
+                        "vanilla": "e",
+                        "fabric": "method_2959",
+                        "forge": "m_105330_"
+                    },
+                    "signatures": {
+                        "vanilla": "()I",
+                        "fabric": "()I",
+                        "forge": "()I"
+                    }
+                },
                 "getProfile": {
                     "names": {
                         "vanilla": "a",
@@ -2020,6 +2032,10 @@
                         "fabric": "()Lcom/mojang/authlib/GameProfile;",
                         "forge": "()Lcom/mojang/authlib/GameProfile;"
                     }
+                },
+                "getResponseTime": {
+                    "absent": true,
+                    "absentReason": "verified"
                 }
             },
             "fields": {

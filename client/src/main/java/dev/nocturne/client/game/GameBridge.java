@@ -2215,6 +2215,26 @@ public final class GameBridge {
         return "";
     }
 
+    /** 指定 UUID 的 Tab 延迟（毫秒）；不在列表或不可读取时返回 -1。 */
+    public int playerPing(java.util.UUID uuid) {
+        if (uuid == null) return -1;
+        Object entries = callMapped(connection(), ClassType.CLIENT_PACKET_LISTENER, "getOnlinePlayers");
+        if (!(entries instanceof Iterable)) {
+            return -1;
+        }
+        for (Object entry : (Iterable<?>) entries) {
+            Object profile = callMapped(entry, ClassType.PLAYER_INFO, "getProfile");
+            Object id = callMapped(profile, ClassType.GAME_PROFILE, "getId");
+            if (!uuid.equals(id)) continue;
+            Number latency = number(callMapped(entry, ClassType.PLAYER_INFO, "getLatency"));
+            if (latency == null) {
+                latency = number(callMapped(entry, ClassType.PLAYER_INFO, "getResponseTime"));
+            }
+            return latency == null ? -1 : latency.intValue();
+        }
+        return -1;
+    }
+
     /** 实体网络 id；不可读取时为 -1。 */
     public int entityId(Object entity) {
         Number id = number(callMapped(entity, ClassType.ENTITY, "getId"));

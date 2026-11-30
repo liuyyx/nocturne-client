@@ -1156,6 +1156,18 @@
                         "forge": "()Lnet/minecraft/world/WorldSettings$GameType;"
                     }
                 },
+                "getLatency": {
+                    "names": {
+                        "vanilla": "c",
+                        "fabric": "method_2959",
+                        "forge": "func_178853_c"
+                    },
+                    "signatures": {
+                        "vanilla": "()I",
+                        "fabric": "()I",
+                        "forge": "()I"
+                    }
+                },
                 "getProfile": {
                     "names": {
                         "vanilla": "a",
@@ -1167,6 +1179,10 @@
                         "fabric": "()Lcom/mojang/authlib/GameProfile;",
                         "forge": "()Lcom/mojang/authlib/GameProfile;"
                     }
+                },
+                "getResponseTime": {
+                    "absent": true,
+                    "absentReason": "unverified"
                 }
             },
             "fields": {

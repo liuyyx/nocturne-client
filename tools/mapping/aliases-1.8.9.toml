@@ -810,6 +810,7 @@ scope = "net/minecraft/client/renderer/EntityRenderer"
 gameMode = { mcp = "gameType", scope = "net/minecraft/client/network/NetworkPlayerInfo" }
 getProfile = { mcp = "getGameProfile", scope = "net/minecraft/client/network/NetworkPlayerInfo" }
 getGameMode = { mcp = "getGameType", scope = "net/minecraft/client/network/NetworkPlayerInfo" }
+getLatency = { mcp = "getResponseTime", scope = "net/minecraft/client/network/NetworkPlayerInfo" }
 
 [overrides."net/minecraft/client/gui/Gui"]
 setScreen = { unsupported = "该版本 Gui 没有 setScreen()；界面切换在 Minecraft.displayGuiScreen" }

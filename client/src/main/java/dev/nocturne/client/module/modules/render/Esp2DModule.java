@@ -34,8 +34,10 @@ public final class Esp2DModule extends GameModule implements WorldOverlay, Rende
     private final ColorValue ambientsColor = add(new ColorValue("Ambients Color", 0xFF7B00FF));
     private final ColorValue othersColor = add(new ColorValue("Others Color", 0xFFFF0062));
     private final ColorValue healthColor = add(new ColorValue("Health Color", 0xFF2FFF00));
+    private final NumberValue range = add(new NumberValue("Max Distance", 128, 8, 512, 1));
     private final double[] position = new double[3];
     private final double[] previousPosition = new double[3];
+    private final double[] origin = new double[3];
     private final double[] entityBounds = new double[6];
     private final float[] screenBounds = new float[4];
     private final java.util.Map<Object, Entry> cache = new java.util.IdentityHashMap<Object, Entry>();
@@ -61,7 +63,8 @@ public final class Esp2DModule extends GameModule implements WorldOverlay, Rende
     public void onTick() {
         visible.clear();
         tickBridge = bridge();
-        if (tickBridge == null) return;
+        if (tickBridge == null || tickBridge.player() == null
+                || !tickBridge.entityPosition(tickBridge.player(), origin)) return;
         epoch++;
         RenderSupport.forEachEntity(tickBridge, this);
         java.util.Iterator<Entry> iterator = cache.values().iterator();
@@ -81,6 +84,9 @@ public final class Esp2DModule extends GameModule implements WorldOverlay, Rende
         if (maximum > 0f && health <= 0f) return;
         long selected = color(bridge, entity);
         if (selected < 0 || !bridge.entityPosition(entity, position)) return;
+        double dx = position[0] - origin[0], dy = position[1] - origin[1], dz = position[2] - origin[2];
+        double max = range.get();
+        if (dx * dx + dy * dy + dz * dz > max * max) return;
         if (!bridge.entityPreviousPosition(entity, previousPosition)) {
             previousPosition[0] = position[0];
             previousPosition[1] = position[1];
@@ -134,6 +140,18 @@ public final class Esp2DModule extends GameModule implements WorldOverlay, Rende
             float left = screenBounds[0], top = screenBounds[1];
             float right = screenBounds[2], bottom = screenBounds[3];
             float width = right - left, screenHeight = bottom - top;
+            // 远处 AABB 可能被透视压到亚像素宽；给框一个可辨认的最小尺寸，健康条仍按同一底边绘制。
+            if (width < 4f) {
+                float center = (left + right) * .5f;
+                left = center - 2f;
+                width = 4f;
+            }
+            if (screenHeight < 4f) {
+                float center = (top + bottom) * .5f;
+                top = center - 2f;
+                screenHeight = 4f;
+                bottom = top + screenHeight;
+            }
             if (renderBox.get()) {
                 if (boxOutline.get()) draw.outline(left, top, width, screenHeight, 3.2f, 0xFF000000);
                 draw.outline(left, top, width, screenHeight, 1.2f, entry.color);

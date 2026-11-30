@@ -1162,6 +1162,16 @@
                         "fabric": "()Lnet/minecraft/class_1934;"
                     }
                 },
+                "getLatency": {
+                    "names": {
+                        "vanilla": "c",
+                        "fabric": "method_2959"
+                    },
+                    "signatures": {
+                        "vanilla": "()I",
+                        "fabric": "()I"
+                    }
+                },
                 "getProfile": {
                     "names": {
                         "vanilla": "a",
@@ -1171,6 +1181,10 @@
                         "vanilla": "()Lcom/mojang/authlib/GameProfile;",
                         "fabric": "()Lcom/mojang/authlib/GameProfile;"
                     }
+                },
+                "getResponseTime": {
+                    "absent": true,
+                    "absentReason": "unverified"
                 }
             },
             "fields": {

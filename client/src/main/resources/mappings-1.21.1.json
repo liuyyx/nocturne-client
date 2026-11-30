@@ -2276,6 +2276,20 @@
                         "neoforge": "()Lnet/minecraft/world/level/GameType;"
                     }
                 },
+                "getLatency": {
+                    "names": {
+                        "vanilla": "f",
+                        "fabric": "method_2959",
+                        "forge": "m_105330_",
+                        "neoforge": "getLatency"
+                    },
+                    "signatures": {
+                        "vanilla": "()I",
+                        "fabric": "()I",
+                        "forge": "()I",
+                        "neoforge": "()I"
+                    }
+                },
                 "getProfile": {
                     "names": {
                         "vanilla": "a",
@@ -2289,6 +2303,10 @@
                         "forge": "()Lcom/mojang/authlib/GameProfile;",
                         "neoforge": "()Lcom/mojang/authlib/GameProfile;"
                     }
+                },
+                "getResponseTime": {
+                    "absent": true,
+                    "absentReason": "verified"
                 }
             },
             "fields": {

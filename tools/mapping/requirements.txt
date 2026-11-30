@@ -320,6 +320,7 @@ net/minecraft/world/entity/Entity#getUUID()
 net/minecraft/client/multiplayer/ClientPacketListener#getOnlinePlayers()
 net/minecraft/client/multiplayer/PlayerInfo#getProfile()
 net/minecraft/client/multiplayer/PlayerInfo#getGameMode()
+net/minecraft/client/multiplayer/PlayerInfo#getLatency()
 com/mojang/authlib/GameProfile
 com/mojang/authlib/GameProfile#getId
 com/mojang/authlib/GameProfile#getName

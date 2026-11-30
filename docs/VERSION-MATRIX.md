@@ -3,6 +3,25 @@
 映射表现已覆盖 **1.8.9 – 26.3 的全部 66 个 release**（含 vanilla/Fabric/Forge/NeoForge 四套命名空间）；
 >下面标注"真机"的行指**实际在机器上跑过**的版本：**1.8.9 / 1.12.2 / 1.16.5 / 1.20.1 / 1.21.1 / 1.21.4 / 1.21.10 / 1.21.11 / 26.2 / 26.3**。
 
+## 2026-11-30 渲染/HUD 修复（静态验证，无真机）
+
+- 代码提交至 `8e048d52`。`gradlew build --console=plain --no-daemon` 通过（含全量单测、
+  `distJar`/`launcherJar` 与 `verifyJarBytecode`）；`generate.py --check` 输出
+  **66 表 `all tables up to date`**，逐版本 `javap` 全部 ok。
+- 26.1+ 真实入口：`Projection#getMatrix` 的宽高比、`Lightmap#render` 的 LightMap 接管、
+  `SkyRenderer#extractRenderState` 的天空颜色；首次成功回调后才标记 wired。旧版本明确标记不可用，
+  ESP/名牌不被单独拉伸，Filter/CustomSky 保留屏幕色带降级并记录原因。
+- Fabric 26.x 通过 `getMixins()` 按目标类资源存在性追加同样三个空壳 Mixin；1.21.1 等没有目标类的
+  版本不会注册缺失目标。上述 Mixin 只做了编译与字节码单测，**未做真机验收**。
+- 1.21.5–1.21.8 Chams 的 entity-first `render(E,DDD,F,PoseStack,MultiBufferSource,I)` 由 state
+  描述符与 Entity 运行期名推导注册；只验证了描述符与字节码路径，**没有游戏内截图**。
+- 帧后处理：降采样纹理改为线性过滤，上下文代数变化时丢弃旧纹理句柄，关闭后释放纹理/CPU 缓冲；
+  Motion Blur 首帧只建历史，Strength=0 不再误模糊。AntiAlias 仍是 4× 降采样近似，不是 FXAA。
+- 世界/HUD：生命值与吸收值统一口径；NameTags 远→近绘制；PlayerInfo 图腾按 UUID 统计；
+  TargetHud/VictoryBanner/Watermark 动画改单调时钟；Inventory/MTF 停用时清理缓存。
+- **未完成**：本机没有运行中的 Minecraft/账号，以上全部不计入任何版本的真机视觉通过；
+  26.1–26.3、1.21.5–1.21.8 的新钩子仍需逐版本截图与日志证据。
+
 ## 26.2 真机复验（2026-11-28，当前构建 `e3f8aa8b`）
 
 - 官方 26.2-Fabric + Java 25 + NVIDIA 620.73.04：CLI `--pid=… --mcVersion=26.2` 实测

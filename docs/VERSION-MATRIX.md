@@ -5,7 +5,7 @@
 
 ## 2026-11-30 渲染/HUD 修复（静态验证，无真机）
 
-- 代码提交至 `8e048d52`。`gradlew build --console=plain --no-daemon` 通过（含全量单测、
+- 代码提交至 `bd116216`。`gradlew build --console=plain --no-daemon` 通过（含全量单测、
   `distJar`/`launcherJar` 与 `verifyJarBytecode`）；`generate.py --check` 输出
   **66 表 `all tables up to date`**，逐版本 `javap` 全部 ok。
 - 26.1+ 真实入口：`Projection#getMatrix` 的宽高比、`Lightmap#render` 的 LightMap 接管、

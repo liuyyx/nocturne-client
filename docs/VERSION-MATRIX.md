@@ -1033,6 +1033,13 @@ AntiAlias/Filter/CustomSky/Shaders 后处理与 Game Animation 动画、`GuiOver
 > `tmp/263/nocturne-26.3-esp2d-nametags-20261201.png` 同时可见：ESP 2D 的橙色实体框与满血条、
 > NameTags 的 `TestDummy ❤ 20.0`、Tracers 竖线、Hat 锥帽。近距离时名牌顶部被视口裁掉半行；
 > 已把名牌起点夹进视口并加 `NameTagsLayoutTest`，修复后的世界内截图未重拍。
+>
+> **2026-12-01 Linux 原生 attach 通道真机验证**：用临时 JDK 21 目标 JVM 直接调用
+> `PosixAttachStrategy.attach(pid, dist.jar, "mcVersion=26.3")`，目标 stdout 出现
+> `agent loaded via agentmain args=[mcVersion=26.3]`、`bootstrap bridge installed: 11 entries`、
+> `mapping table loaded: mappings-26.3.json`，证明 `unix-domain` 通道完成了 agent 投递与加载，
+> 不是只做编译/单测。目标是空白 JVM，不是 Minecraft，因此只证明 attach 通道，不证明游戏钩子；
+> macOS 仍无运行环境，未验收。
 
 ✅ 已完成 · ⏳ 进行中/待验证。此表只写实测结论，不写「应该能行」。
 

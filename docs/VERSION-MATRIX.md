@@ -1022,6 +1022,10 @@ AntiAlias/Filter/CustomSky/Shaders 后处理与 Game Animation 动画、`GuiOver
 > `GameplayHook.noHurtCamera(Object,Object)` 形参重载；26.3 attach 日志为
 > `gameplay hook already applied by retransform: ...GameRenderer.bobHurt -> noHurtCamera`，
 > 不再出现 `NoSuchMethodError`。尚未做受伤状态下的截图对比。
+>
+> **2026-12-01 26.3 雾开关**：`No Render` 的 Fog 在 26.x 改走 `FogRenderer.fogEnabled` +
+> `toggleFog()`（`GameBridge.setFogEnabled`），只在状态不同时翻转；`FogToggleTest` 覆盖重复调用
+> 不闪烁，`WorldTweaksModule` 的雾设置尚未接入同一开关。未做雾开启/关闭截图对比。
 
 ✅ 已完成 · ⏳ 进行中/待验证。此表只写实测结论，不写「应该能行」。
 

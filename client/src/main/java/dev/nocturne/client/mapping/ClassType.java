@@ -348,6 +348,8 @@ public enum ClassType {
     DELTA_TIMER("net.minecraft.client.DeltaTracker$Timer"),
     /** 游戏渲染器与相机宿主。 */
     GAME_RENDERER("net.minecraft.client.renderer.GameRenderer"),
+    /** 26.x 的雾渲染器；{@code fogEnabled} 是全局雾开关。 */
+    FOG_RENDERER("net.minecraft.client.renderer.fog.FogRenderer"),
     CAMERA("net.minecraft.client.Camera"),
     ITEM_IN_HAND_RENDERER("net.minecraft.client.renderer.ItemInHandRenderer"),
     /** 26.x 的手部渲染器；{@code applyItemArmTransform} 签名与旧 ItemInHandRenderer 一致。 */

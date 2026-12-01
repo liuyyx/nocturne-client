@@ -3237,6 +3237,31 @@
             },
             "fields": {}
         },
+        "net/minecraft/client/renderer/fog/FogRenderer": {
+            "names": {
+                "vanilla": "igq",
+                "fabric": "net.minecraft.class_758",
+                "forge": "net.minecraft.client.renderer.fog.FogRenderer",
+                "neoforge": "net.minecraft.client.renderer.fog.FogRenderer"
+            },
+            "methods": {
+                "toggleFog": {
+                    "names": {
+                        "vanilla": "b",
+                        "fabric": "method_63521",
+                        "forge": "m_403053_",
+                        "neoforge": "toggleFog"
+                    },
+                    "signatures": {
+                        "vanilla": "()Z",
+                        "fabric": "()Z",
+                        "forge": "()Z",
+                        "neoforge": "()Z"
+                    }
+                }
+            },
+            "fields": {}
+        },
         "net/minecraft/client/renderer/state/gui/GuiRenderState": {
             "absent": true,
             "names": {},

@@ -2818,6 +2818,11 @@
             },
             "fields": {}
         },
+        "net/minecraft/client/renderer/fog/FogRenderer": {
+            "absent": true,
+            "names": {},
+            "absentReason": "verified"
+        },
         "net/minecraft/client/renderer/state/gui/GuiRenderState": {
             "absent": true,
             "names": {},

@@ -31,6 +31,8 @@ public final class NoRenderModule extends GameModule {
     private Object weatherWorld;
     private float previousRain;
     private float previousThunder;
+    /** 本模块是否实际关闭过 26.x 的全局雾开关；用于 onStop 恢复。 */
+    private boolean fogSuppressed;
 
     public NoRenderModule() { super("No Render", Category.RENDER); }
 
@@ -54,6 +56,10 @@ public final class NoRenderModule extends GameModule {
     @Override public void onTick() {
         GameBridge bridge = bridge();
         if (bridge == null) return;
+        boolean suppressed = noFog();
+        if (bridge.setFogEnabled(!suppressed)) {
+            fogSuppressed = suppressed;
+        }
         Object world = bridge.world();
         if (weatherWorld != null && (!weather.get() || world != weatherWorld)) restoreWeather(bridge);
         if (!weather.get() || world == null) return;
@@ -70,7 +76,13 @@ public final class NoRenderModule extends GameModule {
 
     @Override protected void onStop() {
         GameBridge bridge = bridge();
-        if (bridge != null) restoreWeather(bridge);
+        if (bridge != null) {
+            if (fogSuppressed) {
+                bridge.setFogEnabled(true);
+                fogSuppressed = false;
+            }
+            restoreWeather(bridge);
+        }
     }
 
     private void restoreWeather(GameBridge bridge) {

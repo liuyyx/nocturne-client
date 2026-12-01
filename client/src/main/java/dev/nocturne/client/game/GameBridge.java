@@ -1559,6 +1559,25 @@ public final class GameBridge {
     }
 
     /**
+     * 26.x 的全局雾开关：{@code FogRenderer#fogEnabled} 为静态字段，
+     * {@code toggleFog()} 翻转并返回新状态。只在状态确实不同时翻转，避免每 tick 闪烁。
+     *
+     * @param enabled true=允许雾
+     * @return 是否已处于目标状态
+     */
+    public boolean setFogEnabled(boolean enabled) {
+        Object current = staticField(ClassType.FOG_RENDERER, "fogEnabled");
+        if (!(current instanceof Boolean)) {
+            return false;
+        }
+        if (((Boolean) current).booleanValue() == enabled) {
+            return true;
+        }
+        Object next = callStaticMapped(ClassType.FOG_RENDERER, "toggleFog");
+        return Boolean.TRUE.equals(next) == enabled;
+    }
+
+    /**
      * 请求全部区块重建；XRay 状态改变后调用。
      *
      * <p>26.1 仍是 {@code LevelRenderer#allChanged()}；26.2+ 改成

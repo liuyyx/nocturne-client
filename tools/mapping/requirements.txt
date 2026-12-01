@@ -172,6 +172,8 @@ net/minecraft/client/Minecraft#missTime
 net/minecraft/world/entity/LivingEntity#jumpTicks
 net/minecraft/client/renderer/GameRenderer#hurtCamera()
 net/minecraft/client/renderer/GameRenderer#bobHurt()
+net/minecraft/client/renderer/fog/FogRenderer
+net/minecraft/client/renderer/fog/FogRenderer#toggleFog()
 net/minecraft/client/Camera
 # 必须是**方法**（带 `()`）：写成裸名会被需求解析成字段，表里只留 `fields.*: absent`，
 # agent 侧 `candidate.descriptor()==null` 于是整条钩子被静默 continue（CameraClip/HandView 永死）。

@@ -2155,7 +2155,12 @@ public final class GameBridge {
                 callMappedStatus(targetInventory, ClassType.INVENTORY, "setItem", slot, inventoryStack(slot));
             }
         }
-        return callMappedStatus(world(), ClassType.CLIENT_LEVEL, "addEntity", -66123666, entity) ? entity : null;
+        // 1.8.9–1.21.x 是 addEntity(int, Entity)；26.3 只剩 addEntity(Entity)。
+        boolean added = callMappedStatus(world(), ClassType.CLIENT_LEVEL, "addEntity", -66123666, entity);
+        if (!added) {
+            added = callMappedStatus(world(), ClassType.CLIENT_LEVEL, "addEntity", entity);
+        }
+        return added ? entity : null;
     }
 
     /** 移除本地伪造实体，同时兼容现代 remove 与旧版 setDead。 */

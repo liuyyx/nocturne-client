@@ -159,6 +159,9 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
             float left = point.x - width * .5f, top = point.y - height;
             if (left + width < 0f || top + height < 0f
                     || left > draw.width() || top > draw.height()) continue;
+            // 近距离/贴边时把整块名牌夹进视口，避免只露出半行文字。
+            left = clampToViewport(left, width, draw.width());
+            top = clampToViewport(top, height, draw.height());
             draw.roundedRect(left, top, width, height, 2f, backgroundColor.argb());
             if (outline.get()) draw.outline(left, top, width, height, 1f, outlineColor.argb());
             int color = (tag.flags & 1) != 0 ? friendColor.argb()
@@ -169,6 +172,11 @@ public final class NameTagsModule extends GameModule implements WorldOverlay, Re
             }
             draw.text(tag.healthText, left + 3f + nameWidth + pingWidth, top + 2f, size, healthColor.argb());
         }
+    }
+
+    /** 把标签起点夹进视口；标签比视口还宽/高时从 0 开始。 */
+    static float clampToViewport(float value, float extent, float limit) {
+        return Math.max(0f, Math.min(value, Math.max(0f, limit - extent)));
     }
 
     private static final class Tag {

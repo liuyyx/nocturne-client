@@ -1026,6 +1026,13 @@ AntiAlias/Filter/CustomSky/Shaders 后处理与 Game Animation 动画、`GuiOver
 > **2026-12-01 26.3 雾开关**：`No Render` 的 Fog 在 26.x 改走 `FogRenderer.fogEnabled` +
 > `toggleFog()`（`GameBridge.setFogEnabled`），只在状态不同时翻转；`FogToggleTest` 覆盖重复调用
 > 不闪烁，`WorldTweaksModule` 的雾设置尚未接入同一开关。未做雾开启/关闭截图对比。
+>
+> **2026-12-01 26.3 实体覆盖层真机验收**：26.3 的 `ClientLevel` 只剩
+> `addEntity(Entity)`，`spawnFakePlayer` 旧的 `addEntity(int,Entity)` 失败；已补单参回退。
+> 在创造/无敌测试角色前方 3 格生成 `TestDummy` 后，截图
+> `tmp/263/nocturne-26.3-esp2d-nametags-20261201.png` 同时可见：ESP 2D 的橙色实体框与满血条、
+> NameTags 的 `TestDummy ❤ 20.0`、Tracers 竖线、Hat 锥帽。近距离时名牌顶部被视口裁掉半行；
+> 已把名牌起点夹进视口并加 `NameTagsLayoutTest`，修复后的世界内截图未重拍。
 
 ✅ 已完成 · ⏳ 进行中/待验证。此表只写实测结论，不写「应该能行」。
 

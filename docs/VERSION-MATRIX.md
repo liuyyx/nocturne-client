@@ -639,7 +639,7 @@ AntiAlias/Filter/CustomSky/Shaders 后处理与 Game Animation 动画、`GuiOver
 | 项 | 现状 | 说明 |
 |---|---|---|
 | 早期世代的 `ScreenEvent` | 1.8.9 / 1.12.2 / 1.20.1 的 `Gui` 没有 `setScreen`，表中显式标 `absent` | 26.x 已改为由 `Gui.setScreen(Screen)` 投递（`38705b4`，真机 `hook H10 hit`）；两代按版本互斥，不重复挂载，早期世代也不假装能投 |
-| 1.21.5–26.3 Chams / 部分 Xray | 没有真实绘制入口时显示 `unavailable`，Xray 只画矿框 | `EntityRenderDispatcher#render`、`BlockRenderDispatcher#renderBatched` 在 26.x 找不到可织入的描述符；日志显式写 `unavailable`，不静默假装生效 |
+| 1.21.5–26.3 Chams / 部分 Xray | 26.3 已实测钩子：Chams `submit`/`extractEntity`、Xray `ModelBlockRenderer#tesselateBlock` 均织入；26.2+ 区块失效已改走 `invalidateCompiledGeometry`（`reloadChunks=true`） | 1.21.5–1.21.11 的逐版本视觉仍未截图；没有真实绘制入口时仍显式写 `unavailable`，不静默假装生效 |
 | 1.8.9 `Couldn't load chunk` | 存档自身问题，非客户端缺陷 | 该 NPE 的栈帧全部在 `1.8.9.jar` 内（`dn.a` → `MinecraftServer.run`），没有 nocturne 帧；换存档不复现 |
 
 ## 跨版本移植依赖验收
@@ -1007,6 +1007,15 @@ AntiAlias/Filter/CustomSky/Shaders 后处理与 Game Animation 动画、`GuiOver
 > `[nocturne-test] perspective=0`，`PerspectiveFallbackTest` / `HatTest` 与完整 `./gradlew build`
 > 均通过。修复后的世界内 Hat 截图未重拍：测试角色在死亡界面，Wayland/XWayland 合成输入未能
 > 送达 Respawn 按钮；不把该格记为视觉复验通过。
+>
+> **2026-12-01 26.3 区块重建修复**：26.3 已没有 `LevelRenderer#allChanged()`，旧
+> `GameBridge.reloadChunks()` 必然失败并打印 `Xray falls back to ore boxes only`。现按运行期方法
+> 存在性回退到 26.2+ 的 `invalidateCompiledGeometry(ClientLevel, Options, Camera, BlockColors)`；
+> `tools/mapping/requirements.txt` 已补 `Minecraft#getBlockColors`、`GameRenderer#mainCamera`、
+> `LevelRenderer#invalidateCompiledGeometry`，66 张表重新生成后
+> `python3 tools/mapping/generate.py --check` 全部 `javap: ok`。26.3 运行时探针输出
+> `[nocturne-test] reloadChunks=true`，日志不再出现上述降级；`ChunkReloadFallbackTest` 与完整
+> `./gradlew build` 通过。Xray 的方块剔除钩子仍只记为“已织入”，未做 26.3 视觉截图。
 
 ✅ 已完成 · ⏳ 进行中/待验证。此表只写实测结论，不写「应该能行」。
 

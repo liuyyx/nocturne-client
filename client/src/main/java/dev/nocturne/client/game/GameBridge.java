@@ -1549,19 +1549,33 @@ public final class GameBridge {
     /**
      * 请求全部区块重建；XRay 状态改变后调用。
      *
-     * <p>26.x 的 {@code LevelRenderer#allChanged} 在映射表里缺失，调用必然失败。失败只告警一次：
-     * Xray 的方块剔除钩子在这些版本也不存在（见 {@code BlockRenderDispatcher} 的 absent 条目），
-     * 区块重建本来就没有意义——不告警的话，模块看起来仍然"生效"。
+     * <p>26.1 仍是 {@code LevelRenderer#allChanged()}；26.2+ 改成
+     * {@code invalidateCompiledGeometry(ClientLevel, Options, Camera, BlockColors)}。两条入口都按
+     * 运行期方法存在性尝试，不写版本分支；都失败时才告警一次，避免模块看起来仍然"生效"。
      *
      * @return 是否真的触发了区块重建
      */
     public boolean reloadChunks() {
-        Object renderer = readField(minecraft(), ClassType.MINECRAFT, "levelRenderer");
+        Object minecraft = minecraft();
+        Object renderer = readField(minecraft, ClassType.MINECRAFT, "levelRenderer");
         boolean reloaded = callMappedStatus(renderer, ClassType.LEVEL_RENDERER, "allChanged");
+        if (!reloaded) {
+            // 26.2/26.3：allChanged 已移除，改由 invalidateCompiledGeometry 失效已编译区块。
+            Object world = readField(minecraft, ClassType.MINECRAFT, "level");
+            Object options = readField(minecraft, ClassType.MINECRAFT, "options");
+            Object gameRenderer = readField(minecraft, ClassType.MINECRAFT, "gameRenderer");
+            Object camera = callMapped(gameRenderer, ClassType.GAME_RENDERER, "mainCamera");
+            Object blockColors = callMapped(minecraft, ClassType.MINECRAFT, "getBlockColors");
+            if (world != null && options != null && camera != null && blockColors != null) {
+                reloaded = callMappedStatus(renderer, ClassType.LEVEL_RENDERER,
+                        "invalidateCompiledGeometry", world, options, camera, blockColors);
+            }
+        }
         if (!reloaded && !chunkReloadWarned) {
             chunkReloadWarned = true;
             System.out.println("[nocturne] GameBridge: level chunk reload unavailable on this"
-                    + " version (LevelRenderer#allChanged); Xray falls back to ore boxes only");
+                    + " version (LevelRenderer#allChanged/invalidateCompiledGeometry);"
+                    + " Xray falls back to ore boxes only");
         }
         return reloaded;
     }

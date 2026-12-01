@@ -44,6 +44,7 @@ net/minecraft/client/Minecraft#screen
 net/minecraft/client/Minecraft#displayGuiScreen()
 net/minecraft/client/Minecraft#getInstance()
 net/minecraft/client/Minecraft#getWindow()
+net/minecraft/client/Minecraft#getBlockColors()
 net/minecraft/client/Minecraft#runGameLoop()
 net/minecraft/client/Minecraft#runTick()
 net/minecraft/client/Minecraft#startAttack()
@@ -866,6 +867,7 @@ net/minecraft/network/protocol/Packet#handle()
 net/minecraft/client/renderer/LevelRenderer
 net/minecraft/client/renderer/LevelRenderer#renderLevel()
 net/minecraft/client/renderer/LevelRenderer#allChanged()
+net/minecraft/client/renderer/LevelRenderer#invalidateCompiledGeometry()
 net/minecraft/client/Minecraft#levelRenderer
 net/minecraft/client/renderer/block/BlockRenderDispatcher
 net/minecraft/client/renderer/block/BlockRenderDispatcher#renderBatched()

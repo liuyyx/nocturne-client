@@ -21,6 +21,17 @@ public final class FakeMinecraft {
     public Object timer;
     /** {@code Minecraft.deltaTracker} 对应字段（1.8.9–1.12.2 的计时器）。 */
     public Object deltaTracker;
+    /** {@code Minecraft.levelRenderer} 对应字段（26.x 的区块重建入口）。 */
+    public Object levelRenderer;
+    /** {@code Minecraft.gameRenderer} 对应字段（26.x 的相机入口）。 */
+    public Object gameRenderer;
+    /** {@code Minecraft.getBlockColors()} 的返回值。 */
+    public Object blockColors;
+
+    /** 对应 {@code Minecraft.getBlockColors()}。 */
+    public Object getBlockColors() {
+        return blockColors;
+    }
 
     private FakeMinecraft() {
     }

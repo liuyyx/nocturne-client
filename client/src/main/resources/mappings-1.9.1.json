@@ -186,6 +186,10 @@
                         "fabric": "()V"
                     }
                 },
+                "getBlockColors": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "getInstance": {
                     "names": {
                         "vanilla": "z",
@@ -1665,6 +1669,10 @@
                         "fabric": "(F)V"
                     }
                 },
+                "mainCamera": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "setupFog": {
                     "names": {
                         "vanilla": "a",
@@ -1753,6 +1761,10 @@
                         "vanilla": "()V",
                         "fabric": "()V"
                     }
+                },
+                "invalidateCompiledGeometry": {
+                    "absent": true,
+                    "absentReason": "unverified"
                 },
                 "renderLevel": {
                     "absent": true,

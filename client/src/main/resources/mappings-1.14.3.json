@@ -478,6 +478,10 @@
                     "absent": true,
                     "absentReason": "unverified"
                 },
+                "getBlockColors": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "getInstance": {
                     "names": {
                         "vanilla": "u",
@@ -2241,6 +2245,10 @@
                         "forge": "(F)V"
                     }
                 },
+                "mainCamera": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "setupFog": {
                     "absent": true,
                     "absentReason": "unverified"
@@ -2333,6 +2341,10 @@
                         "fabric": "()V",
                         "forge": "()V"
                     }
+                },
+                "invalidateCompiledGeometry": {
+                    "absent": true,
+                    "absentReason": "unverified"
                 },
                 "renderLevel": {
                     "absent": true,

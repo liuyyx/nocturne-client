@@ -586,6 +586,18 @@
                     "absent": true,
                     "absentReason": "verified"
                 },
+                "getBlockColors": {
+                    "names": {
+                        "vanilla": "ak",
+                        "fabric": "method_1505",
+                        "forge": "func_184125_al"
+                    },
+                    "signatures": {
+                        "vanilla": "()Ldmn;",
+                        "fabric": "()Lnet/minecraft/class_324;",
+                        "forge": "()Lnet/minecraft/client/renderer/color/BlockColors;"
+                    }
+                },
                 "getInstance": {
                     "names": {
                         "vanilla": "B",
@@ -2514,6 +2526,10 @@
                         "forge": "(Lcom/mojang/blaze3d/matrix/MatrixStack;F)V"
                     }
                 },
+                "mainCamera": {
+                    "absent": true,
+                    "absentReason": "verified"
+                },
                 "setupFog": {
                     "absent": true,
                     "absentReason": "verified"
@@ -2610,6 +2626,10 @@
                         "fabric": "()V",
                         "forge": "()V"
                     }
+                },
+                "invalidateCompiledGeometry": {
+                    "absent": true,
+                    "absentReason": "verified"
                 },
                 "renderLevel": {
                     "names": {

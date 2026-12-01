@@ -710,6 +710,20 @@
                     "absent": true,
                     "absentReason": "verified"
                 },
+                "getBlockColors": {
+                    "names": {
+                        "vanilla": "aE",
+                        "fabric": "method_1505",
+                        "forge": "m_91298_",
+                        "neoforge": "getBlockColors"
+                    },
+                    "signatures": {
+                        "vanilla": "()Lgbe;",
+                        "fabric": "()Lnet/minecraft/class_324;",
+                        "forge": "()Lnet/minecraft/client/color/block/BlockColors;",
+                        "neoforge": "()Lnet/minecraft/client/color/block/BlockColors;"
+                    }
+                },
                 "getInstance": {
                     "names": {
                         "vanilla": "W",
@@ -2979,6 +2993,10 @@
                         "forge": "(Lnet/minecraft/src/C_3181_;F)V"
                     }
                 },
+                "mainCamera": {
+                    "absent": true,
+                    "absentReason": "verified"
+                },
                 "setupFog": {
                     "absent": true,
                     "absentReason": "verified"
@@ -3089,6 +3107,10 @@
                         "forge": "()V",
                         "neoforge": "()V"
                     }
+                },
+                "invalidateCompiledGeometry": {
+                    "absent": true,
+                    "absentReason": "verified"
                 },
                 "renderLevel": {
                     "names": {

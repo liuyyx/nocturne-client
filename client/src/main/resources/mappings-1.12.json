@@ -208,6 +208,10 @@
                         "forge": "()V"
                     }
                 },
+                "getBlockColors": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "getInstance": {
                     "names": {
                         "vanilla": "z",
@@ -1858,6 +1862,10 @@
                         "forge": "(F)V"
                     }
                 },
+                "mainCamera": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "setupFog": {
                     "names": {
                         "vanilla": "a",
@@ -1958,6 +1966,10 @@
                         "fabric": "()V",
                         "forge": "()V"
                     }
+                },
+                "invalidateCompiledGeometry": {
+                    "absent": true,
+                    "absentReason": "unverified"
                 },
                 "renderLevel": {
                     "absent": true,

@@ -1040,6 +1040,12 @@ AntiAlias/Filter/CustomSky/Shaders 后处理与 Game Animation 动画、`GuiOver
 > `mapping table loaded: mappings-26.3.json`，证明 `unix-domain` 通道完成了 agent 投递与加载，
 > 不是只做编译/单测。目标是空白 JVM，不是 Minecraft，因此只证明 attach 通道，不证明游戏钩子；
 > macOS 仍无运行环境，未验收。
+>
+> **2026-12-01 Fabric 通道一致性审计**：mod 形态的 `NocturneMixinPlugin` 覆盖
+> `Screen/Hud` 绘制、`MouseHandler`/`KeyboardHandler` 输入以及投影/光照/天空钩子；`attack`、
+> `destroy`、`packetSend/Receive`、实体渲染等 gameplay 钩子仍只由 attach 的 Instrumentation
+> 转换器安装。这是当前 Fabric mod 路径的设计边界，不把“GUI 可用”外推成“全部 gameplay 模块可用”；
+> 1.21.1/26.3 Fabric 的 GUI/输入验收结论不变。
 
 ✅ 已完成 · ⏳ 进行中/待验证。此表只写实测结论，不写「应该能行」。
 

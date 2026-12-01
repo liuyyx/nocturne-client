@@ -329,6 +329,10 @@ public final class CameraState {
             fov = number(bridge.callMapped(renderer, ClassType.ENTITY_RENDERER,
                     "getFOVModifier", Float.valueOf(partialTicks), Boolean.TRUE));
         }
+        if (fov == null && renderer != null) {
+            // 26.3：GameRenderer#getFov() 无参；映射表只记录了旧的三参名并标 absent。
+            fov = number(bridge.currentFov(renderer));
+        }
         return fov;
     }
 

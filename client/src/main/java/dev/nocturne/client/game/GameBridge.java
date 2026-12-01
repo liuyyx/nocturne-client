@@ -1547,6 +1547,18 @@ public final class GameBridge {
     }
 
     /**
+     * 26.3 的 {@code GameRenderer#getFov()} 是无参方法；旧版同名字段是
+     * {@code getFov(Camera, float, boolean)}。映射表一个规范名只能记一种签名，因此这里按
+     * **字面方法名 + 零实参**探测，避开表中对旧签名的 absent 标记。
+     *
+     * @param renderer 游戏渲染器
+     * @return FOV 原始值；方法不存在时 {@code null}
+     */
+    public Object currentFov(Object renderer) {
+        return methodAny(renderer, new Object[0], "getFov");
+    }
+
+    /**
      * 请求全部区块重建；XRay 状态改变后调用。
      *
      * <p>26.1 仍是 {@code LevelRenderer#allChanged()}；26.2+ 改成

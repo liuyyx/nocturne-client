@@ -98,6 +98,13 @@ class CameraStateTest {
         }
     }
 
+    /** 26.3 形态：GameRenderer#getFov() 无参。 */
+    public static final class ModernNoArgRenderer {
+        public float getFov() {
+            return 84.0f;
+        }
+    }
+
     @Test
     void effectiveFovFallsBackToLegacyModifier() {
         assertEquals(99.0d,
@@ -109,6 +116,13 @@ class CameraStateTest {
     void effectiveFovPrefersModernThreeArgumentForm() {
         assertEquals(72.5d,
                 CameraState.effectiveFov(BRIDGE, new ModernRenderer(), new Object(), 0.5f), 0.001);
+    }
+
+    @Test
+    void effectiveFovFallsBackTo26Point3NoArgForm() {
+        assertEquals(84.0d,
+                CameraState.effectiveFov(BRIDGE, new ModernNoArgRenderer(), new Object(), 0.5f),
+                0.001, "26.3 GameRenderer#getFov() has no arguments");
     }
 
     @Test

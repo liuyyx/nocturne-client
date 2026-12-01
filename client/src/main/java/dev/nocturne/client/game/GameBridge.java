@@ -1357,7 +1357,10 @@ public final class GameBridge {
      *   <li>≤1.14.4：{@code Options#thirdPersonView} 是 int 字段；</li>
      *   <li>1.16.5+：真名是 {@code Options#cameraType}（{@code OptionInstance<CameraType>}），
      *       {@code perspective} 这个字段在任何版本都不存在——旧实现读不到时无条件返回 0，
-     *       于是所有"仅第三人称"的渲染都被当成第一人称。</li>
+     *       于是所有"仅第三人称"的渲染都被当成第一人称；</li>
+     *   <li>26.x：{@code Options#cameraType} 直接是 {@code CameraType} 枚举（不再是
+     *       {@code OptionInstance}），必须按枚举名读取，否则 {@code OptionInstance#get} 失败后
+     *       返回 -1，仅第三人称模块会把第一人称的自己画进镜头。</li>
      * </ul>
      * 两个面都读不到时返回 -1（调用方必须按"未知"处理，不能默认第一人称）。
      */
@@ -1375,11 +1378,26 @@ public final class GameBridge {
         if (option == null) {
             return -1;
         }
+        // 26.x 的 cameraType 是枚举本身；先用枚举名判定，避免对枚举调用 OptionInstance#get。
+        if (option instanceof Enum) {
+            return perspectiveFromName(((Enum<?>) option).name());
+        }
         Object value = callMapped(option, ClassType.OPTION_INSTANCE, "get");
         if (value == null) {
             return -1;
         }
-        return String.valueOf(value).contains("THIRD") ? 1 : 0;
+        return perspectiveFromName(String.valueOf(value));
+    }
+
+    /** 把 {@code CameraType} 的枚举名压成人称：0=第一，1=第三，-1=未知。 */
+    private static int perspectiveFromName(String name) {
+        if (name == null) {
+            return -1;
+        }
+        if (name.contains("FIRST")) {
+            return 0;
+        }
+        return name.contains("THIRD") ? 1 : -1;
     }
 
     /**
@@ -1400,8 +1418,14 @@ public final class GameBridge {
         }
         Object value = staticField(ClassType.PERSPECTIVE,
                 perspective == 0 ? "FIRST_PERSON" : "THIRD_PERSON_BACK");
-        boolean written = option != null && value != null
-                && callMappedStatus(option, ClassType.OPTION_INSTANCE, "set", value);
+        boolean written;
+        if (option instanceof Enum) {
+            // 26.x：cameraType 是可直接写回的 CameraType 枚举字段。
+            written = value != null && writeField(options, ClassType.OPTIONS, "cameraType", value);
+        } else {
+            written = option != null && value != null
+                    && callMappedStatus(option, ClassType.OPTION_INSTANCE, "set", value);
+        }
         if (!written && !perspectiveWarned) {
             perspectiveWarned = true;
             System.out.println("[nocturne] GameBridge: perspective switch unavailable on this"

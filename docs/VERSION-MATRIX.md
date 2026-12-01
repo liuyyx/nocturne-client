@@ -988,6 +988,26 @@ AntiAlias/Filter/CustomSky/Shaders 后处理与 Game Animation 动画、`GuiOver
 | 26.2（Vulkan） | ⏳ | 未验 | ✅ 已产出 | ⏳ 待真机（26.2 的图形 API 需在游戏设置里手动切换，本次实测的是 OpenGL 路径） |
 | 26.3 | ✅ 已实测（真实 26.3 + Fabric：attach → agentmain → 引导完成，游戏稳定不崩） | ⏳ 字节码级已验证（SDL 目标；SDL 栈下按设计不注册帧钩子，绘制由 GUI 绘制钩子驱动） | ✅ 已产出 | ✅ 可见可点（`backend=gui-extractor`、`input=game`、`screen=ClickGui`；三列面板与模块名正常，点击 `FullBright` 行状态翻转；2026-10-29 原版 26.3 复验浮点字形矩阵与线性采样生效；2026-11-08 已补 `MouseHandler#turnPlayer(D)V`/`onScroll(JDD)V` 输入短路；@2d6c6a6 真机复验：`sink=true`、`grabMouse`/`turnPlayer`/`onScroll`/SDL 滚轮均 `patched=true`，GUI 开/关/重开正常，鼠标/滚轮/键盘不穿透，关闭后恢复，原生暂停菜单不再遮挡自绘 GUI，`disableScissor` 的 `InvocationTargetException` 出现 0 次） |
 
+> **2026-12-01 26.3 NeoForge 世界覆盖层真机复验（当前构建，Java 25）**：复用本机缓存的 NeoForge
+> 26.3 运行时，剥离参考客户端自己的 mod 类/资源后启动纯 NeoForge 客户端；CLI
+> `--pid=… --mcVersion=26.3` attach 走 `jdk-api`，日志出现 `agent loaded`、
+> `mapping table loaded: mappings-26.3.json`、`GUI overlay attached; backend=gui-extractor;
+> input=game`。世界加载后二次 attach `openGui=true`，自绘界面可见（截图
+> `tmp/263/nocturne-26.3-gui-inworld-20261201.png`）。启用 12 个世界覆盖层模块后日志出现
+> `world overlay: drawing (427x267): 702 draw call(s) from 12 module(s)`，同帧截图
+> `tmp/263/nocturne-26.3-overlays-20261201.png` 可见 Block Highlight 框、粒子，以及修复前 Hat
+> 在第一人称产生的异常横线；日志
+> `tmp/263/nocturne-26.3-neoforge-20261201.log`。
+>
+> 同次真机复现一个 26.3 专属缺陷：`Options#cameraType` 在 26.x 是 `CameraType` 枚举（不再是
+> `OptionInstance`），旧 `GameBridge.perspective()` 对枚举调用 `OptionInstance#get` 失败并返回 -1，
+> Hat 的 “Only Third Person” 因 `perspective()==0` 为 false，在第一人称把帽环画进镜头，表现为
+> 横跨天空的线（`tmp/263/nocturne-26.3-hat-bug-20261201.png`）。已改为按枚举名读取/写回
+> `cameraType`，并让 Hat 在人称未知时也跳过本地玩家；运行时探针在修复构建上打印
+> `[nocturne-test] perspective=0`，`PerspectiveFallbackTest` / `HatTest` 与完整 `./gradlew build`
+> 均通过。修复后的世界内 Hat 截图未重拍：测试角色在死亡界面，Wayland/XWayland 合成输入未能
+> 送达 Respawn 按钮；不把该格记为视觉复验通过。
+
 ✅ 已完成 · ⏳ 进行中/待验证。此表只写实测结论，不写「应该能行」。
 
 

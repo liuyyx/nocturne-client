@@ -2,12 +2,14 @@ package dev.nocturne.client.game;
 
 import dev.nocturne.client.NocturneClient;
 import dev.nocturne.client.TestSupport;
+import dev.nocturne.client.mapping.ClassType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** 人称极性与降级：两个字段面都缺失时返回 -1（未知），写回失败必须报 false。 */
 class PerspectiveFallbackTest {
@@ -45,6 +47,33 @@ class PerspectiveFallbackTest {
         FakeMinecraft.instance.options = new FakeThirdPersonOptions(0);
         GameBridge bridge = NocturneClient.get().gameBridge();
         assertEquals(0, bridge.perspective());
+    }
+
+    @Test
+    void enumCameraTypeIsReadAndWritten() {
+        FakeEnumCameraOptions options = new FakeEnumCameraOptions(FakeCameraType.FIRST_PERSON);
+        FakeMinecraft.instance.options = options;
+        TestMapping mapping = new TestMapping(FakeMinecraft.class)
+                .classOverride(ClassType.PERSPECTIVE, FakeCameraType.class);
+        NocturneClient.get().setGameBridge(new GameBridge(null, mapping));
+
+        GameBridge bridge = NocturneClient.get().gameBridge();
+        assertEquals(0, bridge.perspective());
+        assertTrue(bridge.setPerspective(1));
+        assertEquals(FakeCameraType.THIRD_PERSON_BACK, options.cameraType);
+    }
+
+    public enum FakeCameraType {
+        FIRST_PERSON,
+        THIRD_PERSON_BACK
+    }
+
+    public static final class FakeEnumCameraOptions {
+        public FakeCameraType cameraType;
+
+        FakeEnumCameraOptions(FakeCameraType value) {
+            this.cameraType = value;
+        }
     }
 
     public static final class FakeCameraOptions {

@@ -31,4 +31,14 @@ class HatTest {
         assertEquals(180.0, HatModule.interpolateAngle(179.0, -179.0, 0.5), 1.0E-9);
         assertEquals(-180.0, HatModule.interpolateAngle(-179.0, 179.0, 0.5), 1.0E-9);
     }
+
+    @Test
+    void onlyThirdPersonSkipsSelfWhenPerspectiveIsUnknown() {
+        assertTrue(HatModule.skipSelf(true, true, -1),
+                "unknown perspective must not draw the local hat into the camera");
+        assertTrue(HatModule.skipSelf(true, true, 0));
+        assertFalse(HatModule.skipSelf(true, true, 1));
+        assertFalse(HatModule.skipSelf(false, true, 0));
+        assertFalse(HatModule.skipSelf(true, false, 0));
+    }
 }

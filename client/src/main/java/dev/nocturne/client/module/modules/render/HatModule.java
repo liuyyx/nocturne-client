@@ -72,7 +72,7 @@ public final class HatModule extends GameModule implements WorldOverlay, RenderS
     public void visit(Object entity) {
         GameBridge bridge = frameBridge;
         if (!bridge.isInstance(entity, ClassType.PLAYER)
-                || (thirdPerson.get() && RenderSupport.isSelf(bridge, entity) && bridge.perspective() == 0)
+                || skipSelf(thirdPerson.get(), RenderSupport.isSelf(bridge, entity), bridge.perspective())
                 || Boolean.FALSE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isAlive"))
                 || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isInvisible"))
                 || Boolean.TRUE.equals(bridge.callMapped(entity, ClassType.ENTITY, "isSpectator"))
@@ -126,6 +126,16 @@ public final class HatModule extends GameModule implements WorldOverlay, RenderS
             WorldGeometry.line(frameDraw, frameProjection,
                     tipPoint[0], tipPoint[1], tipPoint[2], ringPoint[0], ringPoint[1], ringPoint[2], 1f, tint);
         }
+    }
+
+    /**
+     * “仅第三人称”时是否跳过本地玩家：人称未知（-1）也必须跳过。
+     *
+     * <p>26.3 的人称字段是 {@code CameraType} 枚举；修复前读到 -1，旧条件
+     * {@code perspective() == 0} 为 false，第一人称下会把帽环画在镜头里，表现为横跨屏幕的线。
+     */
+    static boolean skipSelf(boolean onlyThirdPerson, boolean self, int perspective) {
+        return onlyThirdPerson && self && perspective != 1;
     }
 
     /** 局部头部坐标依次应用 pitch 位移、pitch/3 旋转与头部 yaw。 */

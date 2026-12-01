@@ -1533,6 +1533,13 @@ public final class NocturneAgent {
                 "setupFog", "()V", "noFog", "Z", false, false);
         registerGate(instrumentation, asmLoader, dev.nocturne.client.mapping.ClassType.GAME_RENDERER,
                 "hurtCamera", "()V", "noHurtCamera", "Z", false, false);
+        // 26.1+ 的受伤镜头位移在 GameRenderer#bobHurt(CameraRenderState,PoseStack)；旧版仍是
+        // hurtCamera()。两条入口都按方法存在性注册，不写版本分支。
+        registerGate(instrumentation, asmLoader, dev.nocturne.client.mapping.ClassType.GAME_RENDERER,
+                "bobHurt",
+                "(Lnet/minecraft/client/renderer/state/level/CameraRenderState;"
+                        + "Lcom/mojang/blaze3d/vertex/PoseStack;)V",
+                "noHurtCamera", "Z", false, false);
         // H6：26.x 的 startAttack 返回 boolean，旧版两者均返回 void。
         registerGate(instrumentation, asmLoader, dev.nocturne.client.mapping.ClassType.MINECRAFT,
                 "startAttack", "()V|()Z", "leftClick", "Z", false, false);

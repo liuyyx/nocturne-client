@@ -2490,6 +2490,18 @@
                 "forge": "net.minecraft.client.renderer.GameRenderer"
             },
             "methods": {
+                "bobHurt": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_3198",
+                        "forge": "func_228380_a_"
+                    },
+                    "signatures": {
+                        "vanilla": "(Ldhl;F)V",
+                        "fabric": "(Lnet/minecraft/class_4587;F)V",
+                        "forge": "(Lcom/mojang/blaze3d/matrix/MatrixStack;F)V"
+                    }
+                },
                 "getFov": {
                     "names": {
                         "vanilla": "b",

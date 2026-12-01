@@ -2903,6 +2903,20 @@
                 "neoforge": "net.minecraft.client.renderer.GameRenderer"
             },
             "methods": {
+                "bobHurt": {
+                    "names": {
+                        "vanilla": "a",
+                        "fabric": "method_3198",
+                        "forge": "m_109117_",
+                        "neoforge": "bobHurt"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lfoc;F)V",
+                        "fabric": "(Lnet/minecraft/class_4587;F)V",
+                        "forge": "(Lcom/mojang/blaze3d/vertex/PoseStack;F)V",
+                        "neoforge": "(Lcom/mojang/blaze3d/vertex/PoseStack;F)V"
+                    }
+                },
                 "getFov": {
                     "names": {
                         "vanilla": "a",

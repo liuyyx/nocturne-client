@@ -1016,6 +1016,12 @@ AntiAlias/Filter/CustomSky/Shaders 后处理与 Game Animation 动画、`GuiOver
 > `python3 tools/mapping/generate.py --check` 全部 `javap: ok`。26.3 运行时探针输出
 > `[nocturne-test] reloadChunks=true`，日志不再出现上述降级；`ChunkReloadFallbackTest` 与完整
 > `./gradlew build` 通过。Xray 的方块剔除钩子仍只记为“已织入”，未做 26.3 视觉截图。
+>
+> **2026-12-01 26.3 受伤镜头钩子**：26.1+ 的 `GameRenderer#hurtCamera()` 已移除，受伤位移在
+> `bobHurt(CameraRenderState,PoseStack)`。已补该入口的 `noHurtCamera` 门控和
+> `GameplayHook.noHurtCamera(Object,Object)` 形参重载；26.3 attach 日志为
+> `gameplay hook already applied by retransform: ...GameRenderer.bobHurt -> noHurtCamera`，
+> 不再出现 `NoSuchMethodError`。尚未做受伤状态下的截图对比。
 
 ✅ 已完成 · ⏳ 进行中/待验证。此表只写实测结论，不写「应该能行」。
 

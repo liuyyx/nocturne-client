@@ -2201,6 +2201,10 @@
                 "forge": "net.minecraft.client.renderer.GameRenderer"
             },
             "methods": {
+                "bobHurt": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "getFov": {
                     "names": {
                         "vanilla": "a",

@@ -1645,6 +1645,10 @@
                 "fabric": "net.minecraft.class_757"
             },
             "methods": {
+                "bobHurt": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "getFov": {
                     "names": {
                         "vanilla": "a",

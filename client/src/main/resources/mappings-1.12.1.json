@@ -1834,6 +1834,10 @@
                 "forge": "net.minecraft.client.renderer.EntityRenderer"
             },
             "methods": {
+                "bobHurt": {
+                    "absent": true,
+                    "absentReason": "unverified"
+                },
                 "getFov": {
                     "names": {
                         "vanilla": "a",

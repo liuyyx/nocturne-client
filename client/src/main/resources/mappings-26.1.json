@@ -2840,6 +2840,20 @@
                 "neoforge": "net.minecraft.client.renderer.GameRenderer"
             },
             "methods": {
+                "bobHurt": {
+                    "names": {
+                        "vanilla": "bobHurt",
+                        "fabric": "bobHurt",
+                        "forge": "bobHurt",
+                        "neoforge": "bobHurt"
+                    },
+                    "signatures": {
+                        "vanilla": "(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V",
+                        "fabric": "(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V",
+                        "forge": "(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V",
+                        "neoforge": "(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;)V"
+                    }
+                },
                 "getFov": {
                     "absent": true,
                     "absentReason": "verified"

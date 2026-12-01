@@ -2327,6 +2327,18 @@
                 "forge": "net.minecraft.client.renderer.GameRenderer"
             },
             "methods": {
+                "bobHurt": {
+                    "names": {
+                        "vanilla": "d",
+                        "fabric": "method_3198",
+                        "forge": "func_78482_e"
+                    },
+                    "signatures": {
+                        "vanilla": "(F)V",
+                        "fabric": "(F)V",
+                        "forge": "(F)V"
+                    }
+                },
                 "getFov": {
                     "names": {
                         "vanilla": "a",

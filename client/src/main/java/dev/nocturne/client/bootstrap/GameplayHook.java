@@ -614,6 +614,11 @@ public final class GameplayHook {
         return noHurtCamera();
     }
 
+    /** 26.1+ 的 {@code GameRenderer#bobHurt(CameraRenderState,PoseStack)} 形参版本。 */
+    public static boolean noHurtCamera(Object cameraRenderState, Object poseStack) {
+        return noHurtCamera();
+    }
+
     public static float timerScale(float delta) {
         try {
             Sink current = sink();

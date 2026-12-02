@@ -166,10 +166,12 @@ public final class BackendOverlayDraw implements OverlayDraw {
     private FaFont font(float size) {
         // 26.x 的 gui-extractor 也能用动态纹理 blit（26.3 实测纹理支路可用），
         // 不能只按 ModernRenderer 判断；否则世界覆盖层文字永远退回游戏位图字体，
-        // 在 GUI scale 6 下放大后明显发糊。纹理能力缺失时仍回退。
+        // 在 GUI scale 6 下放大后明显发糊。固定管线的 GlRenderer 也已经用同一套
+        // 字形图集绘制 ClickGUI，纹理能力可用时不应再强制退回位图字体。
         if (rasterFontsFailed || !renderer.supportsTextures()
                 || (!(backend instanceof ModernRenderer)
-                && !(backend instanceof ExtractorRenderer))) {
+                && !(backend instanceof ExtractorRenderer)
+                && !(backend instanceof GlRenderer))) {
             return null;
         }
         try {

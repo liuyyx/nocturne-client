@@ -104,6 +104,11 @@ public final class ExtractorRenderer implements UiBackend, PlayerModelPreview {
     private Method memByteBuffer;
     /** {@code Identifier.fromNamespaceAndPath(String, String)}。 */
     private Method newIdentifier;
+    /** 26.x 矩阵的 {@code rotate(float)}；旧 PoseStack 只有 {@code rotate(Axis,float)}。 */
+    private Method rotateMatrix;
+    private boolean rotateResolved;
+    /** 1x1 白色纹理，供旋转线段使用；0 表示尚未创建或创建失败。 */
+    private int whiteTexture;
 
     /** 已注册的纹理；下标即对外的纹理句柄（0 保留为"无效"）。 */
     private final java.util.List<RegisteredTexture> textures = new java.util.ArrayList<RegisteredTexture>();
@@ -1459,6 +1464,79 @@ public final class ExtractorRenderer implements UiBackend, PlayerModelPreview {
         if (pose != null && popMatrix != null) {
             Reflect.call(popMatrix, pose);
         }
+    }
+
+    /**
+     * 26.x 的旋转线段：用 1×1 白纹理 + 矩阵旋转画一个四边形。
+     *
+     * <p>没有这条路径时 {@code OverlayDraw.line} 会按 {@code max(1, thickness)} 逻辑像素步进，
+     * 每步一个 {@code fill}：GUI scale 6 下一条 800px 的 Tracer 是 800 次 fill、线宽 6px，
+     * 既慢又是肉眼可见的方块链。26.x 的 pose 支持 {@code rotate(float)}，一次 blit 即可。
+     *
+     * @return 已绘制返回 {@code true}；后端没有旋转/纹理能力时返回 {@code false}，由调用方退回
+     *         {@link dev.nocturne.client.render.OverlayDraw} 的短线段填充
+     */
+    @Override
+    public boolean line(float x1, float y1, float x2, float y2, float thickness, Color color) {
+        if (color == null || (color.argb >>> 24) == 0) {
+            return true;
+        }
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float length = (float) Math.sqrt(dx * dx + dy * dy);
+        if (length <= 0.01f) {
+            return true;
+        }
+        Object graphics = frame;
+        if (!textureSupport || graphics == null || blit == null || guiTexturedPipeline == null
+                || poseMethod == null || pushMatrix == null || popMatrix == null
+                || translateMatrix == null || scaleMatrix == null) {
+            return false;
+        }
+        int texture = whiteTexture();
+        if (texture <= 0) {
+            return false;
+        }
+        Object pose = Reflect.call(poseMethod, graphics);
+        if (pose == null) {
+            return false;
+        }
+        if (!rotateResolved) {
+            rotateResolved = true;
+            rotateMatrix = Reflect.method(pose.getClass(), "rotate", float.class);
+        }
+        if (rotateMatrix == null) {
+            return false;
+        }
+        RegisteredTexture target = textures.get(texture);
+        Reflect.call(pushMatrix, pose);
+        try {
+            Reflect.call(translateMatrix, pose, x1, y1);
+            Reflect.call(rotateMatrix, pose, (float) Math.atan2(dy, dx));
+            // 线宽按物理像素：逻辑厚度 / guiScale，最终矩阵再乘回 guiScale。
+            float physical = Math.max(1f, thickness) / Math.max(1, guiScale);
+            Reflect.call(scaleMatrix, pose, length, physical);
+            call(blit, graphics, guiTexturedPipeline, target.identifier,
+                    0, 0, 0f, 0f, 1, 1, 1, 1, 1, 1, color.argb);
+        } finally {
+            Reflect.call(popMatrix, pose);
+        }
+        return true;
+    }
+
+    /** 取（或创建）1×1 白纹理；失败返回 0，调用方退回短线段。 */
+    private int whiteTexture() {
+        if (whiteTexture > 0) {
+            return whiteTexture;
+        }
+        if (!textureSupport || frame == null) {
+            return 0;
+        }
+        int id = uploadTexture(0, 1, 1, new int[]{0xFFFFFFFF});
+        if (id > 0) {
+            whiteTexture = id;
+        }
+        return id;
     }
 
     @Override

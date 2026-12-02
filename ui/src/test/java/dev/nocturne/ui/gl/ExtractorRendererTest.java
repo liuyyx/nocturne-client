@@ -358,6 +358,11 @@ class ExtractorRendererTest {
             calls.add("scale " + x + "," + y);
             return this;
         }
+
+        public FakePose rotate(float radians) {
+            calls.add("rotate " + radians);
+            return this;
+        }
     }
 
     /** blit 签名匹配使用的前两个参数类型。 */
@@ -424,6 +429,38 @@ class ExtractorRendererTest {
         assertTrue(extractor.calls.contains("fill 24,0,96,24 ffffffff"),
                 "corner band must be one physical row per inset, calls=" + extractor.calls);
         assertEquals("pop", extractor.calls.get(extractor.calls.size() - 1));
+    }
+
+    /** 26.x 线段走「1×1 白纹理 + rotate」，不再用几百个 fill 方块拼斜线。 */
+    @Test
+    void lineUsesRotatedTextureInsteadOfFillStepping() throws Exception {
+        ExtractorRenderer renderer = ExtractorRenderer.bind(MatrixExtractor.class,
+                () -> new FakeMinecraft());
+        assertNotNull(renderer);
+        MatrixExtractor extractor = new MatrixExtractor();
+        renderer.setFrame(extractor);
+        renderer.beginFrame();
+        setField(renderer, "guiScale", 6);
+        setField(renderer, "textureSupport", true);
+        setField(renderer, "guiTexturedPipeline", new RenderPipeline());
+        setField(renderer, "whiteTexture", 1);
+        Class<?> registeredClass = Class.forName(
+                "dev.nocturne.ui.gl.ExtractorRenderer$RegisteredTexture");
+        java.lang.reflect.Constructor<?> constructor = registeredClass.getDeclaredConstructor(
+                Object.class, Object.class, int.class, int.class);
+        constructor.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        List<Object> textures = (List<Object>) getField(renderer, "textures");
+        textures.add(constructor.newInstance(new Identifier(), new Object(), 1, 1));
+
+        assertTrue(renderer.line(0f, 0f, 30f, 40f, 1f, Color.WHITE));
+
+        assertEquals("push", extractor.calls.get(0));
+        assertEquals("translate 0.0,0.0", extractor.calls.get(1));
+        assertEquals("rotate 0.9272952", extractor.calls.get(2));
+        assertEquals("scale 50.0,0.16666667", extractor.calls.get(3));
+        assertEquals("blit 0,0 1x1 uv=0.0,0.0 region=1x1", extractor.calls.get(4));
+        assertEquals("pop", extractor.calls.get(5));
     }
 
     /** 高 GUI 倍率会放大逐字形取整误差；26.x 必须用 pose 保留浮点几何。 */

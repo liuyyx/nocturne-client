@@ -164,8 +164,12 @@ public final class BackendOverlayDraw implements OverlayDraw {
     }
 
     private FaFont font(float size) {
-        // 固定管线与游戏绘制栈已有可用的原生文字面；core profile 才需要 CPU 字形图集。
-        if (!(backend instanceof ModernRenderer) || rasterFontsFailed || !renderer.supportsTextures()) {
+        // 26.x 的 gui-extractor 也能用动态纹理 blit（26.3 实测纹理支路可用），
+        // 不能只按 ModernRenderer 判断；否则世界覆盖层文字永远退回游戏位图字体，
+        // 在 GUI scale 6 下放大后明显发糊。纹理能力缺失时仍回退。
+        if (rasterFontsFailed || !renderer.supportsTextures()
+                || (!(backend instanceof ModernRenderer)
+                && !(backend instanceof ExtractorRenderer))) {
             return null;
         }
         try {

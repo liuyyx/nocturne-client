@@ -1396,20 +1396,68 @@ public final class ExtractorRenderer implements UiBackend, PlayerModelPreview {
             rect(x, y, width, height, color);
             return;
         }
-        int rows = Math.round(r);
-        // 主体：中段整宽 + 上下两条去掉左右圆角的窄段。
-        rect(x, y + r, width, height - 2f * r, color);
-        rect(x + r, y, width - 2f * r, r, color);
-        rect(x + r, y + height - r, width - 2f * r, r, color);
-        // 圆角：逐行内缩（26.x 没有圆角原语）。每行一次 fill，行数 = 半径，半径通常 ≤ 8。
-        int baseY = Math.round(y);
-        int bottomY = Math.round(y + height);
-        for (int i = 0; i < rows; i++) {
-            float dy = r - i - 0.5f;
-            float inset = r - (float) Math.sqrt(Math.max(0f, r * r - dy * dy));
-            int insetPx = Math.round(inset);
-            rect(x + insetPx, baseY + i, width - 2f * insetPx, 1f, color);
-            rect(x + insetPx, bottomY - 1 - i, width - 2f * insetPx, 1f, color);
+        Object graphics = frame;
+        if (graphics == null) {
+            return;
+        }
+        // 圆角逐行内缩；在逻辑坐标里每行是 guiScale 个物理像素，GUI scale 3/6 时
+        // 圆角呈 3/6px 台阶（26.3 真机看起来就是马赛克）。把当前矩阵缩到物理像素后
+        // 逐物理行画，行数与台阶都降到 1px；布局坐标不变。
+        float scale = guiScale;
+        Object pose = scale > 1f ? pushPhysicalScale(graphics, scale) : null;
+        try {
+            int x1 = Math.round(x * (pose == null ? 1f : scale));
+            int y1 = Math.round(y * (pose == null ? 1f : scale));
+            int x2 = Math.round((x + width) * (pose == null ? 1f : scale));
+            int y2 = Math.round((y + height) * (pose == null ? 1f : scale));
+            int rr = Math.max(1, Math.round(r * (pose == null ? 1f : scale)));
+            int rows = rr;
+            // 主体：中段整宽 + 上下两条去掉左右圆角的窄段。
+            callFill(x1, y1 + rr, x2, y2 - rr, color.argb);
+            callFill(x1 + rr, y1, x2 - rr, y1 + rr, color.argb);
+            callFill(x1 + rr, y2 - rr, x2 - rr, y2, color.argb);
+            // 圆角：逐物理行内缩。
+            for (int i = 0; i < rows; i++) {
+                float dy = rr - i - 0.5f;
+                float inset = rr - (float) Math.sqrt(Math.max(0f, rr * rr - dy * dy));
+                int insetPx = Math.round(inset);
+                callFill(x1 + insetPx, y1 + i, x2 - insetPx, y1 + i + 1, color.argb);
+                callFill(x1 + insetPx, y2 - i - 1, x2 - insetPx, y2 - i, color.argb);
+            }
+        } finally {
+            popPhysicalScale(pose);
+        }
+    }
+
+    /**
+     * 把当前绘制矩阵缩到物理像素坐标（逻辑坐标 × {@code 1/guiScale}）。
+     *
+     * @return 压栈后的矩阵；没有矩阵能力时返回 {@code null}，调用方走逻辑坐标路径
+     */
+    private Object pushPhysicalScale(Object graphics, float scale) {
+        if (graphics == null || pushMatrix == null || scaleMatrix == null || scale <= 0f) {
+            return null;
+        }
+        Object pose = poseMethod != null
+                ? Reflect.call(poseMethod, graphics)
+                : (poseArg ? graphics : null);
+        if (pose == null) {
+            return null;
+        }
+        Reflect.call(pushMatrix, pose);
+        float inverse = 1.0f / scale;
+        if (scaleMatrix.getParameterCount() == 2) {
+            Reflect.call(scaleMatrix, pose, inverse, inverse);
+        } else {
+            Reflect.call(scaleMatrix, pose, inverse, inverse, 1.0f);
+        }
+        return pose;
+    }
+
+    /** 弹出 {@link #pushPhysicalScale} 压入的矩阵。 */
+    private void popPhysicalScale(Object pose) {
+        if (pose != null && popMatrix != null) {
+            Reflect.call(popMatrix, pose);
         }
     }
 
@@ -1420,6 +1468,26 @@ public final class ExtractorRenderer implements UiBackend, PlayerModelPreview {
         }
         Object graphics = frame;
         if (graphics == null) {
+            return;
+        }
+        float scale = guiScale;
+        Object pose = scale > 1f ? pushPhysicalScale(graphics, scale) : null;
+        if (pose != null) {
+            try {
+                int x1 = Math.round(x * scale);
+                int y1 = Math.round(y * scale);
+                int x2 = Math.round((x + width) * scale);
+                int y2 = Math.round((y + height) * scale);
+                int t = Math.max(1, Math.round(lineWidth));
+                if (x2 > x1 && y2 > y1) {
+                    callFill(x1, y1, x2, y1 + t, color.argb);
+                    callFill(x1, y2 - t, x2, y2, color.argb);
+                    callFill(x1, y1 + t, x1 + t, y2 - t, color.argb);
+                    callFill(x2 - t, y1 + t, x2, y2 - t, color.argb);
+                }
+            } finally {
+                popPhysicalScale(pose);
+            }
             return;
         }
         int x1 = Math.round(x);

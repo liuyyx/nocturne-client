@@ -57,6 +57,12 @@ public final class GameInput implements InputSource {
     private final java.util.concurrent.ConcurrentHashMap<Class<?>, java.util.Optional<Method>>
             buttonMethods = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** 游戏窗口对象；只在首次读取时解析（窗口尺寸变化时对象不变）。 */
+    private Object cachedWindow;
+    /** {@code MouseHandler.getScaledXPos(Window)} / {@code getScaledYPos(Window)}。 */
+    private Method scaledXGetter;
+    private Method scaledYGetter;
+    private boolean scaledGettersResolved;
     /** 是否已就「窗口尺寸未知、坐标退化 1:1」警告过（只打一次）。 */
     private boolean loggedScaleFallback;
     /** 是否已就「鼠标状态读取失败」报过一次。 */
@@ -119,18 +125,58 @@ public final class GameInput implements InputSource {
 
     @Override
     public double mouseX() {
-        Object value = bridge.callMapped(handler(), ClassType.MOUSE_HANDLER, "xpos");
-        return value instanceof Number
-                ? ((Number) value).doubleValue() * scale(true)
-                : 0d;
+        return scaledMouse(true);
     }
 
     @Override
     public double mouseY() {
-        Object value = bridge.callMapped(handler(), ClassType.MOUSE_HANDLER, "ypos");
+        return scaledMouse(false);
+    }
+
+    /**
+     * 窗口坐标 → 界面逻辑坐标。
+     *
+     * <p>优先走游戏自己的 {@code MouseHandler.getScaledXPos/getScaledYPos(Window)}：
+     * 26.3 在 HiDPI 下 {@code xpos} 是窗口**屏幕点**，而 {@code Window.getWidth()} 是
+     * **帧缓冲像素**（本机 854 点 / 1281 像素）。手动用 {@code getWidth()} 换算会把点击
+     * 落点缩到 0.33 倍而不是 0.5 倍，表现就是"界面看得见但点不中"。
+     *
+     * @param x {@code true} 取 X 轴，{@code false} 取 Y 轴
+     * @return 逻辑坐标；句柄缺失时退回窗口屏幕尺寸换算
+     */
+    private double scaledMouse(boolean x) {
+        Object handler = handler();
+        if (handler == null) {
+            return 0d;
+        }
+        resolveScaledGetters(handler);
+        Method getter = x ? scaledXGetter : scaledYGetter;
+        Object window = window();
+        if (getter != null && window != null) {
+            Object value = Reflect.call(getter, handler, window);
+            if (value instanceof Number) {
+                return ((Number) value).doubleValue();
+            }
+        }
+        Object value = bridge.callMapped(handler, ClassType.MOUSE_HANDLER, x ? "xpos" : "ypos");
         return value instanceof Number
-                ? ((Number) value).doubleValue() * scale(false)
+                ? scaled(((Number) value).doubleValue(),
+                (x ? logicalWidth : logicalHeight).getAsInt(), windowSize(x))
                 : 0d;
+    }
+
+    /** 解析 26.x 的 {@code getScaledXPos(Window)}；旧版本没有时保持 {@code null}。 */
+    private void resolveScaledGetters(Object handler) {
+        if (scaledGettersResolved) {
+            return;
+        }
+        Object window = window();
+        if (window == null) {
+            return;
+        }
+        scaledGettersResolved = true;
+        scaledXGetter = Reflect.method(handler.getClass(), "getScaledXPos", window.getClass());
+        scaledYGetter = Reflect.method(handler.getClass(), "getScaledYPos", window.getClass());
     }
 
     @Override
@@ -310,16 +356,32 @@ public final class GameInput implements InputSource {
      * @return 像素值；读不到时返回 0
      */
     private int windowSize(boolean width) {
-        Object minecraft = bridge.minecraft();
-        if (minecraft == null) {
-            return 0;
-        }
-        Object window = bridge.callMapped(minecraft, ClassType.MINECRAFT, "getWindow");
+        Object window = window();
         if (window == null) {
             return 0;
         }
-        Object value = bridge.callMapped(window, ClassType.WINDOW, width ? "getWidth" : "getHeight");
+        // getScreenWidth/Height 是窗口屏幕点，和 MouseHandler.xpos/ypos 同一坐标系；
+        // getWidth/Height 是帧缓冲像素，HiDPI 下会多乘一次缩放（见类注释）。
+        Method screen = Reflect.method(window.getClass(),
+                width ? "getScreenWidth" : "getScreenHeight");
+        Object value = screen != null
+                ? Reflect.call(screen, window)
+                : bridge.callMapped(window, ClassType.WINDOW, width ? "getWidth" : "getHeight");
         return value instanceof Number ? ((Number) value).intValue() : 0;
+    }
+
+    /** @return 游戏窗口对象；尚未就绪时返回 {@code null} */
+    private Object window() {
+        Object cached = cachedWindow;
+        if (cached != null) {
+            return cached;
+        }
+        Object minecraft = bridge.minecraft();
+        if (minecraft == null) {
+            return null;
+        }
+        cachedWindow = bridge.callMapped(minecraft, ClassType.MINECRAFT, "getWindow");
+        return cachedWindow;
     }
 
     /** 坐标换算退化时的提示（只打一次）：错位的点击比"点了没反应"更难查。 */

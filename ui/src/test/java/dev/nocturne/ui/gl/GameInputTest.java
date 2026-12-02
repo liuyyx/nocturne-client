@@ -38,6 +38,15 @@ class GameInputTest {
     }
 
     @Test
+    void usesScreenPointsInsteadOfHiDpiFramebufferPixels() {
+        // HiDPI 真机口径：窗口屏幕 1920 点、逻辑 480，帧缓冲是 2880 像素。
+        // xpos=1860 是屏幕点；正确落点 465。误用 getWidth()（2880）会得到 310，
+        // 整个界面向左偏 1/3，所有按钮都点不中。
+        assertEquals(465d, GameInput.scaled(1860d, 480, 1920), 0.001);
+        assertNotEquals(310d, GameInput.scaled(1860d, 480, 1920), 0.001);
+    }
+
+    @Test
     void leavesCoordinatesAloneWhenASizeIsUnknown() {
         // GUI 缩放为 1（逻辑 == 窗口）时不得改动。
         assertEquals(100d, GameInput.scaled(100d, 854, 854), 0.001);

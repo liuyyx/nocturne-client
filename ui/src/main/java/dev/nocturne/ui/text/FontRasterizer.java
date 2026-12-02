@@ -29,6 +29,15 @@ public final class FontRasterizer implements FaFont.Provider {
     private static FontRasterizer current;
     /** HUD 与 ClickGUI 的缩放不同，分别持有缓存，防止帧内互相失效。 */
     private static FontRasterizer overlayCurrent;
+    /**
+     * 字形超采样倍率：按最终物理尺寸的 2 倍栅格，再线性下采样。
+     *
+     * <p>26.3 的 GUI scale 3 + 427×240 逻辑视口会把 7px 字号压到约 9 物理像素；
+     * 直接按 9px 栅格的中文/小字边缘只有 1px 台阶。2× 栅格后由纹理的线性采样器
+     * 缩回原尺寸，字距与布局不变，只改善边缘。图集满时 {@link GlyphAtlas} 会重建。
+     */
+    private static final int SUPERSAMPLE = 2;
+
     /** 图集缓存，键 {@code (fontId << 20) | pxSize}，{@code accessOrder} 实现 LRU。 */
     private final Map<Long, GlyphAtlas> atlases =
             new LinkedHashMap<Long, GlyphAtlas>(16, 0.75f, true) {
@@ -212,7 +221,7 @@ public final class FontRasterizer implements FaFont.Provider {
             fonts.put(key, fallback);
             return fallback;
         }
-        int pxSize = Math.max(1, Math.round(designSize * density));
+        int pxSize = Math.max(1, Math.round(designSize * density * SUPERSAMPLE));
         FaFont raster = new RasterFont(this, fontId, pxSize, designSize);
         fonts.put(key, raster);
         return raster;
@@ -243,12 +252,12 @@ public final class FontRasterizer implements FaFont.Provider {
 
     /** @return 每物理像素对应多少逻辑像素（绘制四边形时的换算因子） */
     private float devicePerPx() {
-        return 1.0f / backendScale;
+        return 1.0f / (backendScale * SUPERSAMPLE);
     }
 
-    /** @return 每物理像素对应多少设计单位（度量换算因子） */
+    /** @return 每栅格像素对应多少设计单位（度量换算因子） */
     private float designPerPx() {
-        return 1.0f / density;
+        return 1.0f / (density * SUPERSAMPLE);
     }
 
     /**

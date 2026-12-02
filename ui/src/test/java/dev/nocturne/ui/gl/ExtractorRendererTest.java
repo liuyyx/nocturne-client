@@ -381,6 +381,8 @@ class ExtractorRendererTest {
         }
 
         public void fill(int x1, int y1, int x2, int y2, int argb) {
+            calls.add("fill " + x1 + "," + y1 + "," + x2 + "," + y2 + " "
+                    + Integer.toHexString(argb));
         }
 
         public void text(Object font, String value, int x, int y, int argb) {
@@ -396,6 +398,32 @@ class ExtractorRendererTest {
             calls.add("blit " + x + "," + y + " " + width + "x" + height
                     + " uv=" + u + "," + v + " region=" + regionWidth + "x" + regionHeight);
         }
+    }
+
+    /**
+     * 圆角在物理像素空间绘制：GUI scale 6 时 4 逻辑像素半径应变成 24 个物理行，
+     * 而不是只画 4 行、每行 6px 的台阶。
+     */
+    @Test
+    void roundedRectUsesPhysicalPixelRowsOnHighGuiScale() throws Exception {
+        ExtractorRenderer renderer = ExtractorRenderer.bind(MatrixExtractor.class,
+                () -> new FakeMinecraft());
+        assertNotNull(renderer);
+        MatrixExtractor extractor = new MatrixExtractor();
+        renderer.setFrame(extractor);
+        renderer.beginFrame();
+        setField(renderer, "guiScale", 6);
+
+        renderer.roundedRect(0f, 0f, 20f, 20f, 4f, Color.WHITE);
+
+        assertEquals("push", extractor.calls.get(0));
+        assertTrue(extractor.calls.get(1).startsWith("scale 0.16666667,0.16666667"),
+                "expected physical scale, calls=" + extractor.calls);
+        assertTrue(extractor.calls.contains("fill 0,24,120,96 ffffffff"),
+                "body must be in physical coordinates, calls=" + extractor.calls);
+        assertTrue(extractor.calls.contains("fill 24,0,96,24 ffffffff"),
+                "corner band must be one physical row per inset, calls=" + extractor.calls);
+        assertEquals("pop", extractor.calls.get(extractor.calls.size() - 1));
     }
 
     /** 高 GUI 倍率会放大逐字形取整误差；26.x 必须用 pose 保留浮点几何。 */

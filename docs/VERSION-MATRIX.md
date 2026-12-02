@@ -3,6 +3,20 @@
 映射表现已覆盖 **1.8.9 – 26.3 的全部 66 个 release**（含 vanilla/Fabric/Forge/NeoForge 四套命名空间）；
 >下面标注"真机"的行指**实际在机器上跑过**的版本：**1.8.9 / 1.12.2 / 1.16.5 / 1.20.1 / 1.21.1 / 1.21.4 / 1.21.10 / 1.21.11 / 26.2 / 26.3**。
 
+## 2026-12-02 26.3 ClickGUI 点击与清晰度修复（`d921eb2a`）
+
+- **HiDPI 点击错位（真机）**：26.3 的 `MouseHandler.xpos/ypos` 是窗口屏幕点，旧代码拿
+  `Window.getWidth()` 的帧缓冲像素换算；1920 点窗口 / 2880 像素帧缓冲时点击整体缩到 0.33 倍。
+  已改用 `MouseHandler.getScaledXPos/YPos(Window)`。
+  真机日志：屏幕点 `(1521,36)` → 逻辑 `(380.25,9.0)`，命中关闭按钮后 `open=false`。
+- **字形清晰度**：字形图集改为按最终物理尺寸 2× 超采样、线性下采样；`gui-extractor` 也允许
+  使用字形图集，世界覆盖层文字不再永久退回游戏位图字体。26.3 原生 1080p 1:1 截图
+  `tmp/263/ui-text-native-1080p.png`（全屏 5439×1619 被聊天预览压到 1568×467 才会看起来像马赛克）。
+- **圆角/描边**：`ExtractorRenderer` 在物理像素空间逐行绘制圆角、描边，GUI scale 3/6 时不再出现
+  3/6px 台阶；`ExtractorRendererTest.roundedRectUsesPhysicalPixelRowsOnHighGuiScale` 覆盖。
+- `gradlew build --console=plain --no-daemon` 通过。点击与文字两项为 26.3 真机实测；圆角/描边的
+  物理像素路径当前只有编译与单测，最终版本尚未在 26.3 现场重跑（测试客户端的 patched jar 已被清理）。
+
 ## 2026-11-30 渲染/HUD 修复（静态验证，无真机）
 
 - 代码提交至 `4808f2ae`。`gradlew build --console=plain --no-daemon` 通过（含全量单测、

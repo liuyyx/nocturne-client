@@ -14,7 +14,10 @@
   `tmp/263/ui-text-native-1080p.png`（全屏 5439×1619 被聊天预览压到 1568×467 才会看起来像马赛克）。
 - **圆角/描边**：`ExtractorRenderer` 在物理像素空间逐行绘制圆角、描边，GUI scale 3/6 时不再出现
   3/6px 台阶；`ExtractorRendererTest.roundedRectUsesPhysicalPixelRowsOnHighGuiScale` 覆盖。
-- `gradlew build --console=plain --no-daemon` 通过。点击与文字两项为 26.3 真机实测；圆角/描边的
+- **斜线**：26.x 的 Tracer/任意 `OverlayDraw.line` 改为 1×1 白纹理 + `pose.rotate`，一次 `blit`
+  完成；不再按逻辑像素步进成方块链。`ExtractorRendererTest.lineUsesRotatedTextureInsteadOfFillStepping`
+  覆盖，旧后端没有旋转能力时仍退回短线段。
+- `gradlew build --console=plain --no-daemon` 通过。点击与文字两项为 26.3 真机实测；圆角/描边/斜线的
   物理像素路径当前只有编译与单测，最终版本尚未在 26.3 现场重跑（测试客户端的 patched jar 已被清理）。
 
 ## 2026-11-30 渲染/HUD 修复（静态验证，无真机）

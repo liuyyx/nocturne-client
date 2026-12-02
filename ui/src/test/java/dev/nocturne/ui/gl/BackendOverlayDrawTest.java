@@ -43,6 +43,20 @@ class BackendOverlayDrawTest {
         assertTrue(draw.reliableAlphaBlend(), "声明可靠的后端才允许整帧遮罩");
     }
 
+    /** 固定管线也支持纹理时，世界文字必须走字形图集而不是位图字体。 */
+    @Test
+    void fixedPipelineUsesGlyphAtlasWhenTexturesAvailable() {
+        FakeGl.reset();
+        GlRenderer renderer = new GlRenderer(GlApi.bind(FakeGl.class), null);
+        BackendOverlayDraw draw = new BackendOverlayDraw(renderer);
+        assertTrue(renderer.supportsTextures());
+
+        draw.text("Hi", 0f, 0f, 4f, 0xFFFFFFFF);
+
+        assertTrue(FakeGl.lastGenTexture > 0,
+                "the overlay font must upload a glyph atlas on a texture-capable fixed pipeline");
+    }
+
     @Test
     void textureCallsDelegateDirectly() {
         FakeBackend backend = new FakeBackend(320, 240);

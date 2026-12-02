@@ -1415,6 +1415,9 @@ public final class ExtractorRenderer implements UiBackend, PlayerModelPreview {
             int y1 = Math.round(y * (pose == null ? 1f : scale));
             int x2 = Math.round((x + width) * (pose == null ? 1f : scale));
             int y2 = Math.round((y + height) * (pose == null ? 1f : scale));
+            if (x2 <= x1 || y2 <= y1) {
+                return;
+            }
             int rr = Math.max(1, Math.round(r * (pose == null ? 1f : scale)));
             int rows = rr;
             // 主体：中段整宽 + 上下两条去掉左右圆角的窄段。
@@ -1508,7 +1511,11 @@ public final class ExtractorRenderer implements UiBackend, PlayerModelPreview {
         if (rotateMatrix == null) {
             return false;
         }
-        RegisteredTexture target = textures.get(texture);
+        RegisteredTexture target = texture > 0 && texture < textures.size()
+                ? textures.get(texture) : null;
+        if (target == null) {
+            return false;
+        }
         Reflect.call(pushMatrix, pose);
         try {
             Reflect.call(translateMatrix, pose, x1, y1);

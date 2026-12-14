@@ -1,0 +1,8 @@
+[19:56:01] [Client thread/INFO]: [nocturne.Probe:tick:241]: [Nocturne] input 45820952542222 focus=true shift=false overlay=false grabbed=false eligible=false clicks=0
+[19:56:22] [Client thread/INFO]: [nocturne.Probe:tick:241]: [Nocturne] input 45842601883601 focus=true shift=false overlay=false grabbed=true eligible=true clicks=0
+[19:56:23] [Client thread/INFO]: [nocturne.Probe:tick:241]: [Nocturne] input 45843713554520 focus=true shift=true overlay=true grabbed=false eligible=true clicks=0
+[19:56:24] [Client thread/INFO]: [nocturne.Probe:tick:241]: [Nocturne] input 45843998875179 focus=false shift=false overlay=true grabbed=false eligible=true clicks=0
+[19:57:16] [Client thread/INFO]: [nocturne.Probe:tick:241]: [Nocturne] input 45895727265108 focus=true shift=false overlay=false grabbed=true eligible=true clicks=0
+[19:57:16] [Client thread/INFO]: [nocturne.Probe:tick:241]: [Nocturne] input 45896334928058 focus=true shift=true overlay=true grabbed=false eligible=true clicks=0
+[19:57:16] [Client thread/INFO]: [nocturne.Probe:tick:241]: [Nocturne] input 45896421672177 focus=false shift=false overlay=true grabbed=false eligible=true clicks=0
+[19:58:31] [Client thread/INFO]: [nocturne.Probe:tick:241]: [Nocturne] input 45971373657602 focus=true shift=false overlay=false grabbed=true eligible=true clicks=0

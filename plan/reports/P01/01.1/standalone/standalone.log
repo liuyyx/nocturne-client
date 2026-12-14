@@ -1,0 +1,80 @@
+
+(nocturne-panel:133444): Gtk-WARNING **: 11:11:46.219: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:133773): Gtk-WARNING **: 11:12:15.608: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:133825): Gtk-WARNING **: 11:12:17.142: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:133859): Gtk-WARNING **: 11:12:18.686: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:133896): Gtk-WARNING **: 11:12:20.215: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:133947): Gtk-WARNING **: 11:12:21.739: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:133983): Gtk-WARNING **: 11:12:23.296: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134013): Gtk-WARNING **: 11:12:24.831: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134069): Gtk-WARNING **: 11:12:26.380: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134099): Gtk-WARNING **: 11:12:27.928: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134156): Gtk-WARNING **: 11:12:29.483: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134188): Gtk-WARNING **: 11:12:31.034: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134219): Gtk-WARNING **: 11:12:32.562: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134277): Gtk-WARNING **: 11:12:34.116: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134311): Gtk-WARNING **: 11:12:35.662: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134340): Gtk-WARNING **: 11:12:37.221: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134391): Gtk-WARNING **: 11:12:38.762: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134424): Gtk-WARNING **: 11:12:40.331: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134467): Gtk-WARNING **: 11:12:41.888: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:134512): Gtk-WARNING **: 11:12:43.437: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'

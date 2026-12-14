@@ -1,0 +1,3 @@
+CACHE_SOURCE=/tmp/tmp.48DnMePjKK/fabric/1.16.5
+FIXTURE=/tmp/tmp.EPnF4Pn9DK/saves/Reference
+D=/tmp/tmp.kRQe6McisP

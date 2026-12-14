@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Java must decode non-ASCII source paths even in a clean shell.
+# 空环境中也按 UTF-8 解析源码路径。
+export LC_ALL=C.UTF-8
+cache=$(realpath "$1")
+version=$(basename "$cache")
+src=$(dirname "$(realpath "$0")")
+major=$(jq -r .javaVersion.majorVersion "$cache/game.json")
+jdk=/usr/lib/jvm/java-25-openjdk/bin
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/classes"
+cp=$(<"$cache/classpath")
+if [[ $version == 1.16.5 ]]; then
+    cp="$cache/mods/*:$cp"
+else
+    for module in fabric-rendering-v1 fabric-lifecycle-events-v1 fabric-api-base; do
+        unzip -p "$cache/fabric-api.jar" "META-INF/jars/$module-*.jar" > "$work/$module.jar"
+        cp="$work/$module.jar:$cp"
+    done
+fi
+if [[ $version == 1.21.11 || $version == 1.16.5 ]]; then
+    # Use the game jar produced locally by Fabric Loader on the baseline run.
+    mapped=${2:?Supply the baseline game directory}
+    cp="$mapped/.fabric/remappedJars/minecraft-$version-0.20.1/client-intermediary.jar:$cp"
+fi
+"$jdk/javac" --release "$major" -proc:none -d "$work/classes" -cp "$cp" \
+    "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
+    "$src/../config/CameraView.java" "$src/../forge189/Settings.java" "$src/$version/Host.java"
+cat > "$work/classes/fabric.mod.json" <<JSON
+{"schemaVersion":1,"id":"nocturneprobe","version":"0.1.0","environment":"client",
+ "entrypoints":{"client":["nocturne.Host"]},"depends":{"minecraft":"=$version","fabric-rendering-v1":"*","fabric-lifecycle-events-v1":"*"}}
+JSON
+"$jdk/jar" cf "$cache/probe.jar" -C "$work/classes" .

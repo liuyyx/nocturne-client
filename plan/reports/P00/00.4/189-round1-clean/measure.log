@@ -1,0 +1,31 @@
+{
+  "frames": 618,
+  "valid_frames": 618,
+  "valid_visible_frames": 591,
+  "motion_visible_frames": 590,
+  "viewport_height": 1080,
+  "normalization_scale": 1.0,
+  "label_x_p95_1080": 3.0,
+  "label_gap_p95_1080": 1.0,
+  "box_p95_1080": 3.1622776601683795,
+  "box_max_1080": 3.1622776601683795,
+  "motion_box_p95_1080": 3.1622776601683795,
+  "measured_targets": 953,
+  "rejected": 0,
+  "label_layout_baseline": 28.0,
+  "label_x_bearings": {
+    "40": -4.5,
+    "46": 0.5
+  },
+  "label_x_p95": 3.0,
+  "label_gap_p95": 1.0,
+  "box_p95": 3.1622776601683795,
+  "speed": {
+    "degrees_per_pixel": 0.15,
+    "pixels_per_sweep": 400,
+    "sweeps": 30,
+    "seconds": 5,
+    "degrees_per_second": 360
+  },
+  "failures": []
+}

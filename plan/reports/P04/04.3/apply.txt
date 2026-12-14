@@ -1,0 +1,11 @@
+Apply
+mapping: modules.NameTags.enabled -> names
+mapping: modules.NameTags.values.scale -> nameScale (x100, 50..200)
+not migrated: modules.NameTags.bind=82 (no key-binding setting in P04)
+not migrated: modules.NameTags.values.showOwn=False (no target setting)
+unrecognized: profile='sanitized-sample'
+unrecognized: modules.TargetHud={'enabled': False, 'bind': 0, 'values': {}}
+unrecognized: modules.NameTags.values.rainbow=True
+change: names: false -> true
+change: nameScale: 125 -> 150
+wrote /tmp/tmp.Wz28HwEp1s/state43/settings

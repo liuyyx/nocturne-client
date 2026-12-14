@@ -1,0 +1,41 @@
+name of display: :3
+display: :3  screen: 0
+direct rendering: Yes
+Memory info (GL_NVX_gpu_memory_info):
+    Dedicated video memory: 8151 MB
+    Total available memory: 8151 MB
+    Currently available dedicated video memory: 7580 MB
+OpenGL vendor string: NVIDIA Corporation
+OpenGL renderer string: NVIDIA GeForce RTX 5060 Laptop GPU/PCIe/SSE2
+OpenGL core profile version string: 4.6.0 NVIDIA 620.85.02
+OpenGL core profile shading language version string: 4.60 NVIDIA
+OpenGL core profile context flags: (none)
+OpenGL core profile profile mask: core profile
+
+OpenGL version string: 4.6.0 NVIDIA 620.85.02
+OpenGL shading language version string: 4.60 NVIDIA
+OpenGL context flags: (none)
+OpenGL profile mask: (none)
+
+OpenGL ES profile version string: OpenGL ES 3.2 NVIDIA 620.85.02
+OpenGL ES profile shading language version string: OpenGL ES GLSL ES 3.20
+
+crw-rw-rw- 1 root root 195,   0 12月12日 22:21 /dev/nvidia0
+crw-rw-rw- 1 root root 195, 255 12月12日 22:21 /dev/nvidiactl
+crw-rw-rw- 1 root root 195, 254 12月12日 22:21 /dev/nvidia-modeset
+crw-rw-rw- 1 root root 509,   0 12月12日 22:21 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 509,   1 12月12日 22:21 /dev/nvidia-uvm-tools
+
+/dev/dri:
+总计 0
+drwxr-xr-x  2 root root        120 12月12日 22:21 by-path
+crw-rw----+ 1 root video  226,   1 12月13日 10:12 card1
+crw-rw----+ 1 root video  226,   2 12月13日 10:12 card2
+crw-rw-rw-  1 root render 226, 128 12月12日 22:21 renderD128
+crw-rw-rw-  1 root render 226, 129 12月12日 22:21 renderD129
+
+/dev/nvidia-caps:
+总计 0
+cr-------- 1 root root 234, 1 12月12日 22:22 nvidia-cap1
+cr--r--r-- 1 root root 234, 2 12月12日 22:22 nvidia-cap2
+uid=1000(liuyyx) gid=1000(liuyyx) 组=1000(liuyyx),3(sys),90(network),953(libvirt),967(nopasswdlogin),980(rfkill),982(users),983(video),984(uucp),985(storage),989(lp),990(kvm),995(audio),998(wheel)

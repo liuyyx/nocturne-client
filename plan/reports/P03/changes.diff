@@ -1,0 +1,18 @@
+--- plan/reports/P02/before.sha256	2026-12-14 19:59:30.432715577 +0800
++++ /home/liuyyx/项目/nocturne-client/plan/reports/P03/after.sha256	2026-12-14 20:15:18.503829751 +0800
+@@ -10,9 +10,14 @@
+ b026273a7f05c7d5e7b8d655038ac693a41c2713041f3da9b1ed465045a9a437  probe/config/HistoryGuardsTest.java
+ 223d43280e5aedefa9fe1f5be04d57f94aeb46a5848b9f2579a8f3d81ebeb4ce  probe/config/Lifecycle.java
+ 09056f8b672cdc889699da237bb8abcf31cfe38961baa164a773913acea8dcc2  probe/f3_ocr.py
++867c98adf450ae3292c5a50550af774051d4606ac8caa3ebd7d700378054ee57  probe/fabric/1.16.5/Host.java
++a1ac34c25a110e4967f76292922f832797926601b0e0e61f05514eb7d8c20418  probe/fabric/1.16.5/fabric.sha1
++bc57cdc81598ee6cf59a2f328b003b46d5aed5fc9fd55736f8a3e134635ab24e  probe/fabric/1.16.5/prepare.py
++cc39e6ddfcb7b7351add554cd2d6c636edc21a94fa6725c791362b6b7e94c160  probe/fabric/1.16.5/round.sh
++1b70a576757852265449b8578b2b10c23e88900dfc36d5e7a5e336c5d7ef1a6b  probe/fabric/1.16.5/run.sh
+ 79bf7f6169fbac5253a48442dcc38cfdba2b441ea815287e34cd37cd55094920  probe/fabric/1.21.11/Host.java
+ 04b675ffb89b43a8d72c9d216f00829e4bef851455d81b322ef7635e1b03df36  probe/fabric/26.3/Host.java
+-575a68278d61e77db5979efe879ae9613b627e32a948c158d132c35dd43143c4  probe/fabric/build.sh
++380a6385a2b93fccf4db4e9f865369a4eed9f9d7a00d42b1a324f40337853164  probe/fabric/build.sh
+ 8cbe92ce36a19bacd5f980cb68666efb465f4c521098e6c4f5ce1baae4c9dff5  probe/fabric/prepare.py
+ 8c39e4c5f5d7278942142fcc07926a05e5bd14099b025f34c1c3838b3f377ea2  probe/fabric/run.sh
+ 882655947baabd5a9c8f37146a6e734c321c1b0515f2fe6c151dfd55502bb897  probe/forge189/Probe.java

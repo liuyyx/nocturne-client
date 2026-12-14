@@ -1,0 +1,21 @@
+PASS probe.config.HistoryGuardsTest
+PASS nocturne.MarkersTest
+PASS nocturne.ReferenceProjectionTest
+PASS nocturne.SettingsTest
+FMT-ok
+rust=0
+running 5 tests
+test config_tests::canonical_and_legacy_files ... ok
+test intent_contract ... ok
+test acknowledgment_reports_failure_for_current_intent_only ... ok
+test config_tests::invalid_values_are_explicit ... ok
+test config_tests::save_round_trips_and_rejects_tampering ... ok
+
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.054s
+
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.006s
+

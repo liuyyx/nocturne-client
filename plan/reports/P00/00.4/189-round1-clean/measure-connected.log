@@ -1,0 +1,1042 @@
+{
+  "frames": 618,
+  "valid_frames": 376,
+  "valid_visible_frames": 349,
+  "motion_visible_frames": 349,
+  "viewport_height": 1080,
+  "normalization_scale": 1.0,
+  "label_x_p95_1080": 3.0,
+  "label_gap_p95_1080": 1.0,
+  "box_p95_1080": 3.1622776601683795,
+  "box_max_1080": 3.1622776601683795,
+  "motion_box_p95_1080": 3.1622776601683795,
+  "measured_targets": 953,
+  "rejected": 242,
+  "label_layout_baseline": 25.0,
+  "label_x_bearings": {
+    "40": 38.0,
+    "46": -0.5
+  },
+  "label_x_p95": 3.0,
+  "label_gap_p95": 1.0,
+  "box_p95": 3.1622776601683795,
+  "speed": {
+    "degrees_per_pixel": 0.15,
+    "pixels_per_sweep": 400,
+    "sweeps": 30,
+    "seconds": 5,
+    "degrees_per_second": 360
+  },
+  "failures": [
+    {
+      "frame": 0,
+      "file": "2026-12-13_12.51.59.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": 1.5,
+          "reference_pixels": 1743,
+          "vanilla_bounds": [
+            642,
+            504,
+            65,
+            190
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 2,
+          "box_error": 2.23606797749979
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 26,
+            "label_dx": -0.5,
+            "reference_pixels": 1743,
+            "vanilla_bounds": [
+              1213,
+              504,
+              65,
+              190
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 3,
+      "file": "2026-12-13_12.52.00_2.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1234,
+          "vanilla_bounds": [
+            1009,
+            384,
+            63,
+            108
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 22,
+            "label_dx": -1.0,
+            "reference_pixels": 3373,
+            "vanilla_bounds": [
+              1723,
+              366,
+              140,
+              266
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 4,
+      "file": "2026-12-13_12.52.00_3.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1234,
+          "vanilla_bounds": [
+            1009,
+            384,
+            63,
+            108
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 22,
+            "label_dx": -1.0,
+            "reference_pixels": 3373,
+            "vanilla_bounds": [
+              1723,
+              366,
+              140,
+              266
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 5,
+      "file": "2026-12-13_12.52.00_4.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 6,
+      "file": "2026-12-13_12.52.00_5.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 7,
+      "file": "2026-12-13_12.52.00_6.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 8,
+      "file": "2026-12-13_12.52.00_7.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 16,
+      "file": "2026-12-13_12.52.01_8.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 17,
+      "file": "2026-12-13_12.52.02.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 18,
+      "file": "2026-12-13_12.52.02_2.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 19,
+      "file": "2026-12-13_12.52.02_3.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 20,
+      "file": "2026-12-13_12.52.02_4.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 21,
+      "file": "2026-12-13_12.52.02_5.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 22,
+      "file": "2026-12-13_12.52.02_6.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 23,
+      "file": "2026-12-13_12.52.02_7.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 24,
+      "file": "2026-12-13_12.52.02_8.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 25,
+      "file": "2026-12-13_12.52.03.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 26,
+      "file": "2026-12-13_12.52.03_2.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 27,
+      "file": "2026-12-13_12.52.03_3.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 28,
+      "file": "2026-12-13_12.52.03_4.png",
+      "valid": false,
+      "targets": [
+        {
+          "label_width": 46,
+          "label_layout_offset": 26,
+          "label_dx": -0.5,
+          "reference_pixels": 1087,
+          "vanilla_bounds": [
+            1019,
+            384,
+            63,
+            109
+          ],
+          "label_gap_error": 1.0,
+          "label_x_error": 0,
+          "box_error": 1.0
+        }
+      ],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 40,
+            "label_layout_offset": 25,
+            "label_dx": -6.5,
+            "reference_pixels": 1568,
+            "vanilla_bounds": [
+              1743,
+              368,
+              133,
+              67
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 29,
+      "file": "2026-12-13_12.52.03_5.png",
+      "valid": false,
+      "targets": [],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 46,
+            "label_layout_offset": 25,
+            "label_dx": -7.0,
+            "reference_pixels": 2303,
+            "vanilla_bounds": [
+              1390,
+              378,
+              102,
+              200
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 30,
+      "file": "2026-12-13_12.52.03_6.png",
+      "valid": false,
+      "targets": [],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 46,
+            "label_layout_offset": 25,
+            "label_dx": -7.0,
+            "reference_pixels": 2303,
+            "vanilla_bounds": [
+              1390,
+              378,
+              102,
+              200
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 31,
+      "file": "2026-12-13_12.52.03_7.png",
+      "valid": false,
+      "targets": [],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 46,
+            "label_layout_offset": 25,
+            "label_dx": -7.0,
+            "reference_pixels": 2303,
+            "vanilla_bounds": [
+              1390,
+              378,
+              102,
+              200
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 32,
+      "file": "2026-12-13_12.52.04.png",
+      "valid": false,
+      "targets": [],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 46,
+            "label_layout_offset": 25,
+            "label_dx": -7.0,
+            "reference_pixels": 2303,
+            "vanilla_bounds": [
+              1390,
+              378,
+              102,
+              200
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 33,
+      "file": "2026-12-13_12.52.04_2.png",
+      "valid": false,
+      "targets": [],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 46,
+            "label_layout_offset": 25,
+            "label_dx": -7.0,
+            "reference_pixels": 2303,
+            "vanilla_bounds": [
+              1390,
+              378,
+              102,
+              200
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 34,
+      "file": "2026-12-13_12.52.04_3.png",
+      "valid": false,
+      "targets": [],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 46,
+            "label_layout_offset": 25,
+            "label_dx": -7.0,
+            "reference_pixels": 2303,
+            "vanilla_bounds": [
+              1390,
+              378,
+              102,
+              200
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 35,
+      "file": "2026-12-13_12.52.04_4.png",
+      "valid": false,
+      "targets": [],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 46,
+            "label_layout_offset": 25,
+            "label_dx": -7.0,
+            "reference_pixels": 2303,
+            "vanilla_bounds": [
+              1390,
+              378,
+              102,
+              200
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 36,
+      "file": "2026-12-13_12.52.04_5.png",
+      "valid": false,
+      "targets": [],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 46,
+            "label_layout_offset": 25,
+            "label_dx": -7.0,
+            "reference_pixels": 2303,
+            "vanilla_bounds": [
+              1390,
+              378,
+              102,
+              200
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 37,
+      "file": "2026-12-13_12.52.04_6.png",
+      "valid": false,
+      "targets": [],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 46,
+            "label_layout_offset": 25,
+            "label_dx": -7.0,
+            "reference_pixels": 2303,
+            "vanilla_bounds": [
+              1390,
+              378,
+              102,
+              200
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "frame": 38,
+      "file": "2026-12-13_12.52.04_7.png",
+      "valid": false,
+      "targets": [],
+      "rejected": [
+        {
+          "reason": "inconsistent_vanilla_reference",
+          "target": {
+            "label_width": 46,
+            "label_layout_offset": 25,
+            "label_dx": -7.0,
+            "reference_pixels": 2303,
+            "vanilla_bounds": [
+              1390,
+              378,
+              102,
+              200
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

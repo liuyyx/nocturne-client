@@ -1,0 +1,16 @@
+{
+  "frames": 1388,
+  "visible_frames": 1116,
+  "motion_frames": 1164,
+  "motion_visible_frames": 895,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.6649242013072989,
+  "max_1080": 0.7003329019154447,
+  "motion_p95_1080": 0.6683819010755756,
+  "angular_speed_p95": 438.8080150084476,
+  "angular_speed_max": 717.0645230565033,
+  "fault": null,
+  "pass": true
+}

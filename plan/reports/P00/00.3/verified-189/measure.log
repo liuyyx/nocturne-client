@@ -1,0 +1,19 @@
+{
+  "frames": 571,
+  "valid_frames": 571,
+  "measured_targets": 571,
+  "rejected": 0,
+  "label_gap_baseline": 12.0,
+  "label_x_baseline": 0.5,
+  "label_x_p95": 17.5,
+  "label_gap_p95": 2.0,
+  "box_p95": 14.675045013427734,
+  "speed": {
+    "degrees_per_pixel": 0.15,
+    "pixels_per_sweep": 400,
+    "sweeps": 30,
+    "seconds": 5,
+    "degrees_per_second": 360
+  },
+  "failures": []
+}

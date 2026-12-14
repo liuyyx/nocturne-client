@@ -1,0 +1,14 @@
+{
+  "platform": "Linux isolated Wayland virtual pointer",
+  "space": "output",
+  "mode": "path",
+  "duration_ms": 5000,
+  "segments": 5,
+  "repeat_base_path": 30,
+  "easing": "linear",
+  "path": [
+    {"x":440,"y":400},{"x":840,"y":400}
+  ],
+  "native_capture": "probe/capture.sh 650 40",
+  "calibration_degrees_per_pixel": 0.15
+}

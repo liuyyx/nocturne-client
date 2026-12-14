@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "profile": "sanitized-sample",
+  "modules": {
+    "NameTags": {
+      "enabled": true,
+      "bind": 82,
+      "values": {
+        "scale": 1.5,
+        "showOwn": false,
+        "rainbow": true
+      }
+    },
+    "TargetHud": {
+      "enabled": false,
+      "bind": 0,
+      "values": {}
+    }
+  }
+}

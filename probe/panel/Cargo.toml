@@ -1,0 +1,10 @@
+[package]
+name = "nocturne-panel"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.11" }
+
+[profile.dev]
+debug = 0

@@ -1,0 +1,118 @@
+# P00–P04 · FOUNDATION_READY + P04 完成（只读计划的独立进度表）
+
+最新状态见文末；[交接与复跑入口](foundation/README.md)、[P04 报告](P04/report.md)。以下按时间保留历史现场。
+
+原工作树 f19d5881 无测试样例；旧快照 50b30594 在本地 Git 对象库。未改旧工程。原有实例仅 1.8.9 和 26.2；已单独准备另两个锚点。1.16.5 等 P02 通过再接。没有通过的阶段。
+
+### 00.4 三版静态冒烟记录（不是六轮通过）
+
+- 1.21.11：[独立原版框](P00/00.4/exploration/boxes121.png)、[OpenGL 设备](P00/00.4/exploration/device121.png)、[HUD](P00/00.4/exploration/hud121.png)、[加载记录](P00/00.4/exploration/hud121.log)。Fabric Loader 0.20.1，API 0.141.7，Java 21。
+- 26.3：[基线](P00/00.4/exploration/baseline263/)、[Vulkan 设备和加载记录](P00/00.4/exploration/hud263.log)、[HUD](P00/00.4/exploration/hud263.png)。Loader 0.20.1，API 0.169.0，Java 25。两版为本地单人，在线服务未认证，音频不可用。Fabric HUD 回调使用宿主投影，图像仅为静态抽查。
+- 1.8.9：旧的立体框已换成与两版共用的 `Markers.java` 八角投影外接矩形。Forge RenderWorldLastEvent + GLU。[原版框同屏](P00/00.2/exploration/shared-boxes.png)、[关名](P00/00.2/exploration/shared-off.png)、[背向](P00/00.2/exploration/shared-behind.png)、[日志](P00/00.2/exploration/shared189.log)。[三版构建摘要](P00/00.4/exploration/shared.sha256)。Fabric 画面采集于[新增旧版 N 键方法前](P00/00.4/exploration/hud.sha256)，重编译后仍须真机回归。早期窗口联调结果亦待重测。
+
+Fabric 重建：`python3 probe/fabric/prepare.py <版本> <新缓存目录> /home/liuyyx/.minecraft`，仅复用校验匹配的库与资源，其余从 Mojang 与 Fabric 获取。[1.21.11](P00/00.4/exploration/1.21.11.log) / [26.3](P00/00.4/exploration/26.3.log)。隔离 Niri 内以 `TEST_SAVE='<首轮目录>/saves/New World' probe/fabric/run.sh <缓存目录>/<版本>` 运行无标记基线，在副本上完成世界升级并退出。用 JDK 25 执行 `probe/fabric/build.sh <缓存目录>/<版本> <基线实例目录>`；1.21.11 使用基线生成的 intermediary 包。再运行 `PROBE_JAR=<缓存目录>/<版本>/probe.jar TEST_SAVE=<基线实例目录>/saves/Reference NOCTURNE_STATE=<独立设置目录> probe/fabric/run.sh <缓存目录>/<版本>`。不要共用正在运行的实例或设置目录。
+
+## 00.1 / 00.2 · 1.8.9 Forge 11.15.1.2318 实机探索，未签字
+
+预期：原版两个可见盔甲架的碰撞框与青色框重合，墙后第三个不显示，绕到侧面第三个可见。反例：软件后端、字体错纹理、显示被挡标签或背向残留。
+
+Linux 7.3.8-1-cachyos，Niri isolated winit 1280×800，比例 1，窗口实际 1248×743，JDK 8u514，en_US，GUI auto，FOV 70，120 fps 上限、垂直同步。默认 [llvmpipe](P00/00.1/exploration/gpu)，prime-run 后 [RTX 5060 Laptop，620.85.02](P00/00.1/exploration/hardware.png)。OpenAL 不可用，本轮无声。
+
+1. 在隔离桌面用绝对路径执行 `MC_ROOT=/home/liuyyx/.minecraft ./probe/forge189/run.sh`，不要依赖隔离 HOME（[失败](P00/00.2/exploration/mod1.log)）。脚本每次打印新实例目录。新建创造、超平坦、无建筑世界，逐行输入 [场景命令](../../probe/forge189/scene.txt)。用 F3+B、F2 保存[独立原版参照](P00/00.1/exploration/reference.png)，退出游戏。[生成记录](P00/00.1/exploration/first.log)。
+2. `MC_ROOT=/home/liuyyx/.minecraft TEST_SAVE='<首轮目录>/saves/New World' ./probe/forge189/run.sh --markers` 编译并启动副本。首次 [Right 纹理错误](P00/00.2/exploration/bad-texture.png)，原生 GL 属性恢复未同步宿主纹理缓存。同步绑定并重置颜色后 [开启](P00/00.2/exploration/enabled.png) → N [关闭](P00/00.2/exploration/off.png) → N [恢复](P00/00.2/exploration/restored.png)。[构建摘要](P00/00.2/exploration/fixed.sha256) · [日志](P00/00.2/exploration/mod3.log)。
+3. `/tp @p 0.5 4 0.5 180 0` [背向](P00/00.2/exploration/behind.png)，`/tp @p 3.5 4 0.5 20 0` [侧面](P00/00.2/exploration/side.png)，[退出世界](P00/00.2/exploration/exit.png)。仅静态抽查，不能证明首帧无残影。
+
+00.3：`python3 -B -m unittest discover -s probe -p test_score.py -v` [合成反例](P00/00.3/exploration/synthetic.log)拒绝上一帧相机、偏离 8px、跨世界、过期时间、隐藏帧误画、样本不足和运动 P95 超限。仍需横移目标、连续独立参考、实际 1080p 和 720p、急停及重复冷启动。P02/P03 不得提前冻结或签字。
+
+## P01 · ACTIVE
+
+01.1/01.2 初始无 Rust 工程。预期：独立窗口显示保存状态，Java 重连后仅应用当前修订。反例：旧会话确认或断连不能更改已保存的意图。先测独立窗口，不能代替按住覆盖验收。
+
+`cargo build --locked --manifest-path probe/panel/Cargo.toml`，Rust 1.100.1、GTK 4.24.2。新建仅当前用户可读写的空测试目录，将该绝对路径作为 `NOCTURNE_STATE` 传给上面的 `--markers` 命令；在同一个目录内用 `GSK_RENDERER=vulkan GSK_DEBUG=renderer <绝对路径>/nocturne-panel` 启动。联调时由 Rust 管理开关，N 仅供无外置进程的单独测试。[文件摘要](P01/01.2/exploration/build.sha256) · [游戏日志](P01/01.2/exploration/linked.log)。
+
+[首次窗口](P01/01.2/exploration/panel-on.png) → [关闭名字](P01/01.2/exploration/panel-off.png) → 关闭面板、恢复游戏后[仅框](P01/01.2/exploration/game-off.png) → [新会话恢复](P01/01.2/exploration/reopen.png)（对照 [原请求](P01/01.2/exploration/off/request) 与 [新请求](P01/01.2/exploration/restarted/request)）。[350 ms 时仍是上一修订](P01/01.2/exploration/early-ack.log)，不能按点击直接显示已生效；两次 200 ms 同步和控件动画后，以 700 ms 采样[连续 50 次点击](P01/01.2/exploration/cycles.log)，修订 3–52 均匹配实际回执，[游戏恢复名字](P01/01.2/exploration/game-on.png)。时间为采样间隔，不是延迟达标声明。Java `-ea nocturne.SettingsTest` 的[重复、乱序、版本不符及重启](P01/01.2/exploration/java.log)为逻辑测试，不能签真实断连全过。
+
+### 01.3 能力矩阵（UNKNOWN 不是不支持）
+
+|平台|窗口与焦点|缩放、设备与全屏|
+|---|---|---|
+|Linux Niri Wayland|GTK 独立窗口由 Niri 平铺；获得焦点导致游戏[暂停](P01/01.2/exploration/focus-loss.png)，不能当覆盖使用|100%，[GskVulkanRenderer](P01/01.2/exploration/panel1.log)，物理 Vulkan 设备未确认；无边框及独占 UNKNOWN|
+|XWayland|游戏为窗口化 LWJGL 2，GLX 用 prime-run；非原生 X11 桌面|见 00.1；原生 X11 的窗口定位、焦点、DPI、Vulkan、全屏 UNKNOWN|
+|Windows|候选 [SetWindowPos](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowpos)，不以置顶代替焦点控制|[Per Monitor V2](https://learn.microsoft.com/en-us/windows/win32/hidpi/wm-getdpiscaledsize)，Vulkan、三种窗口模式、焦点与 DPI 实测 UNKNOWN|
+|macOS|候选 [NSPanel](https://developer.apple.com/documentation/appkit/nspanel)，按 backingScaleFactor 核对像素|[MoltenVK](https://github.com/KhronosGroup/MoltenVK) 候选，实际后端、焦点、DPI 和三种窗口模式 UNKNOWN|
+
+OBS 捕获均未测。
+
+### 01.1 / 01.2 · Niri + Forge 1.8.9 复测，ACTIVE
+
+[当前摘要](P01/01.1/hold/current.sha256)。独立窗口和按住覆盖为互斥启动方式；后者在相同命令前加 `NOCTURNE_HOLD=1`，在游戏内按右 Shift。单人世界左上角聊天框测试中输入[大写 A](P01/01.1/hold/chat.png)，未打开面板。最初失焦导致[自动暂停](P01/01.1/hold/paused.png)，改为覆盖期间临时关闭失焦暂停并在结束时恢复。第一次跨调用点击时按键已释放，点击落在[游戏测试墙](P01/01.1/hold/expired-key.png)，恢复场景后改为按住期间先检查实际焦点再操作。
+
+在标题栏拖动中松开 Shift 时，[游戏收到剩余鼠标移动](P01/01.1/hold/drag-release-failed.png)，读取指针修饰位[仍失败](P01/01.1/hold/drag-release-failed2.png)。改为无原生标题栏浮窗，按下鼠标时延后到释放再收起。隔离桌面 `wtype -P Shift_R -s 1200 -p Shift_R`，约 550 ms 后拖动 1100 ms，[开关拖动](P01/01.1/hold/switch-release.png)及[上部拖动](P01/01.1/hold/title-release.png)均未观察到镜头偏转。[按住点击](P01/01.1/hold/client-on.png)恢复名字。右 Shift 每次 640 ms，[20 次按键](P01/01.1/hold/retest.log)与 [Niri 20 个浮窗 ID 开闭](P01/01.1/hold/focus4)匹配，[末帧](P01/01.1/hold/retest20.png)返回游戏。独立窗口[松键仍显示](P01/01.1/standalone/shift.png)，[20 次新进程及回执](P01/01.1/standalone/rounds.log)、[窗口事件](P01/01.1/standalone/standalone-events)一致。独立模式非按住模式，游戏失焦时正常暂停。
+
+游戏退出后[断连修改](P01/01.2/reconnect/offline.png)，[旧确认](P01/01.2/reconnect/ack)没有使[新请求](P01/01.2/reconnect/request)显示已生效；[重新进入世界](P01/01.2/reconnect/connected.png)后[回执匹配](P01/01.2/reconnect/applied)。尚缺按键和游戏点击计数仪表、最小化和跨应用切出矩阵、协议错误提示、另一轮干净进程全量回归。当前 P00 应优先补齐独立逐帧标定和急转。P02、P03 未解锁。
+
+## 停止测试检查点 · 2026-12-13
+
+用户明确要求“别测试了”，已停止隔离桌面，不再启动验收。
+
+- 公共 `Markers` 与 GLU/宿主投影分离，新增独立 CPU 矩阵/相机真值、JSONL 逐帧日志及故障评分；修复了完全位于屏幕外时 AABB 被错误钳到视口边缘的问题。`ReferenceProjectionTest` 5 项、`MarkersTest`、`test_frame_log.py` 3 项、历史配置/生命周期 12 项均通过。
+- 1.8.9 当前构建两轮通过：[r1](P00/00.4/189-center-final-r1/summary.json) 2192 屏上帧、945 运动可见帧、P95 0.648px、最大 0.700px；[r2](P00/00.4/189-center-final-r2/summary.json) 1464/773、P95 0.656px、最大 0.700px。故障样本均拒绝。
+- 1.21.11 自动 GUI scale 4 的 P95 2.664px 失败已保留；明确 GUI scale 2 后两轮通过：[r1](P00/00.4/12111-gui2-final-r1/summary.json) 1403/1101、P95 1.318px、最大 1.408px；[r2](P00/00.4/12111-gui2-final-r2/summary.json) 1376/1110、P95 1.319px、最大 1.373px。
+- 26.3 [r1](P00/00.4/263-final-r1/summary.json) 通过：1183/989、P95 1.344px、最大 1.398px。第二轮只完成世界启动和 1080p/F8 前置，未执行正式运动，记 NOT RUN。
+- Java 已按 Nyx 的 4 空格、K&R、清晰布局和关键双语注释整理；提交约定已记录，未创建提交。P02 仅独立历史故障探针完成，P03 未做。不得签 FOUNDATION_READY。
+
+## 2026-12-14 · P00 / P01 续验（替代上方停止检查点）
+
+- 26.3 [第二次独立冷启动](P00/00.4/263-cold-r2/)：1920×1080，GUI 2，FOV 70，1346 可见帧，1122 运动可见帧，运动 P95 1.334px，最大 1.389px。[原生急停截图序列](P00/00.4/263-cold-r2/screenshots/)与 [逐帧记录](P00/00.4/263-cold-r2/frames.jsonl)一同保存。沿用 `probe/motion.sh`，快转段振幅由 400 改为 600 个输入单位；开始静止 5 秒，第 15 秒起以 `probe/capture.sh 18 18` 抽取原生截图。截图只用于抽查，不视作每次呈现的逐帧录像。
+- 上方五轮和本轮逐个重算，六份 `metrics.json` 均过门槛，含实际日志帧率和最差绘制帧号。六组上一帧与 8px 反例全部拒绝。`python3 -B -m unittest discover -s probe -p test_frame_log.py` 四项通过。
+- 1280×720、FOV 80、GUI 2（Forge）或 1（Fabric），同一评分器：[Forge](P00/00.4/189-alt720/normal.json) 1257、[1.21.11](P00/00.4/12111-alt720-r2/normal.json) 1503、[26.3](P00/00.4/263-alt720-r5/normal.json) 244 运动可见帧；三组均通过且拒绝两种故障。前两版相对输入参数 `20000 200 240 5`，26.3 先预热再 F8 归位，参数 `32000 250 320 10`。保留未定位、首个相对事件偏转和速度不足的早期样本，不合并计分。
+- [横移入遮挡](P00/00.4/189-moving/)：Forge F8 后 `/entitydata @e[type=ArmorStand,name=Left] {Motion:[0.75d,0.2d,0.0d]}`，独立参考左缘从 781.30 移到 631.46，首个不可见采样即 `measured=null`；固定 Right 仍可见。按盔甲架碰撞体八角外接矩形、头顶锚点验收，不拟合模型轮廓。
+- [P01 输入仪表](P01/01.1/input-trace/)：独立设置目录，Forge 加 `NOCTURNE_TRACE_INPUT=1`，面板加 `NOCTURNE_HOLD=1`。20 轮 `wtype -P Shift_R -s 850 -p Shift_R`，按后 560ms 和松后 450ms 采样，20 次覆盖及 20 次返回游戏相符。另测面板点击、文本输入、切到 Kitty 和 `xdotool windowminimize`。Forge 收到的鼠标按下计数为 0，最终无 Shift、已抓回鼠标。Niri 下最小化请求未隐藏窗口，不声称实测真实最小化；切出至 Kitty 时覆盖已隐藏。
+
+- 独立窗口与按住覆盖均按前述场景做过 20 次；新版面板的[50 次实际修订](P01/01.1/input-trace/final50.log)逐项核对请求、值、心跳与回执，松键后[游戏抓取恢复且点击计数为零](P01/01.1/input-trace/final-inputs.log)。首次后台驱动因工具生命周期中断，改为前台完整一轮。仅 Linux Niri 窗口化签验，其他平台仍按矩阵。
+- P00、P01、P02 按上述锚点范围通过，解锁 P03。[契约](P02/contract.md)、[封存摘要](P02/common.sha256)、[历史回归与协议结果](P02/guard-results.log)。下方为早期检查点，非最新状态。
+
+## P02 / P03 · 历史阻塞（下方签字取代）
+
+- P02 的开关消息现以 `probe/intent-cases.tsv` 为两端共同样本：合法请求应通过，畸形 UUID、带符号或溢出的修订号及不兼容版本应拒绝，不确认无效请求。Java `SettingsTest` 与 Rust `intent_contract` 均通过。改动后的面板尚未做真机往返。
+- P02 生命周期探针：更新抛错后只清理一次，保留原始异常及清理异常，邻近模块继续更新，失败模块只在显式恢复后重启。`HistoryGuardsTest` 13 项通过。尚未接入游戏宿主，不能当作真机故障隔离证据。
+- P02 视角采集接入三版帧日志：Forge 1.8.9 读取整数，Fabric 1.21.11 比较映射常量，Fabric 26.3 读取直接枚举。缺失或未知值记 `UNAVAILABLE`。三版编译通过；`HistoryGuardsTest` 14 项及帧日志评分测试 3 项通过。包装值仅有模拟用例。
+- Fabric 1.21.11 隔离单人世界按 F5：第一人称、第三人称后视、第三人称前视均已写入[帧日志转移记录](P02/camera-12111/transitions.jsonl)，同目录附画面。首次即时读取滞后一批；关闭前的回切第一人称未出现在日志，回切不计通过。
+- Forge 1.8.9 使用显式 `MC_ROOT` 启动隔离副本，F5 完整循环通过：[帧日志](P02/camera-189/transitions.jsonl)依次记录第一人称、第三人称后视、第三人称前视、回到第一人称，同目录保留四张原生截图。
+- Fabric 26.3 隔离单人世界的 F5 完整循环已通过：[帧日志](P02/camera-263/transitions.jsonl)依次记录第一人称、第三人称后视、第三人称前视、回到第一人称，同目录保留四张原生截图。
+- Fabric 26.3 修改后急转复测未通过：[评分](P02/263-rapid/normal.json)记录 1473 帧、物理截图 1920×1080，但 X11 回放未改变相机，运动帧为 0。此轮不计 P00/P02 通过；应先单独验证输入后端和短转头，再执行整轮。
+- 26.3 急转复测：确认 X11 焦点为游戏，短回放实测偏航从 0° 到 39.6°；重新 F8 定位后，[正式运动复测](P02/263-rapid-r2/normal.json)通过（1059 运动可见帧，P95 1.333px，最大 1.392px）。上一帧和 8px 反例均拒绝。与失败尝试同一进程，不冒算独立冷启动。
+- P01 断连专项回归通过：[Forge 1.8.9 + Vulkan 面板](P02/reconnect/)先在线确认修订 1，退出游戏后关闭标签得到修订 2，旧确认不匹配且面板显示等待；冷启动同版本并进世界后修订 2 收到匹配回执，标签消失。首次回执检查早于载入完成，最终以实际画面和匹配回执为准。
+- 世界退出不再沿用旧世界生效状态；Forge 与 Fabric 从客户端 tick 清除，保留用户意图。Fabric 1.21.11 [同进程回归](P02/world-exit-12111/)通过：退出到标题后旧回执不再刷新，重新进入世界后同一修订获得新回执。两版 Fabric 构建和 Java `SettingsTest` 通过。
+- Fabric 1.21.11 最新生命周期构建的[急转回归](P02/12111-rapid/normal.json)通过：1920×1080、GUI scale 2，982 运动可见帧，P95 1.320px，最大 1.399px。上一帧和 8px 反例均拒绝。
+- Forge 1.8.9 最新构建的[急转回归](P02/189-rapid/normal.json)通过：1920×1080，870 运动可见帧，P95 0.667px，最大 0.704px。上一帧和 8px 反例均拒绝。
+- Fabric 26.3 最新生命周期构建冷启动后[急转通过](P02/263-rapid-latest/normal.json)：1920×1080、GUI scale 2，1048 运动可见帧，P95 1.325px，最大 1.397px；上一帧和 8px 反例均拒绝。首次 F8 未定位，启动前置阻断正式采集；确认坐标后才开跑。
+- Forge 1.8.9 [标签故障注入](P02/label-fault-189/)通过：只记录一次原始异常，画面仍有框；按两次 N 显式关闭再开启后，标签恢复。`MarkersTest` 同时断言跨帧不重试、框继续绘制。该现场只覆盖文字绘制故障，不代表缺失适配字段等场景通过。
+- [Forge + Vulkan 面板故障恢复](P02/label-fault-panel/)通过：当前启用修订收到失败回报，面板显示绘字失败而框保持；通过面板关闭再开启后，修订 3 收到正常回执、标签重现。Rust 当前修订及协议用例、Java `MarkersTest` / `SettingsTest`、两版 Fabric 构建均通过。
+- Forge 1.8.9 在面板恢复后的同一游戏进程[急转通过](P02/189-after-fault/normal.json)：1010 运动可见帧，P95 0.686px，最大 0.704px。上一帧和 8px 反例均拒绝。
+- [能力状态联调](P02/world-capability/)：Forge 1.8.9 和 Vulkan 面板在主菜单返回 `not-ready`，进单人世界后同一修订转为已应用。两种状态均有画面和回执。`unsupported` 目前只有面板解析用例，无现场证据。
+- Forge 1.8.9 [缺相机字段注入](P02/camera-missing-189/)通过：初始化只记录一次缺字段警告，帧视角为 `UNAVAILABLE`，标签与框仍绘制。与 [正常字段的三视角往返](P02/camera-189/)分别保存证据。
+- Fabric 1.21.11 公共渲染故障隔离后[冷启动急转通过](P02/12111-after-fault/normal.json)：1112 运动可见帧，P95 1.316px，最大 1.399px；两个故障样本均拒绝。
+- Fabric 26.3 公共渲染故障隔离后[冷启动急转通过](P02/263-after-fault/normal.json)：1070 运动可见帧，P95 1.335px，最大 1.410px；两个故障样本均拒绝。
+- [P02 候选契约](P02/contract.md)的不支持场景已通过[专用服真机验证](P02/loopback-12111/)。保留[原 LAN 认证失败记录](P02/loopback-blocked/)。经用户授权，使用 SHA-1 校验通过的 1.21.11 官方服务端，客户端和服务端在同一 `unshare -Urn` 环境中，仅启用 lo，监听 `127.0.0.1:25471`，仅此隔离实例关闭在线认证。
+- Fabric 1.21.11 入服后修订 1→2→3（开→关→开）均返回匹配请求的 `unsupported`，面板提示仅支持单人世界，帧日志为空。断开后同一修订 3 转为 `not-ready`。此项不代表 P02 整体封存。
+- P03 预查：备用 Mojang 入口获取的 [1.16.5 元数据](https://launchermeta.mojang.com/v1/packages/fba9f7833e858a1257d810d21a3a9e3c967f9077/1.16.5.json)、资产索引 `1.16` 和客户端 JAR 均通过 SHA-1 校验，位于隔离缓存。Java 8；Linux 原生库采用旧式分类器。索引内 2596 个唯一资源哈希，现有缓存仅有 565 个对应路径（内容未逐一校验）。未改适配器，未启动第四版本，未生成交接包。P03 仍须等 P02 封存，按 03.1 边界执行。不得签 FOUNDATION_READY。
+
+## 2026-12-14 · FOUNDATION_READY
+
+以本节替代前述检查点。范围为 Linux Niri 窗口化、离线单人样例。只读总计划未改写。下一步由操作者切换执行模型，按 [交接包](foundation/README.md) 独立复跑 03.2，记录 04.1；失败回 P03。其余 62 张表未验。
+
+- P00 00.1–00.4 PASS。交接包表内前三版各两轮实测 1080p，逐轮见 `turns.json` 和 `normal.json`。各方向至少 64 次合格转向，每轮至少 930 运动可见帧，运动 P95 ≤1.338px，最大 ≤1.400px；上一帧与偏移 8px 均拒绝。[旧五轮](P00/00.4/underturn.json)、[菜单误采](P00/00.4/189-turn90-r2/)、[26.3 快速入世转幅不足](P00/00.4/263-turn90-r2/turns.json)不计。26.3 从菜单入世，短测 2000 10 600 5 确认实际达到 90°，F8 后再采。
+- P01 01.1–01.3 PASS（本机）。[独立窗口](P01/01.1/standalone/rounds.log) 20 个唯一会话，[覆盖](P01/01.1/input-trace/focus.log) 20 对焦点，[连续 50 次](P01/01.1/input-trace/final50.log)修订与值一致，游戏误收 0。未实测平台仍 UNKNOWN。
+- P02 02.1–02.3 PASS。[契约和故障证据](P02/contract.md)；15 项冻结摘要及 [接入后清单](P03/after.sha256)复核一致。Java 历史保护 14 项、投影 5 项、标签隔离及设置回归、Rust 2 项、逐帧评分 4 项通过。
+- P03 03.1–03.3 PASS。[接入差异](P03/changes.diff)仅 1.16.5 目录与 Fabric 构建声明。两轮运动可见 1014 / 1102 帧。[面板请求和回执](P03/panel/)可追溯到[断连后恢复画面](P03/panel/reconnected.png)。[首次空环境编译失败](P03/rehearsal-failed-locale/build.log)后固定 UTF-8，从新目录重做[演练](P03/rehearsal/)，110 秒；上一帧及偏移均失败，正常回放通过，实测左右 65 / 63 次。
+
+## 2026-12-14 · P04 完成（新增设置范例、旧版导入、回归）
+
+报告与完整现场:[P04/report.md](P04/report.md)。
+
+- 04.1 PASS。新缓存目录重建 `1.16.5 2657 verified`；空状态目录下 [round1](P04/04.1/round1/) 1182 可见 / 1003 运动可见，P95 1.304px，最大 1.384px，左右 68/70 次；[round2](P04/04.1/round2/) 1227 / 1038，P95 1.335px，最大 1.406px，左右 61/69 次；两轮上一帧与 8px 均拒绝。
+- 04.2 PASS。新增 `nameScale`（整数百分比 50..200，默认 100）。界面 50/125/200、配置 50/200/125、冷重启 125 均已比对落盘、请求回执与游戏日志（1.16.5 行高 5/11/18px）。负值、未知 ID、缺值、空文件面板明示错误、只读、不改最后合法值。断连改为 175 后重连只应用 1 次。证据:[04.2/](P04/04.2/)。
+- 04.3 PASS。脱敏样本 [legacy-v1.json](../../probe/migration/legacy-v1.json)，字段对照 [mapping.md](../../probe/migration/mapping.md)；预览不写、应用写 `names true / nameScale 150`、重复导入 `no changes`、旧样本哈希不变、未来版本 `2` 拒绝且目标哈希不变。证据:[04.3/](P04/04.3/)。
+- 公共契约解释:协议字段/所有权/生命周期/回执语义未变，仅按 02.1 允许的模块扩展新增设置 ID 与数值类型;配置旧单行兼容。P02 冻结 15 项中仅 `Settings.java` 与 `panel/src/main.rs` 改动，其余摘要不变;新基线 [P04/common.sha256](P04/common.sha256)。
+- 回归:P00 四宿主改动渲染后各重跑一轮 90° 场景均通过（[189](P04/regress/189/)、[1165](P04/regress/1165/)、[12111](P04/regress/12111/)、[263](P04/regress/263/)），另两反例全拒绝;Forge 面板名字关开回执匹配。Java/Rust/Python 全部单测通过。下一步优先 P05，P10、P11 可并行。

@@ -1,0 +1,99 @@
+1 4ad588a5-87be-4080-bd63-237aede894a3 names 1 true	1 4ad588a5-87be-4080-bd63-237aede894a3 names 1 true
+	10786588570382
+{"action":"close","command":["close-window","--id","62"],"focused_window":{"id":62,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":133444,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 4fec3375-75af-4b13-9b6e-62af8cc13ca7 names 1 true	1 4fec3375-75af-4b13-9b6e-62af8cc13ca7 names 1 true
+	10787998468499
+{"action":"close","command":["close-window","--id","63"],"focused_window":{"id":63,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":133773,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 3f53dc19-c8f4-42e4-8b44-cde04e403a57 names 1 true	1 3f53dc19-c8f4-42e4-8b44-cde04e403a57 names 1 true
+	10789608596877
+{"action":"close","command":["close-window","--id","64"],"focused_window":{"id":36,"title":"Minecraft 1.8.9","app_id":"Minecraft 1.8.9","pid":115109,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 ba03c332-71a9-420e-ae5d-e0751e471684 names 1 true	1 ba03c332-71a9-420e-ae5d-e0751e471684 names 1 true
+	10791220420481
+{"action":"close","command":["close-window","--id","65"],"focused_window":{"id":65,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":133859,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 39e88951-439b-4ad4-a14d-2278c91fe2bb names 1 true	1 39e88951-439b-4ad4-a14d-2278c91fe2bb names 1 true
+	10792631598929
+{"action":"close","command":["close-window","--id","66"],"focused_window":{"id":66,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":133896,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 44b8cc89-3895-4062-945d-a9e4d15cc8b4 names 1 true	1 44b8cc89-3895-4062-945d-a9e4d15cc8b4 names 1 true
+	10794246134024
+{"action":"close","command":["close-window","--id","67"],"focused_window":{"id":36,"title":"Minecraft 1.8.9","app_id":"Minecraft 1.8.9","pid":115109,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 42248786-a265-407f-99ad-961443f2a063 names 1 true	1 42248786-a265-407f-99ad-961443f2a063 names 1 true
+	10795657490835
+{"action":"close","command":["close-window","--id","68"],"focused_window":{"id":68,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":133983,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 7665b879-0157-4be8-ac40-dd9f0643c74b names 1 true	1 7665b879-0157-4be8-ac40-dd9f0643c74b names 1 true
+	10797268664710
+{"action":"close","command":["close-window","--id","69"],"focused_window":{"id":36,"title":"Minecraft 1.8.9","app_id":"Minecraft 1.8.9","pid":115109,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 113f064c-67d0-45fb-aeb3-6928bba77ea2 names 1 true	1 113f064c-67d0-45fb-aeb3-6928bba77ea2 names 1 true
+	10798883605914
+{"action":"close","command":["close-window","--id","70"],"focused_window":{"id":70,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":134069,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 e7f7f0ad-5f5c-465b-842f-cce8d9e8db1c names 1 true	1 e7f7f0ad-5f5c-465b-842f-cce8d9e8db1c names 1 true
+	10800294866119
+{"action":"close","command":["close-window","--id","71"],"focused_window":{"id":71,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":134099,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 253c002c-175f-416a-9dfa-ba499cf4a380 names 1 true	1 253c002c-175f-416a-9dfa-ba499cf4a380 names 1 true
+	10801905804615
+{"action":"close","command":["close-window","--id","72"],"focused_window":{"id":72,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":134156,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 92253506-2093-42ab-95f6-646a1898e124 names 1 true	1 92253506-2093-42ab-95f6-646a1898e124 names 1 true
+	10803523082004
+{"action":"close","command":["close-window","--id","73"],"focused_window":{"id":73,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":134188,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 b1897729-8a00-4f9c-8969-d04bd0d69d6e names 1 true	1 b1897729-8a00-4f9c-8969-d04bd0d69d6e names 1 true
+	10804933284739
+{"action":"close","command":["close-window","--id","74"],"focused_window":{"id":36,"title":"Minecraft 1.8.9","app_id":"Minecraft 1.8.9","pid":115109,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 c25a14ef-86c4-4de0-baae-2f4b78ec598e names 1 true	1 c25a14ef-86c4-4de0-baae-2f4b78ec598e names 1 true
+	10806545465056
+{"action":"close","command":["close-window","--id","75"],"focused_window":{"id":75,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":134277,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 a9b5d0c1-572c-4c48-b55a-08bfd73958e4 names 1 true	1 a9b5d0c1-572c-4c48-b55a-08bfd73958e4 names 1 true
+	10808158067719
+{"action":"close","command":["close-window","--id","76"],"focused_window":{"id":36,"title":"Minecraft 1.8.9","app_id":"Minecraft 1.8.9","pid":115109,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 0bd93a42-8e3a-4a3f-8b3a-1db4f4ec1634 names 1 true	1 0bd93a42-8e3a-4a3f-8b3a-1db4f4ec1634 names 1 true
+	10809568037453
+{"action":"close","command":["close-window","--id","77"],"focused_window":{"id":77,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":134340,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 18057906-c429-4f15-a13b-94ba9ca75d8c names 1 true	1 18057906-c429-4f15-a13b-94ba9ca75d8c names 1 true
+	10811184252056
+{"action":"close","command":["close-window","--id","78"],"focused_window":{"id":36,"title":"Minecraft 1.8.9","app_id":"Minecraft 1.8.9","pid":115109,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 467d8a6f-ab46-437f-b866-9099500e9dfe names 1 true	1 467d8a6f-ab46-437f-b866-9099500e9dfe names 1 true
+	10812795787773
+{"action":"close","command":["close-window","--id","79"],"focused_window":{"id":79,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":134424,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 f543361d-9786-44bf-afe8-10d0209ac427 names 1 true	1 f543361d-9786-44bf-afe8-10d0209ac427 names 1 true
+	10814407941209
+{"action":"close","command":["close-window","--id","80"],"focused_window":{"id":80,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":134467,"workspace_id":1}}
+true
+{"action":"launch","launched":"cd /tmp/tmp.48DnMePjKK; cd /tmp/tmp.48DnMePjKK/hold; GSK_RENDERER=vulkan GSK_DEBUG=renderer /tmp/tmp.48DnMePjKK/target/debug/nocturne-panel >> ../standalone.log 2>&1","shell":true}
+1 6e04666b-b455-4a1d-afdb-c79aa573bbf5 names 1 true	1 6e04666b-b455-4a1d-afdb-c79aa573bbf5 names 1 true
+	10815818679095
+{"action":"close","command":["close-window","--id","81"],"focused_window":{"id":81,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":134512,"workspace_id":1}}
+true

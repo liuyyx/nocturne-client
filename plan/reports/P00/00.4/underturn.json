@@ -1,0 +1,37 @@
+[
+  {
+    "round": "189-center-final-r1",
+    "left": 0,
+    "right": 0,
+    "pass": false,
+    "frame_degrees": []
+  },
+  {
+    "round": "189-center-final-r2",
+    "left": 0,
+    "right": 0,
+    "pass": false,
+    "frame_degrees": []
+  },
+  {
+    "round": "12111-gui2-final-r1",
+    "left": 0,
+    "right": 0,
+    "pass": false,
+    "frame_degrees": []
+  },
+  {
+    "round": "12111-gui2-final-r2",
+    "left": 0,
+    "right": 0,
+    "pass": false,
+    "frame_degrees": []
+  },
+  {
+    "round": "263-final-r1",
+    "left": 0,
+    "right": 0,
+    "pass": false,
+    "frame_degrees": []
+  }
+]

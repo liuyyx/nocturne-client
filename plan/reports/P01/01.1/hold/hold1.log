@@ -1,0 +1,143 @@
+Test instance: /tmp/tmp.s8RLtqnjRx
+[10:57:35] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[10:57:35] [main/INFO]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[10:57:35] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[10:57:35] [main/INFO]: Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[10:57:35] [main/INFO]: Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.3.8-1-cachyos, installed at /usr/lib/jvm/java-8-openjdk/jre
+[10:57:35] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[10:57:35] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[10:57:35] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[10:57:35] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[10:57:35] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[10:57:36] [main/INFO]: Found valid fingerprint for Minecraft. Certificate fingerprint cd99959656f753dc28d863b46769f7f8fbaefcfc
+[10:57:36] [main/ERROR]: FML appears to be missing any signature data. This is not a good thing
+[10:57:36] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[10:57:36] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[10:57:36] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[10:57:36] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[10:57:36] [main/INFO]: Launching wrapped minecraft {net.minecraft.client.main.Main}
+[10:57:37] [Client thread/INFO]: Setting user: NocturneTest
+[10:57:37] [Client thread/INFO]: LWJGL Version: 2.9.4
+[10:57:38] [Client thread/INFO]: Could not load splash.properties, will create a default one
+[10:57:38] [Client thread/INFO]: [net.minecraftforge.fml.client.SplashProgress:start:246]: ---- Minecraft Crash Report ----
+// Oops.
+
+Time: 26-12-13 上午10:57
+Description: Loading screen debug info
+
+This is just a prompt for computer specs to be printed. THIS IS NOT A ERROR
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.8.9
+	Operating System: Linux (amd64) version 7.3.8-1-cachyos
+	Java Version: 1.8.0_514, Arch Linux
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Arch Linux
+	Memory: 484387632 bytes (461 MB) / 816840704 bytes (779 MB) up to 1908932608 bytes (1820 MB)
+	JVM Flags: 1 total; -Xmx2G
+	IntCache: cache: 0, tcache: 0, allocated: 0, tallocated: 0
+	FML: 
+	Loaded coremods (and transformers): 
+	GL info: ' Vendor: 'NVIDIA Corporation' Version: '4.6.0 NVIDIA 620.85.02' Renderer: 'NVIDIA GeForce RTX 5060 Laptop GPU/PCIe/SSE2'
+[10:57:38] [Client thread/INFO]: MinecraftForge v11.15.1.2318 Initialized
+[10:57:38] [Client thread/INFO]: Replaced 229 ore recipies
+[10:57:38] [Client thread/INFO]: Found 0 mods from the command line. Injecting into mod discoverer
+[10:57:38] [Client thread/INFO]: Searching /tmp/tmp.s8RLtqnjRx/mods for mods
+[10:57:38] [Client thread/INFO]: Mod nocturneprobe is missing the required element 'name'. Substituting nocturneprobe
+[10:57:38] [Client thread/INFO]: Forge Mod Loader has identified 4 mods to load
+[10:57:38] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at CLIENT
+[10:57:38] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at SERVER
+[10:57:38] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[10:57:38] [Client thread/INFO]: Processing ObjectHolder annotations
+[10:57:38] [Client thread/INFO]: Found 384 ObjectHolder annotations
+[10:57:38] [Client thread/INFO]: Identifying ItemStackHolder annotations
+[10:57:38] [Client thread/INFO]: Found 0 ItemStackHolder annotations
+[10:57:38] [Client thread/INFO]: Configured a dormant chunk cache size of 0
+[10:57:38] [Forge Version Check/INFO]: [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[10:57:38] [Client thread/INFO]: Applying holder lookups
+[10:57:38] [Client thread/INFO]: Holder lookups applied
+[10:57:38] [Client thread/INFO]: Injecting itemstacks
+[10:57:38] [Client thread/INFO]: Itemstack injection complete
+[10:57:38] [Client thread/INFO]: [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[10:57:38] [Client thread/ERROR]: Couldn't initialize twitch stream
+[10:57:38] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[10:57:39] [Thread-7/INFO]: Initializing LWJGL OpenAL
+[10:57:39] [Thread-7/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[10:57:39] [Thread-7/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[10:57:39] [Thread-7/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[10:57:39] [Thread-7/WARN]: ERROR MESSAGE:
+[10:57:39] [Thread-7/INFO]: Could not locate OpenAL library.
+[10:57:39] [Thread-7/WARN]: STACK TRACE:
+[10:57:39] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[10:57:39] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[10:57:39] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[10:57:39] [Thread-7/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[10:57:39] [Thread-7/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[10:57:39] [Thread-7/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[10:57:39] [Thread-7/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[10:57:39] [Client thread/INFO]: Max texture size: 16384
+[10:57:39] [Client thread/INFO]: Created: 16x16 textures-atlas
+[10:57:39] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[10:57:39] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[10:57:39] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[10:57:39] [Thread-9/INFO]: Switching to No Sound
+[10:57:39] [Thread-9/INFO]: (Silent Mode)
+[10:57:39] [Client thread/INFO]: Injecting itemstacks
+[10:57:39] [Client thread/INFO]: Itemstack injection complete
+[10:57:39] [Client thread/INFO]: Forge Mod Loader has successfully loaded 4 mods
+[10:57:39] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[10:57:39] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[10:57:40] [Thread-11/INFO]: Initializing LWJGL OpenAL
+[10:57:40] [Thread-11/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[10:57:40] [Thread-11/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[10:57:40] [Thread-11/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[10:57:40] [Thread-11/WARN]: ERROR MESSAGE:
+[10:57:40] [Thread-11/INFO]: Could not locate OpenAL library.
+[10:57:40] [Thread-11/WARN]: STACK TRACE:
+[10:57:40] [Thread-11/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[10:57:40] [Thread-11/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[10:57:40] [Thread-11/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[10:57:40] [Thread-11/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[10:57:40] [Thread-11/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[10:57:40] [Thread-11/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[10:57:40] [Thread-11/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[10:57:40] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[10:57:40] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[10:57:40] [Sound Library Loader/INFO]: Sound engine started
+[10:57:40] [Client thread/INFO]: Max texture size: 16384
+[10:57:40] [Client thread/INFO]: Created: 512x512 textures-atlas
+[10:57:40] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[10:57:40] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[10:57:40] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[10:57:40] [Thread-13/INFO]: Switching to No Sound
+[10:57:40] [Thread-13/INFO]: (Silent Mode)
+[10:57:41] [Sound Library Loader/INFO]: Sound engine started
+[10:58:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[10:58:11] [Server thread/INFO]: Generating keypair
+[10:58:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[10:58:11] [Server thread/INFO]: Applying holder lookups
+[10:58:11] [Server thread/INFO]: Holder lookups applied
+[10:58:11] [Server thread/INFO]: Loading dimension 0 (New World) (net.minecraft.server.integrated.IntegratedServer@4b732375)
+[10:58:11] [Server thread/INFO]: Loading dimension 1 (New World) (net.minecraft.server.integrated.IntegratedServer@4b732375)
+[10:58:11] [Server thread/INFO]: Loading dimension -1 (New World) (net.minecraft.server.integrated.IntegratedServer@4b732375)
+[10:58:11] [Server thread/INFO]: Preparing start region for level 0
+[10:58:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[10:58:17] [Netty Local Client IO #0/INFO]: Server protocol version 2
+[10:58:17] [Netty Server IO #1/INFO]: Client protocol version 2
+[10:58:17] [Netty Server IO #1/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[10:58:17] [Netty Local Client IO #0/INFO]: [Netty Local Client IO #0] Client side modded connection established
+[10:58:17] [Server thread/INFO]: [Server thread] Server side modded connection established
+[10:58:17] [Server thread/INFO]: NocturneTest[local:E:b1821ef9] logged in with entity id 104 at (0.5, 4.0, 0.5)
+[10:58:17] [Server thread/INFO]: NocturneTest joined the game
+[10:59:16] [Server thread/INFO]: Saving and pausing game...
+[10:59:16] [Server thread/INFO]: Saving chunks for level 'New World'/Overworld
+[10:59:16] [Server thread/INFO]: Saving chunks for level 'New World'/Nether
+[10:59:16] [Server thread/INFO]: Saving chunks for level 'New World'/The End

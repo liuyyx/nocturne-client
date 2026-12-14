@@ -1,0 +1,18 @@
+{
+  "frames": 1386,
+  "visible_frames": 1184,
+  "motion_frames": 1204,
+  "motion_visible_frames": 1005,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 1319.04947982553,
+  "max_1080": 68661.15762417865,
+  "motion_p95_1080": 1475.988732284944,
+  "angular_speed_p95": 608.3616447266645,
+  "angular_speed_max": 12301.966570503631,
+  "fault": "previous-camera",
+  "worst_draw_frame": 8233,
+  "logged_fps": 30.421133854663022,
+  "pass": false
+}

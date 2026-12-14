@@ -1,0 +1,32 @@
+PASS legacy future config is overwritten
+PASS future config survives startup, set, two closes and restart
+PASS future config can only saveAs a new path
+PASS current config saves atomically and rotates backup
+PASS unknown current field is explicit and non-mutating
+PASS missing current fields are explicit and non-mutating
+PASS invalid values and unknown set keys are rejected
+PASS update failure is isolated until explicit recovery
+PASS legacy lifecycle repeats start and updates after stop
+PASS enable, leave, pause-disable, enter and re-enable
+PASS pause and resume form separate activation periods
+PASS start failure is sticky until explicit recover
+PASS world transitions never duplicate start or retain updates
+PASS camera view shapes agree without relying on ordinals
+HistoryGuardsTest: 14 tests passed
+[Nocturne] names failed; disable and enable to recover
+java.lang.IllegalStateException: deliberate label failure
+	at nocturne.MarkersTest.centered(MarkersTest.java:23)
+	at nocturne.Markers.draw(Markers.java:108)
+	at nocturne.MarkersTest.main(MarkersTest.java:41)
+MarkersTest: off-screen bounds and label fault isolation passed
+ReferenceProjectionTest: 5 tests passed
+Shared intent cases, 50 changes, duplicates, stale revisions and restart: OK
+    Finished `test` profile [unoptimized] target(s) in 0.06s
+     Running unittests src/main.rs (/tmp/tmp.48DnMePjKK/target/debug/build/nocturne-panel/b5014942fdced451/out/nocturne_panel-b5014942fdced451)
+
+running 2 tests
+test intent_contract ... ok
+test acknowledgment_reports_failure_for_current_intent_only ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

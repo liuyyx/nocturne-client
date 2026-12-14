@@ -1,0 +1,6 @@
+
+(nocturne-panel:123271): Gtk-WARNING **: 10:57:35.281: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:123271): Gdk-WARNING **: 10:59:15.485: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)

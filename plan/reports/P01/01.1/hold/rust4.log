@@ -1,0 +1,50 @@
+
+(nocturne-panel:130568): Gtk-WARNING **: 11:08:46.632: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:09:56.381: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:10:15.633: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:10:18.135: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:06.916: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:07.879: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:08.887: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:09.855: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:10.789: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:11.795: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:12.730: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:13.688: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:14.698: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:15.608: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:16.588: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:17.522: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:18.529: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:19.469: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:20.473: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:21.430: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:22.388: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:23.399: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:24.331: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+
+(nocturne-panel:130568): Gdk-WARNING **: 11:11:25.290: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)

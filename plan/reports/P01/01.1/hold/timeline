@@ -1,0 +1,21 @@
+{"WorkspacesChanged":{"workspaces":[{"id":1,"idx":1,"name":null,"output":"winit","is_urgent":false,"is_active":true,"is_focused":true,"active_window_id":7},{"id":2,"idx":2,"name":null,"output":"winit","is_urgent":false,"is_active":false,"is_focused":false,"active_window_id":null}]}}
+{"WindowsChanged":{"windows":[{"id":7,"title":"Minecraft 1.8.9","app_id":"Minecraft 1.8.9","pid":115109,"workspace_id":1,"is_focused":true,"is_floating":false,"is_urgent":false,"layout":{"pos_in_scrolling_layout":[1,1],"tile_size":[1248.0,768.0],"window_size":[1248,768],"tile_pos_in_workspace_view":null,"window_offset_in_tile":[0.0,0.0]},"focus_timestamp":{"secs":9909,"nanos":419587705}}]}}
+{"KeyboardLayoutsChanged":{"keyboard_layouts":{"names":["Chinese"],"current_idx":0}}}
+{"OverviewOpenedOrClosed":{"is_open":false}}
+{"ConfigLoaded":{"failed":false}}
+{"CastsChanged":{"casts":[]}}
+{"WorkspaceActiveWindowChanged":{"workspace_id":1,"active_window_id":8}}
+{"WindowOpenedOrChanged":{"window":{"id":8,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":123271,"workspace_id":1,"is_focused":true,"is_floating":true,"is_urgent":false,"layout":{"pos_in_scrolling_layout":null,"tile_size":[360.0,237.0],"window_size":[360,237],"tile_pos_in_workspace_view":[460.0,282.0],"window_offset_in_tile":[0.0,0.0]},"focus_timestamp":{"secs":9971,"nanos":954494800}}}}
+{"WorkspaceActiveWindowChanged":{"workspace_id":1,"active_window_id":7}}
+{"WindowFocusChanged":{"id":7}}
+{"WindowClosed":{"id":8}}
+{"WindowFocusTimestampChanged":{"id":7,"focus_timestamp":{"secs":9972,"nanos":407610758}}}
+{"WorkspaceActiveWindowChanged":{"workspace_id":1,"active_window_id":9}}
+{"WindowOpenedOrChanged":{"window":{"id":9,"title":"Nocturne","app_id":"org.nocturne.Probe","pid":123271,"workspace_id":1,"is_focused":true,"is_floating":true,"is_urgent":false,"layout":{"pos_in_scrolling_layout":null,"tile_size":[360.0,237.0],"window_size":[360,237],"tile_pos_in_workspace_view":[460.0,282.0],"window_offset_in_tile":[0.0,0.0]},"focus_timestamp":{"secs":10006,"nanos":864205761}}}}
+{"WorkspaceActiveWindowChanged":{"workspace_id":1,"active_window_id":7}}
+{"WindowFocusChanged":{"id":7}}
+{"WindowClosed":{"id":9}}
+{"WindowFocusTimestampChanged":{"id":7,"focus_timestamp":{"secs":10007,"nanos":480502733}}}
+{"WorkspaceActiveWindowChanged":{"workspace_id":1,"active_window_id":null}}
+{"WindowClosed":{"id":7}}
+{"WindowFocusChanged":{"id":null}}

@@ -1,0 +1,10 @@
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set 6000
+/tp @p 0.5 4 0.5 0 0
+/fill -8 4 12 8 8 12 coal_block
+/fill 0 4 12 0 8 12 gold_block
+/fill -1 4 5 0 7 5 stone
+/summon ArmorStand -2.5 4 8.5 {CustomName:Left,CustomNameVisible:1b,ShowArms:1b}
+/summon ArmorStand 3.5 4 8.5 {CustomName:Right,CustomNameVisible:1b,ShowArms:1b}
+/summon ArmorStand 0.5 4 8.5 {CustomName:Hidden,CustomNameVisible:1b,ShowArms:1b}

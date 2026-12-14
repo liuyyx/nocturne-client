@@ -1,0 +1,4 @@
+
+(nocturne-panel:108178): Gtk-WARNING **: 10:38:13.648: No IM module matching GTK_IM_MODULE= found
+Environment variable GSK_RENDERER=vulkan set, trying GskVulkanRenderer
+Using renderer 'GskVulkanRenderer' for surface 'GdkWaylandToplevel'

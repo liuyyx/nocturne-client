@@ -1,0 +1,7 @@
+.gradle/
+**/build/
+__pycache__/
+probe/panel/target/
+plan/reports/**/screenshots/
+plan/reports/**/frames/
+plan/reports/**/*frames*.jsonl

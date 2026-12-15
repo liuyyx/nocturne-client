@@ -1,4 +1,4 @@
-# P00–P08 · FOUNDATION_READY + P07 实现/本机验证完成 + P08.2/08.3 完成（只读计划的独立进度表）
+# P00–P08 · FOUNDATION_READY + P07 实现/本机验证完成 + P08.1 部分/08.2/08.3 完成（只读计划的独立进度表）
 
 最新状态见文末；[交接与复跑入口](foundation/README.md)、[P04 报告](P04/report.md)。以下按时间保留历史现场。
 
@@ -152,3 +152,13 @@ OBS 捕获均未测。
 - 08.3 PASS：`gui.conf` 与 `gui-ui.conf` 改用同步临时文件 + 原子 rename；半截临时文件、EISDIR、真实 ENOSPC、旧 `.bak`、损坏目标测试通过；旧配置 5 项、Python 导入 6 项、Java SettingsTest 回归通过。
 - 构建：`cargo build --manifest-path gui/Cargo.toml` 成功；`cargo test --manifest-path gui/Cargo.toml` 27 passed。
 - 未完成：08.1 新 GUI 接入游戏宿主 `request/ack/hold` 与覆盖窗口四格矩阵；P07 ACC B 多分辨率/DPI 矩阵仍缺，故不签 P08。
+
+## 2026-12-15 · P08.1 部分（Fatality 独立/覆盖，未签）
+
+报告与证据：[P08/report.md](P08/report.md)、[08.1/](P08/08.1/)。
+
+- 新 GUI 接入 `NOCTURNE_STATE`：`request/ack` 顺序队列、会话/修订、持续回执刷新、初始及增量下发 `names/nameScale`；状态栏显示已应用/未准备/失败/等待。
+- `--overlay` 覆盖窗口：读取 `hold open/closed`，默认隐藏、失焦隐藏、关闭请求只隐藏；X11 查询右 Shift 物理释放；winit Wayland 不可见命令限制通过 XWayland 处理。
+- 实测 Fatality 独立：名字开关与 200% 字号真实影响游戏，重启后重新下发；右 Shift 不关闭独立窗口。覆盖：按住显示/松开隐藏，失焦关闭，关闭覆盖后独立窗口和进程仍在。
+- 构建/测试：`cargo test --manifest-path gui/Cargo.toml` 29 passed（含桥接回执/队列测试）。
+- 未完成：Dropdown 两格、改键/聊天/IME/拖动/点击计数/DPI 矩阵、Niri 覆盖浮动透明；P07 ACC B 仍缺，不签 P08。

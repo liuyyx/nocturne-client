@@ -1,7 +1,9 @@
 mod anim;
 mod app;
+mod bridge;
 mod config;
 mod import;
+mod keys;
 mod layout;
 mod menu;
 mod settings;
@@ -30,7 +32,16 @@ fn main() {
         }
         return;
     }
-    if let Err(error) = app::run() {
+    let overlay = args.iter().any(|arg| arg == "--overlay");
+    if overlay
+        && std::env::var_os("WAYLAND_DISPLAY").is_some()
+        && std::env::var_os("DISPLAY").is_some()
+    {
+        // Winit Wayland ignores viewport visibility commands; overlay needs XWayland unmap.
+        // SAFETY: called on the main thread before the event loop or any worker starts.
+        unsafe { std::env::remove_var("WAYLAND_DISPLAY") };
+    }
+    if let Err(error) = app::run(overlay) {
         eprintln!("Nocturne: {error:?}");
         std::process::exit(1);
     }

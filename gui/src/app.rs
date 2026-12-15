@@ -1,13 +1,15 @@
 use crate::{
     anim::Anim,
+    bridge::Bridge,
     config::ConfigFile,
+    keys::KeyState,
     layout::{PanelState, UiLayout, UiStore},
     menu,
     settings::{Chord, Kind, Store, Value},
     theme::Shell,
 };
 use eframe::egui;
-use std::{collections::BTreeMap, path::PathBuf, sync::Arc};
+use std::{collections::BTreeMap, path::PathBuf, sync::Arc, time::Duration};
 
 pub struct TextDraft {
     pub text: String,
@@ -77,10 +79,18 @@ pub struct App {
     saved_revision: u64,
     save_error: Option<String>,
     read_only: Option<String>,
+    bridge: Option<Bridge>,
+    overlay: bool,
+    overlay_visible: bool,
+    overlay_had_focus: bool,
+    overlay_shift_seen: bool,
+    overlay_initialized: bool,
+    keys: Option<KeyState>,
+    host_status: Option<String>,
 }
 
 impl App {
-    fn new(config: ConfigFile, ui_store: UiStore) -> Self {
+    fn new(config: ConfigFile, ui_store: UiStore, overlay: bool) -> Self {
         let (store, _error) = config.load();
         let saved_revision = store.revision();
         let read_only = store.read_only().map(str::to_string);
@@ -92,6 +102,12 @@ impl App {
         state.category = layout.category;
         state.panels = layout.panels;
         state.panel_order = layout.order;
+        let bridge = Bridge::from_env();
+        let overlay_visible = if overlay {
+            bridge.as_ref().is_some_and(Bridge::hold_open)
+        } else {
+            true
+        };
         Self {
             store,
             config,
@@ -100,6 +116,113 @@ impl App {
             saved_revision,
             save_error: None,
             read_only,
+            bridge,
+            overlay,
+            overlay_visible,
+            overlay_had_focus: false,
+            overlay_shift_seen: false,
+            overlay_initialized: false,
+            keys: if overlay { KeyState::new() } else { None },
+            host_status: None,
+        }
+    }
+
+    fn poll_bridge(&mut self) {
+        let names = matches!(self.store.get("names"), Some(Value::Bool(true)));
+        let scale = match self.store.get("nameScale") {
+            Some(Value::Int(value)) => *value,
+            _ => 100,
+        };
+        let Some(bridge) = &mut self.bridge else {
+            return;
+        };
+        match bridge.update(names, scale) {
+            Ok(Some(status)) => self.host_status = Some(status),
+            Ok(None) => {}
+            Err(error) => self.host_status = Some(format!("Save or sync failed: {error}")),
+        }
+    }
+
+    fn show_overlay(&mut self, ctx: &egui::Context) {
+        if self.overlay_visible {
+            return;
+        }
+        self.overlay_visible = true;
+        self.overlay_had_focus = false;
+        self.overlay_shift_seen = true;
+        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        ctx.request_repaint();
+    }
+
+    fn hide_overlay(&mut self, ctx: &egui::Context) {
+        self.state.recording = None;
+        self.state.color_open = None;
+        self.state.slider_drag = None;
+        self.state.text_focus = None;
+        self.state.ime_composing = false;
+        self.state.texts.clear();
+        self.overlay_had_focus = false;
+        self.overlay_shift_seen = false;
+        if self.overlay_visible {
+            self.overlay_visible = false;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+        }
+        ctx.request_repaint();
+    }
+
+    fn handle_overlay(&mut self, ctx: &egui::Context) {
+        if !self.overlay {
+            return;
+        }
+        if !self.overlay_initialized {
+            self.overlay_initialized = true;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(self.overlay_visible));
+            if self.overlay_visible {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+            }
+            ctx.request_repaint();
+        }
+        if let Some(opened) = self.bridge.as_mut().and_then(Bridge::hold_event) {
+            if opened {
+                self.show_overlay(ctx);
+            } else {
+                self.hide_overlay(ctx);
+            }
+        }
+        if ctx.input(|input| input.viewport().close_requested()) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.hide_overlay(ctx);
+            return;
+        }
+        if !self.overlay_visible {
+            return;
+        }
+        let focused = ctx.input(|input| input.viewport().focused);
+        if std::env::var_os("NOCTURNE_GUI_TRACE").is_some() {
+            eprintln!(
+                "overlay focus={focused:?} x11_shift={} seen={} visible={}",
+                self.keys.as_ref().is_some_and(KeyState::right_shift),
+                self.overlay_shift_seen,
+                self.overlay_visible
+            );
+        }
+        if focused == Some(true) {
+            self.overlay_had_focus = true;
+        } else if focused == Some(false) && self.overlay_had_focus {
+            self.hide_overlay(ctx);
+            return;
+        }
+        let shift_down = ctx.input(|input| input.modifiers.shift)
+            || self.keys.as_ref().is_some_and(KeyState::right_shift);
+        if shift_down {
+            self.overlay_shift_seen = true;
+        } else if self.overlay_shift_seen {
+            self.hide_overlay(ctx);
+            return;
+        }
+        if ctx.input(|input| input.key_pressed(egui::Key::Escape)) {
+            self.hide_overlay(ctx);
         }
     }
 
@@ -229,6 +352,9 @@ impl App {
         if let Some(error) = &self.save_error {
             return (error.clone(), palette.danger);
         }
+        if let Some(status) = &self.host_status {
+            return (status.clone(), palette.text_muted);
+        }
         let ime = if self.state.ime_composing {
             lang.pick(" · IME composing", " · 输入法组合中")
         } else {
@@ -257,6 +383,8 @@ impl App {
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.poll_bridge();
+        self.handle_overlay(ctx);
         self.handle_input(ctx);
         let palette = crate::theme::palette(self.state.shell);
         palette.apply(ctx);
@@ -327,6 +455,9 @@ impl eframe::App for App {
         {
             ctx.request_repaint();
         }
+        if self.bridge.is_some() || self.overlay {
+            ctx.request_repaint_after(Duration::from_millis(100));
+        }
     }
 }
 
@@ -359,12 +490,26 @@ fn install_fonts(ctx: &egui::Context) -> Result<(), String> {
     Ok(())
 }
 
-pub fn run() -> eframe::Result {
+pub fn run(overlay: bool) -> eframe::Result {
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("Nocturne · Controls")
-            .with_inner_size([1000.0, 720.0])
-            .with_min_inner_size([720.0, 480.0]),
+        viewport: {
+            let mut viewport = egui::ViewportBuilder::default()
+                .with_title("Nocturne · Controls")
+                .with_inner_size(if overlay {
+                    [960.0, 600.0]
+                } else {
+                    [1000.0, 720.0]
+                })
+                .with_min_inner_size([720.0, 480.0]);
+            if overlay {
+                viewport = viewport
+                    .with_decorations(false)
+                    .with_transparent(true)
+                    .with_always_on_top()
+                    .with_visible(std::env::var_os("NOCTURNE_STATE").is_none());
+            }
+            viewport
+        },
         renderer: eframe::Renderer::Wgpu,
         ..Default::default()
     };
@@ -380,7 +525,7 @@ pub fn run() -> eframe::Result {
             if let Err(error) = install_fonts(&cc.egui_ctx) {
                 eprintln!("font: {error}");
             }
-            Ok(Box::new(App::new(config, ui_store)))
+            Ok(Box::new(App::new(config, ui_store, overlay)))
         }),
     )
 }

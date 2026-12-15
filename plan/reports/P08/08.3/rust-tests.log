@@ -7,6 +7,12 @@ warning: unused import: `collections::BTreeMap`
   |
   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
+warning: unused import: `connection::Connection`
+ --> src/keys.rs:2:5
+  |
+2 |     connection::Connection, protocol::xproto::ConnectionExt, rust_connection::RustConnection,
+  |     ^^^^^^^^^^^^^^^^^^^^^^
+
 warning: methods `target`, `enabled`, and `set_enabled` are never used
   --> src/anim.rs:21:12
    |
@@ -23,6 +29,15 @@ warning: methods `target`, `enabled`, and `set_enabled` are never used
    |            ^^^^^^^^^^^
    |
    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `root` is never used
+   --> src/bridge.rs:112:12
+    |
+ 85 | impl Bridge {
+    | ----------- method in this implementation
+...
+112 |     pub fn root(&self) -> &Path {
+    |            ^^^^
 
 warning: method `group` is never used
    --> src/settings.rs:215:12
@@ -44,38 +59,40 @@ warning: methods `title` and `other` are never used
 17 |     pub fn other(self) -> Self {
    |            ^^^^^
 
-warning: `nocturne-gui` (bin "nocturne-gui" test) generated 4 warnings (run `cargo fix --bin "nocturne-gui" -p nocturne-gui --tests` to apply 1 suggestion)
-    Finished `test` profile [unoptimized] target(s) in 0.57s
-     Running unittests src/main.rs (/tmp/tmp.48DnMePjKK/target/debug/build/nocturne-gui/fb77d1684977f250/out/nocturne_gui-fb77d1684977f250)
+warning: `nocturne-gui` (bin "nocturne-gui" test) generated 6 warnings (run `cargo fix --bin "nocturne-gui" -p nocturne-gui --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized] target(s) in 0.64s
+     Running unittests src/main.rs (gui/target/debug/build/nocturne-gui/c5887bddae5cd4ab/out/nocturne_gui-c5887bddae5cd4ab)
 
-running 27 tests
-test anim::tests::disabled_animation_is_final_next_frame ... ok
-test anim::tests::settled_boundary_is_not_early ... ok
-test anim::tests::reversing_mid_flight_is_continuous ... ok
+running 29 tests
 test anim::tests::endpoint_is_identical_at_30_60_144_hz ... ok
+test anim::tests::disabled_animation_is_final_next_frame ... ok
+test anim::tests::reversing_mid_flight_is_continuous ... ok
+test anim::tests::settled_boundary_is_not_early ... ok
 test config::tests::missing_file_uses_defaults_without_creating_it ... ok
-test config::tests::atomic_replace_leaves_valid_file ... ok
-test config::tests::invalid_file_is_read_only_and_preserved ... ok
 test layout::tests::missing_layout_uses_default ... ok
-test config::tests::failed_replace_preserves_old_file_and_removes_partial_temp ... ok
 test settings::tests::definitions_are_unique_and_typed ... ok
-test settings::tests::bad_configs_are_rejected ... ok
-test settings::tests::invalid_values_do_not_change_revision ... ok
-test settings::tests::slider_steps_and_display ... ok
 test settings::tests::disabled_setting_reports_reason ... ok
+test settings::tests::bad_configs_are_rejected ... ok
+test config::tests::invalid_file_is_read_only_and_preserved ... ok
+test settings::tests::invalid_values_do_not_change_revision ... ok
 test config::tests::save_and_load_round_trip ... ok
-test settings::tests::valid_change_bumps_revision_and_round_trips ... ok
-test config::tests::disk_full_preserves_old_file ... ok
+test settings::tests::slider_steps_and_display ... ok
 test import::tests::corrupt_legacy_and_future_version_leave_target_untouched ... ok
+test config::tests::atomic_replace_leaves_valid_file ... ok
+test config::tests::disk_full_preserves_old_file ... ok
+test settings::tests::valid_change_bumps_revision_and_round_trips ... ok
+test config::tests::failed_replace_preserves_old_file_and_removes_partial_temp ... ok
 test layout::tests::malformed_layout_is_ignored ... ok
-test layout::tests::layout_round_trips_panels_and_shell ... ok
-test import::tests::missing_values_or_wrong_types_are_rejected ... ok
-test import::tests::unknown_keys_are_reported_and_not_written ... ok
 test config::tests::old_backup_does_not_override_current_file ... ok
-test config::tests::stale_temporary_is_ignored_then_replaced ... ok
-test import::tests::preview_apply_repeat_and_source_unchanged ... ok
+test layout::tests::layout_round_trips_panels_and_shell ... ok
+test bridge::tests::stale_ack_and_hold_events_are_ignored ... ok
+test import::tests::missing_values_or_wrong_types_are_rejected ... ok
 test import::tests::future_target_and_read_only_directory_are_refused ... ok
+test config::tests::stale_temporary_is_ignored_then_replaced ... ok
+test import::tests::unknown_keys_are_reported_and_not_written ... ok
+test import::tests::preview_apply_repeat_and_source_unchanged ... ok
+test bridge::tests::publishes_sequentially_and_waits_for_ack ... ok
 test import::tests::scale_conversion_range_and_clamp ... ok
 
-test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 

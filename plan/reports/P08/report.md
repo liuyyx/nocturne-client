@@ -39,7 +39,22 @@
 - `legacy-python-tests.log`：旧迁移工具 6 passed。
 - `java-settings-test.log`：`SettingsTest` 通过，覆盖 50 次开关、重复/倒退修订、离世界重入一次、重启恢复（退出停用不覆盖用户意图）。
 
+## 08.1 部分实现（Fatality 两格，未签）
+
+新 GUI 已接入游戏状态目录（`NOCTURNE_STATE`）：
+
+- `gui/src/bridge.rs`：会话 UUID、修订号、顺序队列、`request` 原子发布、持续读取 `ack` 刷新 `not-ready → applied/failed/unsupported`，不等待外部进程阻塞游戏；单测覆盖重复/旧确认、队列顺序、离线和回执刷新。
+- `gui/src/app.rs`：配置变化增量同步 `names`/`nameScale`；状态栏显示宿主回执；每 100ms 主动刷新；覆盖模式 `--overlay` 启动默认隐藏，读取 `hold` 的 `open/closed` 控制显示，失焦关闭并清理临时输入，窗口关闭请求只隐藏覆盖，不退出独立窗口。
+- `gui/src/keys.rs`：通过 X11 键位查询（`x11rb`）判断右 Shift 物理按下/释放；因 winit Wayland 不支持 `ViewportCommand::Visible`，`--overlay` 在存在 `DISPLAY` 时自动切到 XWayland 窗口；没有 XWayland 的环境尚未覆盖。
+
+Fatality 实测（隔离 Niri + XWayland，Forge 1.8.9 离线测试存档副本，证据 [`08.1/`](08.1/)）：
+
+- 独立窗口：初始 `names/nameScale` 自动下发并 `ack` 已应用；关闭/开启名字在游戏截图可见变化（`fatality-independent-names-off.png` / `names-on.png`）；字号调到 200 后游戏标签放大，重启 GUI 以新会话重新下发 `nameScale 2 200`（`fatality-independent-scale-200-ui.png` / `-game.png`、`fatality-request.txt`、`fatality-ack.txt`）；右 Shift 按住/松开期间独立窗口始终存在，`hold` 从 `open` 变 `closed`。
+- 覆盖窗口：启动时窗口列表只有游戏与独立窗口；按住右 Shift 后 `hold=open` 且覆盖窗口出现（`fatality-overlay-open.png`）；松开后 `hold=closed` 且覆盖窗口消失（`overlay-cycle.log`）；覆盖打开时切回游戏触发失焦，覆盖隐藏且 `hold=closed`；对覆盖发送关闭请求后覆盖消失、独立窗口与覆盖进程仍在。
+
+08.1 仍未完成：Dropdown 两格、20 次开关/误开/卡键/点击穿透计数、改键、聊天中输入大写、IME、覆盖拖动与松键、游戏内缩放与多分辨率、Niri 下覆盖窗口真正浮动/透明而非平铺。由于 P07 `ACCEPTANCE B` 矩阵未跑，按计划不签 P08。
+
 ## 未完成
 
-- **08.1 四格窗口矩阵**：新 GUI 尚未接入游戏宿主的 `request/ack/hold` 协议与覆盖窗口；P01 的独立/覆盖窗口实测目前仍是旧 GTK 探针，不能当作新 GUI 证据。
+- **08.1 四格窗口矩阵**：当前只测了 Fatality 独立/覆盖两格；Dropdown 两格及完整输入/点击/DPI 矩阵未完成。
 - P07 `ACCEPTANCE B` 多分辨率/DPI 矩阵未跑，故 `P08` 未签署。

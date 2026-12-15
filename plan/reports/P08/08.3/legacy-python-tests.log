@@ -1,0 +1,11 @@
+test_apply_creates_config_from_defaults (test_import_v1.ImportV1Test.test_apply_creates_config_from_defaults) ... ok
+test_future_or_invalid_legacy_rejected (test_import_v1.ImportV1Test.test_future_or_invalid_legacy_rejected) ... ok
+test_future_target_config_is_read_only (test_import_v1.ImportV1Test.test_future_target_config_is_read_only) ... ok
+test_invalid_target_rejected (test_import_v1.ImportV1Test.test_invalid_target_rejected) ... ok
+test_preview_apply_and_repeat (test_import_v1.ImportV1Test.test_preview_apply_and_repeat) ... ok
+test_scale_range_and_clamp (test_import_v1.ImportV1Test.test_scale_range_and_clamp) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+OK

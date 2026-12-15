@@ -1,0 +1,2 @@
+error: Invalid legacy JSON: key must be a string at line 1 column 3
+corrupt_exit=1

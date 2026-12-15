@@ -1,0 +1,12 @@
+    Finished `test` profile [unoptimized] target(s) in 0.02s
+     Running unittests src/main.rs (/tmp/tmp.48DnMePjKK/target/debug/build/nocturne-panel/b5014942fdced451/out/nocturne_panel-b5014942fdced451)
+
+running 5 tests
+test config_tests::canonical_and_legacy_files ... ok
+test config_tests::invalid_values_are_explicit ... ok
+test intent_contract ... ok
+test acknowledgment_reports_failure_for_current_intent_only ... ok
+test config_tests::save_round_trips_and_rejects_tampering ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

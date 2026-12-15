@@ -1,8 +1,39 @@
 use crate::settings::{Lang, Store};
 use std::{
-    fs, io,
+    fs,
+    io::{self, Write},
     path::{Path, PathBuf},
 };
+
+pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let parent = path.parent().unwrap_or(Path::new("."));
+    fs::create_dir_all(parent)?;
+    let file_name = path
+        .file_name()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "missing file name"))?;
+    let mut temp_name = file_name.to_os_string();
+    temp_name.push(".new");
+    let temp = parent.join(temp_name);
+    let result = (|| {
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .open(&temp)?;
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&temp, path)?;
+        if let Ok(directory) = fs::File::open(parent) {
+            let _ = directory.sync_all();
+        }
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&temp);
+    }
+    result
+}
 
 pub struct ConfigFile {
     path: PathBuf,
@@ -40,11 +71,7 @@ impl ConfigFile {
     }
 
     pub fn save(&self, store: &Store) -> io::Result<()> {
-        let parent = self.path.parent().unwrap_or(Path::new("."));
-        fs::create_dir_all(parent)?;
-        let tmp = self.path.with_extension("conf.new");
-        fs::write(&tmp, store.save_text())?;
-        fs::rename(tmp, &self.path)
+        write_atomic(&self.path, store.save_text().as_bytes())
     }
 }
 
@@ -108,6 +135,94 @@ mod tests {
     }
 
     #[test]
+    fn stale_temporary_is_ignored_then_replaced() {
+        let dir = temp_dir();
+        let config = ConfigFile::new(&dir);
+        let mut store = Store::demo(Lang::En);
+        store.set("nameScale", Value::Int(150)).unwrap();
+        config.save(&store).unwrap();
+        let temp = dir.join("gui.conf.new");
+        fs::write(&temp, "truncated partial write").unwrap();
+        let (loaded, error) = config.load();
+        assert!(error.is_none());
+        assert_eq!(loaded.get("nameScale"), Some(&Value::Int(150)));
+        store.set("nameScale", Value::Int(175)).unwrap();
+        config.save(&store).unwrap();
+        assert!(!temp.exists());
+        assert_eq!(
+            ConfigFile::new(&dir).load().0.get("nameScale"),
+            Some(&Value::Int(175))
+        );
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn failed_replace_preserves_old_file_and_removes_partial_temp() {
+        let dir = temp_dir();
+        fs::create_dir_all(&dir).unwrap();
+        let config = ConfigFile::new(&dir);
+        let mut store = Store::demo(Lang::En);
+        store.set("names", Value::Bool(false)).unwrap();
+        config.save(&store).unwrap();
+        let before = fs::read(config.path()).unwrap();
+        let temp = dir.join("gui.conf.new");
+        fs::create_dir(&temp).unwrap();
+        store.set("names", Value::Bool(true)).unwrap();
+        assert!(config.save(&store).is_err());
+        assert_eq!(fs::read(config.path()).unwrap(), before);
+        fs::remove_dir(&temp).unwrap();
+        let (loaded, error) = config.load();
+        assert!(error.is_none());
+        assert_eq!(loaded.get("names"), Some(&Value::Bool(false)));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn old_backup_does_not_override_current_file() {
+        let dir = temp_dir();
+        fs::create_dir_all(&dir).unwrap();
+        let config = ConfigFile::new(&dir);
+        let mut store = Store::demo(Lang::En);
+        store.set("nameScale", Value::Int(150)).unwrap();
+        config.save(&store).unwrap();
+        let backup = dir.join("gui.conf.bak");
+        fs::write(&backup, "nocturne-ui 1\nnames false\nnameScale 50\n").unwrap();
+        let (loaded, error) = config.load();
+        assert!(error.is_none());
+        assert_eq!(loaded.get("names"), Some(&Value::Bool(true)));
+        assert_eq!(loaded.get("nameScale"), Some(&Value::Int(150)));
+        assert_eq!(
+            fs::read_to_string(&backup).unwrap(),
+            "nocturne-ui 1\nnames false\nnameScale 50\n"
+        );
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn disk_full_preserves_old_file() {
+        use std::os::unix::fs::symlink;
+        let dir = temp_dir();
+        fs::create_dir_all(&dir).unwrap();
+        let config = ConfigFile::new(&dir);
+        let mut store = Store::demo(Lang::En);
+        store.set("nameScale", Value::Int(125)).unwrap();
+        config.save(&store).unwrap();
+        let before = fs::read(config.path()).unwrap();
+        symlink("/dev/full", dir.join("gui.conf.new")).unwrap();
+        store.set("nameScale", Value::Int(180)).unwrap();
+        let error = config.save(&store).unwrap_err();
+        assert_eq!(error.raw_os_error(), Some(28), "{error}");
+        assert_eq!(fs::read(config.path()).unwrap(), before);
+        assert!(!dir.join("gui.conf.new").exists());
+        assert_eq!(
+            ConfigFile::new(&dir).load().0.get("nameScale"),
+            Some(&Value::Int(125))
+        );
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn atomic_replace_leaves_valid_file() {
         let dir = temp_dir();
         let config = ConfigFile::new(&dir);
@@ -118,7 +233,7 @@ mod tests {
         config.save(&store).unwrap();
         let text = fs::read_to_string(config.path()).unwrap();
         assert!(text.contains("nameScale 200"));
-        assert!(!config.path().with_extension("conf.new").exists());
+        assert!(!dir.join("gui.conf.new").exists());
         let _ = fs::remove_dir_all(dir);
     }
 }

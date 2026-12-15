@@ -1,0 +1,2 @@
+error: Cannot save /tmp/tmp.1P5WSzJC4X/ro/gui.conf: Permission denied (os error 13)
+readonly_exit=1

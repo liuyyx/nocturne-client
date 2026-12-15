@@ -1,3 +1,4 @@
+use crate::config::write_atomic;
 use std::{
     collections::BTreeMap,
     fs, io,
@@ -60,9 +61,6 @@ impl UiStore {
     }
 
     pub fn save(&self, layout: &UiLayout) -> io::Result<()> {
-        let parent = self.path.parent().unwrap_or(Path::new("."));
-        fs::create_dir_all(parent)?;
-        let tmp = self.path.with_extension("conf.new");
         let mut out = String::from("nocturne-ui-layout 1\n");
         out.push_str("shell ");
         out.push_str(&layout.shell);
@@ -77,8 +75,7 @@ impl UiStore {
                 name, panel.x, panel.y, panel.collapsed
             ));
         }
-        fs::write(&tmp, out)?;
-        fs::rename(tmp, &self.path)
+        write_atomic(&self.path, out.as_bytes())
     }
 }
 

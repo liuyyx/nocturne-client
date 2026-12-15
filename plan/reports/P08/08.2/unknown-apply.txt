@@ -1,0 +1,10 @@
+Apply
+mapped: modules.NameTags.enabled -> names
+converted: modules.NameTags.values.scale -> nameScale (x100 -> 175%, target 175%)
+excluded: modules.NameTags.bind=82 (legacy module hotkey not migrated)
+excluded: modules.NameTags.values.showOwn=false (no equivalent target setting)
+unrecognized: modules.TargetHud={"enabled":false}
+unrecognized: modules.NameTags.values.rainbow=true
+change: names: true -> false
+change: nameScale: 125 -> 175
+wrote /tmp/tmp.1P5WSzJC4X/unknown/gui.conf

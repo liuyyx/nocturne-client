@@ -1,0 +1,10 @@
+Apply
+mapped: modules.NameTags.enabled -> names
+converted: modules.NameTags.values.scale -> nameScale (x100 -> 150%, target 150%)
+excluded: modules.NameTags.bind=82 (legacy module hotkey not migrated)
+excluded: modules.NameTags.values.showOwn=false (no equivalent target setting)
+unrecognized: modules.TargetHud={"bind":0,"enabled":false,"values":{}}
+unrecognized: profile="sanitized-sample"
+unrecognized: modules.NameTags.values.rainbow=true
+change: nameScale: 125 -> 150
+wrote /tmp/tmp.SmOl1LBIas/normal/gui.conf

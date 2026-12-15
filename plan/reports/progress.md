@@ -1,4 +1,4 @@
-# P00–P07 · FOUNDATION_READY + P07 实现/本机验证完成（只读计划的独立进度表）
+# P00–P08 · FOUNDATION_READY + P07 实现/本机验证完成 + P08.2/08.3 完成（只读计划的独立进度表）
 
 最新状态见文末；[交接与复跑入口](foundation/README.md)、[P04 报告](P04/report.md)。以下按时间保留历史现场。
 
@@ -143,3 +143,12 @@ OBS 捕获均未测。
 - 07.2 PASS：业务设置仍由单一 `Store`/`gui.conf` 保存，UI 状态独立 `gui-ui.conf`；Fatality 与 Dropdown 修改互见，重启保留 Dropdown 壳层与 Fatality 分类/面板位置；10 轮往返 20 次切换后 `gui.conf` md5 与设置不变（[重启](P07/07-restart-dropdown.png)）。
 - 07.3 PASS（本机范围）：Dropdown 跨分类搜索定位折叠项并在清空后恢复折叠；70 ms 连续反向点击最终状态与落盘一致；展开中切壳再返回、拖动中失焦后释放均无粘滞拖动（[搜索](P07/04-search-collapsed.png)、[清空](P07/05-search-cleared.png)、[失焦](P07/08-focus-loss.png)）。
 - 构建：`cargo build --manifest-path gui/Cargo.toml` 成功；`cargo test --manifest-path gui/Cargo.toml` 17 passed（新增布局持久化 3 项）。未覆盖：ACC B 1920×1080/2560×1440 与 150%/200% 比例、P08 游戏覆盖窗口实测。
+
+## 2026-12-15 · P08.2/08.3 完成（P08 未签，08.1 待接入）
+
+报告与证据：[P08/report.md](P08/report.md)、[08.2/](P08/08.2/)、[08.3/](P08/08.3/)。
+
+- 08.2 PASS：新 CLI `--import-v1` 预览/应用旧 v1 到新 `gui.conf`；六组样本（正常、未知键、损坏、未来版本/目标、只读目录、重复导入）均有证据，源文件哈希不变，重复导入 `no changes`。
+- 08.3 PASS：`gui.conf` 与 `gui-ui.conf` 改用同步临时文件 + 原子 rename；半截临时文件、EISDIR、真实 ENOSPC、旧 `.bak`、损坏目标测试通过；旧配置 5 项、Python 导入 6 项、Java SettingsTest 回归通过。
+- 构建：`cargo build --manifest-path gui/Cargo.toml` 成功；`cargo test --manifest-path gui/Cargo.toml` 27 passed。
+- 未完成：08.1 新 GUI 接入游戏宿主 `request/ack/hold` 与覆盖窗口四格矩阵；P07 ACC B 多分辨率/DPI 矩阵仍缺，故不签 P08。

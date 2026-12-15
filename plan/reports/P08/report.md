@@ -39,7 +39,7 @@
 - `legacy-python-tests.log`：旧迁移工具 6 passed。
 - `java-settings-test.log`：`SettingsTest` 通过，覆盖 50 次开关、重复/倒退修订、离世界重入一次、重启恢复（退出停用不覆盖用户意图）。
 
-## 08.1 部分实现（Fatality 两格，未签）
+## 08.1 部分实现（四格基础链路已测，未签）
 
 新 GUI 已接入游戏状态目录（`NOCTURNE_STATE`）：
 
@@ -59,9 +59,15 @@ Dropdown 两格实测（同一隔离桌面，状态 [`08.1/`](08.1/)）：
 - 聊天：在游戏聊天打开后按住右 Shift，`hold` 保持 `closed`，覆盖未打开（`dropdown-chat-check.log`、`dropdown-chat-shift-no-overlay.png`）。
 - 改键：在 Dropdown Input 面板把 `Overlay key` 捕获为 `F9`，落盘 `secondKey F9` 并发布 `overlay-key=F9`；右 Shift 不再打开覆盖，F9 按住显示、松开隐藏，窗口数 2→3→2（`dropdown-rebind-f9.log`、`dropdown-rebind-f9-ui.png`、`dropdown-rebind-f9-overlay.png`）。
 
-08.1 仍未完成：IME 覆盖交互、覆盖中拖动与松键、鼠标点击穿透逐次计数、游戏内 DPI/多分辨率缩放、Niri 下覆盖窗口真正浮动/透明而非平铺。由于 P07 `ACCEPTANCE B` 矩阵未跑，按计划不签 P08。
+透明/浮动与拖动补充（同一隔离桌面，证据 [`08.1/`](08.1/)）：
+
+- 透明覆盖：`--overlay` 跳过窗口底色绘制，覆盖截图显示面板下可见 Minecraft 画面（`dropdown-overlay-floating-transparent.png`、`-scrolled.png`）。通过 Niri `window floating` 将覆盖窗口设为浮动后验证；真正自动浮动仍需用户在合成器配置匹配 app-id `nocturne-gui` 的 open-floating 规则，应用本身不修改合成器配置。
+- 浮动覆盖点击：点击覆盖控件期间游戏输入 press 计数 `before=0 / after=0`，未观察到点击穿透（单次探针，非逐次矩阵）。
+- 拖动中松键：拖动覆盖面板标题过程中释放绑定键 F9，`hold=closed 1960494583919`，窗口数回落为 1（仅 Minecraft），拖动命令退出 0，随后 `hold` 保持 closed 且 `gui-ui.conf` 保存 `Rendering 325 281`。
+
+08.1 仍未完成：IME 覆盖交互、逐次鼠标点击穿透计数矩阵、游戏内 DPI/多分辨率缩放。由于 P07 `ACCEPTANCE B` 矩阵未跑，按计划不签 P08。
 
 ## 未完成
 
-- **08.1 四格窗口矩阵**：当前只测了 Fatality 独立/覆盖两格；Dropdown 两格及完整输入/点击/DPI 矩阵未完成。
+- **08.1 剩余矩阵**：IME 覆盖交互、逐次点击穿透计数、游戏内 DPI/多分辨率缩放尚未完成；四格基础链路、改键、聊天、透明/浮动合成器规则与拖动中松键已测。
 - P07 `ACCEPTANCE B` 多分辨率/DPI 矩阵未跑，故 `P08` 未签署。

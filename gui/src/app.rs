@@ -44,6 +44,7 @@ pub struct UiState {
     pub panels: BTreeMap<String, PanelState>,
     pub panel_order: Vec<String>,
     pub ui_dirty: bool,
+    pub transparent: bool,
 }
 
 impl UiState {
@@ -67,6 +68,7 @@ impl UiState {
             panels: BTreeMap::new(),
             panel_order: Vec::new(),
             ui_dirty: false,
+            transparent: false,
         }
     }
 }
@@ -102,6 +104,7 @@ impl App {
         state.category = layout.category;
         state.panels = layout.panels;
         state.panel_order = layout.order;
+        state.transparent = overlay;
         let bridge = Bridge::from_env();
         let overlay_visible = if overlay {
             bridge.as_ref().is_some_and(Bridge::hold_open)
@@ -409,7 +412,11 @@ impl eframe::App for App {
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::new()
-                    .fill(palette.base)
+                    .fill(if self.state.transparent {
+                        egui::Color32::TRANSPARENT
+                    } else {
+                        palette.base
+                    })
                     .inner_margin(egui::Margin::same(0)),
             )
             .show(ctx, |ui| {

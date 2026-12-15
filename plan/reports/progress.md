@@ -172,3 +172,11 @@ OBS 捕获均未测。
 - 改键：界面捕获 `Overlay key=F9` 落盘并发布 `overlay-key=F9`；右 Shift 不再触发，F9 按住显示/松开隐藏（`dropdown-rebind-f9.log`）；游戏宿主 `Settings` 工作线程读取键名，`Probe` 按绑定键触发。
 - 构建/测试：`cargo test --manifest-path gui/Cargo.toml` 29 passed；Java `SettingsTest` 通过。
 - 仍未完成：IME/覆盖拖动/点击穿透逐次计数/DPI 缩放/Niri 覆盖浮动透明与 P07 ACC B 矩阵，不签 P08。
+
+## 2026-12-15 · P08.1 透明/浮动覆盖与拖动释键
+
+报告与证据：[P08/report.md](P08/report.md)、[08.1/](P08/08.1/)。
+
+- `--overlay` 跳过窗口底色，透明背景在浮动窗口下显示游戏画面；证据 `dropdown-overlay-floating-transparent*.png`。通过 Niri `window floating` 实测，自动浮动仍需合成器 open-floating 规则。
+- 覆盖点击单次探针期间游戏 press `0→0`；拖动标题中释放 F9 后 `hold=closed`、窗口数回落且 `gui-ui.conf` 保存布局。
+- 构建/测试：`cargo test --manifest-path gui/Cargo.toml` 29 passed，`cargo build` 成功；IME/逐次点击/DPI 矩阵仍未完成，不签 P08。

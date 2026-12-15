@@ -1,0 +1,6 @@
+08.1 2026-12-15 transparent/floating overlay
+Screen: isolated Niri 1280x800; overlay window 1248x768 on XWayland.
+Float: niri CUA window floating on app-id nocturne-gui -> is_floating true; transparent background shows Minecraft 1.8.9 game behind panels (dropdown-overlay-floating-transparent.png, dropdown-overlay-floating-transparent-scrolled.png).
+Click test: game press count before=0 after=0 while clicking overlay; no click-through observed (single click probe; not per-click matrix).
+Drag/release: header drag started, bound F9 released mid-drag: hold=closed 1960494583919; windows after release=1 (Minecraft only); drag exit=0; after drag hold still closed; gui-ui.conf saved Rendering 325 281.
+Note: true floating overlay requires compositor window rule (e.g. niri match app-id nocturne-gui open-floating true); tiled default still shows transparent background over compositor.

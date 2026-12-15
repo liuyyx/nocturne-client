@@ -47,7 +47,9 @@ fn bold(size: f32) -> FontId {
 pub fn draw(ui: &mut Ui, store: &mut Store, state: &mut UiState) {
     let palette = palette(state.shell);
     let rect = ui.max_rect();
-    ui.painter().rect_filled(rect, 0, palette.base);
+    if !state.transparent {
+        ui.painter().rect_filled(rect, 0, palette.base);
+    }
     match state.shell {
         Shell::Fatality => fatality(ui, store, state, palette, rect),
         Shell::Dropdown => dropdown(ui, store, state, palette, rect),
@@ -241,7 +243,9 @@ fn top_bar_fatality(
     rect: Rect,
 ) {
     let top = Rect::from_min_size(rect.min, egui::vec2(rect.width(), HEADER_H));
-    ui.painter().rect_filled(top, 0, palette.base);
+    if !state.transparent {
+        ui.painter().rect_filled(top, 0, palette.base);
+    }
     ui.painter().line_segment(
         [
             egui::pos2(top.left(), top.bottom() - 0.5),
@@ -483,7 +487,9 @@ fn sidebar(
         body.min,
         egui::pos2(body.left() + FATALITY_SIDEBAR, body.bottom()),
     );
-    ui.painter().rect_filled(side, 0, palette.base);
+    if !state.transparent {
+        ui.painter().rect_filled(side, 0, palette.base);
+    }
     ui.painter().line_segment(
         [
             egui::pos2(side.right(), side.top()),
@@ -819,7 +825,9 @@ fn preview_card(ui: &mut Ui, store: &mut Store, state: &mut UiState, palette: Pa
 
 fn paint_footer(ui: &mut Ui, store: &Store, state: &mut UiState, palette: Palette, footer: Rect) {
     let painter = ui.painter().clone();
-    painter.rect_filled(footer, 0, palette.base);
+    if !state.transparent {
+        painter.rect_filled(footer, 0, palette.base);
+    }
     painter.line_segment(
         [
             egui::pos2(footer.left(), footer.top() + 0.5),
@@ -928,7 +936,9 @@ fn paint_footer(ui: &mut Ui, store: &Store, state: &mut UiState, palette: Palett
 const DROPDOWN_PANEL_W: f32 = 168.0;
 
 fn dropdown(ui: &mut Ui, store: &mut Store, state: &mut UiState, palette: Palette, rect: Rect) {
-    ui.painter().rect_filled(rect, 0, palette.base);
+    if !state.transparent {
+        ui.painter().rect_filled(rect, 0, palette.base);
+    }
     let header_h = 52.0;
     let footer_h = FOOTER_H;
     dropdown_header(ui, store, state, palette, rect, header_h);

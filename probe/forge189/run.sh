@@ -20,10 +20,17 @@ fi
 if [[ ${PROBE_UNLIMITED:-0} == 1 ]]; then
     printf 'maxFps:0\nvsync:false\n' > "$work/options.txt"
 fi
+if [[ -n ${PROBE_GUI_SCALE:-} ]]; then
+    {
+        [[ ${PROBE_UNLIMITED:-0} == 1 ]] && printf 'maxFps:0\nvsync:false\n'
+        printf 'guiScale:%s\n' "$PROBE_GUI_SCALE"
+    } > "$work/options.txt"
+fi
 if [[ ${1:-} == --markers ]]; then
     src=$(dirname "$0")
     mkdir "$work/classes" "$work/mods"
     "$jdk/javac" -proc:none -cp "$cp" -d "$work/classes" "$src/Probe.java" "$src/Settings.java" \
+      "$src/HudOverlay.java" "$src/../hud/"*.java \
       "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
       "$src/../config/CameraView.java"
     "$jdk/jar" cf "$work/mods/probe.jar" -C "$work/classes" .

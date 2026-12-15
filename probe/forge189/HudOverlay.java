@@ -1,0 +1,1014 @@
+package nocturne;
+
+import nocturne.hud.ArrayListHud;
+import nocturne.hud.HudLayout;
+import nocturne.hud.InventoryHud;
+import nocturne.hud.KeybindHud;
+import nocturne.hud.KeystrokesHud;
+import nocturne.hud.NotificationHud;
+import nocturne.hud.PotionHud;
+import nocturne.hud.TargetHud;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.Display;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.lwjgl.opengl.GL11.GL_ALL_ATTRIB_BITS;
+import static org.lwjgl.opengl.GL11.GL_ALPHA_TEST;
+import static org.lwjgl.opengl.GL11.GL_GREATER;
+import static org.lwjgl.opengl.GL11.GL_BLEND;
+import static org.lwjgl.opengl.GL11.GL_CULL_FACE;
+import static org.lwjgl.opengl.GL11.GL_DEPTH_TEST;
+import static org.lwjgl.opengl.GL11.GL_LIGHTING;
+import static org.lwjgl.opengl.GL11.GL_LINE_LOOP;
+import static org.lwjgl.opengl.GL11.GL_MODELVIEW;
+import static org.lwjgl.opengl.GL11.GL_ONE_MINUS_SRC_ALPHA;
+import static org.lwjgl.opengl.GL11.GL_PROJECTION;
+import static org.lwjgl.opengl.GL11.GL_QUADS;
+import static org.lwjgl.opengl.GL11.GL_SRC_ALPHA;
+import static org.lwjgl.opengl.GL11.GL_TEXTURE_2D;
+import static org.lwjgl.opengl.GL11.glAlphaFunc;
+import static org.lwjgl.opengl.GL11.glBegin;
+import static org.lwjgl.opengl.GL11.glBlendFunc;
+import static org.lwjgl.opengl.GL11.glColor4f;
+import static org.lwjgl.opengl.GL11.glDepthMask;
+import static org.lwjgl.opengl.GL11.glDisable;
+import static org.lwjgl.opengl.GL11.glEnable;
+import static org.lwjgl.opengl.GL11.glEnd;
+import static org.lwjgl.opengl.GL11.glLineWidth;
+import static org.lwjgl.opengl.GL11.glLoadIdentity;
+import static org.lwjgl.opengl.GL11.glMatrixMode;
+import static org.lwjgl.opengl.GL11.glOrtho;
+import static org.lwjgl.opengl.GL11.glPopAttrib;
+import static org.lwjgl.opengl.GL11.glPopMatrix;
+import static org.lwjgl.opengl.GL11.glPushAttrib;
+import static org.lwjgl.opengl.GL11.glPushMatrix;
+import static org.lwjgl.opengl.GL11.glVertex2f;
+import static org.lwjgl.opengl.GL11.glVertex2i;
+
+// Forge 1.8.9 HUD 渲染与编辑器适配层；纯逻辑在 nocturne.hud 中。
+// Forge 1.8.9 HUD renderer/editor adapter; pure logic lives in nocturne.hud.
+public final class HudOverlay {
+    private static final int BG = 0x111216;
+    private static final int ACCENT = 0x26C69C;
+    private static final int TEXT = 0xE6E8EC;
+    private static final int MUTED = 0x9AA0A8;
+
+    private final Object game;
+    private final Object font;
+    private final Method drawString;
+    private final Method textWidth;
+    private final Method resetColor;
+    private final Field playerField;
+    private final Field worldField;
+    private final Method local;
+    private final Field screenOpen;
+    private final Method setUnicodeFlag;
+    private final Path stateDir;
+
+    private final HudLayout layout = new HudLayout(640, 360);
+    private final TargetHud targetHud = new TargetHud();
+    private final ArrayListHud arrayHud = new ArrayListHud();
+    private final KeybindHud keybinds = new KeybindHud();
+    private final KeystrokesHud keys = new KeystrokesHud();
+    private final PotionHud potions = new PotionHud();
+    private final NotificationHud notices = new NotificationHud();
+    private final InventoryHud inventory = new InventoryHud();
+
+    private final Map<Integer, Boolean> keyPrev = new HashMap<>();
+    private boolean layoutLoaded;
+    private int scaledW = 640;
+    private int scaledH = 360;
+    private Object worldRef;
+    private boolean hadWorld;
+    private String scenario = "normal";
+    private boolean chinese;
+    private String fixtureTarget = "A";
+    private boolean editing;
+    private String selected = "target_hud";
+    private int dragMode;
+    private int dragStartMx;
+    private int dragStartMy;
+    private int dragStartX;
+    private int dragStartY;
+    private int dragStartW;
+    private int dragStartH;
+    private boolean mouseWasDown;
+    private boolean inventoryReflectionTried;
+    private boolean inventoryReflectionOk;
+    private Field inventoryField;
+    private Field mainInventoryField;
+    private Field stackSizeField;
+    private boolean loggedLoad;
+    private int lastPotionCount = -1;
+    private int lastInventoryOccupied = -1;
+    private int lastInventoryTotal = -1;
+    private boolean lastFocused;
+    private boolean unicodeApplied;
+    private boolean unicodeWarned;
+
+    public HudOverlay(Object game, Object font, Method drawString, Method textWidth, Method resetColor,
+                      Field playerField, Field worldField, Method local, Field screenOpen) {
+        this.game = game;
+        this.font = font;
+        this.drawString = drawString;
+        this.textWidth = textWidth;
+        this.resetColor = resetColor;
+        this.playerField = playerField;
+        this.worldField = worldField;
+        this.local = local;
+        this.screenOpen = screenOpen;
+        Method unicode = null;
+        try {
+            unicode = font.getClass().getMethod("func_78264_a", boolean.class);
+        } catch (NoSuchMethodException e) {
+            try {
+                unicode = font.getClass().getMethod("setUnicodeFlag", boolean.class);
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+        this.setUnicodeFlag = unicode;
+        String dir = System.getenv("NOCTURNE_STATE");
+        this.stateDir = Paths.get(dir == null || dir.isEmpty() ? "hud-state" : dir);
+        String sc = System.getenv("NOCTURNE_HUD_SCENARIO");
+        if (sc != null && !sc.isEmpty()) {
+            scenario = sc;
+        }
+        chinese = "zh".equalsIgnoreCase(System.getenv("NOCTURNE_HUD_LANG"));
+        setupScenario();
+    }
+
+    private void setupScenario() {
+        List<ArrayListHud.Entry> entries = new ArrayList<>();
+        entries.add(new ArrayListHud.Entry("inventory", "Inventory HUD", "背包 HUD", true));
+        entries.add(new ArrayListHud.Entry("array", "ArrayList", "列表", true));
+        entries.add(new ArrayListHud.Entry("aura", "Aura", "光环", true));
+        entries.add(new ArrayListHud.Entry("sword", "sword", "剑", true));
+        entries.add(new ArrayListHud.Entry("words", "words", "文字", true));
+        if ("boundary".equals(scenario)) {
+            entries.add(new ArrayListHud.Entry("long", "Long Module Name Exceeding", "超长模块名称", true));
+        }
+        arrayHud.setEntries(entries);
+        keybinds.add("sprint", "Sprint", "R");
+        keybinds.add("array", "ArrayList", "Insert");
+        keybinds.add("menu", "Menu", "Right Shift");
+        if ("boundary".equals(scenario)) {
+            keybinds.rebind("sprint", "V");
+            keybinds.rebind("menu", "V");
+            keybinds.unbind("array");
+        }
+        Path bindPath = stateDir.resolve("hud-keybinds.conf");
+        if (Files.exists(bindPath)) {
+            try {
+                KeybindHud loaded = KeybindHud.load(bindPath);
+                for (KeybindHud.Binding old : keybinds.bindings()) {
+                    keybinds.unbind(old.action);
+                }
+                for (KeybindHud.Binding b : loaded.bindings()) {
+                    keybinds.add(b.action, b.label, b.key);
+                }
+            } catch (Exception e) {
+                System.out.println("[Nocturne] hud keybinds load failed: " + e);
+            }
+        }
+        if ("normal".equals(scenario)) {
+            potions.add("speed", "Speed", 1, 1300, false);
+            potions.add("night", "Night Vision", 0, 0, true);
+            notices.push("ready", "Nocturne HUD ready", "info", false, 300f);
+            notices.push("target", "Target A online", "success", false, 300f);
+        } else if ("boundary".equals(scenario)) {
+            potions.add("fatigue", "Mining Fatigue", 2, 300, false);
+            potions.add("night", "Night Vision", 0, 0, true);
+            for (int i = 0; i < 20; i++) {
+                notices.push("n" + i, "Notification " + i + " with a long readable payload",
+                    i % 2 == 0 ? "info" : "warn", i == 0 || i == 1, 8f);
+            }
+            notices.push("n0", "Notification 0 merged duplicate", "info", false, 8f);
+        } else if ("disabled".equals(scenario)) {
+            for (String id : HudLayout.IDS) {
+                layout.setEnabled(id, false);
+            }
+        }
+        String disabled = System.getenv("NOCTURNE_HUD_DISABLE");
+        if (disabled != null && !disabled.isEmpty()) {
+            for (String id : disabled.split(",")) {
+                layout.setEnabled(id.trim(), false);
+            }
+        }
+        String lang = System.getenv("NOCTURNE_HUD_LANG");
+        if (lang != null) {
+            chinese = "zh".equalsIgnoreCase(lang);
+        }
+        arrayHud.setChinese(chinese);
+        String target = System.getenv("NOCTURNE_HUD_TARGET");
+        if (target != null && !target.isEmpty()) {
+            fixtureTarget = target;
+        } else {
+            fixtureTarget = "boundary".equals(scenario) ? "B" : "A";
+        }
+        if ("disabled".equals(scenario)) {
+            fixtureTarget = "none";
+        }
+        System.out.println("[Nocturne] hud fixture scenario=" + scenario
+            + " target=" + fixtureTarget + " notices=" + notices.active()
+            + " pending=" + notices.pending() + " potions=" + potions.size()
+            + " keybinds=" + keybinds.bindings().size()
+            + " conflicts=" + keybinds.conflictLabels().size());
+    }
+
+    @SubscribeEvent
+    public void tick(TickEvent.ClientTickEvent event) throws ReflectiveOperationException {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Object world = worldField.get(game);
+        Object player = playerField.get(game);
+        boolean inWorld = world != null && player != null;
+        boolean single = inWorld && (Boolean) local.invoke(game);
+        if (!inWorld || !single) {
+            keys.setFocused(false);
+            if (worldRef != null) {
+                targetHud.setWorld("");
+                inventory.clear();
+                lastInventoryOccupied = -1;
+                lastInventoryTotal = -1;
+                worldRef = null;
+                hadWorld = false;
+                System.out.println("[Nocturne] hud left world: cleared target/inventory");
+            }
+            return;
+        }
+        if (world != worldRef) {
+            boolean previous = hadWorld;
+            worldRef = world;
+            hadWorld = true;
+            targetHud.setWorld("w" + System.identityHashCode(world));
+            inventory.clear();
+            lastInventoryOccupied = -1;
+            lastInventoryTotal = -1;
+            if (previous) {
+                fixtureTarget = "none";
+                targetHud.setTarget(null);
+                System.out.println("[Nocturne] hud world changed: cleared target/inventory");
+            }
+        }
+        boolean focused = Display.isActive() && screenOpen.get(game) == null;
+        keys.setFocused(focused);
+        if (focused != lastFocused) {
+            lastFocused = focused;
+            System.out.println("[Nocturne] hud keystrokes focused=" + focused);
+        }
+        if (focused) {
+            updateKeystrokes();
+        }
+        updateTarget(player);
+        updateInventory(player);
+        targetHud.update(0.05f);
+        int noticesBefore = notices.active();
+        notices.tick(0.05f);
+        if (notices.active() != noticesBefore) {
+            System.out.println("[Nocturne] hud notices active=" + notices.active()
+                + " pending=" + notices.pending());
+            if (notices.active() == 0) {
+                System.out.println("[Nocturne] hud notices cleared");
+            }
+        }
+        if (!editing && "boundary".equals(scenario)) {
+            potions.tick(1);
+            if (potions.size() != lastPotionCount) {
+                lastPotionCount = potions.size();
+                System.out.println("[Nocturne] hud potions active=" + lastPotionCount);
+            }
+        }
+        handleKeys(single, focused);
+        if (editing) {
+            handleEditorMouse();
+        }
+    }
+
+    private void updateKeystrokes() {
+        boolean w = Keyboard.isKeyDown(Keyboard.KEY_W);
+        boolean a = Keyboard.isKeyDown(Keyboard.KEY_A);
+        boolean s = Keyboard.isKeyDown(Keyboard.KEY_S);
+        boolean d = Keyboard.isKeyDown(Keyboard.KEY_D);
+        boolean space = Keyboard.isKeyDown(Keyboard.KEY_SPACE);
+        boolean shift = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)
+            || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
+        boolean lmb = Mouse.isButtonDown(0);
+        boolean rmb = Mouse.isButtonDown(1);
+        setKey("W", w);
+        setKey("A", a);
+        setKey("S", s);
+        setKey("D", d);
+        setKey("Space", space);
+        setKey("Shift", shift);
+        setKey("LMB", lmb);
+        setKey("RMB", rmb);
+    }
+
+    private void setKey(String name, boolean down) {
+        if (down) {
+            keys.press(name);
+        } else {
+            keys.release(name);
+        }
+    }
+
+    private void updateTarget(Object player) throws ReflectiveOperationException {
+        if ("none".equals(fixtureTarget)) {
+            targetHud.setTarget(null);
+            return;
+        }
+        if ("B".equals(fixtureTarget)) {
+            targetHud.setTarget(new TargetHud.Target("B", "BartholomewLongName", "B", 0f, 40f));
+            return;
+        }
+        if ("A".equals(fixtureTarget)) {
+            targetHud.setTarget(new TargetHud.Target("A", "Aria", "A", 14f, 20f));
+            return;
+        }
+        // 真实游戏路径：当前玩家名字与血量。
+        String name = "Player";
+        float health = 20f;
+        float max = 20f;
+        try {
+            Method getName = player.getClass().getMethod("func_70005_c_");
+            name = String.valueOf(getName.invoke(player));
+        } catch (Exception ignored) {
+        }
+        try {
+            Method getHealth = player.getClass().getMethod("func_110143_aJ");
+            Method getMax = player.getClass().getMethod("func_110138_aP");
+            health = ((Number) getHealth.invoke(player)).floatValue();
+            max = ((Number) getMax.invoke(player)).floatValue();
+        } catch (Exception ignored) {
+        }
+        targetHud.setTarget(new TargetHud.Target("player", name, name, health, max));
+    }
+
+    private void updateInventory(Object player) {
+        if (!inventoryReflectionTried) {
+            inventoryReflectionTried = true;
+            try {
+                Class<?> cls = player.getClass();
+                Field inv = null;
+                while (cls != null && inv == null) {
+                    for (Field field : cls.getDeclaredFields()) {
+                        if ("field_71071_by".equals(field.getName())) {
+                            inv = field;
+                            break;
+                        }
+                    }
+                    cls = cls.getSuperclass();
+                }
+                if (inv != null) {
+                    inv.setAccessible(true);
+                    Object invObj = inv.get(player);
+                    if (invObj != null) {
+                        Field main = invObj.getClass().getDeclaredField("field_70462_a");
+                        main.setAccessible(true);
+                        Object array = main.get(invObj);
+                        if (array != null && array.getClass().isArray()
+                                && java.lang.reflect.Array.getLength(array) == 36) {
+                            Field size = null;
+                            Object first = java.lang.reflect.Array.get(array, 0);
+                            Class<?> stackClass = array.getClass().getComponentType();
+                            try {
+                                size = stackClass.getDeclaredField("field_77994_a");
+                            } catch (NoSuchFieldException ignored) {
+                                for (Field field : stackClass.getDeclaredFields()) {
+                                    if (field.getType() == int.class) {
+                                        size = field;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (size != null) {
+                                size.setAccessible(true);
+                                inventoryField = inv;
+                                mainInventoryField = main;
+                                stackSizeField = size;
+                                inventoryReflectionOk = true;
+                                System.out.println("[Nocturne] hud inventory bound");
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("[Nocturne] hud inventory unavailable: " + e);
+            }
+        }
+        if (!inventoryReflectionOk) {
+            return;
+        }
+        try {
+            Object invObj = inventoryField.get(player);
+            Object array = mainInventoryField.get(invObj);
+            List<InventoryHud.Slot> slots = new ArrayList<>();
+            for (int i = 0; i < 36; i++) {
+                Object stack = java.lang.reflect.Array.get(array, i);
+                if (stack == null) {
+                    slots.add(new InventoryHud.Slot("", 0));
+                } else {
+                    int count = stackSizeField.getInt(stack);
+                    slots.add(new InventoryHud.Slot("i" + System.identityHashCode(stack), count));
+                }
+            }
+            inventory.setInventory(slots);
+            int occupied = inventory.occupied();
+            int total = inventory.totalItems();
+            if (occupied != lastInventoryOccupied || total != lastInventoryTotal) {
+                lastInventoryOccupied = occupied;
+                lastInventoryTotal = total;
+                System.out.println("[Nocturne] hud inventory occupied=" + occupied + " total=" + total);
+            }
+        } catch (Exception e) {
+            inventoryReflectionOk = false;
+            System.out.println("[Nocturne] hud inventory read stopped: " + e);
+        }
+    }
+
+    private boolean pressed(int key) {
+        boolean down = Keyboard.isKeyDown(key);
+        boolean was = Boolean.TRUE.equals(keyPrev.get(key));
+        keyPrev.put(key, down);
+        return down && !was;
+    }
+
+    private void handleKeys(boolean single, boolean focused) throws ReflectiveOperationException {
+        if (pressed(Keyboard.KEY_F7) && single && screenOpen.get(game) == null) {
+            if (!editing) {
+                layout.beginEdit();
+                editing = true;
+                selected = "target_hud";
+                System.out.println("[Nocturne] hud editor open");
+            } else {
+                saveLayout();
+                layout.commitEdit();
+                editing = false;
+                System.out.println("[Nocturne] hud editor saved");
+            }
+        }
+        if (pressed(Keyboard.KEY_F10) && single) {
+            if ("A".equals(fixtureTarget)) {
+                fixtureTarget = "B";
+            } else if ("B".equals(fixtureTarget)) {
+                fixtureTarget = "none";
+            } else {
+                fixtureTarget = "A";
+            }
+            System.out.println("[Nocturne] hud target " + fixtureTarget);
+        }
+        if (pressed(Keyboard.KEY_F9) && single) {
+            chinese = !chinese;
+            arrayHud.setChinese(chinese);
+            System.out.println("[Nocturne] hud language " + (chinese ? "zh" : "en"));
+        }
+        if (pressed(Keyboard.KEY_F12) && single) {
+            notices.push("burst" + System.nanoTime(), "Burst notification with readable payload",
+                "info", false, 4f);
+            System.out.println("[Nocturne] hud notice burst visible="
+                + notices.visible().size() + " pending=" + notices.pending());
+        }
+        if (!editing) {
+            return;
+        }
+        if (pressed(Keyboard.KEY_ESCAPE)) {
+            layout.cancelEdit();
+            editing = false;
+            dragMode = 0;
+            System.out.println("[Nocturne] hud editor cancelled");
+            return;
+        }
+        if (pressed(Keyboard.KEY_R)) {
+            layout.resetDefaults();
+            System.out.println("[Nocturne] hud layout reset");
+        }
+        if (pressed(Keyboard.KEY_G)) {
+            layout.toggle(selected);
+            System.out.println("[Nocturne] hud toggle " + selected + "=" + layout.item(selected).enabled);
+        }
+        if (pressed(Keyboard.KEY_LBRACKET)) {
+            layout.lower(selected);
+        }
+        if (pressed(Keyboard.KEY_RBRACKET)) {
+            layout.raise(selected);
+        }
+        if (pressed(Keyboard.KEY_UP)) {
+            layout.nudge(selected, 0, -4);
+        }
+        if (pressed(Keyboard.KEY_DOWN)) {
+            layout.nudge(selected, 0, 4);
+        }
+        if (pressed(Keyboard.KEY_LEFT)) {
+            layout.nudge(selected, -4, 0);
+        }
+        if (pressed(Keyboard.KEY_RIGHT)) {
+            layout.nudge(selected, 4, 0);
+        }
+        if ((Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL))
+                && pressed(Keyboard.KEY_S)) {
+            saveLayout();
+        }
+    }
+
+    private void handleEditorMouse() {
+        if (scaledW <= 0 || scaledH <= 0 || Display.getWidth() <= 0 || Display.getHeight() <= 0) {
+            return;
+        }
+        int mx = Mouse.getX() * scaledW / Display.getWidth();
+        int my = scaledH - 1 - Mouse.getY() * scaledH / Display.getHeight();
+        boolean down = Mouse.isButtonDown(0);
+        if (down && !mouseWasDown) {
+            HudLayout.Item hit = layout.hit(mx, my);
+            if (hit != null) {
+                selected = hit.id;
+                layout.raise(selected);
+                dragStartMx = mx;
+                dragStartMy = my;
+                if (mx >= hit.x + hit.w - 8 && my >= hit.y + hit.h - 8) {
+                    dragMode = 2;
+                    dragStartW = hit.w;
+                    dragStartH = hit.h;
+                } else {
+                    dragMode = 1;
+                    dragStartX = hit.x;
+                    dragStartY = hit.y;
+                }
+            } else {
+                dragMode = 0;
+            }
+        } else if (down && dragMode != 0 && selected != null) {
+            int dx = mx - dragStartMx;
+            int dy = my - dragStartMy;
+            if (dragMode == 1) {
+                layout.moveTo(selected, dragStartX + dx, dragStartY + dy);
+            } else {
+                layout.resizeTo(selected, dragStartW + dx, dragStartH + dy);
+            }
+        } else if (!down) {
+            dragMode = 0;
+        }
+        mouseWasDown = down;
+    }
+
+    private void saveLayout() {
+        try {
+            Files.createDirectories(stateDir);
+            layout.save(stateDir.resolve("hud.conf"));
+            keybinds.save(stateDir.resolve("hud-keybinds.conf"));
+            System.out.println("[Nocturne] hud saved " + stateDir.resolve("hud.conf"));
+        } catch (Exception e) {
+            System.out.println("[Nocturne] hud save failed: " + e);
+        }
+    }
+
+    @SubscribeEvent
+    public void render(RenderGameOverlayEvent.Post event) {
+        if (event.type != RenderGameOverlayEvent.ElementType.ALL) {
+            return;
+        }
+        int sw = scaled(event.resolution, "func_78326_a", "a", Display.getWidth());
+        int sh = scaled(event.resolution, "func_78328_b", "b", Display.getHeight());
+        if (sw <= 0 || sh <= 0) {
+            return;
+        }
+        scaledW = sw;
+        scaledH = sh;
+        if (!layoutLoaded) {
+            layoutLoaded = true;
+            Path path = stateDir.resolve("hud.conf");
+            try {
+                HudLayout loaded = HudLayout.load(path, sw, sh);
+                replaceLayout(loaded);
+                if (!loggedLoad) {
+                    loggedLoad = true;
+                    System.out.println("[Nocturne] hud layout loaded " + (Files.exists(path) ? path : "defaults"));
+                }
+            } catch (Exception e) {
+                System.out.println("[Nocturne] hud layout load failed: " + e);
+            }
+        } else {
+            layout.ensure(sw, sh);
+        }
+        draw();
+    }
+
+    private void replaceLayout(HudLayout source) {
+        layout.resetDefaults();
+        for (HudLayout.Item item : source.ordered()) {
+            HudLayout.Item dst = layout.item(item.id);
+            if (dst == null) {
+                continue;
+            }
+            dst.x = item.x;
+            dst.y = item.y;
+            dst.w = item.w;
+            dst.h = item.h;
+            dst.enabled = item.enabled;
+            dst.z = item.z;
+        }
+    }
+
+    private static int scaled(Object resolution, String srg, String notch, int fallback) {
+        if (resolution != null) {
+            try {
+                Method method = resolution.getClass().getMethod(srg);
+                return ((Number) method.invoke(resolution)).intValue();
+            } catch (Exception ignored) {
+            }
+            try {
+                Method method = resolution.getClass().getMethod(notch);
+                return ((Number) method.invoke(resolution)).intValue();
+            } catch (Exception ignored) {
+            }
+        }
+        return fallback;
+    }
+
+    private void applyUnicode(boolean value) {
+        if (setUnicodeFlag == null || unicodeApplied == value) {
+            return;
+        }
+        try {
+            setUnicodeFlag.invoke(font, value);
+            unicodeApplied = value;
+            System.out.println("[Nocturne] hud unicode=" + value);
+        } catch (ReflectiveOperationException e) {
+            if (!unicodeWarned) {
+                unicodeWarned = true;
+                System.out.println("[Nocturne] hud unicode unavailable: " + e);
+            }
+        }
+    }
+
+    private void draw() {
+        applyUnicode(chinese);
+        glPushAttrib(GL_ALL_ATTRIB_BITS);
+        glMatrixMode(GL_PROJECTION);
+        glPushMatrix();
+        glLoadIdentity();
+        glOrtho(0, scaledW, scaledH, 0, -1, 1);
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
+        glLoadIdentity();
+        try {
+            glDisable(GL_LIGHTING);
+            glDisable(GL_DEPTH_TEST);
+            glDisable(GL_ALPHA_TEST);
+            glDisable(GL_CULL_FACE);
+            glDepthMask(false);
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            for (HudLayout.Item item : layout.ordered()) {
+                if (!item.enabled && !editing) {
+                    continue;
+                }
+                if (!item.enabled) {
+                    rect(item.x, item.y, item.w, item.h, 0.15f, 0.16f, 0.18f, 0.45f);
+                } else {
+                    drawComponent(item);
+                }
+                if (editing) {
+                    boolean sel = item.id.equals(selected);
+                    outline(item.x, item.y, item.w, item.h, sel ? ACCENT : 0x70757C, sel ? 2 : 1);
+                    if (sel) {
+                        rect(item.x + item.w - 6, item.y + item.h - 6, 6, 6, 0.15f, 0.78f, 0.61f, 0.95f);
+                    }
+                }
+            }
+            if (editing) {
+                rect(4, scaledH - 18, scaledW - 8, 14, 0.04f, 0.05f, 0.06f, 0.86f);
+                text("F7 save  Esc cancel  R reset  G toggle  [ ] layer  arrows nudge  drag/resize  selected="
+                    + selected, 8, scaledH - 14, ACCENT);
+            }
+        } finally {
+            glPopMatrix();
+            glMatrixMode(GL_PROJECTION);
+            glPopMatrix();
+            glPopAttrib();
+        }
+    }
+
+    private void drawComponent(HudLayout.Item item) {
+        if ("target_hud".equals(item.id)
+                && targetHud.current() == null && !targetHud.isShowingEmpty()) {
+            return;
+        }
+        if ("notifications".equals(item.id) && notices.active() == 0 && !editing) {
+            return;
+        }
+        float opacity = 1f;
+        if ("target_hud".equals(item.id) && !editing) {
+            opacity = targetHud.current() == null ? targetHud.emptyAlpha() : targetHud.alpha();
+            if (opacity <= 0.001f) {
+                return;
+            }
+        }
+        panel(item, opacity);
+        if ("target_hud".equals(item.id)) {
+            drawTarget(item, opacity);
+        } else if ("array_list".equals(item.id)) {
+            drawArrayList(item);
+        } else if ("keybinds".equals(item.id)) {
+            drawKeybinds(item);
+        } else if ("keystrokes".equals(item.id)) {
+            drawKeystrokes(item);
+        } else if ("potion_hud".equals(item.id)) {
+            drawPotions(item);
+        } else if ("notifications".equals(item.id)) {
+            drawNotifications(item);
+        } else if ("inventory_hud".equals(item.id)) {
+            drawInventory(item);
+        }
+    }
+
+    private void panel(HudLayout.Item item) {
+        panel(item, 1f);
+    }
+
+    private void panel(HudLayout.Item item, float opacity) {
+        rect(item.x, item.y, item.w, item.h, 0.07f, 0.08f, 0.09f, 0.82f * opacity);
+        rect(item.x, item.y, 2, item.h, 0.15f, 0.78f, 0.61f, 0.95f * opacity);
+    }
+
+    private static int dim(int color, float opacity) {
+        float a = Math.max(0f, Math.min(1f, opacity));
+        int r = (int) (((color >> 16) & 255) * a);
+        int g = (int) (((color >> 8) & 255) * a);
+        int b = (int) ((color & 255) * a);
+        return (r << 16) | (g << 8) | b;
+    }
+
+    private void drawTarget(HudLayout.Item item, float opacity) {
+        if (targetHud.current() == null) {
+            if (targetHud.isShowingEmpty()) {
+                text("No target", item.x + 8, item.y + 11, dim(MUTED, opacity));
+            }
+            return;
+        }
+        TargetHud.Target target = targetHud.current();
+        int avatarColor = (target.avatar.hashCode() & 0x7F7F7F) | 0x303030;
+        rect(item.x + 6, item.y + 5, 20, 20, (avatarColor >> 16 & 255) / 255f,
+            (avatarColor >> 8 & 255) / 255f, (avatarColor & 255) / 255f, 0.95f * opacity);
+        String initial = target.avatar.isEmpty() ? "?" : target.avatar.substring(0, 1);
+        text(initial, item.x + 12, item.y + 11, dim(0xFFFFFF, opacity));
+        text(trim(target.name, item.w - 34), item.x + 30, item.y + 5, dim(TEXT, opacity));
+        float ratio = target.shownHealth() / target.maxHealth;
+        rect(item.x + 30, item.y + 17, item.w - 36, 4, 0.18f, 0.19f, 0.21f, 0.9f * opacity);
+        rect(item.x + 30, item.y + 17, (item.w - 36) * Math.max(0f, Math.min(1f, ratio)), 4,
+            0.15f, 0.78f, 0.61f, 0.95f * opacity);
+        text((int) target.shownHealth() + "/" + (int) target.maxHealth,
+            item.x + 30, item.y + 23, dim(MUTED, opacity));
+    }
+
+    private void drawArrayList(HudLayout.Item item) {
+        List<String> lines = arrayHud.ordered(new ArrayListHud.Width() {
+            @Override
+            public int width(String text) {
+                return textWidth(text);
+            }
+        });
+        int y = item.y + 4;
+        int maxY = item.y + item.h - 3;
+        for (String line : lines) {
+            if (y + 8 > maxY) {
+                break;
+            }
+            rect(item.x + 2, y - 1, item.w - 4, 9, 0.03f, 0.04f, 0.05f, 0.72f);
+            text(trim(line, item.w - 10), item.x + 6, y, TEXT);
+            rect(item.x + item.w - 3, y - 1, 2, 9, 0.15f, 0.78f, 0.61f, 0.95f);
+            y += 10;
+        }
+    }
+
+    private void drawKeybinds(HudLayout.Item item) {
+        int y = item.y + 4;
+        int maxY = item.y + item.h - 3;
+        for (KeybindHud.Binding b : keybinds.bindings()) {
+            if (y + 8 > maxY) {
+                break;
+            }
+            String key = b.key.isEmpty() ? "-" : b.key;
+            int kw = textWidth(key);
+            if (kw > item.w - 10) {
+                key = trim(key, item.w - 10);
+                kw = textWidth(key);
+            }
+            int labelMax = item.w - 15 - kw;
+            if (labelMax >= 8) {
+                text(trim(b.label, labelMax), item.x + 5, y, TEXT);
+            }
+            text(key, item.x + item.w - 5 - kw, y, ACCENT);
+            y += 10;
+        }
+        List<String> conflicts = keybinds.conflictLabels();
+        if (!conflicts.isEmpty() && y + 8 <= maxY) {
+            text("! conflict", item.x + 5, y, 0xFF5A5A);
+        }
+    }
+
+    private void drawKeystrokes(HudLayout.Item item) {
+        int x = item.x + 4;
+        int y = item.y + 3;
+        int cellW = (item.w - 10) / 3;
+        int cellH = (item.h - 8) / 5;
+        drawKey(x + cellW, y, cellW - 2, cellH - 1, "W", keys.isPressed("W"));
+        y += cellH;
+        drawKey(x, y, cellW - 2, cellH - 1, "A", keys.isPressed("A"));
+        drawKey(x + cellW, y, cellW - 2, cellH - 1, "S", keys.isPressed("S"));
+        drawKey(x + cellW * 2, y, cellW - 2, cellH - 1, "D", keys.isPressed("D"));
+        y += cellH;
+        drawKey(x, y, cellW * 2 - 2, cellH - 1, "LMB", keys.isPressed("LMB"));
+        drawKey(x + cellW * 2, y, cellW - 2, cellH - 1, "RMB", keys.isPressed("RMB"));
+        y += cellH;
+        drawKey(x, y, cellW * 2 - 2, cellH - 1, "Shift", keys.isPressed("Shift"));
+        drawKey(x + cellW * 2, y, cellW - 2, cellH - 1, "SPC", keys.isPressed("Space"));
+    }
+
+    private void drawKey(int x, int y, int w, int h, String label, boolean down) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        if (down) {
+            rect(x, y, w, h, 0.15f, 0.78f, 0.61f, 0.95f);
+            text(label, x + (w - textWidth(label)) / 2, y + Math.max(0, (h - 8) / 2), 0x081012);
+        } else {
+            rect(x, y, w, h, 0.16f, 0.17f, 0.19f, 0.95f);
+            text(label, x + (w - textWidth(label)) / 2, y + Math.max(0, (h - 8) / 2), TEXT);
+        }
+    }
+
+    private void drawPotions(HudLayout.Item item) {
+        int y = item.y + 4;
+        int maxY = item.y + item.h - 3;
+        for (PotionHud.Effect effect : potions.effects()) {
+            if (y + 8 > maxY) {
+                break;
+            }
+            String duration = effect.durationText();
+            int dw = textWidth(duration);
+            int right = item.x + item.w - 5;
+            int leftMax = item.w - 10 - dw - 4;
+            if (leftMax <= 0) {
+                text(trim(duration, item.w - 10), item.x + 5, y, effect.infinite ? ACCENT : MUTED);
+            } else {
+                String level = effect.level();
+                int lw = textWidth(level);
+                if (lw > leftMax) {
+                    level = "";
+                    lw = 0;
+                }
+                int nameMax = leftMax - lw;
+                String name = effect.name;
+                if (nameMax <= 0) {
+                    name = "";
+                } else if (textWidth(name) > nameMax) {
+                    name = nameMax >= textWidth("...") ? trim(name, nameMax) : "";
+                }
+                text(name + level, item.x + 5, y, TEXT);
+                text(duration, right - dw, y, effect.infinite ? ACCENT : MUTED);
+            }
+            y += 10;
+        }
+        if (potions.size() == 0) {
+            text("No effects", item.x + 5, item.y + 8, MUTED);
+        }
+    }
+
+    private void drawNotifications(HudLayout.Item item) {
+        int y = item.y + 4;
+        int maxY = item.y + item.h - 3;
+        for (NotificationHud.Notice notice : notices.visible()) {
+            if (y + 8 > maxY) {
+                break;
+            }
+            int color = notice.failure ? 0xFF5A5A : notice.kind.equals("warn") ? 0xFFB45A : TEXT;
+            String suffix = notice.count > 1 ? " x" + notice.count : "";
+            String message = trim(notice.message, item.w - 12 - textWidth(suffix)) + suffix;
+            text(message, item.x + 5, y, color);
+            y += 10;
+        }
+        if (notices.pending() > 0) {
+            int py = Math.min(y, maxY - 8);
+            if (py + 8 <= maxY) {
+                text("+" + notices.pending() + " queued", item.x + 5, py, MUTED);
+            }
+        }
+    }
+
+    private void drawInventory(HudLayout.Item item) {
+        int cell = Math.min((item.w - 8) / 9, (item.h - 8) / 4);
+        if (cell < 4) {
+            return;
+        }
+        int ox = item.x + 4;
+        int oy = item.y + 4;
+        List<InventoryHud.Slot> slots = inventory.slots();
+        for (int i = 0; i < 36; i++) {
+            int col = i % 9;
+            int row = i / 9;
+            int x = ox + col * cell;
+            int y = oy + row * cell;
+            rect(x, y, cell - 1, cell - 1, 0.13f, 0.14f, 0.16f, 0.92f);
+            InventoryHud.Slot slot = slots.get(i);
+            if (!slot.empty()) {
+                int hash = slot.item.hashCode();
+                float r = 0.35f + ((hash >> 16) & 0x3F) / 100f;
+                float g = 0.35f + ((hash >> 8) & 0x3F) / 100f;
+                float b = 0.35f + (hash & 0x3F) / 100f;
+                rect(x + 1, y + 1, cell - 3, cell - 3, r, g, b, 0.95f);
+                if (slot.count > 1 && cell >= 8) {
+                    text(String.valueOf(slot.count), x + 1, y + Math.max(0, cell - 9), 0xFFFFFF);
+                }
+            }
+        }
+    }
+
+    private void rect(float x, float y, float w, float h, float r, float g, float b, float a) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        glDisable(GL_TEXTURE_2D);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4f(r, g, b, a);
+        glBegin(GL_QUADS);
+        glVertex2f(x, y);
+        glVertex2f(x + w, y);
+        glVertex2f(x + w, y + h);
+        glVertex2f(x, y + h);
+        glEnd();
+    }
+
+    private void outline(int x, int y, int w, int h, int color, int width) {
+        glDisable(GL_TEXTURE_2D);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4f(((color >> 16) & 255) / 255f, ((color >> 8) & 255) / 255f,
+            (color & 255) / 255f, 0.95f);
+        glLineWidth(width);
+        glBegin(GL_LINE_LOOP);
+        glVertex2i(x, y);
+        glVertex2i(x + w, y);
+        glVertex2i(x + w, y + h);
+        glVertex2i(x, y + h);
+        glEnd();
+    }
+
+    private void text(String value, int x, int y, int color) {
+        if (value == null || value.isEmpty()) {
+            return;
+        }
+        glEnable(GL_TEXTURE_2D);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glEnable(GL_ALPHA_TEST);
+        glAlphaFunc(GL_GREATER, 0.01f);
+        try {
+            resetColor.invoke(null);
+            drawString.invoke(font, value, x, y, color);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot draw HUD text", e);
+        } finally {
+            glDisable(GL_ALPHA_TEST);
+            glColor4f(1f, 1f, 1f, 1f);
+        }
+    }
+
+    private int textWidth(String value) {
+        try {
+            return (Integer) textWidth.invoke(font, value);
+        } catch (ReflectiveOperationException e) {
+            return value.length() * 6;
+        }
+    }
+
+    private String trim(String value, int maxWidth) {
+        if (value == null) {
+            return "";
+        }
+        if (textWidth(value) <= maxWidth) {
+            return value;
+        }
+        String ellipsis = "...";
+        int limit = Math.max(0, maxWidth - textWidth(ellipsis));
+        int end = value.length();
+        while (end > 0 && textWidth(value.substring(0, end)) > limit) {
+            end--;
+        }
+        return value.substring(0, end) + ellipsis;
+    }
+}

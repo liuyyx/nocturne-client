@@ -190,3 +190,12 @@ OBS 捕获均未测。
 - P08.1 逐次点击穿透矩阵 PASS：Forge 1.8.9 单人世界，覆盖可见期间 16 类控件/区域逐次点击后游戏 press 计数均为 0；隐藏覆盖并在游戏抓取状态点击后计数 0→1（`click-through-matrix.log`）。
 - P08.1 高分辨率覆盖窗口 PASS（本机）：2560×1440 输出、Forge 1.8.9 单人世界上 Dropdown 覆盖 100%/150%/200% 截图，150%/200% 新进程重启覆盖无重叠（`P08/08.1/2560x1440-*-overlay-dropdown.png`）。
 - 构建/回归：`cargo build --manifest-path gui/Cargo.toml` 成功；`cargo test --manifest-path gui/Cargo.toml` 29 passed（`P08/08.3/rust-tests.log`）；未覆盖 Windows/macOS、Wayland 原生覆盖、OBS、自动浮动规则与中文逐格矩阵，详见 P08 报告限制。
+
+## 2026-12-15 · P09 完成（HUD 编辑器与七个组件，本机 Forge 1.8.9 范围）
+
+报告与现场：[P09/report.md](P09/report.md)、[P09/](P09/)。范围为 Linux Niri 1280×800、Forge 1.8.9 离线单人，GUI scale 1/2/3；未改只读总计划。
+
+- 09.1 PASS：编辑器实际完成四角拖动、4px 吸附、缩放、升降层、取消（无文件写入）、R 复位、G 单组件停用、保存后冷启动 scale 2/1/3（[corner-hud.conf](P09/09.1/corner-hud.conf)、[13-restart-s2.png](P09/09.1/13-restart-s2.png)、[14-restart-s1.png](P09/09.1/14-restart-s1.png)、[15-restart-s3-clamped.png](P09/09.1/15-restart-s3-clamped.png)）；锚点偏差 0 逻辑像素，缩小时自动夹紧视口。编辑器 `E` 与游戏背包冲突，改为 `G` 并更新命令栏。
+- 09.2–09.8 PASS（本机实景）：固定角色/世界切换、ArrayList 中英稳定排序、Keybinds 冲突与重启、Keystrokes 组合/失焦释放、Potion 过期/∞/窄宽度、Notification 合并/上限/清空、Inventory 空/叠加/半满/满格/切世界。证据分目录保存于 [P09/09.2–09.8](P09/)。窄宽度修复 `HudLayout.MIN_W=56` 与 `HudOverlay.drawPotions` 文字间隔，复测 [09.6/narrow.png](P09/09.6/narrow.png)；`HudTest` 109 项通过（[hud-tests.log](P09/hud-tests.log)）。
+- 过关：逐项 `G` 独立停用落盘（[09.1/ind-off.log](P09/09.1/ind-off.log)、[ind-off-all.conf](P09/09.1/ind-off-all.conf)）；GUI scale 1/2 实际显示原版 sidebar+聊天+快捷栏无遮挡（[scales/gui1-vanilla.png](P09/scales/gui1-vanilla.png)、[scales/gui2-vanilla.png](P09/scales/gui2-vanilla.png)）；冲突配置可调整/保存；实际编辑后冷启动已复核。
+- 未覆盖：Fabric 1.21.11/26.3、1.16.5、Windows/macOS 与其他分辨率/平台；适配层位于 `probe/forge189/HudOverlay.java` + `probe/hud/`，P12 补做最终接入。下一步 P10。

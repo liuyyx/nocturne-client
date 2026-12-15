@@ -80,6 +80,7 @@ pub struct Bridge {
     last_names: Option<bool>,
     last_scale: Option<i64>,
     last_hold: String,
+    last_key: Option<String>,
 }
 
 impl Bridge {
@@ -87,6 +88,16 @@ impl Bridge {
         std::env::var_os("NOCTURNE_STATE")
             .filter(|value| !value.is_empty())
             .map(|value| Self::new(PathBuf::from(value)))
+    }
+
+    pub fn publish_key(&mut self, token: &str) -> Result<(), String> {
+        if self.last_key.as_deref() == Some(token) {
+            return Ok(());
+        }
+        write_atomic(&self.root.join("overlay-key"), token.as_bytes())
+            .map_err(|error| format!("Cannot publish overlay key: {error}"))?;
+        self.last_key = Some(token.to_string());
+        Ok(())
     }
 
     pub fn hold_open(&self) -> bool {
@@ -106,6 +117,7 @@ impl Bridge {
             last_names: None,
             last_scale: None,
             last_hold,
+            last_key: None,
         }
     }
 

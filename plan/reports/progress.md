@@ -162,3 +162,13 @@ OBS 捕获均未测。
 - 实测 Fatality 独立：名字开关与 200% 字号真实影响游戏，重启后重新下发；右 Shift 不关闭独立窗口。覆盖：按住显示/松开隐藏，失焦关闭，关闭覆盖后独立窗口和进程仍在。
 - 构建/测试：`cargo test --manifest-path gui/Cargo.toml` 29 passed（含桥接回执/队列测试）。
 - 未完成：Dropdown 两格、改键/聊天/IME/拖动/点击计数/DPI 矩阵、Niri 覆盖浮动透明；P07 ACC B 仍缺，不签 P08。
+
+## 2026-12-15 · P08.1 继续：Dropdown 两格、20 次开关与改键
+
+报告与证据：[P08/report.md](P08/report.md)、[08.1/](P08/08.1/)。
+
+- Dropdown 独立：`Name tags` 改动下发并已应用，重启以新会话下发 `nameScale 2 125`。
+- Dropdown 覆盖：右 Shift 按住显示/松开隐藏；20 次循环 `opens=20`、`closes=20`，结束窗口数 2，游戏输入 `clicks=0`，抓取状态正确恢复；聊天中按右 Shift 不触发覆盖。
+- 改键：界面捕获 `Overlay key=F9` 落盘并发布 `overlay-key=F9`；右 Shift 不再触发，F9 按住显示/松开隐藏（`dropdown-rebind-f9.log`）；游戏宿主 `Settings` 工作线程读取键名，`Probe` 按绑定键触发。
+- 构建/测试：`cargo test --manifest-path gui/Cargo.toml` 29 passed；Java `SettingsTest` 通过。
+- 仍未完成：IME/覆盖拖动/点击穿透逐次计数/DPI 缩放/Niri 覆盖浮动透明与 P07 ACC B 矩阵，不签 P08。

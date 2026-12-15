@@ -133,9 +133,21 @@ impl App {
             Some(Value::Int(value)) => *value,
             _ => 100,
         };
+        let key_token = match self.store.get("secondKey") {
+            Some(Value::Key(Some(chord))) => chord.key.clone(),
+            _ => "RSHIFT".into(),
+        };
+        if self.overlay
+            && let Some(keys) = &mut self.keys
+        {
+            keys.set_key(&key_token);
+        }
         let Some(bridge) = &mut self.bridge else {
             return;
         };
+        if let Err(error) = bridge.publish_key(&key_token) {
+            self.host_status = Some(format!("Save or sync failed: {error}"));
+        }
         match bridge.update(names, scale) {
             Ok(Some(status)) => self.host_status = Some(status),
             Ok(None) => {}
@@ -201,10 +213,11 @@ impl App {
         let focused = ctx.input(|input| input.viewport().focused);
         if std::env::var_os("NOCTURNE_GUI_TRACE").is_some() {
             eprintln!(
-                "overlay focus={focused:?} x11_shift={} seen={} visible={}",
-                self.keys.as_ref().is_some_and(KeyState::right_shift),
+                "overlay focus={focused:?} x11_shift={} seen={} visible={} key={:?}",
+                self.keys.as_ref().is_some_and(KeyState::pressed),
                 self.overlay_shift_seen,
-                self.overlay_visible
+                self.overlay_visible,
+                self.keys.as_ref().map(KeyState::debug)
             );
         }
         if focused == Some(true) {
@@ -214,7 +227,7 @@ impl App {
             return;
         }
         let shift_down = ctx.input(|input| input.modifiers.shift)
-            || self.keys.as_ref().is_some_and(KeyState::right_shift);
+            || self.keys.as_ref().is_some_and(KeyState::pressed);
         if shift_down {
             self.overlay_shift_seen = true;
         } else if self.overlay_shift_seen {

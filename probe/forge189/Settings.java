@@ -73,6 +73,7 @@ final class Settings {
     private volatile boolean labelFailed;
     private volatile WorldState worldState = WorldState.NOT_READY;
     private volatile String hold;
+    private volatile String overlayKey = "RSHIFT";
 
     Settings(Path directory) {
         this.directory = directory;
@@ -80,6 +81,10 @@ final class Settings {
 
     void overlay(boolean open) {
         hold = (open ? "open " : "closed ") + System.nanoTime();
+    }
+
+    String overlayKey() {
+        return overlayKey;
     }
 
     void start() {
@@ -147,6 +152,13 @@ final class Settings {
                     continue;
                 }
                 nextSync = now + 200_000_000L;
+                Path keyFile = directory.resolve("overlay-key");
+                if (Files.exists(keyFile) && Files.size(keyFile) <= 32) {
+                    String key = new String(Files.readAllBytes(keyFile), StandardCharsets.US_ASCII).trim();
+                    if (key.matches("[A-Za-z0-9]{1,16}")) {
+                        overlayKey = key;
+                    }
+                }
                 if (!Files.exists(path)) {
                     continue;
                 }

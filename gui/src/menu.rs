@@ -900,9 +900,13 @@ fn paint_footer(ui: &mut Ui, store: &Store, state: &mut UiState, palette: Palett
         }
     }
     if footer.width() >= 900.0 {
+        let overlay_key = match store.get("secondKey") {
+            Some(Value::Key(Some(chord))) => chord.name(),
+            _ => "Right Shift".into(),
+        };
         let hint = match lang {
-            Lang::En => "F6 module   ·   Right Shift overlay",
-            Lang::Zh => "F6 模块   ·   Right Shift 覆盖",
+            Lang::En => format!("F6 module   ·   {overlay_key} overlay"),
+            Lang::Zh => format!("F6 模块   ·   {overlay_key} 覆盖"),
         };
         painter.text(
             egui::pos2(search_rect.right() + 18.0, center_y),

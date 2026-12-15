@@ -89,6 +89,8 @@ public final class Probe extends Markers {
     private int gameClicks;
     private int lastInput = -1;
     private boolean shift;
+    private String overlayKey = "RSHIFT";
+    private int overlayKeyCode = Keyboard.KEY_RSHIFT;
     private boolean opening;
     private boolean transferred;
     private Field screenOpen;
@@ -210,8 +212,15 @@ public final class Probe extends Markers {
         if (!singleplayer) {
             settings.leaveWorld(inWorld ? Settings.WorldState.UNSUPPORTED : Settings.WorldState.NOT_READY);
         }
+        if (settings != null) {
+            String requested = settings.overlayKey();
+            if (!requested.equals(overlayKey)) {
+                overlayKey = requested;
+                overlayKeyCode = overlayKeyCode(requested);
+            }
+        }
         boolean focus = Display.isActive();
-        boolean down = Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
+        boolean down = Keyboard.isKeyDown(overlayKeyCode);
         boolean eligible = singleplayer && screenOpen.get(game) == null;
         if (opening && !focus) {
             transferred = true;
@@ -355,6 +364,22 @@ public final class Probe extends Markers {
         glVertex2i(x + w, y + h);
         glVertex2i(x, y + h);
         glEnd();
+    }
+
+    private static int overlayKeyCode(String token) {
+        String name = token;
+        if ("Space".equals(token)) name = "SPACE";
+        else if ("Enter".equals(token)) name = "RETURN";
+        else if ("Escape".equals(token)) name = "ESCAPE";
+        else if ("Backspace".equals(token)) name = "BACK";
+        else if ("PageUp".equals(token)) name = "PRIOR";
+        else if ("PageDown".equals(token)) name = "NEXT";
+        else if ("ArrowLeft".equals(token)) name = "LEFT";
+        else if ("ArrowRight".equals(token)) name = "RIGHT";
+        else if ("ArrowUp".equals(token)) name = "UP";
+        else if ("ArrowDown".equals(token)) name = "DOWN";
+        int code = Keyboard.getKeyIndex(name);
+        return code == Keyboard.KEY_NONE ? Keyboard.KEY_RSHIFT : code;
     }
 
     private float nameScaleFactor() {

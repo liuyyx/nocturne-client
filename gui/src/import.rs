@@ -3,7 +3,7 @@ use crate::{
     settings::{Store, Value},
 };
 use serde_json::Value as Json;
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{fs, path::Path};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Action {

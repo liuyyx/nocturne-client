@@ -1,0 +1,6 @@
+chat opened in Minecraft with t
+hold_before=closed 879467810632
+xdotool keydown Shift_R 600ms / keyup Shift_R
+hold_after=closed 879467810632
+final=closed 879467810632
+screenshot=dropdown-chat-shift-no-overlay.png (chat input caret visible, overlay not opened)

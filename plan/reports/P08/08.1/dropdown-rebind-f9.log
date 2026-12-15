@@ -1,0 +1,13 @@
+key=F9
+secondKey=secondKey F9
+== right shift
+closed 1419652840837
+{"count":2,"windows":[{"id":2,"title":"Minecraft 1.8.9","app_id":"Minecraft 1.8.9","pid":21561,"workspace_id":1,"output":"winit","is_focused":true,"is_floating":false,"is_urgent":false,"window_size":[1248,768]},{"id":3,"title":"Nocturne · Controls","app_id":null,"pid":21955,"workspace_id":1,"output":"winit","is_focused":false,"is_floating":false,"is_urgent":false,"window_size":[1248,768]}]}
+== F9 held
+open 1446400554686
+{"count":3,"windows":[{"id":2,"title":"Minecraft 1.8.9","app_id":"Minecraft 1.8.9","pid":21561,"workspace_id":1,"output":"winit","is_focused":false,"is_floating":false,"is_urgent":false,"window_size":[1248,768]},{"id":3,"title":"Nocturne · Controls","app_id":null,"pid":21955,"workspace_id":1,"output":"winit","is_focused":false,"is_floating":false,"is_urgent":false,"window_size":[1248,768]},{"id":16,"title":"Nocturne · Controls","app_id":"nocturne-gui","pid":21561,"workspace_id":1,"output":"winit","is_focused":true,"is_floating":false,"is_urgent":false,"window_size":[1248,768]}]}
+== F9 released
+closed 1448301981501
+{"count":2,"windows":[{"id":2,"title":"Minecraft 1.8.9","app_id":"Minecraft 1.8.9","pid":21561,"workspace_id":1,"output":"winit","is_focused":true,"is_floating":false,"is_urgent":false,"window_size":[1248,768]},{"id":3,"title":"Nocturne · Controls","app_id":null,"pid":21955,"workspace_id":1,"output":"winit","is_focused":false,"is_floating":false,"is_urgent":false,"window_size":[1248,768]}]}
+== game focused
+closed 1448301981501

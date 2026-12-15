@@ -1,0 +1,7 @@
+command: xdotool loop 20x (keydown Shift_R 300ms, keyup Shift_R 500ms)
+opens=20
+closed_transitions=20 (+1 initial closed state)
+final=closed 879467810632
+windows_after=2: game id2 focused, Dropdown independent id4
+processes_after: independent pid 17411 alive, overlay pid 17778 alive
+game input trace: all lines clicks=0; overlay open had focus=false overlay=true grabbed=false; close restored focus=true overlay=false grabbed=true

@@ -1,6 +1,6 @@
-# P08 · 旧配置导入与安全写入（P08.1 待接入；不签 P08）
+# P08 · 旧配置导入、安全写入与窗口接入（P08.1 部分；不签 P08）
 
-范围：Linux 本机，新 `gui` 配置与界面布局。P07 的 1920×1080/2560×1440 与 150%/200% 矩阵尚未测，按计划不签 P08；本轮只完成 08.2/08.3。
+范围：Linux 本机，新 `gui`、旧配置导入与游戏宿主接入。P07 的 1920×1080/2560×1440 与 150%/200% 矩阵尚未测，按计划不签 P08；08.2/08.3 与 08.1 部分已测。
 
 ## 08.2 PASS · 旧 v1 导入新配置
 
@@ -52,7 +52,14 @@ Fatality 实测（隔离 Niri + XWayland，Forge 1.8.9 离线测试存档副本�
 - 独立窗口：初始 `names/nameScale` 自动下发并 `ack` 已应用；关闭/开启名字在游戏截图可见变化（`fatality-independent-names-off.png` / `names-on.png`）；字号调到 200 后游戏标签放大，重启 GUI 以新会话重新下发 `nameScale 2 200`（`fatality-independent-scale-200-ui.png` / `-game.png`、`fatality-request.txt`、`fatality-ack.txt`）；右 Shift 按住/松开期间独立窗口始终存在，`hold` 从 `open` 变 `closed`。
 - 覆盖窗口：启动时窗口列表只有游戏与独立窗口；按住右 Shift 后 `hold=open` 且覆盖窗口出现（`fatality-overlay-open.png`）；松开后 `hold=closed` 且覆盖窗口消失（`overlay-cycle.log`）；覆盖打开时切回游戏触发失焦，覆盖隐藏且 `hold=closed`；对覆盖发送关闭请求后覆盖消失、独立窗口与覆盖进程仍在。
 
-08.1 仍未完成：Dropdown 两格、20 次开关/误开/卡键/点击穿透计数、改键、聊天中输入大写、IME、覆盖拖动与松键、游戏内缩放与多分辨率、Niri 下覆盖窗口真正浮动/透明而非平铺。由于 P07 `ACCEPTANCE B` 矩阵未跑，按计划不签 P08。
+Dropdown 两格实测（同一隔离桌面，状态 [`08.1/`](08.1/)）：
+
+- 独立窗口：Dropdown 壳层加载并显示 `Saved · applied in game`；点击 `Name tags` 发出 `names 3 false` 并收到已应用回执（`dropdown-request.txt` / `dropdown-ack.txt`）；关闭独立窗口重开后以新会话下发 `nameScale 2 125` 并确认（`dropdown-restart-request.txt` / `dropdown-restart-ack.txt`）。
+- 覆盖窗口：启动隐藏；按住右 Shift 显示 `hold=open`、出现 Dropdown 覆盖窗口（`dropdown-overlay-open.png`），松开 `hold=closed` 并隐藏；20 次连续按住/松开统计 `opens=20`、`closes=20`（另计初始 closed），结束窗口数为 2，游戏输入追踪 `clicks=0`、每次 `grabbed=false → grabbed=true` 恢复（`dropdown-overlay-20-cycles.log`、`dropdown-game-input.log`）。
+- 聊天：在游戏聊天打开后按住右 Shift，`hold` 保持 `closed`，覆盖未打开（`dropdown-chat-check.log`、`dropdown-chat-shift-no-overlay.png`）。
+- 改键：在 Dropdown Input 面板把 `Overlay key` 捕获为 `F9`，落盘 `secondKey F9` 并发布 `overlay-key=F9`；右 Shift 不再打开覆盖，F9 按住显示、松开隐藏，窗口数 2→3→2（`dropdown-rebind-f9.log`、`dropdown-rebind-f9-ui.png`、`dropdown-rebind-f9-overlay.png`）。
+
+08.1 仍未完成：IME 覆盖交互、覆盖中拖动与松键、鼠标点击穿透逐次计数、游戏内 DPI/多分辨率缩放、Niri 下覆盖窗口真正浮动/透明而非平铺。由于 P07 `ACCEPTANCE B` 矩阵未跑，按计划不签 P08。
 
 ## 未完成
 

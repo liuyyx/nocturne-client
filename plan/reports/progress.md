@@ -1,4 +1,4 @@
-# P00–P06 · FOUNDATION_READY + P06 完成（只读计划的独立进度表）
+# P00–P07 · FOUNDATION_READY + P07 实现/本机验证完成（只读计划的独立进度表）
 
 最新状态见文末；[交接与复跑入口](foundation/README.md)、[P04 报告](P04/report.md)。以下按时间保留历史现场。
 
@@ -134,3 +134,12 @@ OBS 捕获均未测。
 - 06.2 PASS：37 个唯一且校验通过的测试项（含同名 `Name tags` 与中英混排）；搜索 `name` 跨分类命中四行三列，`Frame style` 经搜索改为 Gradient 并落盘；空结果 `namezz` 显示明确空态，清空恢复原分类与滚动区；索引定位后修改 `nameScale` 125→140 落盘（[搜索](P06/03-search.png)、[空态](P06/04-empty-search.png)）。
 - 06.3 PASS：固定样例角色预览联动 `names/nameScale/accent/frameStyle/frameParts`（实测 200% 字号 + Shadow/Glow 回读）；`Reset preview` 还原五项默认并关闭颜色编辑；样例标识明确未连接游戏（[联动](P06/05-preview-linked.png)）。底部仅保留实际搜索/清空入口与状态提示。
 - 构建：`cargo build --manifest-path gui/Cargo.toml` 成功；`cargo test --manifest-path gui/Cargo.toml` 14 passed。下一步 P07（DarkClient 下拉 GUI、独立拖动/折叠/搜索动画与布局持久化）。
+
+## 2026-12-15 · P07 实现完成（本机验证；ACC B 矩阵待补）
+
+报告与现场：[P07/report.md](P07/report.md)、[P07/](P07/)。
+
+- 07.1 PASS（本机窗口）：7 个类别面板独立拖动/折叠/内部滚动/置顶；重叠点击只改顶层设置；拖至右下角后缩放再放大位置保留；`Reset UI` 恢复全部可见并清除持久化布局。证据：[默认](P07/01-darkclient-default.png)、[折叠](P07/02-collapsed.png)、[重叠拖动](P07/03-overlap-drag.png)、[重置](P07/06-reset-layout.png)。
+- 07.2 PASS：业务设置仍由单一 `Store`/`gui.conf` 保存，UI 状态独立 `gui-ui.conf`；Fatality 与 Dropdown 修改互见，重启保留 Dropdown 壳层与 Fatality 分类/面板位置；10 轮往返 20 次切换后 `gui.conf` md5 与设置不变（[重启](P07/07-restart-dropdown.png)）。
+- 07.3 PASS（本机范围）：Dropdown 跨分类搜索定位折叠项并在清空后恢复折叠；70 ms 连续反向点击最终状态与落盘一致；展开中切壳再返回、拖动中失焦后释放均无粘滞拖动（[搜索](P07/04-search-collapsed.png)、[清空](P07/05-search-cleared.png)、[失焦](P07/08-focus-loss.png)）。
+- 构建：`cargo build --manifest-path gui/Cargo.toml` 成功；`cargo test --manifest-path gui/Cargo.toml` 17 passed（新增布局持久化 3 项）。未覆盖：ACC B 1920×1080/2560×1440 与 150%/200% 比例、P08 游戏覆盖窗口实测。

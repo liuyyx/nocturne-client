@@ -1,5 +1,6 @@
 use crate::{
     app::UiState,
+    layout::PanelState,
     settings::{Lang, SettingDef, Store, Value},
     theme::{Palette, Shell, palette},
     widgets,
@@ -275,6 +276,7 @@ fn top_bar_fatality(
             state.category = index;
             state.search.clear();
             state.selected_item = None;
+            state.ui_dirty = true;
         }
         let active = state.category == index;
         let hover =
@@ -344,6 +346,7 @@ fn top_bar_fatality(
     ) {
         state.shell = Shell::Dropdown;
         state.slider_drag = None;
+        state.ui_dirty = true;
         ui.ctx().request_repaint();
     }
     right -= 82.0;
@@ -918,56 +921,114 @@ fn paint_footer(ui: &mut Ui, store: &Store, state: &mut UiState, palette: Palett
     );
 }
 
+const DROPDOWN_PANEL_W: f32 = 168.0;
+
 fn dropdown(ui: &mut Ui, store: &mut Store, state: &mut UiState, palette: Palette, rect: Rect) {
     ui.painter().rect_filled(rect, 0, palette.base);
     let header_h = 52.0;
-    let footer_h = 26.0;
+    let footer_h = FOOTER_H;
     dropdown_header(ui, store, state, palette, rect, header_h);
     let footer = Rect::from_min_max(egui::pos2(rect.left(), rect.bottom() - footer_h), rect.max);
-    let body = Rect::from_min_max(
-        egui::pos2(rect.left() + 20.0, rect.top() + header_h + 18.0),
-        egui::pos2(rect.right() - 20.0, footer.top() - 8.0),
+    let panel_area = Rect::from_min_max(
+        egui::pos2(rect.left(), rect.top() + header_h + 18.0),
+        egui::pos2(rect.right(), footer.top()),
     );
+    let query = state.search.trim().to_lowercase();
     let groups = all_groups(store);
-    let count = groups.len().max(1) as f32;
-    let min_w = if count > 6.0 { 150.0 } else { 168.0 };
-    let panel_w = ((body.width() - (count - 1.0) * 14.0) / count).clamp(min_w, 220.0);
-    child(ui, body, "dropdown-body", |ui| {
-        egui::ScrollArea::vertical()
-            .id_salt("dropdown-scroll")
-            .auto_shrink([false, false])
-            .show(ui, |ui| {
-                ui.with_layout(
-                    egui::Layout::left_to_right(egui::Align::Min).with_main_wrap(true),
-                    |ui| {
-                        ui.spacing_mut().item_spacing = egui::vec2(14.0, 14.0);
-                        for (index, group) in groups.iter().enumerate() {
-                            let defs = group_defs(store, group);
-                            column(ui, panel_w, |ui| {
-                                dropdown_panel(
-                                    ui, store, state, palette, group, &defs, index, panel_w,
-                                );
-                            });
-                        }
-                    },
-                );
-            });
+    ensure_dropdown_layout(state, &groups, rect);
+    let mut visible: Vec<(&'static str, Vec<SettingDef>)> = Vec::new();
+    for group in &groups {
+        let defs: Vec<SettingDef> = group_defs(store, group)
+            .into_iter()
+            .filter(|def| query.is_empty() || matches(def, &query))
+            .collect();
+        if !defs.is_empty() {
+            visible.push((*group, defs));
+        }
+    }
+    child(ui, panel_area, "dropdown-panels", |ui| {
+        if !query.is_empty() && visible.is_empty() {
+            empty_search(ui, store, &state.search, palette);
+            return;
+        }
+        let mut order: Vec<&'static str> = Vec::new();
+        for name in &state.panel_order {
+            if let Some(group) = groups.iter().find(|group| **group == name.as_str())
+                && !order.contains(group)
+            {
+                order.push(*group);
+            }
+        }
+        for group in &groups {
+            if !order.contains(group) {
+                order.push(*group);
+            }
+        }
+        for group in order {
+            let Some((_, defs)) = visible.iter().find(|(name, _)| *name == group) else {
+                continue;
+            };
+            dropdown_panel(
+                ui,
+                store,
+                state,
+                palette,
+                group,
+                defs,
+                rect,
+                panel_area,
+                !query.is_empty(),
+            );
+        }
     });
-    let y = footer.center().y;
-    ui.painter().text(
-        egui::pos2(footer.left() + 16.0, y),
-        Align2::LEFT_CENTER,
-        &state.status,
-        FontId::proportional(9.0),
-        state.status_color,
-    );
-    ui.painter().text(
-        egui::pos2(footer.right() - 16.0, y),
-        Align2::RIGHT_CENTER,
-        "Nocturne · shared settings",
-        FontId::proportional(9.0),
-        palette.text_muted,
-    );
+    paint_footer(ui, store, state, palette, footer);
+}
+
+fn ensure_dropdown_layout(state: &mut UiState, groups: &[&'static str], rect: Rect) {
+    let mut changed = false;
+    let cols = (((rect.width() - 40.0 + 14.0) / (DROPDOWN_PANEL_W + 14.0)).floor() as usize).max(1);
+    let rows = (groups.len() as f32 / cols as f32).ceil().max(1.0);
+    let start_y = 70.0;
+    let max_y = (rect.height() - FOOTER_H - 30.0).max(start_y);
+    let row_step = if rows > 1.0 {
+        ((max_y - start_y) / (rows - 1.0)).clamp(80.0, 300.0)
+    } else {
+        300.0
+    };
+    for (index, group) in groups.iter().enumerate() {
+        if !state.panels.contains_key(*group) {
+            let col = index % cols;
+            let row = index / cols;
+            let x = 20.0 + col as f32 * (DROPDOWN_PANEL_W + 14.0);
+            let y = (start_y + row as f32 * row_step).min(max_y);
+            state.panels.insert(
+                (*group).to_string(),
+                PanelState {
+                    x,
+                    y,
+                    collapsed: false,
+                },
+            );
+            changed = true;
+        }
+        if !state.panel_order.iter().any(|name| name == group) {
+            state.panel_order.push((*group).to_string());
+            changed = true;
+        }
+    }
+    if changed {
+        state.ui_dirty = true;
+    }
+}
+
+fn bring_to_front(state: &mut UiState, group: &'static str) {
+    if let Some(index) = state.panel_order.iter().position(|name| name == group) {
+        if index + 1 != state.panel_order.len() {
+            let name = state.panel_order.remove(index);
+            state.panel_order.push(name);
+            state.ui_dirty = true;
+        }
+    }
 }
 
 fn all_groups(store: &Store) -> Vec<&'static str> {
@@ -1023,10 +1084,10 @@ fn dropdown_header(
         palette.accent,
     );
 
-    let pill_w = 352.0_f32.min(header.width() - 330.0);
+    let pill_w = 424.0_f32.min(header.width() - 340.0).max(360.0);
     let pill = Rect::from_center_size(
         egui::pos2(header.center().x, header.center().y),
-        egui::vec2(pill_w.max(280.0), 32.0),
+        egui::vec2(pill_w, 32.0),
     );
     painter.rect(
         pill,
@@ -1043,20 +1104,34 @@ fn dropdown_header(
         bold(12.0),
         palette.accent,
     );
-    x += 74.0;
+    x += 62.0;
     let lang_label = match store.lang() {
         Lang::En => "EN",
         Lang::Zh => "中文",
     };
-    let lang_rect = Rect::from_min_size(egui::pos2(x, pill.top() + 5.0), egui::vec2(42.0, 22.0));
+    let lang_rect = Rect::from_min_size(egui::pos2(x, pill.top() + 5.0), egui::vec2(40.0, 22.0));
     if dropdown_button(ui, lang_rect, lang_label, palette, ("dropdown-lang", 0)) {
         store.set_lang(match store.lang() {
             Lang::En => Lang::Zh,
             Lang::Zh => Lang::En,
         });
     }
-    x += 48.0;
-    let reset_rect = Rect::from_min_size(egui::pos2(x, pill.top() + 5.0), egui::vec2(102.0, 22.0));
+    x += 46.0;
+    let reset_ui_rect =
+        Rect::from_min_size(egui::pos2(x, pill.top() + 5.0), egui::vec2(64.0, 22.0));
+    if dropdown_button(
+        ui,
+        reset_ui_rect,
+        store.lang().pick("Reset UI", "重置布局"),
+        palette,
+        ("dropdown-reset-ui", 0),
+    ) {
+        state.panels.clear();
+        state.panel_order.clear();
+        state.ui_dirty = true;
+    }
+    x += 70.0;
+    let reset_rect = Rect::from_min_size(egui::pos2(x, pill.top() + 5.0), egui::vec2(94.0, 22.0));
     if dropdown_button(
         ui,
         reset_rect,
@@ -1066,11 +1141,12 @@ fn dropdown_header(
     ) {
         state.reset_requested = true;
     }
-    x += 108.0;
-    let shell_rect = Rect::from_min_size(egui::pos2(x, pill.top() + 5.0), egui::vec2(78.0, 22.0));
+    x += 100.0;
+    let shell_rect = Rect::from_min_size(egui::pos2(x, pill.top() + 5.0), egui::vec2(64.0, 22.0));
     if dropdown_button(ui, shell_rect, "Fatality", palette, ("dropdown-shell", 0)) {
         state.shell = Shell::Fatality;
         state.slider_drag = None;
+        state.ui_dirty = true;
         ui.ctx().request_repaint();
     }
     let module_text = format!(
@@ -1133,6 +1209,7 @@ fn dropdown_button(
     response.clicked()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn dropdown_panel(
     ui: &mut Ui,
     store: &mut Store,
@@ -1140,38 +1217,128 @@ fn dropdown_panel(
     palette: Palette,
     group: &'static str,
     defs: &[SettingDef],
-    index: usize,
-    panel_w: f32,
+    rect: Rect,
+    body: Rect,
+    searching: bool,
 ) {
-    egui::Frame::new()
-        .fill(palette.surface)
-        .corner_radius(palette.radius)
-        .stroke(Stroke::new(1.0_f32, palette.border))
-        .show(ui, |ui| {
-            ui.set_width(panel_w);
-            let (header, response) =
-                ui.allocate_exact_size(egui::vec2(panel_w, 30.0), Sense::hover());
-            let _ = response;
-            ui.painter().text(
-                egui::pos2(header.left() + 11.0, header.center().y),
-                Align2::LEFT_CENTER,
-                group_label(store, group),
-                bold(12.0),
-                palette.text,
-            );
-            ui.painter().line_segment(
-                [
-                    egui::pos2(header.left(), header.bottom() - 0.5),
-                    egui::pos2(header.right(), header.bottom() - 0.5),
-                ],
-                Stroke::new(1.5_f32, palette.accent.gamma_multiply(0.8)),
-            );
-            let _ = index;
-            ui.add_space(3.0);
-            for def in defs {
-                widgets::setting_row(ui, store, state, def, palette, true);
-                ui.add_space(1.0);
-            }
-            ui.add_space(4.0);
-        });
+    let panel = state.panels.get(group).cloned().unwrap_or_default();
+    let pos = egui::pos2(rect.left() + panel.x, rect.top() + panel.y);
+    let open = searching || !panel.collapsed;
+    let max_rect = Rect::from_min_size(
+        pos,
+        egui::vec2(DROPDOWN_PANEL_W, (body.bottom() - pos.y).max(30.0)),
+    );
+    ui.scope_builder(
+        egui::UiBuilder::new()
+            .max_rect(max_rect)
+            .layout(egui::Layout::top_down(egui::Align::Min))
+            .id_salt(("dropdown-panel", group)),
+        |ui| {
+            ui.set_clip_rect(max_rect.intersect(body).intersect(ui.clip_rect()));
+            egui::Frame::new()
+                .fill(palette.surface)
+                .corner_radius(palette.radius)
+                .stroke(Stroke::new(1.0_f32, palette.border))
+                .show(ui, |ui| {
+                    ui.set_width(DROPDOWN_PANEL_W);
+                    let (header, _) =
+                        ui.allocate_exact_size(egui::vec2(DROPDOWN_PANEL_W, 30.0), Sense::hover());
+                    ui.painter().text(
+                        egui::pos2(header.left() + 11.0, header.center().y),
+                        Align2::LEFT_CENTER,
+                        group_label(store, group),
+                        bold(12.0),
+                        palette.text,
+                    );
+                    let t = ui.ctx().animate_bool_with_time(
+                        ui.make_persistent_id(("panel-chevron", group)),
+                        open,
+                        0.12,
+                    );
+                    draw_chevron(
+                        ui.painter(),
+                        egui::pos2(header.right() - 18.0, header.center().y),
+                        t,
+                        palette.text_muted,
+                    );
+                    ui.painter().line_segment(
+                        [
+                            egui::pos2(header.left(), header.bottom() - 0.5),
+                            egui::pos2(header.right(), header.bottom() - 0.5),
+                        ],
+                        Stroke::new(1.5_f32, palette.accent.gamma_multiply(0.8)),
+                    );
+                    if open {
+                        ui.add_space(3.0);
+                        let max_h = (body.bottom() - pos.y - 30.0 - 7.0).clamp(60.0, 230.0);
+                        egui::ScrollArea::vertical()
+                            .id_salt(("dropdown-panel-scroll", group))
+                            .max_height(max_h)
+                            .auto_shrink([false, true])
+                            .show(ui, |ui| {
+                                ui.set_width(DROPDOWN_PANEL_W);
+                                for def in defs {
+                                    widgets::setting_row(ui, store, state, def, palette, true);
+                                    ui.add_space(1.0);
+                                }
+                            });
+                        ui.add_space(4.0);
+                    }
+                });
+        },
+    );
+    let drag_rect = Rect::from_min_size(pos, egui::vec2(DROPDOWN_PANEL_W - 26.0, 30.0));
+    let drag_response = ui.interact(
+        drag_rect,
+        ui.make_persistent_id(("dropdown-drag", group)),
+        Sense::click_and_drag(),
+    );
+    let arrow_rect = Rect::from_min_size(
+        egui::pos2(pos.x + DROPDOWN_PANEL_W - 24.0, pos.y + 5.0),
+        egui::vec2(20.0, 20.0),
+    );
+    let arrow_response = ui.interact(
+        arrow_rect,
+        ui.make_persistent_id(("dropdown-toggle", group)),
+        Sense::click(),
+    );
+    if arrow_response.clicked() {
+        if let Some(panel) = state.panels.get_mut(group) {
+            panel.collapsed = !panel.collapsed;
+        }
+        state.ui_dirty = true;
+        bring_to_front(state, group);
+    } else if drag_response.dragged() {
+        let delta = drag_response.drag_delta();
+        let max_x = (rect.width() - 110.0).max(0.0);
+        let max_y = (rect.height() - FOOTER_H - 30.0).max(70.0);
+        if let Some(panel) = state.panels.get_mut(group) {
+            panel.x = (panel.x + delta.x).clamp(0.0, max_x);
+            panel.y = (panel.y + delta.y).clamp(70.0, max_y);
+        }
+        state.ui_dirty = true;
+        bring_to_front(state, group);
+    } else if drag_response.clicked() {
+        bring_to_front(state, group);
+    }
+}
+
+fn draw_chevron(painter: &egui::Painter, center: Pos2, open_t: f32, color: Color32) {
+    let angle = (open_t - 1.0) * std::f32::consts::FRAC_PI_2;
+    let rot = egui::emath::Rot2::from_angle(angle);
+    let stroke = Stroke::new(1.4_f32, color);
+    painter.line_segment(
+        [
+            center + rot * egui::vec2(-3.2, -1.5),
+            center + rot * egui::vec2(0.0, 2.0),
+        ],
+        stroke,
+    );
+    painter.line_segment(
+        [
+            center + rot * egui::vec2(0.0, 2.0),
+            center + rot * egui::vec2(3.2, -1.5),
+        ],
+        stroke,
+    );
 }

@@ -1,6 +1,7 @@
 use crate::{
     anim::Anim,
     config::ConfigFile,
+    layout::{PanelState, UiLayout, UiStore},
     menu,
     settings::{Chord, Kind, Store, Value},
     theme::Shell,
@@ -38,6 +39,9 @@ pub struct UiState {
     pub slider_drag: Option<(&'static str, i64, i64)>,
     pub search: String,
     pub selected_item: Option<&'static str>,
+    pub panels: BTreeMap<String, PanelState>,
+    pub panel_order: Vec<String>,
+    pub ui_dirty: bool,
 }
 
 impl UiState {
@@ -58,6 +62,9 @@ impl UiState {
             slider_drag: None,
             search: String::new(),
             selected_item: None,
+            panels: BTreeMap::new(),
+            panel_order: Vec::new(),
+            ui_dirty: false,
         }
     }
 }
@@ -65,6 +72,7 @@ impl UiState {
 pub struct App {
     store: Store,
     config: ConfigFile,
+    ui_store: UiStore,
     state: UiState,
     saved_revision: u64,
     save_error: Option<String>,
@@ -72,14 +80,23 @@ pub struct App {
 }
 
 impl App {
-    fn new(config: ConfigFile) -> Self {
+    fn new(config: ConfigFile, ui_store: UiStore) -> Self {
         let (store, _error) = config.load();
         let saved_revision = store.revision();
         let read_only = store.read_only().map(str::to_string);
+        let layout = ui_store.load();
+        let mut state = UiState::new();
+        if layout.shell == "Dropdown" {
+            state.shell = Shell::Dropdown;
+        }
+        state.category = layout.category;
+        state.panels = layout.panels;
+        state.panel_order = layout.order;
         Self {
             store,
             config,
-            state: UiState::new(),
+            ui_store,
+            state,
             saved_revision,
             save_error: None,
             read_only,
@@ -289,6 +306,21 @@ impl eframe::App for App {
         if self.store.revision() != self.saved_revision {
             self.save();
         }
+        if self.state.ui_dirty {
+            let layout = UiLayout {
+                shell: match self.state.shell {
+                    Shell::Fatality => "Fatality".into(),
+                    Shell::Dropdown => "Dropdown".into(),
+                },
+                category: self.state.category,
+                order: self.state.panel_order.clone(),
+                panels: self.state.panels.clone(),
+            };
+            if let Err(error) = self.ui_store.save(&layout) {
+                self.save_error = Some(format!("Save UI failed: {error}"));
+            }
+            self.state.ui_dirty = false;
+        }
         if self.state.recording.is_some()
             || self.state.text_focus.is_some()
             || self.state.ime_composing
@@ -339,7 +371,8 @@ pub fn run() -> eframe::Result {
     let dir = std::env::var_os("NOCTURNE_GUI_STATE")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("state"));
-    let config = ConfigFile::new(dir);
+    let config = ConfigFile::new(&dir);
+    let ui_store = UiStore::new(&dir);
     eframe::run_native(
         "Nocturne · Controls",
         options,
@@ -347,7 +380,7 @@ pub fn run() -> eframe::Result {
             if let Err(error) = install_fonts(&cc.egui_ctx) {
                 eprintln!("font: {error}");
             }
-            Ok(Box::new(App::new(config)))
+            Ok(Box::new(App::new(config, ui_store)))
         }),
     )
 }

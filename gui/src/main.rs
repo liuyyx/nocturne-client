@@ -1,6 +1,7 @@
 mod anim;
 mod app;
 mod config;
+mod layout;
 mod menu;
 mod settings;
 mod theme;

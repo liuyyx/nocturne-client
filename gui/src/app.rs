@@ -36,6 +36,8 @@ pub struct UiState {
     pub status: String,
     pub status_color: egui::Color32,
     pub slider_drag: Option<(&'static str, i64, i64)>,
+    pub search: String,
+    pub selected_item: Option<&'static str>,
 }
 
 impl UiState {
@@ -54,6 +56,8 @@ impl UiState {
             status: String::new(),
             status_color: crate::theme::palette(Shell::Fatality).text_muted,
             slider_drag: None,
+            search: String::new(),
+            selected_item: None,
         }
     }
 }
@@ -198,30 +202,39 @@ impl App {
 
     fn status_text(&self) -> (String, egui::Color32) {
         let palette = crate::theme::palette(self.state.shell);
+        let lang = self.store.lang();
         if let Some(error) = &self.read_only {
-            return (format!("Read only · {error}"), palette.danger);
+            return (
+                format!("{} · {error}", lang.pick("Read only", "只读")),
+                palette.danger,
+            );
         }
         if let Some(error) = &self.save_error {
             return (error.clone(), palette.danger);
         }
         let ime = if self.state.ime_composing {
-            " · IME composing"
+            lang.pick(" · IME composing", " · 输入法组合中")
         } else {
             ""
         };
-        let focus = self
-            .state
-            .text_focus
-            .map(|id| format!(" · editing {id}"))
-            .unwrap_or_default();
-        (
-            format!(
+        let focus = match self.state.text_focus {
+            Some("search") => lang.pick(" · searching", " · 搜索中").to_string(),
+            Some(id) => format!(" · {} {id}", lang.pick("editing", "正在编辑")),
+            None => String::new(),
+        };
+        let status = match lang {
+            crate::settings::Lang::En => format!(
                 "Saved · revision {} · module {}{ime}{focus}",
                 self.saved_revision,
                 if self.state.module_on { "ON" } else { "OFF" }
             ),
-            palette.text_muted,
-        )
+            crate::settings::Lang::Zh => format!(
+                "已保存 · 修订 {} · 模块{}{ime}{focus}",
+                self.saved_revision,
+                if self.state.module_on { "开" } else { "关" }
+            ),
+        };
+        (status, palette.text_muted)
     }
 }
 

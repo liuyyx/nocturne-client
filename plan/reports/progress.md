@@ -1,4 +1,4 @@
-# P00–P05 · FOUNDATION_READY + P05 完成（只读计划的独立进度表）
+# P00–P06 · FOUNDATION_READY + P06 完成（只读计划的独立进度表）
 
 最新状态见文末；[交接与复跑入口](foundation/README.md)、[P04 报告](P04/report.md)。以下按时间保留历史现场。
 
@@ -125,3 +125,12 @@ OBS 捕获均未测。
 - 05.2 PASS：开关/单选/多选/滑条/颜色 alpha/按键冲突/文本框/按钮逐项点测；修改落盘、非法值保留最后合法值、不可用项拒绝修改、重置回默认与冷启动回读一致。颜色落盘 `#5FFF615A`，滑条 `0.80` 拖入与拖出取消均有回读。
 - 05.3 PASS：中英混排、长文本原因提示、粗体回退、中英切换、颜色展开 160 ms `Anim` 与快速反向中断、悬停淡入、Fatality 窄屏两列/DarkClient 面板换行；`gui/` 无 Minecraft 版本依赖。
 - 构建：`cargo build --manifest-path gui/Cargo.toml` 成功；`cargo test --manifest-path gui/Cargo.toml` 14 passed。下一步 P06（默认 Fatality 完整导航/搜索/联动预览）；P10、P11 仍可并行。
+
+## 2026-12-15 · P06 完成（默认 Fatality）
+
+报告与现场：[P06/report.md](P06/report.md)。
+
+- 06.1 PASS：默认 Fatality 首屏、四顶部分类、左侧设置索引、三列卡片+中央预览、底部搜索状态条；分类/索引/正文同步，窄窗自动两列滚动（[默认](P06/01-default.png)、[Modules](P06/02-modules.png)、[中文](P06/07-zh.png)、[窄窗](P06/06-narrow.png)）。
+- 06.2 PASS：37 个唯一且校验通过的测试项（含同名 `Name tags` 与中英混排）；搜索 `name` 跨分类命中四行三列，`Frame style` 经搜索改为 Gradient 并落盘；空结果 `namezz` 显示明确空态，清空恢复原分类与滚动区；索引定位后修改 `nameScale` 125→140 落盘（[搜索](P06/03-search.png)、[空态](P06/04-empty-search.png)）。
+- 06.3 PASS：固定样例角色预览联动 `names/nameScale/accent/frameStyle/frameParts`（实测 200% 字号 + Shadow/Glow 回读）；`Reset preview` 还原五项默认并关闭颜色编辑；样例标识明确未连接游戏（[联动](P06/05-preview-linked.png)）。底部仅保留实际搜索/清空入口与状态提示。
+- 构建：`cargo build --manifest-path gui/Cargo.toml` 成功；`cargo test --manifest-path gui/Cargo.toml` 14 passed。下一步 P07（DarkClient 下拉 GUI、独立拖动/折叠/搜索动画与布局持久化）。

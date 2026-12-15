@@ -17,7 +17,14 @@ pub fn setting_row(
     let error = store.error(def.id).map(str::to_string);
     let unavailable = def.unavailable.map(|(en, zh)| store.lang().pick(en, zh));
     let side = if compact { 10 } else { 4 };
+    let selected = state.selected_item == Some(def.id);
     egui::Frame::new()
+        .fill(if selected {
+            palette.elevated
+        } else {
+            Color32::TRANSPARENT
+        })
+        .corner_radius(2)
         .inner_margin(egui::Margin::symmetric(side, 0))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -80,14 +87,14 @@ fn row(
         Kind::Toggle => 18.0,
         Kind::Radio(_) => {
             if compact {
-                76.0
+                68.0
             } else {
                 108.0
             }
         }
         Kind::Slider { .. } => {
             if compact {
-                78.0
+                70.0
             } else {
                 120.0
             }
@@ -108,7 +115,7 @@ fn row(
         }
         Kind::Text { .. } => {
             if compact {
-                80.0
+                68.0
             } else {
                 126.0
             }
@@ -256,7 +263,7 @@ fn control(
                 _ => -1,
             };
             let mut chosen = selected;
-            let width = if compact { 76.0 } else { 108.0 };
+            let width = if compact { 68.0 } else { 108.0 };
             egui::ComboBox::from_id_salt(("radio", def.id))
                 .width(width)
                 .truncate()
@@ -490,7 +497,7 @@ fn slider_control(
         Some(Value::Int(value)) => *value,
         _ => min,
     };
-    let width = if compact { 78.0 } else { 120.0 };
+    let width = if compact { 70.0 } else { 120.0 };
     let sense = if enabled {
         Sense::click_and_drag()
     } else {
@@ -612,7 +619,7 @@ fn text(
     }
     let error = store.error(def.id).map(str::to_string);
     let draft = state.texts.get_mut(def.id).expect("draft");
-    let width = if compact { 80.0 } else { 126.0 };
+    let width = if compact { 68.0 } else { 126.0 };
     let id = egui::Id::new(("text", def.id));
     let response = ui.add(
         TextEdit::singleline(&mut draft.text)

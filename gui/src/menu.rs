@@ -1,14 +1,43 @@
 use crate::{
     app::UiState,
-    settings::{Lang, SettingDef, Store},
+    settings::{Lang, SettingDef, Store, Value},
     theme::{Palette, Shell, palette},
     widgets,
 };
-use egui::{Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, StrokeKind, Ui};
+use egui::{Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, StrokeKind, TextEdit, Ui};
 
 const FATALITY_SIDEBAR: f32 = 148.0;
 const HEADER_H: f32 = 42.0;
 const FOOTER_H: f32 = 28.0;
+
+struct Category {
+    en: &'static str,
+    zh: &'static str,
+    groups: &'static [&'static str],
+}
+
+const CATEGORIES: [Category; 4] = [
+    Category {
+        en: "Visuals",
+        zh: "视觉",
+        groups: &["Rendering", "Appearance"],
+    },
+    Category {
+        en: "Modules",
+        zh: "模块",
+        groups: &["HUD", "World"],
+    },
+    Category {
+        en: "Input",
+        zh: "输入",
+        groups: &["Input", "Movement"],
+    },
+    Category {
+        en: "Profile",
+        zh: "档案",
+        groups: &["Profile"],
+    },
+];
 
 fn bold(size: f32) -> FontId {
     FontId::new(size, egui::FontFamily::Name("bold".into()))
@@ -24,32 +53,67 @@ pub fn draw(ui: &mut Ui, store: &mut Store, state: &mut UiState) {
     }
 }
 
-fn groups(store: &Store) -> Vec<&'static str> {
+fn category_label(store: &Store, category: &Category) -> &'static str {
+    match store.lang() {
+        Lang::En => category.en,
+        Lang::Zh => category.zh,
+    }
+}
+
+fn group_label(store: &Store, group: &'static str) -> &'static str {
+    match store.lang() {
+        Lang::En => group,
+        Lang::Zh => store
+            .defs()
+            .iter()
+            .find(|def| def.group_en == group)
+            .map(|def| def.group_zh)
+            .unwrap_or(group),
+    }
+}
+
+fn matches(def: &SettingDef, query: &str) -> bool {
+    def.id.to_lowercase().contains(query)
+        || def.name_en.to_lowercase().contains(query)
+        || def.name_zh.to_lowercase().contains(query)
+        || def.group_en.to_lowercase().contains(query)
+        || def.group_zh.to_lowercase().contains(query)
+}
+
+fn visible_groups(
+    store: &Store,
+    category: usize,
+    query: &str,
+) -> Vec<(&'static str, Vec<SettingDef>)> {
     let mut out = Vec::new();
-    for def in store.defs() {
-        if !out.contains(&def.group_en) {
-            out.push(def.group_en);
+    let search = !query.is_empty();
+    if search {
+        for cat in &CATEGORIES {
+            collect_groups(store, cat.groups, Some(query), &mut out);
         }
+    } else if let Some(cat) = CATEGORIES.get(category) {
+        collect_groups(store, cat.groups, None, &mut out);
     }
     out
 }
 
-fn group_defs(store: &Store, group: &'static str) -> Vec<SettingDef> {
-    store
-        .defs()
-        .iter()
-        .filter(|def| def.group_en == group)
-        .cloned()
-        .collect()
-}
-
-fn group_label(store: &Store, group: &'static str) -> &'static str {
-    match (store.lang(), group) {
-        (Lang::Zh, "Rendering") => "渲染",
-        (Lang::Zh, "Appearance") => "外观",
-        (Lang::Zh, "Input") => "输入",
-        (Lang::Zh, "Profile") => "档案",
-        (_, other) => other,
+fn collect_groups(
+    store: &Store,
+    groups: &[&'static str],
+    query: Option<&str>,
+    out: &mut Vec<(&'static str, Vec<SettingDef>)>,
+) {
+    for group in groups {
+        let defs: Vec<SettingDef> = store
+            .defs()
+            .iter()
+            .filter(|def| def.group_en == *group)
+            .filter(|def| query.is_none_or(|q| matches(def, q)))
+            .cloned()
+            .collect();
+        if !defs.is_empty() {
+            out.push((*group, defs));
+        }
     }
 }
 
@@ -60,45 +124,88 @@ fn child(ui: &mut Ui, rect: Rect, id: &str, add: impl FnOnce(&mut Ui)) {
     });
 }
 
+fn column(ui: &mut Ui, width: f32, add: impl FnOnce(&mut Ui)) {
+    ui.allocate_ui_with_layout(
+        egui::vec2(width, 0.0),
+        egui::Layout::top_down(egui::Align::Min),
+        |ui| {
+            ui.set_width(width);
+            ui.spacing_mut().item_spacing = egui::vec2(6.0, 3.0);
+            add(ui);
+        },
+    );
+}
+
 fn fatality(ui: &mut Ui, store: &mut Store, state: &mut UiState, palette: Palette, rect: Rect) {
-    let groups = groups(store);
-    if state.category >= groups.len() {
+    if state.category >= CATEGORIES.len() {
         state.category = 0;
     }
-    top_bar_fatality(ui, store, state, palette, rect, &groups);
+    top_bar_fatality(ui, store, state, palette, rect);
     let footer = Rect::from_min_max(egui::pos2(rect.left(), rect.bottom() - FOOTER_H), rect.max);
     let body = Rect::from_min_max(
         egui::pos2(rect.left(), rect.top() + HEADER_H),
         egui::pos2(rect.right(), footer.top()),
     );
-    sidebar(ui, store, state, palette, body, &groups);
+    let query = state.search.trim().to_lowercase();
+    let groups = visible_groups(store, state.category, &query);
+    let sidebar_defs: Vec<SettingDef> = groups
+        .iter()
+        .flat_map(|(_, defs)| defs.iter().cloned())
+        .collect();
+    sidebar(ui, store, state, palette, body, &sidebar_defs);
     let main_rect = Rect::from_min_max(
         egui::pos2(rect.left() + FATALITY_SIDEBAR, body.top()),
         egui::pos2(rect.right(), body.bottom()),
     );
     let content = main_rect.shrink2(egui::vec2(14.0, 14.0));
+    let search_text = state.search.clone();
     child(ui, content, "fatality-main", |ui| {
         egui::ScrollArea::vertical()
-            .id_salt("fatality-scroll")
+            .id_salt(if query.is_empty() {
+                "fatality-scroll"
+            } else {
+                "fatality-search-scroll"
+            })
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 let width = ui.available_width();
                 let gap = 12.0;
-                if width >= 720.0 {
+                if !query.is_empty() {
+                    if groups.is_empty() {
+                        empty_search(ui, store, &search_text, palette);
+                    } else {
+                        let columns = if width >= 720.0 { 3 } else { 2 };
+                        let col_w = ((width - gap * (columns - 1) as f32) / columns as f32)
+                            .max(180.0)
+                            .floor();
+                        ui.horizontal_top(|ui| {
+                            ui.spacing_mut().item_spacing = egui::vec2(gap, gap);
+                            for col in 0..columns {
+                                column(ui, col_w, |ui| {
+                                    for (index, (group, defs)) in groups.iter().enumerate() {
+                                        if index % columns == col {
+                                            group_card(ui, store, state, palette, group, defs);
+                                        }
+                                    }
+                                });
+                            }
+                        });
+                    }
+                } else if width >= 720.0 {
                     let col_w = ((width - gap * 2.0) / 3.0).floor();
                     ui.horizontal_top(|ui| {
                         ui.spacing_mut().item_spacing = egui::vec2(gap, gap);
                         column(ui, col_w, |ui| {
-                            for index in 0..groups.len().min(2) {
-                                group_card(ui, store, state, palette, &groups, index);
+                            if let Some((group, defs)) = groups.first() {
+                                group_card(ui, store, state, palette, group, defs);
                             }
                         });
                         column(ui, col_w, |ui| {
-                            preview_card(ui, store, palette);
+                            preview_card(ui, store, state, palette);
                         });
                         column(ui, col_w, |ui| {
-                            for index in 2..groups.len() {
-                                group_card(ui, store, state, palette, &groups, index);
+                            for (group, defs) in groups.iter().skip(1) {
+                                group_card(ui, store, state, palette, group, defs);
                             }
                         });
                     });
@@ -107,18 +214,18 @@ fn fatality(ui: &mut Ui, store: &mut Store, state: &mut UiState, palette: Palett
                     ui.horizontal_top(|ui| {
                         ui.spacing_mut().item_spacing = egui::vec2(gap, gap);
                         column(ui, col_w, |ui| {
-                            for index in 0..groups.len().min(2) {
-                                group_card(ui, store, state, palette, &groups, index);
+                            if let Some((group, defs)) = groups.first() {
+                                group_card(ui, store, state, palette, group, defs);
                             }
                         });
                         column(ui, col_w, |ui| {
-                            for index in 2..groups.len() {
-                                group_card(ui, store, state, palette, &groups, index);
+                            for (group, defs) in groups.iter().skip(1) {
+                                group_card(ui, store, state, palette, group, defs);
                             }
                         });
                     });
                     ui.add_space(gap);
-                    preview_card(ui, store, palette);
+                    preview_card(ui, store, state, palette);
                 }
             });
     });
@@ -131,7 +238,6 @@ fn top_bar_fatality(
     state: &mut UiState,
     palette: Palette,
     rect: Rect,
-    groups: &[&'static str],
 ) {
     let top = Rect::from_min_size(rect.min, egui::vec2(rect.width(), HEADER_H));
     ui.painter().rect_filled(top, 0, palette.base);
@@ -154,8 +260,8 @@ fn top_bar_fatality(
     let show_version = top.width() >= 900.0;
     let tabs_left = top.left() + FATALITY_SIDEBAR + 8.0;
     let tabs_right = top.right() - 14.0 - controls_w - if show_version { 118.0 } else { 0.0 };
-    let tab_w = ((tabs_right - tabs_left) / groups.len().max(1) as f32).clamp(64.0, 96.0);
-    for (index, group) in groups.iter().enumerate() {
+    let tab_w = ((tabs_right - tabs_left) / CATEGORIES.len().max(1) as f32).clamp(64.0, 96.0);
+    for (index, category) in CATEGORIES.iter().enumerate() {
         let tab = Rect::from_min_size(
             egui::pos2(tabs_left + tab_w * index as f32, top.top() + 6.0),
             egui::vec2(tab_w, HEADER_H - 12.0),
@@ -167,6 +273,8 @@ fn top_bar_fatality(
         );
         if response.clicked() {
             state.category = index;
+            state.search.clear();
+            state.selected_item = None;
         }
         let active = state.category == index;
         let hover =
@@ -192,7 +300,7 @@ fn top_bar_fatality(
                 palette.text_muted.lerp_to_gamma(palette.text_dim, hover)
             },
         );
-        let label = group_label(store, group);
+        let label = category_label(store, category);
         let label = if store.lang() == Lang::En {
             label.to_uppercase()
         } else {
@@ -366,7 +474,7 @@ fn sidebar(
     state: &mut UiState,
     palette: Palette,
     body: Rect,
-    groups: &[&'static str],
+    defs: &[SettingDef],
 ) {
     let side = Rect::from_min_max(
         body.min,
@@ -380,70 +488,91 @@ fn sidebar(
         ],
         Stroke::new(1.0_f32, Color32::from_rgb(0x20, 0x20, 0x20)),
     );
-    let mut y = side.top() + 14.0;
-    for (index, group) in groups.iter().enumerate() {
-        let item = Rect::from_min_size(
-            egui::pos2(side.left() + 4.0, y),
-            egui::vec2(side.width() - 8.0, 28.0),
-        );
-        let response = ui.interact(
-            item,
-            ui.make_persistent_id(("fatality-side", index)),
-            Sense::click(),
-        );
-        if response.clicked() {
-            state.category = index;
-        }
-        let active = state.category == index;
-        let hover =
-            ui.ctx()
-                .animate_bool_with_time(response.id.with("hover"), response.hovered(), 0.12);
-        if active {
-            ui.painter().rect_filled(item, 2, palette.surface);
-        } else if hover > 0.001 {
-            ui.painter().rect_filled(
-                item,
-                2,
-                palette.base.lerp_to_gamma(palette.surface_hover, hover),
-            );
-        }
-        if active {
-            ui.painter().rect_filled(
-                Rect::from_min_size(
-                    egui::pos2(item.left() + 2.0, item.top() + 6.0),
-                    egui::vec2(2.0, 16.0),
-                ),
-                1,
-                palette.accent,
-            );
-        }
-        ui.painter().text(
-            egui::pos2(item.left() + 14.0, item.center().y),
-            Align2::LEFT_CENTER,
-            group_label(store, group),
-            if active {
-                bold(11.5)
-            } else {
-                FontId::proportional(11.5)
-            },
-            if active {
-                palette.text
-            } else {
-                palette.text_dim.lerp_to_gamma(palette.text, hover * 0.6)
-            },
-        );
-        y += 28.0;
-    }
+    let inner = Rect::from_min_max(
+        egui::pos2(side.left() + 4.0, side.top() + 10.0),
+        egui::pos2(side.right() - 4.0, side.bottom() - 8.0),
+    );
+    child(ui, inner, "fatality-side-list", |ui| {
+        egui::ScrollArea::vertical()
+            .id_salt("fatality-side-scroll")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                for def in defs {
+                    let (item, response) = ui.allocate_exact_size(
+                        egui::vec2(ui.available_width(), 25.0),
+                        Sense::click(),
+                    );
+                    if response.clicked() {
+                        state.selected_item = Some(def.id);
+                    }
+                    let active = state.selected_item == Some(def.id);
+                    let hover = ui.ctx().animate_bool_with_time(
+                        response.id.with("hover"),
+                        response.hovered(),
+                        0.12,
+                    );
+                    if active {
+                        ui.painter().rect_filled(item, 2, palette.surface);
+                    } else if hover > 0.001 {
+                        ui.painter().rect_filled(
+                            item,
+                            2,
+                            palette.base.lerp_to_gamma(palette.surface_hover, hover),
+                        );
+                    }
+                    if active {
+                        ui.painter().rect_filled(
+                            Rect::from_min_size(
+                                egui::pos2(item.left() + 2.0, item.top() + 5.0),
+                                egui::vec2(2.0, 15.0),
+                            ),
+                            1,
+                            palette.accent,
+                        );
+                    }
+                    ui.painter().text(
+                        egui::pos2(item.left() + 14.0, item.center().y),
+                        Align2::LEFT_CENTER,
+                        store.title(def),
+                        if active {
+                            bold(11.5)
+                        } else {
+                            FontId::proportional(11.5)
+                        },
+                        if active {
+                            palette.text
+                        } else {
+                            palette.text_dim.lerp_to_gamma(palette.text, hover * 0.6)
+                        },
+                    );
+                }
+            });
+    });
 }
 
-fn column(ui: &mut Ui, width: f32, add: impl FnOnce(&mut Ui)) {
+fn empty_search(ui: &mut Ui, store: &Store, query: &str, palette: Palette) {
     ui.allocate_ui_with_layout(
-        egui::vec2(width, 0.0),
-        egui::Layout::top_down(egui::Align::Min),
+        egui::vec2(ui.available_width(), 240.0),
+        egui::Layout::top_down(egui::Align::Center),
         |ui| {
-            ui.set_width(width);
-            ui.spacing_mut().item_spacing = egui::vec2(6.0, 3.0);
-            add(ui);
+            ui.add_space(78.0);
+            ui.label(
+                egui::RichText::new(match store.lang() {
+                    Lang::En => format!("No settings match “{query}”"),
+                    Lang::Zh => format!("没有匹配“{query}”的设置"),
+                })
+                .size(12.5)
+                .color(palette.text_dim),
+            );
+            ui.add_space(4.0);
+            ui.label(
+                egui::RichText::new(match store.lang() {
+                    Lang::En => "Clear the search to restore the index.",
+                    Lang::Zh => "清空搜索以恢复索引。",
+                })
+                .size(10.0)
+                .color(palette.text_muted),
+            );
         },
     );
 }
@@ -453,13 +582,9 @@ fn group_card(
     store: &mut Store,
     state: &mut UiState,
     palette: Palette,
-    groups: &[&'static str],
-    index: usize,
+    group: &'static str,
+    defs: &[SettingDef],
 ) {
-    let Some(group) = groups.get(index).copied() else {
-        return;
-    };
-    let defs = group_defs(store, group);
     egui::Frame::new()
         .fill(palette.surface)
         .corner_radius(palette.inner)
@@ -473,14 +598,34 @@ fn group_card(
                     .color(palette.text),
             );
             ui.add_space(5.0);
-            for def in &defs {
+            for def in defs {
                 widgets::setting_row(ui, store, state, def, palette, false);
             }
         });
     ui.add_space(12.0);
 }
 
-fn preview_card(ui: &mut Ui, store: &Store, palette: Palette) {
+fn preview_card(ui: &mut Ui, store: &mut Store, state: &mut UiState, palette: Palette) {
+    let names = matches!(store.get("names"), Some(Value::Bool(true)));
+    let scale = match store.get("nameScale") {
+        Some(Value::Int(value)) => (*value as f32 / 100.0).clamp(0.5, 2.0),
+        _ => 1.0,
+    };
+    let accent_argb = match store.get("accent") {
+        Some(Value::Color(value)) => *value,
+        _ => 0xFFFF_615A,
+    };
+    let [a, r, g, b] = accent_argb.to_be_bytes();
+    let accent = Color32::from_rgba_unmultiplied(r, g, b, a);
+    let style = match store.get("frameStyle") {
+        Some(Value::Int(value)) => *value,
+        _ => 0,
+    };
+    let parts = match store.get("frameParts") {
+        Some(Value::Multi(value)) => *value,
+        _ => 1,
+    };
+    let mut reset_preview = false;
     egui::Frame::new()
         .fill(palette.surface)
         .corner_radius(palette.inner)
@@ -501,10 +646,10 @@ fn preview_card(ui: &mut Ui, store: &Store, palette: Palette) {
             let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 250.0), Sense::hover());
             let painter = ui.painter_at(rect);
             let center = rect.center();
-            let head = egui::pos2(center.x, rect.top() + 72.0);
+            let head = egui::pos2(center.x, rect.top() + 86.0);
             let stroke = Stroke::new(1.6_f32, palette.text_muted);
             painter.circle_stroke(head, 8.5, stroke);
-            let shoulder_y = rect.top() + 104.0;
+            let shoulder_y = rect.top() + 118.0;
             let mut points = Vec::new();
             points.push(egui::pos2(center.x - 23.0, shoulder_y + 36.0));
             points.push(egui::pos2(center.x - 21.0, shoulder_y + 12.0));
@@ -514,43 +659,163 @@ fn preview_card(ui: &mut Ui, store: &Store, palette: Palette) {
             points.push(egui::pos2(center.x + 21.0, shoulder_y + 12.0));
             points.push(egui::pos2(center.x + 23.0, shoulder_y + 36.0));
             painter.add(egui::Shape::line(points, stroke));
+
+            let figure = Rect::from_min_max(
+                egui::pos2(center.x - 30.0, rect.top() + 70.0),
+                egui::pos2(center.x + 30.0, rect.top() + 160.0),
+            );
+            if parts & 0b010 != 0 {
+                painter.rect_filled(
+                    figure.translate(egui::vec2(3.0, 3.0)),
+                    2,
+                    Color32::from_black_alpha(90),
+                );
+            }
+            if parts & 0b100 != 0 {
+                painter.rect_filled(
+                    figure.expand(3.0),
+                    4,
+                    Color32::from_rgba_unmultiplied(r, g, b, 45),
+                );
+            }
+            if parts & 0b001 != 0 {
+                match style {
+                    1 => {
+                        let top_left = Stroke::new(1.5_f32, accent);
+                        let bottom_right = Stroke::new(1.5_f32, palette.accent_dim);
+                        painter.line_segment([figure.left_top(), figure.right_top()], top_left);
+                        painter.line_segment([figure.left_top(), figure.left_bottom()], top_left);
+                        painter.line_segment(
+                            [figure.right_top(), figure.right_bottom()],
+                            bottom_right,
+                        );
+                        painter.line_segment(
+                            [figure.left_bottom(), figure.right_bottom()],
+                            bottom_right,
+                        );
+                    }
+                    2 => {
+                        painter.rect_stroke(
+                            figure,
+                            2,
+                            Stroke::new(1.0_f32, palette.accent_dim),
+                            StrokeKind::Inside,
+                        );
+                    }
+                    _ => {
+                        painter.rect_stroke(
+                            figure,
+                            2,
+                            Stroke::new(1.5_f32, accent),
+                            StrokeKind::Inside,
+                        );
+                    }
+                }
+            }
+            if names {
+                let sample = store.lang().pick("PreviewPlayer", "样例角色");
+                painter.text(
+                    egui::pos2(center.x, rect.top() + 43.0),
+                    Align2::CENTER_CENTER,
+                    sample,
+                    bold(8.5 * scale),
+                    accent,
+                );
+            }
             painter.text(
-                egui::pos2(center.x, rect.top() + 174.0),
+                egui::pos2(center.x, rect.top() + 184.0),
                 Align2::CENTER_CENTER,
-                store.lang().pick("Preview unavailable", "暂无预览"),
+                store.lang().pick("Sample preview", "样例预览"),
                 FontId::proportional(11.0),
                 palette.text_dim,
             );
             painter.text(
-                egui::pos2(center.x, rect.top() + 193.0),
+                egui::pos2(center.x, rect.top() + 203.0),
                 Align2::CENTER_CENTER,
                 store.lang().pick("No game connected", "未连接游戏"),
                 FontId::proportional(9.5),
                 palette.text_muted,
             );
+            let names_color = if names {
+                palette.text_dim
+            } else {
+                palette.text_muted
+            };
+            let frame_color = if parts != 0 {
+                palette.text_dim
+            } else {
+                palette.text_muted
+            };
             painter.text(
                 egui::pos2(rect.left() + 4.0, rect.bottom() - 10.0),
                 Align2::LEFT_CENTER,
                 if store.lang() == Lang::Zh {
-                    "• 名称标签   • 边框"
+                    "• 名称"
                 } else {
-                    "• Name tags   • Frame"
+                    "• Name tags"
                 },
                 FontId::proportional(9.0),
-                palette.text_muted,
+                names_color,
             );
             painter.text(
-                egui::pos2(rect.right() - 4.0, rect.bottom() - 10.0),
-                Align2::RIGHT_CENTER,
-                store.lang().pick("Drag to turn", "拖动旋转"),
+                egui::pos2(
+                    rect.left() + if store.lang() == Lang::Zh { 54.0 } else { 78.0 },
+                    rect.bottom() - 10.0,
+                ),
+                Align2::LEFT_CENTER,
+                if store.lang() == Lang::Zh {
+                    "• 边框"
+                } else {
+                    "• Frame"
+                },
                 FontId::proportional(9.0),
-                palette.text_muted,
+                frame_color,
             );
+            let reset_rect = Rect::from_min_size(
+                egui::pos2(rect.right() - 62.0, rect.bottom() - 21.0),
+                egui::vec2(62.0, 18.0),
+            );
+            let response = ui.interact(
+                reset_rect,
+                ui.make_persistent_id("preview-reset"),
+                Sense::click(),
+            );
+            let hover = ui.ctx().animate_bool_with_time(
+                response.id.with("hover"),
+                response.hovered(),
+                0.10,
+            );
+            if hover > 0.001 {
+                painter.rect_filled(
+                    reset_rect,
+                    3,
+                    palette.surface.lerp_to_gamma(palette.surface_hover, hover),
+                );
+            }
+            painter.text(
+                reset_rect.center(),
+                Align2::CENTER_CENTER,
+                store.lang().pick("Reset preview", "还原预览"),
+                FontId::proportional(8.5),
+                palette.text_muted.lerp_to_gamma(palette.accent, hover),
+            );
+            reset_preview = response.clicked();
         });
+    if reset_preview {
+        state.color_open = None;
+        for id in ["names", "nameScale", "frameStyle", "frameParts", "accent"] {
+            let default = store.def(id).map(|def| def.default.clone());
+            if let Some(value) = default
+                && let Err(error) = store.set(id, value)
+            {
+                store.set_error(id, Some(error));
+            }
+        }
+    }
 }
 
-fn paint_footer(ui: &mut Ui, store: &Store, state: &UiState, palette: Palette, footer: Rect) {
-    let painter = ui.painter();
+fn paint_footer(ui: &mut Ui, store: &Store, state: &mut UiState, palette: Palette, footer: Rect) {
+    let painter = ui.painter().clone();
     painter.rect_filled(footer, 0, palette.base);
     painter.line_segment(
         [
@@ -567,27 +832,83 @@ fn paint_footer(ui: &mut Ui, store: &Store, state: &UiState, palette: Palette, f
         [icon + egui::vec2(2.3, 2.3), icon + egui::vec2(4.8, 4.8)],
         icon_stroke,
     );
-    let info = egui::pos2(footer.left() + 38.0, center_y);
-    painter.circle_stroke(info, 5.5, icon_stroke);
-    painter.text(
-        info,
-        Align2::CENTER_CENTER,
-        "i",
-        FontId::proportional(8.0),
-        palette.text_muted,
+    let search_w = (footer.width() * 0.28).clamp(170.0, 260.0);
+    let search_rect = Rect::from_min_size(
+        egui::pos2(footer.left() + 30.0, center_y - 10.0),
+        egui::vec2(search_w, 20.0),
     );
-    let hint = if store.lang() == Lang::Zh {
-        "F6 模块   ·   Right Shift 覆盖"
-    } else {
-        "F6 module   ·   Right Shift overlay"
-    };
-    painter.text(
-        egui::pos2(footer.left() + 52.0, center_y),
-        Align2::LEFT_CENTER,
-        hint,
-        FontId::proportional(9.0),
-        palette.text_muted,
-    );
+    let search_id = egui::Id::new("fatality-search");
+    let lang = store.lang();
+    let response = ui
+        .scope_builder(
+            egui::UiBuilder::new()
+                .max_rect(search_rect)
+                .layout(egui::Layout::left_to_right(egui::Align::Center))
+                .id_salt("fatality-search-ui"),
+            |ui| {
+                ui.add(
+                    TextEdit::singleline(&mut state.search)
+                        .id(search_id)
+                        .font(FontId::proportional(10.5))
+                        .margin(egui::Margin::symmetric(4, 2))
+                        .frame(false)
+                        .hint_text(match lang {
+                            Lang::En => "Search settings…",
+                            Lang::Zh => "搜索设置…",
+                        })
+                        .text_color(palette.text)
+                        .desired_width(search_w - 24.0),
+                )
+            },
+        )
+        .inner;
+    if response.changed() {
+        state.selected_item = None;
+    }
+    if response.has_focus() {
+        state.text_focus = Some("search");
+    } else if state.text_focus == Some("search") {
+        state.text_focus = None;
+    }
+    if !state.search.is_empty() {
+        let clear = Rect::from_min_size(
+            egui::pos2(search_rect.right() - 20.0, search_rect.top() + 2.0),
+            egui::vec2(18.0, 16.0),
+        );
+        let clear_response = ui.interact(
+            clear,
+            ui.make_persistent_id("fatality-search-clear"),
+            Sense::click(),
+        );
+        painter.text(
+            clear.center(),
+            Align2::CENTER_CENTER,
+            "×",
+            FontId::proportional(12.0),
+            if clear_response.hovered() {
+                palette.text
+            } else {
+                palette.text_muted
+            },
+        );
+        if clear_response.clicked() {
+            state.search.clear();
+            state.selected_item = None;
+        }
+    }
+    if footer.width() >= 900.0 {
+        let hint = match lang {
+            Lang::En => "F6 module   ·   Right Shift overlay",
+            Lang::Zh => "F6 模块   ·   Right Shift 覆盖",
+        };
+        painter.text(
+            egui::pos2(search_rect.right() + 18.0, center_y),
+            Align2::LEFT_CENTER,
+            hint,
+            FontId::proportional(9.0),
+            palette.text_muted,
+        );
+    }
     painter.text(
         egui::pos2(footer.right() - 14.0, center_y),
         Align2::RIGHT_CENTER,
@@ -607,9 +928,10 @@ fn dropdown(ui: &mut Ui, store: &mut Store, state: &mut UiState, palette: Palett
         egui::pos2(rect.left() + 20.0, rect.top() + header_h + 18.0),
         egui::pos2(rect.right() - 20.0, footer.top() - 8.0),
     );
-    let groups = groups(store);
+    let groups = all_groups(store);
     let count = groups.len().max(1) as f32;
-    let panel_w = ((body.width() - (count - 1.0) * 14.0) / count).clamp(168.0, 220.0);
+    let min_w = if count > 6.0 { 150.0 } else { 168.0 };
+    let panel_w = ((body.width() - (count - 1.0) * 14.0) / count).clamp(min_w, 220.0);
     child(ui, body, "dropdown-body", |ui| {
         egui::ScrollArea::vertical()
             .id_salt("dropdown-scroll")
@@ -620,8 +942,11 @@ fn dropdown(ui: &mut Ui, store: &mut Store, state: &mut UiState, palette: Palett
                     |ui| {
                         ui.spacing_mut().item_spacing = egui::vec2(14.0, 14.0);
                         for (index, group) in groups.iter().enumerate() {
+                            let defs = group_defs(store, group);
                             column(ui, panel_w, |ui| {
-                                dropdown_panel(ui, store, state, palette, group, index, panel_w);
+                                dropdown_panel(
+                                    ui, store, state, palette, group, &defs, index, panel_w,
+                                );
                             });
                         }
                     },
@@ -643,6 +968,27 @@ fn dropdown(ui: &mut Ui, store: &mut Store, state: &mut UiState, palette: Palett
         FontId::proportional(9.0),
         palette.text_muted,
     );
+}
+
+fn all_groups(store: &Store) -> Vec<&'static str> {
+    let mut out = Vec::new();
+    for category in &CATEGORIES {
+        for group in category.groups {
+            if store.defs().iter().any(|def| def.group_en == *group) && !out.contains(group) {
+                out.push(*group);
+            }
+        }
+    }
+    out
+}
+
+fn group_defs(store: &Store, group: &'static str) -> Vec<SettingDef> {
+    store
+        .defs()
+        .iter()
+        .filter(|def| def.group_en == group)
+        .cloned()
+        .collect()
 }
 
 fn dropdown_header(
@@ -793,10 +1139,10 @@ fn dropdown_panel(
     state: &mut UiState,
     palette: Palette,
     group: &'static str,
+    defs: &[SettingDef],
     index: usize,
     panel_w: f32,
 ) {
-    let defs = group_defs(store, group);
     egui::Frame::new()
         .fill(palette.surface)
         .corner_radius(palette.radius)
@@ -822,7 +1168,7 @@ fn dropdown_panel(
             );
             let _ = index;
             ui.add_space(3.0);
-            for def in &defs {
+            for def in defs {
                 widgets::setting_row(ui, store, state, def, palette, true);
                 ui.add_space(1.0);
             }

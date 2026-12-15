@@ -1,4 +1,4 @@
-# P00–P04 · FOUNDATION_READY + P04 完成（只读计划的独立进度表）
+# P00–P05 · FOUNDATION_READY + P05 完成（只读计划的独立进度表）
 
 最新状态见文末；[交接与复跑入口](foundation/README.md)、[P04 报告](P04/report.md)。以下按时间保留历史现场。
 
@@ -116,3 +116,12 @@ OBS 捕获均未测。
 - 04.3 PASS。脱敏样本 [legacy-v1.json](../../probe/migration/legacy-v1.json)，字段对照 [mapping.md](../../probe/migration/mapping.md)；预览不写、应用写 `names true / nameScale 150`、重复导入 `no changes`、旧样本哈希不变、未来版本 `2` 拒绝且目标哈希不变。证据:[04.3/](P04/04.3/)。
 - 公共契约解释:协议字段/所有权/生命周期/回执语义未变，仅按 02.1 允许的模块扩展新增设置 ID 与数值类型;配置旧单行兼容。P02 冻结 15 项中仅 `Settings.java` 与 `panel/src/main.rs` 改动，其余摘要不变;新基线 [P04/common.sha256](P04/common.sha256)。
 - 回归:P00 四宿主改动渲染后各重跑一轮 90° 场景均通过（[189](P04/regress/189/)、[1165](P04/regress/1165/)、[12111](P04/regress/12111/)、[263](P04/regress/263/)），另两反例全拒绝;Forge 面板名字关开回执匹配。Java/Rust/Python 全部单测通过。下一步优先 P05，P10、P11 可并行。
+
+## 2026-12-15 · P05 完成（公共控件、双界面基础、文字与动画）
+
+报告与现场：[P05/report.md](P05/report.md)、[05.3/](P05/05.3/)。
+
+- 05.1 PASS：XWayland XIM（fcitx5 + Rime）真实预编辑并提交 `Nocturne你好`；焦点/裁剪/滚动、选区替换、退格、粘贴、Esc、Tab 换焦、拖出取消与拖入提交、聚焦屏蔽 F6 均实测通过。Wayland 原生输出 `ime=true`；虚拟键盘不进入输入法抓取，未把 XIM 结果外推到 Wayland 实体键盘。
+- 05.2 PASS：开关/单选/多选/滑条/颜色 alpha/按键冲突/文本框/按钮逐项点测；修改落盘、非法值保留最后合法值、不可用项拒绝修改、重置回默认与冷启动回读一致。颜色落盘 `#5FFF615A`，滑条 `0.80` 拖入与拖出取消均有回读。
+- 05.3 PASS：中英混排、长文本原因提示、粗体回退、中英切换、颜色展开 160 ms `Anim` 与快速反向中断、悬停淡入、Fatality 窄屏两列/DarkClient 面板换行；`gui/` 无 Minecraft 版本依赖。
+- 构建：`cargo build --manifest-path gui/Cargo.toml` 成功；`cargo test --manifest-path gui/Cargo.toml` 14 passed。下一步 P06（默认 Fatality 完整导航/搜索/联动预览）；P10、P11 仍可并行。

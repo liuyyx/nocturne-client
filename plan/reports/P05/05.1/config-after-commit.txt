@@ -1,0 +1,12 @@
+nocturne-ui 1
+names true
+nameScale 125
+frameStyle 0
+frameParts 1
+panelOpacity 100
+accent #FFFF615A
+toggleKey F8
+secondKey none
+displayName "你好"
+serverOnly false
+resetButton 0

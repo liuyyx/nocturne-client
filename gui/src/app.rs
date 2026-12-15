@@ -1,0 +1,340 @@
+use crate::{
+    anim::Anim,
+    config::ConfigFile,
+    menu,
+    settings::{Chord, Kind, Store, Value},
+    theme::Shell,
+};
+use eframe::egui;
+use std::{collections::BTreeMap, path::PathBuf, sync::Arc};
+
+pub struct TextDraft {
+    pub text: String,
+    pub original: String,
+}
+
+impl TextDraft {
+    pub fn new(text: String) -> Self {
+        Self {
+            text: text.clone(),
+            original: text,
+        }
+    }
+}
+
+pub struct UiState {
+    pub shell: Shell,
+    pub recording: Option<&'static str>,
+    pub texts: BTreeMap<&'static str, TextDraft>,
+    pub color_open: Option<&'static str>,
+    pub module_on: bool,
+    pub reset_requested: bool,
+    pub anim: Anim,
+    pub text_focus: Option<&'static str>,
+    pub ime_composing: bool,
+    pub category: usize,
+    pub status: String,
+    pub status_color: egui::Color32,
+    pub slider_drag: Option<(&'static str, i64, i64)>,
+}
+
+impl UiState {
+    fn new() -> Self {
+        Self {
+            shell: Shell::Fatality,
+            recording: None,
+            texts: BTreeMap::new(),
+            color_open: None,
+            module_on: false,
+            reset_requested: false,
+            anim: Anim::new(0.0, 160.0, true),
+            text_focus: None,
+            ime_composing: false,
+            category: 0,
+            status: String::new(),
+            status_color: crate::theme::palette(Shell::Fatality).text_muted,
+            slider_drag: None,
+        }
+    }
+}
+
+pub struct App {
+    store: Store,
+    config: ConfigFile,
+    state: UiState,
+    saved_revision: u64,
+    save_error: Option<String>,
+    read_only: Option<String>,
+}
+
+impl App {
+    fn new(config: ConfigFile) -> Self {
+        let (store, _error) = config.load();
+        let saved_revision = store.revision();
+        let read_only = store.read_only().map(str::to_string);
+        Self {
+            store,
+            config,
+            state: UiState::new(),
+            saved_revision,
+            save_error: None,
+            read_only,
+        }
+    }
+
+    fn save(&mut self) {
+        if self.read_only.is_some() {
+            return;
+        }
+        match self.config.save(&self.store) {
+            Ok(()) => {
+                self.saved_revision = self.store.revision();
+                self.save_error = None;
+            }
+            Err(error) => self.save_error = Some(format!("Save failed: {error}")),
+        }
+    }
+
+    fn capture_keys(&mut self, ctx: &egui::Context, events: &[egui::Event]) {
+        let Some(target) = self.state.recording else {
+            return;
+        };
+        for event in events {
+            let egui::Event::Key {
+                key,
+                pressed: true,
+                modifiers,
+                repeat: false,
+                ..
+            } = event
+            else {
+                continue;
+            };
+            if *key == egui::Key::Escape {
+                self.store.set_error(target, None);
+                self.state.recording = None;
+                return;
+            }
+            if matches!(*key, egui::Key::Backspace | egui::Key::Delete) {
+                if let Err(error) = self.store.set(target, Value::Key(None)) {
+                    self.store.set_error(target, Some(error));
+                }
+                self.state.recording = None;
+                return;
+            }
+            let chord = Chord {
+                key: format!("{key:?}"),
+                ctrl: modifiers.ctrl,
+                shift: modifiers.shift,
+                alt: modifiers.alt,
+            };
+            for def in self.store.defs() {
+                if def.id != target
+                    && matches!(def.kind, Kind::Key)
+                    && let Some(Value::Key(Some(existing))) = self.store.get(def.id)
+                    && *existing == chord
+                {
+                    let error = format!(
+                        "{} {}",
+                        self.store.lang().pick("Conflict with", "与以下冲突："),
+                        self.store.title(def)
+                    );
+                    self.store.set_error(target, Some(error));
+                    self.state.recording = None;
+                    return;
+                }
+            }
+            match self.store.set(target, Value::Key(Some(chord))) {
+                Ok(()) => {
+                    self.store.set_error(target, None);
+                }
+                Err(error) => {
+                    self.store.set_error(target, Some(error));
+                }
+            }
+            self.state.recording = None;
+            ctx.request_repaint();
+            return;
+        }
+    }
+
+    fn handle_input(&mut self, ctx: &egui::Context) {
+        let events = ctx.input(|input| input.events.clone());
+        ctx.input_mut(|input| {
+            for event in &mut input.events {
+                if let egui::Event::Ime(ime) = event {
+                    match ime {
+                        egui::ImeEvent::Preedit(text) => {
+                            self.state.ime_composing = !text.is_empty();
+                        }
+                        egui::ImeEvent::Commit(text) => {
+                            let text = text.clone();
+                            if !self.state.ime_composing && !text.is_empty() {
+                                // XIM reports over-the-spot commits without a preedit
+                                // event; egui's TextEdit drops these. Feed them as text.
+                                *event = egui::Event::Text(text);
+                            }
+                            self.state.ime_composing = false;
+                        }
+                        egui::ImeEvent::Disabled => self.state.ime_composing = false,
+                        _ => {}
+                    }
+                }
+            }
+        });
+        self.capture_keys(ctx, &events);
+        if self.state.recording.is_some() {
+            ctx.request_repaint();
+            return;
+        }
+        let text_focused = self.state.text_focus.is_some();
+        let toggled = ctx.input(|input| {
+            !text_focused && !self.state.ime_composing && input.key_pressed(egui::Key::F6)
+        });
+        if toggled {
+            self.state.module_on = !self.state.module_on;
+        }
+    }
+
+    fn status_text(&self) -> (String, egui::Color32) {
+        let palette = crate::theme::palette(self.state.shell);
+        if let Some(error) = &self.read_only {
+            return (format!("Read only · {error}"), palette.danger);
+        }
+        if let Some(error) = &self.save_error {
+            return (error.clone(), palette.danger);
+        }
+        let ime = if self.state.ime_composing {
+            " · IME composing"
+        } else {
+            ""
+        };
+        let focus = self
+            .state
+            .text_focus
+            .map(|id| format!(" · editing {id}"))
+            .unwrap_or_default();
+        (
+            format!(
+                "Saved · revision {} · module {}{ime}{focus}",
+                self.saved_revision,
+                if self.state.module_on { "ON" } else { "OFF" }
+            ),
+            palette.text_muted,
+        )
+    }
+}
+
+impl eframe::App for App {
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.handle_input(ctx);
+        let palette = crate::theme::palette(self.state.shell);
+        palette.apply(ctx);
+
+        let (status, color) = self.status_text();
+        self.state.status = status;
+        self.state.status_color = color;
+
+        egui::CentralPanel::default()
+            .frame(
+                egui::Frame::new()
+                    .fill(palette.base)
+                    .inner_margin(egui::Margin::same(0)),
+            )
+            .show(ctx, |ui| {
+                menu::draw(ui, &mut self.store, &mut self.state);
+            });
+
+        if self.state.reset_requested {
+            self.state.reset_requested = false;
+            self.state.texts.clear();
+            self.state.recording = None;
+            self.state.color_open = None;
+            self.state.slider_drag = None;
+            match self.store.reset() {
+                Ok(()) => {}
+                Err(error) => self.store.set_error("resetButton", Some(error)),
+            }
+        }
+        if std::env::var_os("NOCTURNE_GUI_TRACE").is_some() {
+            let ime = ctx.output(|output| output.ime.is_some());
+            egui::Area::new(egui::Id::new("ime_debug"))
+                .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(8.0, -32.0))
+                .show(ctx, |ui| {
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "ime_output={ime} focused={} events={} text_focus={:?}",
+                            ctx.input(|input| input.focused),
+                            ctx.input(|input| input.events.len()),
+                            self.state.text_focus
+                        ))
+                        .size(9.0)
+                        .color(palette.warn),
+                    );
+                });
+        }
+        if self.store.revision() != self.saved_revision {
+            self.save();
+        }
+        if self.state.recording.is_some()
+            || self.state.text_focus.is_some()
+            || self.state.ime_composing
+        {
+            ctx.request_repaint();
+        }
+    }
+}
+
+fn install_fonts(ctx: &egui::Context) -> Result<(), String> {
+    let path = "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc";
+    let bytes = std::fs::read(path).map_err(|error| format!("{path}: {error}"))?;
+    let mut fonts = egui::FontDefinitions::default();
+    fonts.font_data.insert(
+        "noto-cjk".to_owned(),
+        Arc::new(egui::FontData::from_owned(bytes)),
+    );
+    let bold_path = "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc";
+    let bold = std::fs::read(bold_path).map_err(|error| format!("{bold_path}: {error}"))?;
+    fonts.font_data.insert(
+        "noto-cjk-bold".to_owned(),
+        Arc::new(egui::FontData::from_owned(bold)),
+    );
+    for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+        fonts
+            .families
+            .entry(family)
+            .or_default()
+            .insert(0, "noto-cjk".to_owned());
+    }
+    fonts.families.insert(
+        egui::FontFamily::Name("bold".into()),
+        vec!["noto-cjk-bold".to_owned(), "noto-cjk".to_owned()],
+    );
+    ctx.set_fonts(fonts);
+    Ok(())
+}
+
+pub fn run() -> eframe::Result {
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title("Nocturne · Controls")
+            .with_inner_size([1000.0, 720.0])
+            .with_min_inner_size([720.0, 480.0]),
+        renderer: eframe::Renderer::Wgpu,
+        ..Default::default()
+    };
+    let dir = std::env::var_os("NOCTURNE_GUI_STATE")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("state"));
+    let config = ConfigFile::new(dir);
+    eframe::run_native(
+        "Nocturne · Controls",
+        options,
+        Box::new(move |cc| {
+            if let Err(error) = install_fonts(&cc.egui_ctx) {
+                eprintln!("font: {error}");
+            }
+            Ok(Box::new(App::new(config)))
+        }),
+    )
+}

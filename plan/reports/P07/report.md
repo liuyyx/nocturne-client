@@ -1,6 +1,6 @@
-# P07 · DarkClient 风格 Dropdown
+# P07 · DarkClient 风格 Dropdown（含 ACCEPTANCE B 本机矩阵）
 
-范围：Linux Niri 隔离桌面，1280×800 输出、100% 比例、约 1000 逻辑宽窗口；另测 820×520 窄窗。`ACCEPTANCE B` 的 1920×1080、2560×1440 与 150%/200% 显示比例本机输出未能覆盖，未宣称全矩阵通过。
+范围：Linux Niri 隔离桌面、X11/XWayland 窗口，1280×720、1280×800、1920×1080、2560×1440 输出，100%/150%/200% 缩放；另测 820×520 窄窗。中英双语沿用 P05/P06 基线（本轮未逐格重切语言）。
 
 ## 07.1 PASS · 面板
 
@@ -21,9 +21,29 @@
 - Dropdown 底部共用搜索框与清空按钮，跨类别搜索 `name` 命中 Rendering、World、Profile；折叠的 World 在搜索期间临时展开显示匹配行，清空后恢复原折叠状态且颜色/位置未变。[搜索定位折叠项](04-search-collapsed.png)、[清空恢复](05-search-cleared.png)。
 - 折叠箭头使用 120 ms 旋转过渡 `animate_bool_with_time`；连续双击间隔 70 ms 时最终 `collapsed=false` 与配置文件一致。
 - 展开中立即切回 Fatality，再切回 Dropdown 时折叠状态已落盘为展开；拖动中启动第二窗口使焦点离开，拖动在释放后停止，位置 `511,325` 已落盘，重新聚焦并移动指针不会继续跟随，控件状态一致。[失焦现场](08-focus-loss.png)。
-- 未覆盖项：ACC B 的多分辨率/DPI 矩阵、真实游戏覆盖窗口中的 Dropdown（P08 接入后复测）。
+- 未覆盖项：Windows/macOS 原生平台、Wayland 原生覆盖可见性（winit 限制，XWayland 路径已测）；真实游戏覆盖窗口中的 Dropdown 见 P08 报告。
+
+## ACCEPTANCE B · 分辨率/DPI 矩阵（本机范围）
+
+X11 后端用 `env -u WAYLAND_DISPLAY WINIT_X11_SCALE_FACTOR=<1.5|2.0>`，Niri 输出比例固定 1.0；每格使用独立空状态目录重启，避免沿用上一比例的面板坐标。截图见 [`accb/`](accb/)。
+
+| 物理输出 | 显示比例 | 逻辑尺寸 | Fatality | Dropdown |
+|---|---:|---:|---|---|
+| 1280×720 | 100% | 1280×720 | `1280x720-100-fatality.png` | `1280x720-100-dropdown.png` |
+| 1280×720 | 150% | 853×480 | `1280x720-150-fatality.png` | `1280x720-150-dropdown.png` |
+| 1280×720 | 200% | 640×360 | `1280x720-200-fatality.png` | `1280x720-200-dropdown.png` |
+| 1920×1080 | 100% | 1920×1080 | `1920x1080-100-fatality.png` | `1920x1080-100-dropdown.png` |
+| 1920×1080 | 150% | 1280×720 | `1920x1080-150-fatality.png` | `1920x1080-150-dropdown.png` |
+| 1920×1080 | 200% | 960×540 | `1920x1080-200-fatality.png` | `1920x1080-200-dropdown.png` |
+| 2560×1440 | 100% | 2560×1440 | `2560x1440-100-fatality.png` | `2560x1440-100-dropdown.png` |
+| 2560×1440 | 150% | 1706×960 | `2560x1440-150-fatality.png` | `2560x1440-150-dropdown.png` |
+| 2560×1440 | 200% | 1280×720 | `2560x1440-200-fatality.png` | `2560x1440-200-dropdown.png` |
+
+- 三档比例下文字、控件和面板随逻辑尺寸缩放，未见重叠或越界；Dropdown 150%/200% 标题和标签按设计省略（如 `Panel opa...`），面板内滚动可用。
+- 1920×1080 200% Dropdown 第二行面板底部由画布/面板滚动到达，`1920x1080-200-dropdown-scrolled.png` 记录滚动后状态；其余矩阵格默认布局全部在可见区内。
+- 1280×800 基线 150%/200% 另见 `1280x800-150-*`、`1280x800-200-*`（已存在）。
 
 ## 构建与单测
 
 - `cargo build --manifest-path gui/Cargo.toml` 成功。
-- `cargo test --manifest-path gui/Cargo.toml`：17 passed（新增布局持久化缺失/往返/损坏 3 项）。
+- `cargo test --manifest-path gui/Cargo.toml`：29 passed（布局持久化、桥接回执与写入安全回归；日志见 `P08/08.3/rust-tests.log`）。

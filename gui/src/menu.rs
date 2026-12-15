@@ -950,6 +950,31 @@ fn dropdown(ui: &mut Ui, store: &mut Store, state: &mut UiState, palette: Palett
     let query = state.search.trim().to_lowercase();
     let groups = all_groups(store);
     ensure_dropdown_layout(state, &groups, rect);
+    let cols = (((rect.width() - 40.0 + 14.0) / (DROPDOWN_PANEL_W + 14.0)).floor() as usize).max(1);
+    let rows = (groups.len() as f32 / cols as f32).ceil().max(1.0);
+    let max_y = (rect.height() - FOOTER_H - 30.0).max(70.0);
+    let row_step = if rows > 1.0 {
+        ((max_y - 70.0) / (rows - 1.0)).clamp(80.0, 300.0)
+    } else {
+        300.0
+    };
+    let row_cap = (row_step - 30.0 - 3.0 - 4.0 - 6.0).clamp(60.0, 230.0);
+    let mut canvas_h = panel_area.height();
+    for (name, panel) in &state.panels {
+        if !groups.contains(&name.as_str()) {
+            continue;
+        }
+        let y = panel.y.clamp(70.0, max_y);
+        let open = !query.is_empty() || !panel.collapsed;
+        let available = (panel_area.bottom() - (rect.top() + y) - 37.0).clamp(60.0, 230.0);
+        let height = 30.0
+            + if open {
+                3.0 + available.min(row_cap) + 4.0
+            } else {
+                0.0
+            };
+        canvas_h = canvas_h.max(y + height - 70.0);
+    }
     let mut visible: Vec<(&'static str, Vec<SettingDef>)> = Vec::new();
     for group in &groups {
         let defs: Vec<SettingDef> = group_defs(store, group)
@@ -978,22 +1003,31 @@ fn dropdown(ui: &mut Ui, store: &mut Store, state: &mut UiState, palette: Palett
                 order.push(*group);
             }
         }
-        for group in order {
-            let Some((_, defs)) = visible.iter().find(|(name, _)| *name == group) else {
-                continue;
-            };
-            dropdown_panel(
-                ui,
-                store,
-                state,
-                palette,
-                group,
-                defs,
-                rect,
-                panel_area,
-                !query.is_empty(),
-            );
-        }
+        egui::ScrollArea::vertical()
+            .id_salt("dropdown-canvas-scroll")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                ui.set_min_size(egui::vec2(panel_area.width(), canvas_h));
+                let origin = ui.max_rect().min;
+                for group in order {
+                    let Some((_, defs)) = visible.iter().find(|(name, _)| *name == group) else {
+                        continue;
+                    };
+                    dropdown_panel(
+                        ui,
+                        store,
+                        state,
+                        palette,
+                        group,
+                        defs,
+                        rect,
+                        panel_area,
+                        origin,
+                        row_cap,
+                        !query.is_empty(),
+                    );
+                }
+            });
     });
     paint_footer(ui, store, state, palette, footer);
 }
@@ -1233,10 +1267,16 @@ fn dropdown_panel(
     defs: &[SettingDef],
     rect: Rect,
     body: Rect,
+    origin: Pos2,
+    row_cap: f32,
     searching: bool,
 ) {
     let panel = state.panels.get(group).cloned().unwrap_or_default();
-    let pos = egui::pos2(rect.left() + panel.x, rect.top() + panel.y);
+    let max_x = (rect.width() - DROPDOWN_PANEL_W - 8.0).max(0.0);
+    let max_y = (rect.height() - FOOTER_H - 30.0).max(70.0);
+    let x = panel.x.clamp(0.0, max_x);
+    let y = panel.y.clamp(70.0, max_y);
+    let pos = egui::pos2(origin.x + x, origin.y + y - 70.0);
     let open = searching || !panel.collapsed;
     let max_rect = Rect::from_min_size(
         pos,
@@ -1284,7 +1324,9 @@ fn dropdown_panel(
                     );
                     if open {
                         ui.add_space(3.0);
-                        let max_h = (body.bottom() - pos.y - 30.0 - 7.0).clamp(60.0, 230.0);
+                        let available =
+                            (body.bottom() - (rect.top() + y) - 30.0 - 7.0).clamp(60.0, 230.0);
+                        let max_h = available.min(row_cap);
                         egui::ScrollArea::vertical()
                             .id_salt(("dropdown-panel-scroll", group))
                             .max_height(max_h)
@@ -1324,11 +1366,11 @@ fn dropdown_panel(
         bring_to_front(state, group);
     } else if drag_response.dragged() {
         let delta = drag_response.drag_delta();
-        let max_x = (rect.width() - 110.0).max(0.0);
+        let max_x = (rect.width() - DROPDOWN_PANEL_W - 8.0).max(0.0);
         let max_y = (rect.height() - FOOTER_H - 30.0).max(70.0);
         if let Some(panel) = state.panels.get_mut(group) {
-            panel.x = (panel.x + delta.x).clamp(0.0, max_x);
-            panel.y = (panel.y + delta.y).clamp(70.0, max_y);
+            panel.x = (panel.x.clamp(0.0, max_x) + delta.x).clamp(0.0, max_x);
+            panel.y = (panel.y.clamp(70.0, max_y) + delta.y).clamp(70.0, max_y);
         }
         state.ui_dirty = true;
         bring_to_front(state, group);

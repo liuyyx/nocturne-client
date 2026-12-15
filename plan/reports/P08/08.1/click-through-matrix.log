@@ -1,0 +1,27 @@
+08.1 2026-12-15 overlay per-click matrix
+Environment: isolated Niri 1280x800, Forge 1.8.9 singleplayer, Dropdown overlay visible via hold=open fixture, state /tmp/nocturne-click2-state, game input trace NOCTURNE_TRACE_INPUT=1.
+baseline               game_presses=0
+name_tags              game_presses=0
+solid_checkbox         game_presses=0
+name_slider            game_presses=0
+display_name           game_presses=0
+restore_defaults       game_presses=0
+fullbright             game_presses=0
+esp_slider             game_presses=0
+collapse_rendering     game_presses=0
+expand_rendering       game_presses=0
+reset_ui               game_presses=0
+reset_settings         game_presses=0
+search_box             game_presses=0
+background_empty       game_presses=0
+game_area              game_presses=0
+scroll_rendering       game_presses=0
+drag_panel             game_presses=0
+--- hidden overlay return-to-game ---
+{"count":1,"windows":[{"id":2,"title":"Minecraft 1.8.9","app_id":"Minecraft 1.8.9","pid":52883,"workspace_id":1,"output":"winit","is_focused":true,"is_floating":false,"is_urgent":false,"window_size":[1248,768]}]}
+before_hidden_click game_presses=0
+after_hidden_click  game_presses=0
+--- hidden overlay in-world click ---
+before_inworld_click game_presses=0
+after_inworld_click  game_presses=1
+[21:41:23] [Client thread/INFO]: [nocturne.Probe:mouse:192]: [Nocturne] press 0 total=1

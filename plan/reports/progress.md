@@ -1,4 +1,4 @@
-# P00–P08 · FOUNDATION_READY + P07 实现/本机验证完成 + P08.1 部分/08.2/08.3 完成（只读计划的独立进度表）
+# P00–P08 · FOUNDATION_READY + P07 ACCEPTANCE B + P08 本机范围完成（只读计划的独立进度表）
 
 最新状态见文末；[交接与复跑入口](foundation/README.md)、[P04 报告](P04/report.md)。以下按时间保留历史现场。
 
@@ -180,3 +180,13 @@ OBS 捕获均未测。
 - `--overlay` 跳过窗口底色，透明背景在浮动窗口下显示游戏画面；证据 `dropdown-overlay-floating-transparent*.png`。通过 Niri `window floating` 实测，自动浮动仍需合成器 open-floating 规则。
 - 覆盖点击单次探针期间游戏 press `0→0`；拖动标题中释放 F9 后 `hold=closed`、窗口数回落且 `gui-ui.conf` 保存布局。
 - 构建/测试：`cargo test --manifest-path gui/Cargo.toml` 29 passed，`cargo build` 成功；IME/逐次点击/DPI 矩阵仍未完成，不签 P08。
+
+## 2026-12-15 · P07 ACC B 与 P08.1 补测（P08 本机范围完成）
+
+报告与证据：[P07/report.md](P07/report.md)、[P07/accb/](P07/accb/)、[P08/report.md](P08/report.md)、[08.1/](P08/08.1/)。
+
+- P07 ACC B 本机矩阵补齐：隔离 Niri/X11，1280×720、1920×1080、2560×1440 三档物理分辨率，100%/150%/200% 三档缩放，Fatality 与 Dropdown 双壳层截图全部保存于 `P07/accb/`；`WINIT_X11_SCALE_FACTOR` 使用独立空布局重启，1280×720 200% 逻辑 640×360、1920×1080 200% 逻辑 960×540、2560×1440 200% 逻辑 1280×720 均无重叠；Dropdown 1920 200% 底部面板滚动可达。
+- P08.1 IME 覆盖交互 PASS：fcitx5 + Rime 在覆盖窗口 `Display name` 中预编辑 `ni hao`、候选提交 `你好` 并落盘 `displayName "你好"`（`ime-overlay.log`、两张截图、`ime-state.conf`）。
+- P08.1 逐次点击穿透矩阵 PASS：Forge 1.8.9 单人世界，覆盖可见期间 16 类控件/区域逐次点击后游戏 press 计数均为 0；隐藏覆盖并在游戏抓取状态点击后计数 0→1（`click-through-matrix.log`）。
+- P08.1 高分辨率覆盖窗口 PASS（本机）：2560×1440 输出、Forge 1.8.9 单人世界上 Dropdown 覆盖 100%/150%/200% 截图，150%/200% 新进程重启覆盖无重叠（`P08/08.1/2560x1440-*-overlay-dropdown.png`）。
+- 构建/回归：`cargo build --manifest-path gui/Cargo.toml` 成功；`cargo test --manifest-path gui/Cargo.toml` 29 passed（`P08/08.3/rust-tests.log`）；未覆盖 Windows/macOS、Wayland 原生覆盖、OBS、自动浮动规则与中文逐格矩阵，详见 P08 报告限制。

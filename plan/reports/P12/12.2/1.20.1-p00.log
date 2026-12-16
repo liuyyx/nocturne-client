@@ -1,0 +1,56 @@
+# P12.2 · 1.20.1 Fabric 族内复用验证
+
+日期：2026-12-16
+目标：验证 1.20.1（Java 17）可复用 1.20.6 的族 F 宿主适配器，并完成 P00 短测。
+环境：Java 17，Fabric Loader 0.20.1，Yarn `1.20.1+build.10`，Fabric API `0.92.13+1.20.1`（Modrinth 完整包，SHA-1 `075a98bb7ad393f2965f10a129302074e1d61074`）。
+资源边界：跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/` 与 `icons/` 可选资源，必须在 P12.3 全项验收前补齐。
+
+## 族内复用结果
+
+- 1.20.1 的 `HudRenderCallback(class_332 DrawContext, float)`、`GameRenderer.getBasicProjectionMatrix(double)` 返回 `org.joml.Matrix4f`、`Camera.getRotation()` 返回 `org.joml.Quaternionf` 与 1.20.6 相同。
+- 未复制 Host 实现：新增 `probe/fabric/1.20.1/adapter` 内容 `1.20.6`，`build.sh` 按 `adapter` 登记定位宿主源码；新增 `probe/fabric/1.20.1/intermediary` 标记。
+- 1.20.1 编译直接复用 `probe/fabric/1.20.6/Host.java`，`build=0`。
+- `probe/fabric/prepare.py` 登记 1.20.1 版本清单哈希与完整 Fabric API 来源，并跳过 `linux-aarch_64.jar` 非本机 artifact；必要资源/库均通过 SHA-1 校验。
+
+## 复跑命令
+
+```bash
+python3 -B probe/fabric/prepare.py 1.20.1 /tmp/p12-cache /tmp/p12-cache/1.20.2 --skip-optional-assets
+# 无 probe.jar 启动一次生成 .fabric/remappedJars/minecraft-1.20.1-0.20.1/client-intermediary.jar
+bash probe/fabric/build.sh /tmp/p12-cache/1.20.1 <baseline-game-dir>
+# 隔离桌面内：
+PROBE_JAR=/tmp/p12-cache/1.20.1/probe.jar \
+TEST_SAVE=/tmp/p10-p00save PROBE_QUICKPLAY=1 PROBE_GUI_SCALE=1 \
+./probe/fabric/run.sh /tmp/p12-cache/1.20.1
+./probe/motion.sh /tmp/p10-motion
+```
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{
+  "frames": 5315,
+  "visible_frames": 3642,
+  "motion_frames": 2826,
+  "motion_visible_frames": 2113,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9332593685461144,
+  "max_1080": 1.0117221201457827,
+  "motion_p95_1080": 0.9521428205818695,
+  "angular_speed_p95": 445.53048277355225,
+  "angular_speed_max": 10667.359647646477,
+  "fault": null,
+  "worst_draw_frame": 1714,
+  "logged_fps": 66.78737889921705,
+  "pass": true
+}
+```
+
+## 边界
+
+- 1.20.1、1.20.2、1.20.4、1.20.6 已验证可复用同一宿主；不据此推断其他 1.20.x 版本。
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

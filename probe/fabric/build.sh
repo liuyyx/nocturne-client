@@ -20,7 +20,7 @@ else
         cp="$work/$module.jar:$cp"
     done
 fi
-if [[ $version == 1.21.11 || $version == 1.16.5 ]]; then
+if [[ -f $src/$version/intermediary ]]; then
     # Use the game jar produced locally by Fabric Loader on the baseline run.
     mapped=${2:?Supply the baseline game directory}
     cp="$mapped/.fabric/remappedJars/minecraft-$version-0.20.1/client-intermediary.jar:$cp"

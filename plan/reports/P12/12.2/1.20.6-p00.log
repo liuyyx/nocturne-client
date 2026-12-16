@@ -1,0 +1,57 @@
+# P12.2 · 1.20.6 Fabric 真机验证
+
+日期：2026-12-16
+目标：选取 1.20.6（比四个锚点及 26.4 都早、JDK 21）验证新的实际 API 差异，并执行 P00 短测。
+环境：Java 21，Fabric Loader 0.20.1，Fabric API `0.100.8+1.20.6`，Yarn `1.20.6+build.3`。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源（`en_us`、纹理、字体、模型等）均通过 SHA-1 校验；因网络带宽不足，准备器使用 `--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/` 与 `icons/`（游戏正常进入世界并完成 P00 短测；这些可选资源须在 P12.3 全项验收前补齐）。
+
+## 实际 API 差异
+
+- 仍为 `HudRenderCallback`，但回调签名从 1.16.5 的 `(MatrixStack, float)` 变为 `(DrawContext, float)`。
+- 1.20.6 尚无 `HudElementRegistry`；该接口只在 1.21.11 锚点族中出现。
+- `GameRenderer.getBasicProjectionMatrix(double)` 返回 `org.joml.Matrix4f`；相机位置/旋转通过 Yarn intermediary 的 `class_4184.method_19326()`/`method_23767()` 取得，HUD 绘制通过 `class_332.method_25294`、`method_25303`、`method_51448` 完成。
+- 新增 `probe/fabric/1.20.6/Host.java`；`probe/fabric/build.sh` 改为读取版本目录的 `intermediary` 标记文件决定是否使用基线重映射 jar，避免在公共构建脚本继续追加版本号分支。
+
+## 复跑命令
+
+```bash
+python3 -B probe/fabric/prepare.py 1.20.6 /tmp/p12-cache /tmp/p12-cache/26.4 --skip-optional-assets
+# 无 probe.jar 启动一次生成 .fabric/remappedJars/minecraft-1.20.6-0.20.1/client-intermediary.jar
+bash probe/fabric/build.sh /tmp/p12-cache/1.20.6 <baseline-game-dir>
+# 隔离桌面内：
+PROBE_JAR=/tmp/p12-cache/1.20.6/probe.jar \
+TEST_SAVE=/tmp/p10-p00save PROBE_QUICKPLAY=1 \
+PROBE_GUI_SCALE=1 PROBE_UNLIMITED=1 \
+./probe/fabric/run.sh /tmp/p12-cache/1.20.6
+./probe/motion.sh /tmp/p10-motion
+```
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{
+  "frames": 4647,
+  "visible_frames": 2987,
+  "motion_frames": 2738,
+  "motion_visible_frames": 1988,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9425139913756689,
+  "max_1080": 1.0121391681121903,
+  "motion_p95_1080": 0.9570865760633763,
+  "angular_speed_p95": 438.4575423777258,
+  "angular_speed_max": 9272.10140588236,
+  "fault": null,
+  "worst_draw_frame": 1339,
+  "logged_fps": 63.66871225045581,
+  "pass": true
+}
+```
+
+## 边界
+
+- 这是 1.20.6 单次真机短测；不是 P12.3 ACCEPTANCE C 全项验收。
+- 1.20.6 与 1.21.11 的宿主入口（`HudRenderCallback` vs `HudElementRegistry`）不同，单独记录为族 F；不能据此推断其他版本。

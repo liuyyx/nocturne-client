@@ -11,11 +11,13 @@ VERSIONS = {
     '1.21.11': ('0cf08675e8ca56593f47d784776cb6cd39d1fde6', '0.141.7+1.21.11'),
     '26.3': ('a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7', '0.169.0+26.3'),
     '26.4': ('bd4b52d05a8ff49bef228d21b9ea5f60fda1d70a', '0.169.4+26.4'),
+    '1.20.6': ('2a132a0c00dba735ae8a4f09e4544879ba2110f9', '0.100.8+1.20.6'),
 }
 
 
 def get(url):
-    return subprocess.check_output(['curl', '-fsSL', '--max-time', '120', url])
+    return subprocess.check_output(['curl', '-fsSL', '--retry', '5', '--retry-all-errors',
+                                    '--retry-delay', '1', '--max-time', '120', url])
 
 
 def checksum(path):
@@ -23,7 +25,7 @@ def checksum(path):
         return hashlib.file_digest(stream, 'sha1').hexdigest()
 
 
-def prepare(version, cache, source):
+def prepare(version, cache, source, skip_optional_assets=False):
     digest, api = VERSIONS[version]
     root = cache / version
     if root.is_relative_to(source):
@@ -52,7 +54,17 @@ def prepare(version, cache, source):
     fetch((path, index['url'], index['sha1']))
     assets = json.loads((root / path).read_bytes())['objects']
     jobs = []
-    for key in sorted({item['hash'] for item in assets.values()}):
+    seen = set()
+    for asset_name, item in sorted(assets.items()):
+        key = item['hash']
+        if key in seen:
+            continue
+        if skip_optional_assets:
+            if (asset_name.endswith('.ogg') or asset_name.startswith(('realms/', 'icons/'))
+                    or (asset_name.startswith('minecraft/lang/')
+                        and asset_name != 'minecraft/lang/en_us.json')):
+                continue
+        seen.add(key)
         part = f'{key[:2]}/{key}'
         jobs.append(('assets/objects/' + part, 'https://resources.download.minecraft.net/' + part, key))
     client = game['downloads']['client']
@@ -79,7 +91,8 @@ def prepare(version, cache, source):
         for _ in pool.map(fetch, jobs):
             pass
     (root / 'classpath').write_text(':'.join(str(root / jar) for jar in jars))
-    print(version, len(jobs), 'verified; Java', game['javaVersion']['majorVersion'], 'assets', index['id'])
+    print(version, len(jobs), 'verified; Java', game['javaVersion']['majorVersion'],
+          'assets', index['id'], 'optional_skipped', skip_optional_assets)
 
 
 if __name__ == '__main__':
@@ -87,5 +100,6 @@ if __name__ == '__main__':
     parser.add_argument('version', choices=VERSIONS)
     parser.add_argument('cache', type=Path)
     parser.add_argument('source', type=Path)
+    parser.add_argument('--skip-optional-assets', action='store_true')
     args = parser.parse_args()
-    prepare(args.version, args.cache.resolve(), args.source.resolve())
+    prepare(args.version, args.cache.resolve(), args.source.resolve(), args.skip_optional_assets)

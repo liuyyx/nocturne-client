@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 | 1.8.9 Forge | `RenderWorldLastEvent`、固定管线 GL、`HudOverlay`/`WorldOverlay`；反射字段/方法名 | 8 | MCP/SRG 字段名；LWJGL2 `Keyboard` | P00/P02/P04/P09/P10 |
 | 1.16.5 Fabric | `HudRenderCallback`；`MatrixStack`/`class_332`/`class_1159` 投影；反射 FOV | 8 | Yarn 1.16.5 intermediary (`class_*`)；GLFW | P03/P04 |
+| 1.18.1 Fabric | `HudRenderCallback(MatrixStack, float)` 同 1.16.5；`GameRenderer.getBasicProjectionMatrix(double)` 单参数，返回 `class_1159` | 17 | Yarn 1.18.1+build.22 intermediary (`class_*`)；GLFW | [1.18.1-p00.log](1.18.1-p00.log) |
 | 1.21.11 Fabric | `HudElementRegistry.addLast`；`DrawContext` (`class_332`)、相机投影 API；FOV 私有访问器 | 21 | Yarn 1.21.11+build.6 intermediary (`class_*`)；GLFW | P00/P02/P04 |
 | 1.20.6 Fabric | `HudRenderCallback` 回调为 `(DrawContext, float)`；尚无 `HudElementRegistry`；`GameRenderer.getBasicProjectionMatrix(double)` 返回 JOML `Matrix4f` | 21 | Yarn 1.20.6+build.3 intermediary (`class_*`)；GLFW | [1.20.6-p00.log](1.20.6-p00.log) |
 | 26.3 Fabric | `HudElementRegistry.addLast`；`GuiGraphicsExtractor`、`Camera`/`Minecraft` 直接类名 | 25 | 直接/Mojang 风格类名；LWJGL SDL 键盘 | P00/P02/P04 |
@@ -21,10 +22,11 @@
 - **族 D（26.x Fabric/直接类名 + SDL）**：代表 26.3 Fabric。差异：直接类名 API、`GuiGraphicsExtractor`、SDL 键盘、Java 25；已验证 P00/P02/P04 探针，但 P09/P10 世界/编辑器尚未接入。
 - **族 E（26.4 Fabric/直接类名 + `extractRenderState`）**：代表 26.4 Fabric。差异：`HudElement` 从 `(context, tick)` 变为 `extractRenderState(GuiGraphicsExtractor)`，时间从 `Minecraft.getDeltaTracker()` 获取；新增 `probe/fabric/26.4/Host.java`。已真机运行升级后的测试世界并通过 P00 短测（4926 帧、1975 运动可见帧、P95 0.933 px、遮挡误报 0、相机错帧 0），见 [26.4-p00.log](26.4-p00.log)。仅锁定 26.4 本身，其他 26.x 版本尚未验证。
 - **族 F（1.20.6 Fabric/Yarn + `HudRenderCallback`/`DrawContext`）**：代表 1.20.6 Fabric。差异：回调签名是 `(class_332, float)`，尚无 `HudElementRegistry`；投影改为 `getBasicProjectionMatrix(double)` + JOML，intermediary 类名与 1.16.5 不同；新增 `probe/fabric/1.20.6/Host.java`。已真机升级测试世界并通过 P00 短测（4647 帧、1988 运动可见帧、P95 0.943 px、遮挡误报 0、相机错帧 0），见 [1.20.6-p00.log](1.20.6-p00.log)。因带宽限制跳过音频、非 `en_us` 语言、`realms/` 与 `icons/` 可选资源，需在 P12.3 全项验收前补齐。
+- **族 G（1.18.1 Fabric/Yarn + `MatrixStack` `HudRenderCallback` + 单参数投影）**：代表 1.18.1 Fabric。差异：回调仍为 `(MatrixStack, float)`，但 `GameRenderer.getBasicProjectionMatrix(double)` 改为单参数且使用 `class_1158/1159/1162` 投影链，Java 17；新增 `probe/fabric/1.18.1/Host.java`。已真机升级测试世界并通过 P00 短测（5155 帧、2070 运动可见帧、P95 0.939 px、遮挡误报 0、相机错帧 0），见 [1.18.1-p00.log](1.18.1-p00.log)。运行 1.18.1 禁止设置 `PROBE_UNLIMITED=1`（`maxFps:0` 触发 MC-215553）；音频/语言可选资源同样待补。
 - **其他 JDK 边界**：1.17/1.17.1 官方要求 Java 16（本机缺失，矩阵 local_jdk=null）；1.20.5+ 要求 Java 21；26.1+ 要求 Java 25。它们是否形成独立 API 族需用首个新版本实机验证，不能凭 JDK 号直接切族。
 
 ## 待办
 
-1. 已用 26.4 锁定族 E、用 1.20.6 锁定族 F；仍需补 Java 16 后验证 1.17/1.17.1，并选择 1.18 等新差异版本继续建族、补齐组内版本；1.20.6 的可选音频/语言资源待补。
+1. 已用 26.4 锁定族 E、用 1.20.6 锁定族 F、用 1.18.1 锁定族 G；仍需补 Java 16 后验证 1.17/1.17.1，并选择 1.19 等新差异版本继续建族、补齐组内版本；1.18.1/1.20.6 的可选音频/语言资源待补。
 2. P12.3 ACCEPTANCE C 逐格跑测前，不得把尚未全项验收的族标为 PASS；NeoForge 仍 UNKNOWN。
 3. 复用策略：按同一族复用宿主适配器，只改版本数据/构建注册/测试；不得在公共层新增版本分支或复制同名实现。

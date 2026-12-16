@@ -1,0 +1,62 @@
+# P12.2 · 1.18.1 Fabric 真机验证
+
+日期：2026-12-16
+目标：验证 1.18.1（Java 17、Fabric/Yarn intermediary）相比 1.16.5 锚点的实际 API 差异，并执行 P00 短测。
+环境：Java 17，Fabric Loader 0.20.1，Yarn `1.18.1+build.22`，Fabric API `0.46.6+1.18`。
+资源边界：官方客户端、库、Linux native jar 及必要资源（`en_us`、纹理、字体、模型等）均通过 SHA-1 校验；因网络带宽不足，使用 `--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/` 与 `icons/`（须在 P12.3 全项验收前补齐）。
+Fabric API 来源：Fabric Maven 的 `fabric-api-0.46.6+1.18.jar` 是 2,347 字节的空壳（其 `fabric.mod.json` 要求 Minecraft 1.18.1）；改用 Modrinth 提供的完整打包 jar（SHA-1 `c73a64983ee850cda3b98e6bff9831fa6e9260b6`），并在 `probe/fabric/prepare.py` 的 `FABRIC_API_OVERRIDES` 记录。
+
+## 实际 API 差异
+
+- 仍为 `HudRenderCallback(class_4587 MatrixStack, float)`，与 1.16.5 相同；没有 `HudElementRegistry`。
+- `GameRenderer.getBasicProjectionMatrix(double)` 变为单参数 FOV 版本，返回 `class_1159`；1.16.5 的三参数调用不能复用。
+- 新增 `probe/fabric/1.18.1/Host.java`，投影改为 `new class_1159(game.field_1773.method_22973(fov))` 后合成 `flip` 与相机四元数逆；其余 Hud 绘制/反射沿用 1.16.5 模式。
+- `probe/fabric/prepare.py` 同时修复旧版 manifest 的规则判定与 `natives-linux` classifier 收集；否则 LWJGL 依赖会被错误跳过。
+- 版本目录的 `intermediary` 标记使 `build.sh` 自动选择基线重映射 jar，不新增公共版本分支。
+
+## 重要运行限制
+
+1.18.1 存在 MC-215553：`options.txt` 的 `maxFps:0`（即 `PROBE_UNLIMITED=1`）会导致 `@ Render 65540: Invalid time inf` 刷屏并冻结渲染。成功验证使用默认非零 maxFps，**不要对 1.18.1 设置 `PROBE_UNLIMITED=1`**。
+
+## 复跑命令
+
+```bash
+python3 -B probe/fabric/prepare.py 1.18.1 /tmp/p12-cache /tmp/p12-cache/1.18 --skip-optional-assets
+# 无 probe.jar 启动一次生成 .fabric/remappedJars/minecraft-1.18.1-0.20.1/client-intermediary.jar
+bash probe/fabric/build.sh /tmp/p12-cache/1.18.1 <baseline-game-dir>
+# 隔离桌面内（不要设置 PROBE_UNLIMITED）：
+PROBE_JAR=/tmp/p12-cache/1.18.1/probe.jar \
+TEST_SAVE=/tmp/p10-p00save PROBE_GUI_SCALE=1 \
+./probe/fabric/run.sh /tmp/p12-cache/1.18.1
+./probe/motion.sh /tmp/p10-motion
+```
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{
+  "frames": 5155,
+  "visible_frames": 3355,
+  "motion_frames": 2966,
+  "motion_visible_frames": 2070,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9385885011656755,
+  "max_1080": 1.018357168401686,
+  "motion_p95_1080": 0.9592863082977483,
+  "angular_speed_p95": 3343.466908716717,
+  "angular_speed_max": 11591.126062349202,
+  "fault": null,
+  "worst_draw_frame": 2962,
+  "logged_fps": 64.01415473358445,
+  "pass": true
+}
+```
+
+## 边界
+
+- 这是 1.18.1 单次真机短测；不是 P12.3 ACCEPTANCE C 全项验收。
+- 1.18.1 与 1.16.5 的投影 API 不同，单独记录为族 G；不能据此推断 1.18/1.18.2 等其他版本。

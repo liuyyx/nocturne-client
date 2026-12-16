@@ -12,6 +12,15 @@ VERSIONS = {
     '26.3': ('a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7', '0.169.0+26.3'),
     '26.4': ('bd4b52d05a8ff49bef228d21b9ea5f60fda1d70a', '0.169.4+26.4'),
     '1.20.6': ('2a132a0c00dba735ae8a4f09e4544879ba2110f9', '0.100.8+1.20.6'),
+    '1.18.1': ('2acae2f1f84120846115c6e24810791cafa791d1', '0.46.6+1.18'),
+}
+# Fabric Maven's 1.18.1 fabric-api artifact is a 2 KB shell; Modrinth hosts
+# the bundled module jar published for players.
+FABRIC_API_OVERRIDES = {
+    '1.18.1': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/0.46.6%2B1.18/fabric-api-0.46.6%2B1.18.jar',
+        'c73a64983ee850cda3b98e6bff9831fa6e9260b6',
+    ),
 }
 
 
@@ -70,14 +79,31 @@ def prepare(version, cache, source, skip_optional_assets=False):
     client = game['downloads']['client']
     jars = ['client.jar']
     jobs.append(('client.jar', client['url'], client['sha1']))
+    def allowed(lib):
+        rules = lib.get('rules')
+        if not rules:
+            return True
+        result = False
+        for rule in rules:
+            os_name = rule.get('os', {}).get('name')
+            if os_name is None or os_name == 'linux':
+                result = rule['action'] == 'allow'
+        return result
+
     for lib in game['libraries']:
-        if any(rule.get('os', {}).get('name', 'linux') != 'linux' for rule in lib.get('rules', [])):
+        if not allowed(lib):
             continue
         if lib['name'].endswith('linux-aarch_64'):
             continue
         artifact = lib['downloads']['artifact']
         jars.append('libraries/' + artifact['path'])
         jobs.append((jars[-1], artifact['url'], artifact['sha1']))
+        classifier = lib.get('natives', {}).get('linux')
+        natives = lib.get('downloads', {}).get('classifiers', {})
+        if classifier and classifier in natives:
+            native = natives[classifier]
+            jars.append('libraries/' + native['path'])
+            jobs.append((jars[-1], native['url'], native['sha1']))
     profile = json.loads(get(f'https://meta.fabricmc.net/v2/versions/loader/{version}/0.20.1/profile/json'))
     for lib in profile['libraries']:
         group, name, v = lib['name'].split(':')
@@ -85,8 +111,12 @@ def prepare(version, cache, source, skip_optional_assets=False):
         url = lib['url'] + part
         jars.append('libraries/' + part)
         jobs.append((jars[-1], url, get(url + '.sha1').decode().strip()))
-    url = f'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{api}/fabric-api-{api}.jar'
-    jobs.append(('fabric-api.jar', url, get(url + '.sha1').decode().strip()))
+    if version in FABRIC_API_OVERRIDES:
+        url, digest = FABRIC_API_OVERRIDES[version]
+        jobs.append(('fabric-api.jar', url, digest))
+    else:
+        url = f'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{api}/fabric-api-{api}.jar'
+        jobs.append(('fabric-api.jar', url, get(url + '.sha1').decode().strip()))
     with ThreadPoolExecutor(max_workers=8) as pool:
         for _ in pool.map(fetch, jobs):
             pass

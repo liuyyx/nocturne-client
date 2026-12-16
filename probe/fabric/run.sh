@@ -4,7 +4,7 @@ cache=$(realpath "$1")
 version=$(basename "$cache")
 major=$(jq -r .javaVersion.majorVersion "$cache/game.json")
 assets=$(jq -r .assetIndex.id "$cache/game.json")
-java=/usr/lib/jvm/java-$major-openjdk/bin/java
+java=${PROBE_JAVA:-/usr/lib/jvm/java-$major-openjdk/bin/java}
 work=$(mktemp -d)
 echo "Test instance: $work"
 mkdir "$work/mods"

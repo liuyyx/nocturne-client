@@ -1,0 +1,59 @@
+# P12.2 · 1.17.1 Fabric 族内复用验证（JRE 16）
+
+日期：2026-12-16
+目标：验证 1.17.1（官方 Java 16、Fabric/Yarn intermediary）可复用 1.18.1 的族 G 宿主适配器，并执行 P00 短测。
+环境：Java 16（Azul Zulu JRE `16.0.2+7`，通过临时目录 `/tmp/zulu16.32.15-ca-jre16.0.2-linux_x64/bin/java` 与 `PROBE_JAVA` 指定），Fabric Loader 0.20.1，Yarn `1.17.1+build.65`，Fabric API `0.46.1+1.17`（Modrinth 完整包，SHA-1 `a7d86f36c5b27bdb0008a84c3ce91e2b095a2834`）。
+资源边界：跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/` 与 `icons/` 可选资源，必须在 P12.3 全项验收前补齐。
+
+## 族内复用结果
+
+- 1.17.1 的 `HudRenderCallback(MatrixStack, float)`、单参数 `GameRenderer.getBasicProjectionMatrix(double)`（`class_1159`）、相机/绘制 intermediary API 与 1.18.1 相同。
+- 未复制 Host 实现：新增 `probe/fabric/1.17.1/adapter` 内容 `1.18.1`，`build.sh` 按 `adapter` 登记定位宿主源码；新增 `probe/fabric/1.17.1/intermediary` 标记。
+- `probe/fabric/run.sh` 增加 `PROBE_JAVA` 覆盖入口，用于本机不存在的 Java 16；默认行为不变。
+- `probe/fabric/prepare.py` 登记 1.17.1 版本清单哈希与完整 Fabric API 来源；缓存通过 1.18.1 共享资源复用，必要资源/库已 SHA-1 校验。
+- 1.17.1 编译直接复用 `probe/fabric/1.18.1/Host.java`，`build=0`。
+
+## 复跑命令
+
+```bash
+python3 -B probe/fabric/prepare.py 1.17.1 /tmp/p12-cache /tmp/p12-cache/1.18.1 --skip-optional-assets
+# 无 probe.jar 启动一次生成 .fabric/remappedJars/minecraft-1.17.1-0.20.1/client-intermediary.jar
+bash probe/fabric/build.sh /tmp/p12-cache/1.17.1 <baseline-game-dir>
+# 隔离桌面内（Java 16 由 PROBE_JAVA 指定）：
+PROBE_JAVA=/tmp/zulu16.32.15-ca-jre16.0.2-linux_x64/bin/java \
+PROBE_JAR=/tmp/p12-cache/1.17.1/probe.jar \
+TEST_SAVE=/tmp/p10-p00save PROBE_GUI_SCALE=1 \
+./probe/fabric/run.sh /tmp/p12-cache/1.17.1
+./probe/motion.sh /tmp/p10-motion
+```
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{
+  "frames": 6124,
+  "visible_frames": 4560,
+  "motion_frames": 2718,
+  "motion_visible_frames": 2075,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9329312270677864,
+  "max_1080": 1.0159189628270384,
+  "motion_p95_1080": 0.9658224710945419,
+  "angular_speed_p95": 570.439992064564,
+  "angular_speed_max": 11044.433843166134,
+  "fault": null,
+  "worst_draw_frame": 4192,
+  "logged_fps": 66.52339974136663,
+  "pass": true
+}
+```
+
+## 边界
+
+- 这是 1.17.1 单次真机短测；1.17 尚未实机验证；Java 16 位于临时目录，未安装到系统路径。
+- 1.17.1 与 1.18.1/1.18.2/1.19 共用族 G Host；其他组内版本仍须逐个实测。
+- 不是 P12.3 ACCEPTANCE C 全项验收。

@@ -1,0 +1,56 @@
+# P12.2 · 1.19 Fabric 族内复用验证
+
+日期：2026-12-16
+目标：验证 1.19（Java 17）是否可复用 1.18.1 的族 G 宿主适配器，并按族内规则完成 P00 短测。
+环境：Java 17，Fabric Loader 0.20.1，Yarn `1.19+build.4`，Fabric API `0.58.0+1.19`（Modrinth 完整包，SHA-1 `6d29acc99b293b2be7060df6d7c887812bd54e46`）。
+资源边界：跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/` 与 `icons/` 可选资源，必须在 P12.3 全项验收前补齐。
+
+## 族内复用结果
+
+- 1.19 的 `HudRenderCallback(MatrixStack, float)`、`GameRenderer.getBasicProjectionMatrix(double)` 返回 `class_1159`、相机/绘制 intermediary API 与 1.18.1 相同。
+- 未复制 Host 实现：新增 `probe/fabric/1.19/adapter` 内容 `1.18.1`，`build.sh` 按版本目录的 `adapter` 登记定位宿主源码；新增 `probe/fabric/1.19/intermediary` 标记。
+- 1.19 编译直接复用 `probe/fabric/1.18.1/Host.java`，`build=0`。
+- `probe/fabric/prepare.py` 登记 1.19 的版本清单哈希与完整 Fabric API 来源。
+
+## 复跑命令
+
+```bash
+python3 -B probe/fabric/prepare.py 1.19 /tmp/p12-cache /tmp/p12-cache/1.18.1 --skip-optional-assets
+# 无 probe.jar 启动一次生成 .fabric/remappedJars/minecraft-1.19-0.20.1/client-intermediary.jar
+bash probe/fabric/build.sh /tmp/p12-cache/1.19 <baseline-game-dir>
+# 隔离桌面内（使用非零默认 maxFps）：
+PROBE_JAR=/tmp/p12-cache/1.19/probe.jar \
+TEST_SAVE=/tmp/p10-p00save PROBE_GUI_SCALE=1 \
+./probe/fabric/run.sh /tmp/p12-cache/1.19
+./probe/motion.sh /tmp/p10-motion
+```
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{
+  "frames": 4564,
+  "visible_frames": 2801,
+  "motion_frames": 2986,
+  "motion_visible_frames": 2236,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9435236377459545,
+  "max_1080": 1.01175300765519,
+  "motion_p95_1080": 0.9520685174767793,
+  "angular_speed_p95": 468.2879459090275,
+  "angular_speed_max": 8246.264853256973,
+  "fault": null,
+  "worst_draw_frame": 621,
+  "logged_fps": 70.34532179321515,
+  "pass": true
+}
+```
+
+## 边界
+
+- 1.18.1 与 1.19 已验证可复用同一宿主；不据此推断 1.18、1.18.2、1.19.1–1.19.4 等尚未逐个实测的版本。
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

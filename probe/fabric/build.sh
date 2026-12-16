@@ -25,9 +25,13 @@ if [[ -f $src/$version/intermediary ]]; then
     mapped=${2:?Supply the baseline game directory}
     cp="$mapped/.fabric/remappedJars/minecraft-$version-0.20.1/client-intermediary.jar:$cp"
 fi
+host="$src/$version/Host.java"
+if [[ -f $src/$version/adapter ]]; then
+    host="$src/$(<"$src/$version/adapter")/Host.java"
+fi
 "$jdk/javac" --release "$major" -proc:none -d "$work/classes" -cp "$cp" \
     "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
-    "$src/../config/CameraView.java" "$src/../forge189/Settings.java" "$src/$version/Host.java"
+    "$src/../config/CameraView.java" "$src/../forge189/Settings.java" "$host"
 cat > "$work/classes/fabric.mod.json" <<JSON
 {"schemaVersion":1,"id":"nocturneprobe","version":"0.1.0","environment":"client",
  "entrypoints":{"client":["nocturne.Host"]},"depends":{"minecraft":"=$version","fabric-rendering-v1":"*","fabric-lifecycle-events-v1":"*"}}

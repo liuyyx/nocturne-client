@@ -1,6 +1,6 @@
-# P12 · 扩展版本与加载环境（ACTIVE；12.1 清点完成）
+# P12 · 扩展版本与加载环境（ACTIVE；12.1 完成，12.2 已实测 26.4）
 
-本阶段尚未 PASS。已完成 12.1 清单与矩阵；12.2/12.3/12.4 待补。12.1 原始数据、来源快照和生成脚本可复跑。
+本阶段尚未 PASS。已完成 12.1 清单与矩阵；12.2 已真机验证 26.4 并锁定族 E，其余族待补；12.3/12.4 待补。12.1 原始数据、来源快照和生成脚本可复跑。
 
 ## 12.1 清点（完成）
 
@@ -23,18 +23,18 @@
 - [12.1/summary.json](12.1/summary.json)、[12.1/run.log](12.1/run.log)、[12.1/sha256.txt](12.1/sha256.txt)
 - 原始快照：[sources/version_manifest_v2.json](12.1/sources/version_manifest_v2.json)、[sources/forge-maven-metadata.xml](12.1/sources/forge-maven-metadata.xml)、[sources/fabric-games.json](12.1/sources/fabric-games.json)
 
- ## 12.2 候选适配族（仅候选，待实测锁定）
+## 12.2 适配族（部分锁定）
 
-已复核四个现成锚点的实际宿主 API/JDK 差异，形成候选族 A（1.8.9 Forge/固定管线/MCP 反射）、B（1.16.5 Fabric/Yarn + HudRenderCallback + MatrixStack）、C（1.21.11 Fabric/Yarn + HudElementRegistry/DrawContext）、D（26.3 Fabric/直接类名 + GuiGraphicsExtractor/SDL）。详见 [12.2/families.md](12.2/families.md)。尚未选取并实测一个有新差异的新版本，12.2 未 PASS；JDK 16 缺失仍是 1.17/1.17.1 阻塞。
+已复核四个现成锚点的实际宿主 API/JDK 差异，形成族 A（1.8.9 Forge/固定管线/MCP 反射）、B（1.16.5 Fabric/Yarn + HudRenderCallback + MatrixStack）、C（1.21.11 Fabric/Yarn + HudElementRegistry/DrawContext）、D（26.3 Fabric/直接类名 + GuiGraphicsExtractor/SDL）。新增 26.4 Fabric 真机验证：`HudElement` 签名从 `(context, tick)` 变为 `extractRenderState(GuiGraphicsExtractor)`，时间改取 `Minecraft.getDeltaTracker()`；已补 `probe/fabric/26.4/Host.java`，升级复制测试世界后通过 P00 短测（1975 运动可见帧、P95 0.933 px、遮挡误报 0、相机错帧 0），锁定族 E。详见 [12.2/families.md](12.2/families.md) 与 [12.2/26.4-p00.log](12.2/26.4-p00.log)。仅锁定 26.4，不推断其他 26.x；12.2 其余版本与 JDK 16 仍待补，12.2 未 PASS。
 
 ## 12.4 预检（发现待处理项）
 
-[12.4/precheck.txt](12.4/precheck.txt)：P03 `after.sha256` 39 项中 29 项一致、10 项为 P04 起允许的适配器/设置/面板改动；复核 P04 `common.sha256` 时发现 `probe/forge189/Settings.java` 已被 P08.1 提交 `da4b5a6a` 修改（覆盖键设置），造成 P04 公共基线不一致，需 P02 契约复审/刷新基线后再谈 12.4 PASS。当前没有新增版本适配文件，不能把预检当作 12.4 通过。
+[12.4/precheck.txt](12.4/precheck.txt)：P03 `after.sha256` 39 项中 29 项一致、10 项为 P04 起允许的适配器/设置/面板改动；复核 P04 `common.sha256` 时发现 `probe/forge189/Settings.java` 已被 P08.1 提交 `da4b5a6a` 修改（覆盖键设置），造成 P04 公共基线不一致，需 P02 契约复审/刷新基线后再谈 12.4 PASS。本轮新增 `probe/fabric/26.4/Host.java` 版本适配文件，预检仍需随适配文件更新复核，不能把预检当作 12.4 通过。
 
 ## 未完成 / 下一步
 
 1. 重试 NeoForge 官方元数据并把 201 个 UNKNOWN 归类（只有权威资料证明不存在的组合才记 N/A）。
-2. 补 Java 16；选一个有新差异的版本验证后锁定并补齐 12.2 族。
+2. 补 Java 16 并验证 1.17/1.17.1；继续选取 1.18、1.20.6 等新差异版本验证，补齐 12.2 族（26.4 已锁定为族 E）。
 3. 12.3 在首个可用原生环境按 ACCEPTANCE C 逐格跑测；当前已有 Forge 1.8.9 与三个 Fabric 探针锚点的 P00/P03/P04 证据，但不能替代全项验收。
 4. 处理 P08.1 对 `Settings.java` 的公共基线差异（P02 复审）并完成 12.4 检查。
 

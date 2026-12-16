@@ -10,6 +10,7 @@ from pathlib import Path
 VERSIONS = {
     '1.21.11': ('0cf08675e8ca56593f47d784776cb6cd39d1fde6', '0.141.7+1.21.11'),
     '26.3': ('a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7', '0.169.0+26.3'),
+    '26.4': ('bd4b52d05a8ff49bef228d21b9ea5f60fda1d70a', '0.169.4+26.4'),
 }
 
 

@@ -1,0 +1,55 @@
+# P12.2 · 26.4 Fabric 真机验证
+
+日期：2026-12-16
+目标：选取比四个锚点新的官方正式版 26.4，验证实际 API 差异，并执行 P00 短测。
+环境：Java 25，Fabric Loader 0.20.1，Fabric API `0.169.4+26.4`，原版 26.4 官方依赖与资产全部 SHA-1 校验通过。
+测试世界：复制已有 1.8.9 本地测试夹具 `/tmp/p10-p00save` 到隔离临时实例，由 26.4 原生升级；未读取或修改 launcher 存档。
+
+## 实际 API 差异
+
+- `HudElement` 从 26.3 的 `HudElementRegistry.addLast(id, (context, tick) -> ...)` 变为 `extractRenderState(GuiGraphicsExtractor)`。
+- 渲染部分拿到的时间改为 `Minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false)`。
+- 因此 26.3 的 `probe/fabric/26.3/Host.java` 不能原样复用；新增 `probe/fabric/26.4/Host.java` 适配器，仅改这两处。
+
+## 复跑命令
+
+```bash
+python3 -B probe/fabric/prepare.py 26.4 /tmp/p12-cache /home/liuyyx/.minecraft
+bash probe/fabric/build.sh /tmp/p12-cache/26.4
+# 隔离桌面内：
+PROBE_JAR=/tmp/p12-cache/26.4/probe.jar \
+TEST_SAVE=/tmp/p10-p00save PROBE_QUICKPLAY=1 \
+PROBE_GUI_SCALE=1 PROBE_UNLIMITED=1 \
+./probe/fabric/run.sh /tmp/p12-cache/26.4
+./probe/motion.sh /tmp/p10-motion
+```
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{
+  "frames": 4926,
+  "visible_frames": 3510,
+  "motion_frames": 2570,
+  "motion_visible_frames": 1975,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9331135138778119,
+  "max_1080": 1.0119846891358224,
+  "motion_p95_1080": 0.9504600580416227,
+  "angular_speed_p95": 398.8342812540949,
+  "angular_speed_max": 10031.534686594794,
+  "fault": null,
+  "worst_draw_frame": 2154,
+  "logged_fps": 60.28365764873322,
+  "pass": true
+}
+```
+
+## 边界
+
+- 这是 26.4 单次真机短测；不是 P12.3 ACCEPTANCE C 全项验收。
+- 事实是 26.4 与 26.3 有宿主 API 差异，因此 26.4 单独记录为族 E；不能据此推断其他 26.x 或旧版本也能复用。

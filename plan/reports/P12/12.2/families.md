@@ -1,6 +1,6 @@
-# P12.2 适配族候选（待逐族实测后锁定；尚未 PASS）
+# P12.2 适配族（部分锁定；尚未 PASS）
 
-依据：四个已有锚点宿主的实际 API/JDK 差异与 P12.1 矩阵。未按版本号主观切段；下列是**候选能力族**，新版本必须先验证再归族，尚不能把族内其余版本当作通过。
+依据：四个已有锚点宿主与新增 26.4 实测的实际 API/JDK 差异，以及 P12.1 矩阵。未按版本号主观切段；新版本必须先验证再归族，尚不能把族内其余版本当作通过。
 
 ## 锚点复核
 
@@ -10,17 +10,19 @@
 | 1.16.5 Fabric | `HudRenderCallback`；`MatrixStack`/`class_332`/`class_1159` 投影；反射 FOV | 8 | Yarn 1.16.5 intermediary (`class_*`)；GLFW | P03/P04 |
 | 1.21.11 Fabric | `HudElementRegistry.addLast`；`DrawContext` (`class_332`)、相机投影 API；FOV 私有访问器 | 21 | Yarn 1.21.11+build.6 intermediary (`class_*`)；GLFW | P00/P02/P04 |
 | 26.3 Fabric | `HudElementRegistry.addLast`；`GuiGraphicsExtractor`、`Camera`/`Minecraft` 直接类名 | 25 | 直接/Mojang 风格类名；LWJGL SDL 键盘 | P00/P02/P04 |
+| 26.4 Fabric | `HudElementRegistry.addLast`；`HudElement.extractRenderState(GuiGraphicsExtractor)`；时间取 `Minecraft.getDeltaTracker()`；其余绘制/投影同上 | 25 | 直接类名；SDL 键盘 | [26.4-p00.log](26.4-p00.log) |
 
-## 候选族（实际差异）
+## 能力族（实际差异）
 
 - **族 A（legacy Forge/固定管线）**：代表 1.8.9 Forge。差异：Forge 事件总线、MCP/SRG 反射、固定管线 GL、Java 8；当前仅 1.8.9 适配器。
 - **族 B（legacy Fabric/Yarn + HudRenderCallback）**：代表 1.16.5 Fabric。差异：Fabric `HudRenderCallback`、`MatrixStack` 绘制、intermediary `class_*`、Java 8；已验证 1.16.5 全套 P00/P04 与 P03。
 - **族 C（现代 Fabric/Yarn + HudElementRegistry）**：代表 1.21.11 Fabric。差异：`HudElementRegistry`、`DrawContext` 绘制、Yarn intermediary、Java 21；已验证 P00/P02/P04。
 - **族 D（26.x Fabric/直接类名 + SDL）**：代表 26.3 Fabric。差异：直接类名 API、`GuiGraphicsExtractor`、SDL 键盘、Java 25；已验证 P00/P02/P04 探针，但 P09/P10 世界/编辑器尚未接入。
+- **族 E（26.4 Fabric/直接类名 + `extractRenderState`）**：代表 26.4 Fabric。差异：`HudElement` 从 `(context, tick)` 变为 `extractRenderState(GuiGraphicsExtractor)`，时间从 `Minecraft.getDeltaTracker()` 获取；新增 `probe/fabric/26.4/Host.java`。已真机运行升级后的测试世界并通过 P00 短测（4926 帧、1975 运动可见帧、P95 0.933 px、遮挡误报 0、相机错帧 0），见 [26.4-p00.log](26.4-p00.log)。仅锁定 26.4 本身，其他 26.x 版本尚未验证。
 - **其他 JDK 边界**：1.17/1.17.1 官方要求 Java 16（本机缺失，矩阵 local_jdk=null）；1.20.5+ 要求 Java 21；26.1+ 要求 Java 25。它们是否形成独立 API 族需用首个新版本实机验证，不能凭 JDK 号直接切族。
 
 ## 待办
 
-1. 选一个有新差异的版本先真机验证（优先补 Java 16 后验证 1.17.1 或直接验证 1.18/1.20.6/26.4 中的代表），再补齐该族。
-2. P12.3 ACCEPTANCE C 逐格跑测前，不得把候选族标为 PASS；NeoForge 仍 UNKNOWN。
+1. 已用 26.4 完成一次新差异真机验证并锁定族 E；仍需补 Java 16 后验证 1.17/1.17.1，并选择 1.18、1.20.6 等新差异版本继续建族、补齐组内版本。
+2. P12.3 ACCEPTANCE C 逐格跑测前，不得把尚未全项验收的族标为 PASS；NeoForge 仍 UNKNOWN。
 3. 复用策略：按同一族复用宿主适配器，只改版本数据/构建注册/测试；不得在公共层新增版本分支或复制同名实现。

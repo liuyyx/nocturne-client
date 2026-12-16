@@ -215,4 +215,5 @@ OBS 捕获均未测。
 
 - P11：来源目录存在，候选模型 `19kc8kp.bin` 与 `21kc11kp.bin` 在 Nyx/eps-plus 哈希一致（`b0e79d…`、`1edf…`），但未确认用户训练版本/授权，按计划保持 **BLOCKED**，不复制资产（[P11/report.md](P11/report.md)）。
 - P12.1：官方正式版清单 1.8.9–26.4 共 67 个版本，补充旧计划遗漏的 26.4；生成 804 行矩阵（67×4 加载环境×3 平台）与原始来源快照于 [P12/12.1/](P12/12.1/)，统计 applicable=510、n/a=93、UNKNOWN=201（NeoForge 官方元数据 TLS/timeout 未证实）；所有可用组合 P12.3 未跑，状态保持 UNKNOWN。
-- 本机 JDK 8/17/21/25 可用，Java 16 缺失（1.17/1.17.1 已在矩阵标注）；复跑脚本 `probe/compat/inventory.py`，报告见 [P12/report.md](P12/report.md)。P12 仍 ACTIVE，下一步重试 NeoForge 元数据并进入 12.2 建族。
+ - 本机 JDK 8/17/21/25 可用，Java 16 缺失（1.17/1.17.1 已在矩阵标注）；复跑脚本 `probe/compat/inventory.py`，报告见 [P12/report.md](P12/report.md)。P12 仍 ACTIVE，下一步重试 NeoForge 元数据并进入 12.2 建族。
+- P12.2 候选族与 12.4 预检：记录四锚点真实 API/JDK 差异（[12.2/families.md](P12/12.2/families.md)），尚未取新版本实测锁定；P03/P04 冻结文件预检发现 `Settings.java` 被 P08.1 `da4b5a6a` 修改，P02 基线需复审（[12.4/precheck.txt](P12/12.4/precheck.txt)）。

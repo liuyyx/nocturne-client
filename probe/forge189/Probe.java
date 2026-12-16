@@ -110,6 +110,7 @@ public final class Probe extends Markers {
     private Object entityRenderer;
     private FrameLog frameLog;
     private HudOverlay hudOverlay;
+    private WorldOverlay worldOverlay;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
@@ -181,6 +182,12 @@ public final class Probe extends Markers {
                 player, world, local, screenOpen);
             MinecraftForge.EVENT_BUS.register(hudOverlay);
             System.out.println("[Nocturne] hud enabled");
+        }
+        if ("1".equals(System.getenv("NOCTURNE_WORLD"))) {
+            worldOverlay = new WorldOverlay(game, font.get(game), draw, textWidth,
+                bindTexture, resetColor, world, player, local, screenOpen, settings);
+            MinecraftForge.EVENT_BUS.register(worldOverlay);
+            System.out.println("[Nocturne] world overlay registered");
         }
         MinecraftForge.EVENT_BUS.register(this);
     }

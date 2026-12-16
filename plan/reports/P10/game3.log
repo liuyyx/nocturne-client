@@ -1,0 +1,271 @@
+Test instance: /tmp/tmp.SXNsJiUqhg
+[19:16:45] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[19:16:45] [main/INFO]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[19:16:45] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[19:16:45] [main/INFO]: Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[19:16:45] [main/INFO]: Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.3.8-1-cachyos, installed at /usr/lib/jvm/java-8-openjdk/jre
+[19:16:45] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[19:16:45] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[19:16:45] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[19:16:45] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[19:16:45] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[19:16:46] [main/INFO]: Found valid fingerprint for Minecraft. Certificate fingerprint cd99959656f753dc28d863b46769f7f8fbaefcfc
+[19:16:46] [main/ERROR]: FML appears to be missing any signature data. This is not a good thing
+[19:16:46] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[19:16:46] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[19:16:46] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[19:16:46] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[19:16:46] [main/INFO]: Launching wrapped minecraft {net.minecraft.client.main.Main}
+[19:16:46] [Client thread/INFO]: Setting user: NocturneTest
+[19:16:47] [Client thread/INFO]: LWJGL Version: 2.9.4
+[19:16:48] [Client thread/INFO]: Could not load splash.properties, will create a default one
+[19:16:48] [Client thread/INFO]: [net.minecraftforge.fml.client.SplashProgress:start:246]: ---- Minecraft Crash Report ----
+// Uh... Did I do that?
+
+Time: 26-12-16 下午7:16
+Description: Loading screen debug info
+
+This is just a prompt for computer specs to be printed. THIS IS NOT A ERROR
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.8.9
+	Operating System: Linux (amd64) version 7.3.8-1-cachyos
+	Java Version: 1.8.0_514, Arch Linux
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Arch Linux
+	Memory: 483956896 bytes (461 MB) / 808976384 bytes (771 MB) up to 1908932608 bytes (1820 MB)
+	JVM Flags: 1 total; -Xmx2G
+	IntCache: cache: 0, tcache: 0, allocated: 0, tallocated: 0
+	FML: 
+	Loaded coremods (and transformers): 
+	GL info: ' Vendor: 'NVIDIA Corporation' Version: '4.6.0 NVIDIA 620.85.02' Renderer: 'NVIDIA GeForce RTX 5060 Laptop GPU/PCIe/SSE2'
+[19:16:48] [Client thread/INFO]: MinecraftForge v11.15.1.2318 Initialized
+[19:16:48] [Client thread/INFO]: Replaced 229 ore recipies
+[19:16:48] [Client thread/INFO]: Found 0 mods from the command line. Injecting into mod discoverer
+[19:16:48] [Client thread/INFO]: Searching /tmp/tmp.SXNsJiUqhg/mods for mods
+[19:16:48] [Client thread/INFO]: Mod nocturneprobe is missing the required element 'name'. Substituting nocturneprobe
+[19:16:48] [Client thread/INFO]: Forge Mod Loader has identified 4 mods to load
+[19:16:48] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at CLIENT
+[19:16:48] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at SERVER
+[19:16:48] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[19:16:48] [Client thread/INFO]: Processing ObjectHolder annotations
+[19:16:48] [Client thread/INFO]: Found 384 ObjectHolder annotations
+[19:16:48] [Client thread/INFO]: Identifying ItemStackHolder annotations
+[19:16:48] [Client thread/INFO]: Found 0 ItemStackHolder annotations
+[19:16:48] [Client thread/INFO]: Configured a dormant chunk cache size of 0
+[19:16:48] [Client thread/INFO]: Applying holder lookups
+[19:16:48] [Forge Version Check/INFO]: [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[19:16:48] [Client thread/INFO]: Holder lookups applied
+[19:16:48] [Client thread/INFO]: Injecting itemstacks
+[19:16:48] [Client thread/INFO]: Itemstack injection complete
+[19:16:48] [Client thread/INFO]: [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[19:16:48] [Client thread/ERROR]: Couldn't initialize twitch stream
+[19:16:48] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[19:16:49] [Thread-7/INFO]: Initializing LWJGL OpenAL
+[19:16:49] [Thread-7/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[19:16:49] [Thread-7/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[19:16:49] [Thread-7/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[19:16:49] [Thread-7/WARN]: ERROR MESSAGE:
+[19:16:49] [Thread-7/INFO]: Could not locate OpenAL library.
+[19:16:49] [Thread-7/WARN]: STACK TRACE:
+[19:16:49] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[19:16:49] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[19:16:49] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[19:16:49] [Thread-7/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[19:16:49] [Thread-7/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[19:16:49] [Thread-7/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[19:16:49] [Thread-7/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[19:16:49] [Client thread/INFO]: Max texture size: 16384
+[19:16:49] [Client thread/INFO]: Created: 16x16 textures-atlas
+[19:16:49] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[19:16:49] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[19:16:49] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[19:16:49] [Thread-9/INFO]: Switching to No Sound
+[19:16:49] [Thread-9/INFO]: (Silent Mode)
+[19:16:49] [Client thread/INFO]: [nocturne.Probe:init:140]: [Nocturne] originalHitBoxes=true
+[19:16:50] [Client thread/INFO]: [nocturne.Probe:init:190]: [Nocturne] world overlay registered
+[19:16:50] [Client thread/INFO]: Injecting itemstacks
+[19:16:50] [Client thread/INFO]: Itemstack injection complete
+[19:16:50] [Client thread/INFO]: Forge Mod Loader has successfully loaded 4 mods
+[19:16:50] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[19:16:50] [Sound Library Loader/INFO]: Sound engine started
+[19:16:50] [Client thread/INFO]: SoundSystem shutting down...
+[19:16:50] [Client thread/WARN]: Author: Paul Lamb, www.paulscode.com
+[19:16:50] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[19:16:50] [Thread-12/INFO]: Initializing LWJGL OpenAL
+[19:16:50] [Thread-12/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[19:16:50] [Thread-12/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[19:16:50] [Thread-12/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[19:16:50] [Thread-12/WARN]: ERROR MESSAGE:
+[19:16:50] [Thread-12/INFO]: Could not locate OpenAL library.
+[19:16:50] [Thread-12/WARN]: STACK TRACE:
+[19:16:50] [Thread-12/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[19:16:50] [Thread-12/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[19:16:50] [Thread-12/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[19:16:50] [Thread-12/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[19:16:50] [Thread-12/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[19:16:50] [Thread-12/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[19:16:50] [Thread-12/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[19:16:50] [Client thread/INFO]: Max texture size: 16384
+[19:16:50] [Client thread/INFO]: Created: 512x512 textures-atlas
+[19:16:50] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[19:16:50] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[19:16:50] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[19:16:51] [Thread-14/INFO]: Switching to No Sound
+[19:16:51] [Thread-14/INFO]: (Silent Mode)
+[19:16:51] [Sound Library Loader/INFO]: Sound engine started
+[19:16:55] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[19:16:55] [Server thread/INFO]: Generating keypair
+[19:16:55] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[19:16:55] [Server thread/INFO]: Applying holder lookups
+[19:16:55] [Server thread/INFO]: Holder lookups applied
+[19:16:55] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@2e9798e)
+[19:16:55] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@2e9798e)
+[19:16:55] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@2e9798e)
+[19:16:55] [Server thread/INFO]: Preparing start region for level 0
+[19:16:56] [Server thread/INFO]: Changing view distance to 12, from 10
+[19:16:57] [Netty Local Client IO #0/INFO]: Server protocol version 2
+[19:16:57] [Netty Server IO #1/INFO]: Client protocol version 2
+[19:16:57] [Netty Server IO #1/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[19:16:57] [Netty Local Client IO #0/INFO]: [Netty Local Client IO #0] Client side modded connection established
+[19:16:57] [Server thread/INFO]: [Server thread] Server side modded connection established
+[19:16:57] [Server thread/INFO]: NocturneTest[local:E:67392427] logged in with entity id 350 at (-26.862395413639955, 68.0, 281.97213959913404)
+[19:16:57] [Server thread/INFO]: NocturneTest joined the game
+[19:16:57] [Client thread/INFO]: [nocturne.WorldOverlay:tick:625]: [Nocturne] world enabled features=names,esp,traj,ore scale=100 color=22ffdd
+[19:16:57] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:763]: [Nocturne] ores filter=all marks=0
+[19:17:08] [Client thread/INFO]: [CHAT] Unknown command. Try /help for a list of commands
+[19:17:27] [Server thread/INFO]: Saving and pausing game...
+[19:17:27] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:17:27] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:17:27] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:18:14] [Client thread/INFO]: Using default channel type
+[19:18:14] [Client thread/INFO]: Started on 45763
+[19:18:14] [Client thread/INFO]: [CHAT] Local game hosted on port 45763
+[19:18:30] [Server thread/INFO]: [NocturneTest: Game rule has been updated]
+[19:18:30] [Client thread/INFO]: [CHAT] Game rule has been updated
+[19:18:55] [Server thread/INFO]: [NocturneTest: Game rule has been updated]
+[19:18:55] [Client thread/INFO]: [CHAT] Game rule has been updated
+[19:18:58] [Server thread/INFO]: [NocturneTest: Game rule has been updated]
+[19:18:58] [Client thread/INFO]: [CHAT] Game rule has been updated
+[19:18:59] [Server thread/INFO]: [NocturneTest: Set the time to 6000]
+[19:18:59] [Client thread/INFO]: [CHAT] Set the time to 6000
+[19:19:01] [Client thread/INFO]: [CHAT] Cannot place blocks outside of the world
+[19:19:03] [Client thread/INFO]: [CHAT] Cannot place blocks outside of the world
+[19:19:05] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 0.5, 4.0, 0.5]
+[19:19:05] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 0.5, 4.0, 0.5
+[19:19:08] [Server thread/WARN]: Can't keep up! Did the system time change, or is the server overloaded? Running 3209ms behind, skipping 64 tick(s)
+[19:19:08] [Server thread/INFO]: [NocturneTest: 9 blocks filled]
+[19:19:08] [Client thread/INFO]: [CHAT] 9 blocks filled
+[19:19:09] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:19:09] [Client thread/INFO]: [CHAT] Block placed
+[19:19:11] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:19:11] [Client thread/INFO]: [CHAT] Block placed
+[19:19:13] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:19:13] [Client thread/INFO]: [CHAT] Block placed
+[19:19:14] [Server thread/INFO]: NocturneTest fell out of the world
+[19:19:14] [Client thread/INFO]: [CHAT] NocturneTest fell out of the world
+[19:19:15] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:19:15] [Client thread/INFO]: [CHAT] Block placed
+[19:20:46] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 0.5, 4.0, 0.5]
+[19:20:46] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 0.5, 4.0, 0.5
+[19:20:49] [Server thread/INFO]: [NocturneTest: 264 blocks filled]
+[19:20:49] [Client thread/INFO]: [CHAT] 264 blocks filled
+[19:20:51] [Server thread/INFO]: [NocturneTest: 4600 blocks filled]
+[19:20:51] [Client thread/INFO]: [CHAT] 4600 blocks filled
+[19:20:52] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:763]: [Nocturne] ores filter=all marks=7 [-4,12,-4=redstone, -4,12,-3=redstone, -3,12,-4=redstone, -3,12,-3=redstone, 0,12,4=iron, 0,12,5=iron, 1,12,4=iron]
+[19:21:15] [Server thread/INFO]: [NocturneTest: 15146 blocks filled]
+[19:21:15] [Client thread/INFO]: [CHAT] 15146 blocks filled
+[19:21:16] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:763]: [Nocturne] ores filter=all marks=0
+[19:21:18] [Server thread/INFO]: [NocturneTest: 13209 blocks filled]
+[19:21:18] [Client thread/INFO]: [CHAT] 13209 blocks filled
+[19:21:19] [Server thread/INFO]: [NocturneTest: Set the time to 6000]
+[19:21:19] [Client thread/INFO]: [CHAT] Set the time to 6000
+[19:21:21] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 0.5, 4.0, 0.5]
+[19:21:21] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 0.5, 4.0, 0.5
+[19:21:23] [Server thread/INFO]: [NocturneTest: 65 blocks filled]
+[19:21:23] [Client thread/INFO]: [CHAT] 65 blocks filled
+[19:21:25] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:21:25] [Client thread/INFO]: [CHAT] Block placed
+[19:21:27] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:21:27] [Client thread/INFO]: [CHAT] Block placed
+[19:21:29] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:21:29] [Client thread/INFO]: [CHAT] Block placed
+[19:21:31] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:21:31] [Client thread/INFO]: [CHAT] Block placed
+[19:21:33] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:21:33] [Client thread/INFO]: [CHAT] Block placed
+[19:21:34] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:763]: [Nocturne] ores filter=all marks=4 [-3,6,9=coal, -1,6,9=iron, 1,6,9=gold, 3,6,9=diamond]
+[19:21:35] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:763]: [Nocturne] ores filter=all marks=5 [-8,4,-7=redstone, -3,6,9=coal, -1,6,9=iron, 1,6,9=gold, 3,6,9=diamond]
+[19:21:35] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:21:35] [Client thread/INFO]: [CHAT] Block placed
+[19:21:35] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:763]: [Nocturne] ores filter=all marks=4 [-3,6,9=coal, -1,6,9=iron, 1,6,9=gold, 3,6,9=diamond]
+[19:21:37] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:21:37] [Client thread/INFO]: [CHAT] Block placed
+[19:21:39] [Server thread/INFO]: [NocturneTest: 27 blocks filled]
+[19:21:39] [Client thread/INFO]: [CHAT] 27 blocks filled
+[19:21:41] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:21:41] [Client thread/INFO]: [CHAT] Block placed
+[19:21:45] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:21:45] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:21:50] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:21:50] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:21:54] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:21:54] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:22:00] [Client thread/INFO]: [CHAT] Data tag parsing failed: Unbalanced brackets: {CustomName:P10:LongName_ABCDEFGHIJKLMNOPQRSTUVWXYZ,CustomNameVisible:1
+[19:22:04] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:22:04] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:22:08] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:22:08] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:22:13] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:22:13] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:22:17] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:22:17] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:22:57] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:22:57] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:23:01] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:23:01] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:23:23] [Client thread/INFO]: [CHAT] The entity UUID provided is in an invalid format
+[19:23:27] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:23:27] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:24:00] [Client thread/INFO]: [CHAT] The entity UUID provided is in an invalid format
+[19:24:16] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:24:16] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:25:14] [Client thread/INFO]: [CHAT] Saved screenshot as 2026-12-16_19.25.14.png
+[19:25:28] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:25:28] [Client thread/INFO]: [CHAT] Block placed
+[19:25:28] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:763]: [Nocturne] ores filter=all marks=3 [-3,6,9=coal, -1,6,9=iron, 1,6,9=gold]
+[19:25:30] [Client thread/INFO]: [CHAT] Saved screenshot as 2026-12-16_19.25.30.png
+[19:25:32] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:25:32] [Client thread/INFO]: [CHAT] Block placed
+[19:25:32] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:763]: [Nocturne] ores filter=all marks=4 [-3,6,9=coal, -1,6,9=iron, 1,6,9=gold, 3,6,9=diamond]
+[19:25:34] [Client thread/INFO]: [CHAT] Saved screenshot as 2026-12-16_19.25.34.png
+[19:25:35] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:25:35] [Client thread/INFO]: [CHAT] Block placed
+[19:25:36] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:763]: [Nocturne] ores filter=all marks=3 [-3,6,9=coal, -1,6,9=iron, 1,6,9=gold]
+[19:25:37] [Client thread/INFO]: [CHAT] Saved screenshot as 2026-12-16_19.25.37.png
+[19:25:39] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:25:39] [Client thread/INFO]: [CHAT] Block placed
+[19:25:39] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:763]: [Nocturne] ores filter=all marks=4 [-3,6,9=coal, -1,6,9=iron, 1,6,9=gold, 3,6,9=diamond]
+[19:25:41] [Client thread/INFO]: [CHAT] Saved screenshot as 2026-12-16_19.25.41.png
+[19:27:01] [Server thread/INFO]: NocturneTest lost connection: TextComponent{text='Disconnected', siblings=[], style=Style{hasParent=false, color=null, bold=null, italic=null, underlined=null, obfuscated=null, clickEvent=null, hoverEvent=null, insertion=null}}
+[19:27:01] [Server thread/INFO]: NocturneTest left the game
+[19:27:01] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[19:27:01] [Server thread/INFO]: Stopping server
+[19:27:01] [Server thread/INFO]: Saving players
+[19:27:01] [Server thread/INFO]: Saving worlds
+[19:27:01] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:27:01] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:27:01] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:27:01] [Server thread/INFO]: Unloading dimension 0
+[19:27:01] [Server thread/INFO]: Unloading dimension -1
+[19:27:01] [Server thread/INFO]: Unloading dimension 1
+[19:27:01] [Server thread/INFO]: Applying holder lookups
+[19:27:01] [Server thread/INFO]: Holder lookups applied

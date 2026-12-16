@@ -30,7 +30,8 @@ if [[ ${1:-} == --markers ]]; then
     src=$(dirname "$0")
     mkdir "$work/classes" "$work/mods"
     "$jdk/javac" -proc:none -cp "$cp" -d "$work/classes" "$src/Probe.java" "$src/Settings.java" \
-      "$src/HudOverlay.java" "$src/../hud/"*.java \
+      "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/../hud/"*.java \
+      "$src/../world/"*.java \
       "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
       "$src/../config/CameraView.java"
     "$jdk/jar" cf "$work/mods/probe.jar" -C "$work/classes" .

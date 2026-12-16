@@ -1,0 +1,1162 @@
+package nocturne;
+
+import nocturne.world.Esp2D;
+import nocturne.world.NameTagStyle;
+import nocturne.world.OreCatalog;
+import nocturne.world.Trajectory;
+import nocturne.world.VisibleOres;
+
+import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.opengl.Display;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+
+import static org.lwjgl.opengl.GL11.GL_ALL_ATTRIB_BITS;
+import static org.lwjgl.opengl.GL11.GL_BLEND;
+import static org.lwjgl.opengl.GL11.GL_CULL_FACE;
+import static org.lwjgl.opengl.GL11.GL_DEPTH_TEST;
+import static org.lwjgl.opengl.GL11.GL_LIGHTING;
+import static org.lwjgl.opengl.GL11.GL_LINE_LOOP;
+import static org.lwjgl.opengl.GL11.GL_LINE_STRIP;
+import static org.lwjgl.opengl.GL11.GL_MODELVIEW;
+import static org.lwjgl.opengl.GL11.GL_ONE_MINUS_SRC_ALPHA;
+import static org.lwjgl.opengl.GL11.GL_PROJECTION;
+import static org.lwjgl.opengl.GL11.GL_SRC_ALPHA;
+import static org.lwjgl.opengl.GL11.GL_TEXTURE_2D;
+import static org.lwjgl.opengl.GL11.GL_TEXTURE_BINDING_2D;
+import static org.lwjgl.opengl.GL11.GL_VIEWPORT;
+import static org.lwjgl.opengl.GL11.glBegin;
+import static org.lwjgl.opengl.GL11.glBlendFunc;
+import static org.lwjgl.opengl.GL11.glColor4ub;
+import static org.lwjgl.opengl.GL11.glDepthMask;
+import static org.lwjgl.opengl.GL11.glDisable;
+import static org.lwjgl.opengl.GL11.glEnable;
+import static org.lwjgl.opengl.GL11.glEnd;
+import static org.lwjgl.opengl.GL11.glGetInteger;
+import static org.lwjgl.opengl.GL11.glLineWidth;
+import static org.lwjgl.opengl.GL11.glLoadIdentity;
+import static org.lwjgl.opengl.GL11.glMatrixMode;
+import static org.lwjgl.opengl.GL11.glOrtho;
+import static org.lwjgl.opengl.GL11.glPopAttrib;
+import static org.lwjgl.opengl.GL11.glPopMatrix;
+import static org.lwjgl.opengl.GL11.glPushAttrib;
+import static org.lwjgl.opengl.GL11.glPushMatrix;
+import static org.lwjgl.opengl.GL11.glScaled;
+import static org.lwjgl.opengl.GL11.glTranslated;
+import static org.lwjgl.opengl.GL11.glVertex2i;
+
+// Forge 1.8.9 P10 世界叠加适配层；纯模型在 nocturne.world 中。
+// Forge 1.8.9 P10 world-overlay adapter; pure models live in nocturne.world.
+final class WorldOverlay {
+    private static final int ESP_ALPHA = 220;
+    private static final int ORE_COLOR = 0xFFC857;
+    private static final int TRAJ_COLOR = 0x60D8FF;
+
+    private final Object game;
+    private final Object font;
+    private final Method draw;
+    private final Method textWidth;
+    private final Method bindTexture;
+    private final Method resetColor;
+    private final Field worldField;
+    private final Field playerField;
+    private final Method local;
+    private final Field screenOpen;
+    private final Settings settings;
+
+    private final Class<?> stand;
+    private final Method cameraView;
+    private final Field entities;
+    private final Field width;
+    private final Field height;
+    private final Field[] previous = new Field[3];
+    private final Field[] current = new Field[3];
+    private final Field yaw;
+    private final Field previousYaw;
+    private final Field pitch;
+    private final Field previousPitch;
+    private final Method eyeHeight;
+    private final Field[] motion = new Field[3];
+    private final Method name;
+    private final Method id;
+    private final Object entityRenderer;
+    private final Method fovMethod;
+
+    private final Class<?> blockPosClass;
+    private final java.lang.reflect.Constructor<?> blockPosCtor;
+    private final Method getBlockState;
+    private final Method getBlock;
+    private final Method blockId;
+    private final Method opaqueCube;
+    private final Class<?> vec3Class;
+    private final java.lang.reflect.Constructor<?> vecCtor;
+    private final Method rayTrace;
+    private final Method hitPos;
+    private final Field hitVec;
+    private final Field vecX;
+    private final Field vecY;
+    private final Field vecZ;
+    private boolean rayAvailable;
+
+    private final boolean namesFeature;
+    private final boolean espFeature;
+    private final boolean trajFeature;
+    private final boolean oreFeature;
+    private boolean namesOn;
+    private boolean espOn;
+    private boolean trajOn;
+    private boolean oreOn;
+    private final int tagColor;
+    private final VisibleOres visibleOres = new VisibleOres();
+    private Set<OreCatalog.Ore> oreFilter = EnumSet.allOf(OreCatalog.Ore.class);
+    private String lastOreLog = "";
+
+    private final Map<String, Boolean> keys = new HashMap<>();
+    private Object level;
+    private Object lastLevel;
+    private long ticks;
+    private long oreTicks;
+    private boolean unavailableLogged;
+    private boolean worldLogged;
+
+    private final Trajectory.Preview preview = new Trajectory.Preview();
+    private final boolean previewConfigured;
+    private final Trajectory.Kind previewKind;
+    private final double[] previewPos;
+    private final double[] previewMotion;
+    private boolean previewNeedsAim;
+    private long previewReadyTick;
+
+    private final Map<Object, Tracked> tracked = new IdentityHashMap<>();
+    private int trackedSeq;
+    private final Map<Object, Tracked> serverTracked = new IdentityHashMap<>();
+    private int serverSeq;
+    private long serverTicks;
+    private boolean serverReflectionTried;
+    private Object fmlHandler;
+    private Method serverInstance;
+    private Method serverWorldFor;
+    private final double[] reference = new double[6];
+
+    private static final class Tracked {
+        int id;
+        String kind;
+        double x;
+        double y;
+        double z;
+        long startTick;
+        long lastTick;
+
+        Tracked(int id, String kind, double x, double y, double z, long startTick) {
+            this.id = id;
+            this.kind = kind;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.startTick = startTick;
+            this.lastTick = startTick;
+        }
+    }
+
+    private static final class RayHit {
+        final double x;
+        final double y;
+        final double z;
+        final Object pos;
+
+        RayHit(double x, double y, double z, Object pos) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.pos = pos;
+        }
+    }
+
+    WorldOverlay(Object game, Object font, Method draw, Method textWidth,
+                 Method bindTexture, Method resetColor, Field worldField, Field playerField,
+                 Method local, Field screenOpen, Settings settings) {
+        this.game = game;
+        this.font = font;
+        this.draw = draw;
+        this.textWidth = textWidth;
+        this.bindTexture = bindTexture;
+        this.resetColor = resetColor;
+        this.worldField = worldField;
+        this.playerField = playerField;
+        this.local = local;
+        this.screenOpen = screenOpen;
+        this.settings = settings;
+
+        String featureEnv = System.getenv("NOCTURNE_WORLD_FEATURES");
+        Set<String> features = new HashSet<>();
+        if (featureEnv == null || featureEnv.trim().isEmpty()) {
+            features.add("names");
+            features.add("esp");
+            features.add("traj");
+            features.add("ore");
+        } else {
+            for (String item : featureEnv.split(",")) {
+                features.add(item.trim().toLowerCase());
+            }
+        }
+        namesFeature = features.contains("names");
+        espFeature = features.contains("esp");
+        trajFeature = features.contains("traj");
+        oreFeature = features.contains("ore");
+        namesOn = namesFeature;
+        espOn = espFeature;
+        trajOn = trajFeature;
+        oreOn = oreFeature;
+
+        tagColor = NameTagStyle.parseColor(System.getenv("NOCTURNE_TAG_COLOR"));
+
+        previewKind = parseKind(System.getenv("NOCTURNE_TRAJ_KIND"));
+        previewPos = parseTriple(System.getenv("NOCTURNE_TRAJ_POS"));
+        previewMotion = parseTriple(System.getenv("NOCTURNE_TRAJ_MOTION"));
+        previewConfigured = previewKind != null && previewPos != null && previewMotion != null;
+        previewNeedsAim = true;
+
+        String filterEnv = System.getenv("NOCTURNE_ORE_FILTER");
+        if (filterEnv != null && !filterEnv.trim().isEmpty()) {
+            oreFilter = EnumSet.noneOf(OreCatalog.Ore.class);
+            for (String item : filterEnv.split(",")) {
+                for (OreCatalog.Ore ore : OreCatalog.Ore.values()) {
+                    if (ore.id.equalsIgnoreCase(item.trim())) {
+                        oreFilter.add(ore);
+                    }
+                }
+            }
+        }
+
+        try {
+            Class<?> entity = Class.forName("net.minecraft.entity.Entity");
+            stand = Class.forName("net.minecraft.entity.item.EntityArmorStand");
+            Class<?> mc = Class.forName("net.minecraft.client.Minecraft");
+            cameraView = mc.getMethod("func_175606_aa");
+            entities = worldField.getType().getField("field_72996_f");
+            name = entity.getMethod("func_95999_t");
+            width = entity.getField("field_70130_N");
+            height = entity.getField("field_70131_O");
+            String[] last = {"field_70142_S", "field_70137_T", "field_70136_U"};
+            String[] now = {"field_70165_t", "field_70163_u", "field_70161_v"};
+            for (int i = 0; i < 3; i++) {
+                previous[i] = entity.getField(last[i]);
+                current[i] = entity.getField(now[i]);
+            }
+            yaw = entity.getField("field_70177_z");
+            previousYaw = entity.getField("field_70126_B");
+            pitch = entity.getField("field_70125_A");
+            previousPitch = entity.getField("field_70127_C");
+            eyeHeight = entity.getMethod("func_70047_e");
+            id = entity.getMethod("func_110124_au");
+            String[] motionNames = {"field_70159_w", "field_70181_x", "field_70179_y"};
+            for (int i = 0; i < 3; i++) {
+                try {
+                    motion[i] = entity.getField(motionNames[i]);
+                } catch (NoSuchFieldException ignored) {
+                    motion[i] = null;
+                }
+            }
+            entityRenderer = mc.getField("field_71460_t").get(game);
+            Method foundFov = null;
+            for (Method method : entityRenderer.getClass().getDeclaredMethods()) {
+                if (method.getName().equals("func_78481_a")) {
+                    method.setAccessible(true);
+                    foundFov = method;
+                }
+            }
+            fovMethod = foundFov;
+
+            blockPosClass = Class.forName("net.minecraft.util.BlockPos");
+            blockPosCtor = blockPosClass.getConstructor(int.class, int.class, int.class);
+            getBlockState = firstMethod(worldField.getType(), "func_180495_p", blockPosClass);
+            Class<?> stateClass = Class.forName("net.minecraft.block.state.IBlockState");
+            getBlock = findMethod(stateClass, "net.minecraft.block.Block", 0);
+            Class<?> blockClass = Class.forName("net.minecraft.block.Block");
+            blockId = findMethod(blockClass, "int", 1, blockClass);
+            blockId.setAccessible(true);
+            Method foundOpaque = firstMethod(blockClass, "func_149662_c");
+            if (foundOpaque == null) {
+                foundOpaque = firstMethod(blockClass, "isOpaqueCube");
+            }
+            opaqueCube = foundOpaque;
+            vec3Class = Class.forName("net.minecraft.util.Vec3");
+            java.lang.reflect.Constructor<?> foundVecCtor = null;
+            for (java.lang.reflect.Constructor<?> ctor : vec3Class.getDeclaredConstructors()) {
+                Class<?>[] params = ctor.getParameterTypes();
+                if (params.length == 3 && params[0] == double.class
+                        && params[1] == double.class && params[2] == double.class) {
+                    ctor.setAccessible(true);
+                    foundVecCtor = ctor;
+                    break;
+                }
+            }
+            vecCtor = foundVecCtor;
+            rayTrace = firstMethod(worldField.getType(), "func_72933_a", vec3Class, vec3Class);
+            Class<?> hitClass = Class.forName("net.minecraft.util.MovingObjectPosition");
+            hitPos = findMethod(hitClass, "net.minecraft.util.BlockPos", 0);
+            Field foundVec = null;
+            for (Field field : hitClass.getDeclaredFields()) {
+                if (field.getType() == vec3Class) {
+                    field.setAccessible(true);
+                    foundVec = field;
+                    break;
+                }
+            }
+            hitVec = foundVec;
+            List<Field> doubles = new ArrayList<>();
+            for (Field field : vec3Class.getDeclaredFields()) {
+                if (field.getType() == double.class && !java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                    field.setAccessible(true);
+                    doubles.add(field);
+                }
+            }
+            Field foundX = null;
+            Field foundY = null;
+            Field foundZ = null;
+            for (Field field : doubles) {
+                String fieldName = field.getName();
+                if (fieldName.endsWith("_a") || fieldName.equals("xCoord")
+                        || fieldName.endsWith("xCoord")) {
+                    foundX = field;
+                } else if (fieldName.endsWith("_b") || fieldName.equals("yCoord")
+                        || fieldName.endsWith("yCoord")) {
+                    foundY = field;
+                } else if (fieldName.endsWith("_c") || fieldName.equals("zCoord")
+                        || fieldName.endsWith("zCoord")) {
+                    foundZ = field;
+                }
+            }
+            vecX = foundX;
+            vecY = foundY;
+            vecZ = foundZ;
+            rayAvailable = fovMethod != null && hitVec != null && vecCtor != null
+                    && vecX != null && vecY != null && vecZ != null
+                    && rayTrace != null && hitPos != null && getBlockState != null
+                    && getBlock != null && blockId != null && opaqueCube != null;
+            if (!rayAvailable) {
+                System.err.println("[Nocturne] world reflection incomplete: "
+                        + "getBlockState=" + getBlockState + " getBlock=" + getBlock
+                        + " blockId=" + blockId + " opaque=" + opaqueCube
+                        + " vecCtor=" + vecCtor + " rayTrace=" + rayTrace
+                        + " hitPos=" + hitPos + " hitVec=" + hitVec
+                        + " vecFields=" + doubles.size());
+            }
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("World overlay reflection unavailable", error);
+        }
+    }
+
+    private static Method firstMethod(Class<?> owner, String name, Class<?>... params) {
+        try {
+            Method method = owner.getMethod(name, params);
+            method.setAccessible(true);
+            return method;
+        } catch (NoSuchMethodException error) {
+            return null;
+        }
+    }
+
+    private static Method findMethod(Class<?> owner, String returnType, int arity,
+                                     Class<?>... params) {
+        for (Method method : owner.getMethods()) {
+            if (method.getParameterTypes().length != arity) continue;
+            if (params.length > 0) {
+                Class<?>[] actual = method.getParameterTypes();
+                boolean match = true;
+                for (int i = 0; i < params.length; i++) {
+                    if (actual[i] != params[i]) {
+                        match = false;
+                        break;
+                    }
+                }
+                if (!match) continue;
+            }
+            if (method.getReturnType().getName().equals(returnType)) {
+                method.setAccessible(true);
+                return method;
+            }
+        }
+        return null;
+    }
+
+    private static Trajectory.Kind parseKind(String token) {
+        if (token == null || token.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return Trajectory.Kind.valueOf(token.trim().toUpperCase());
+        } catch (IllegalArgumentException error) {
+            return null;
+        }
+    }
+
+    private static double[] parseTriple(String token) {
+        if (token == null) {
+            return null;
+        }
+        String[] parts = token.split(",");
+        if (parts.length != 3) {
+            return null;
+        }
+        try {
+            return new double[] {Double.parseDouble(parts[0].trim()),
+                Double.parseDouble(parts[1].trim()), Double.parseDouble(parts[2].trim())};
+        } catch (NumberFormatException error) {
+            return null;
+        }
+    }
+
+    private boolean keyTap(String name, int code) {
+        boolean down = Display.isActive();
+        if (down) {
+            try {
+                down = screenOpen.get(game) == null;
+            } catch (IllegalAccessException error) {
+                down = false;
+            }
+        }
+        down = down && Keyboard.isKeyDown(code);
+        boolean was = keys.containsKey(name) && keys.get(name);
+        keys.put(name, down);
+        return down && !was;
+    }
+
+    private double position(Object entity, int axis, float t) throws IllegalAccessException {
+        double start = previous[axis].getDouble(entity);
+        return start + (current[axis].getDouble(entity) - start) * t;
+    }
+
+    private Object player() throws IllegalAccessException {
+        return playerField.get(game);
+    }
+
+    private Object level() throws IllegalAccessException {
+        return worldField.get(game);
+    }
+
+    private Object blockPos(int x, int y, int z) throws ReflectiveOperationException {
+        return blockPosCtor.newInstance(x, y, z);
+    }
+
+    private int blockIdAt(Object world, int x, int y, int z) {
+        if (world == null) {
+            return 0;
+        }
+        try {
+            Object state = getBlockState.invoke(world, blockPos(x, y, z));
+            Object block = getBlock.invoke(state);
+            return (Integer) blockId.invoke(null, block);
+        } catch (ReflectiveOperationException error) {
+            disableRay(error);
+            return 0;
+        }
+    }
+
+    private boolean opaqueAt(Object world, int x, int y, int z) {
+        try {
+            Object state = getBlockState.invoke(world, blockPos(x, y, z));
+            Object block = getBlock.invoke(state);
+            return (Boolean) opaqueCube.invoke(block);
+        } catch (ReflectiveOperationException error) {
+            disableRay(error);
+            return true;
+        }
+    }
+
+    private boolean exposed(Object world, int x, int y, int z) {
+        return !opaqueAt(world, x + 1, y, z) || !opaqueAt(world, x - 1, y, z)
+                || !opaqueAt(world, x, y + 1, z) || !opaqueAt(world, x, y - 1, z)
+                || !opaqueAt(world, x, y, z + 1) || !opaqueAt(world, x, y, z - 1);
+    }
+
+    private Object vec(double x, double y, double z) throws ReflectiveOperationException {
+        return vecCtor.newInstance(x, y, z);
+    }
+
+    private RayHit ray(Object world, double x0, double y0, double z0,
+                       double x1, double y1, double z1) {
+        if (!rayAvailable || world == null) {
+            return null;
+        }
+        try {
+            Object start = vec(x0, y0, z0);
+            Object end = vec(x1, y1, z1);
+            Object hit = rayTrace.invoke(world, start, end);
+            if (hit == null) {
+                return null;
+            }
+            Object vector = hitVec.get(hit);
+            Object pos = hitPos.invoke(hit);
+            return new RayHit(vecX.getDouble(vector), vecY.getDouble(vector),
+                    vecZ.getDouble(vector), pos);
+        } catch (ReflectiveOperationException | NullPointerException error) {
+            disableRay(error);
+            return null;
+        }
+    }
+
+    private void disableRay(Object error) {
+        rayAvailable = false;
+        if (!unavailableLogged) {
+            unavailableLogged = true;
+            System.err.println("[Nocturne] world raycast unavailable: " + error);
+        }
+    }
+
+    private boolean clearLine(Object world, double x0, double y0, double z0,
+                              double x1, double y1, double z1) {
+        if (!rayAvailable) {
+            return false;
+        }
+        return ray(world, x0, y0, z0, x1, y1, z1) == null;
+    }
+
+    private Esp2D.Visibility visibility(Object world, double cx, double cy, double cz,
+                                        double tx, double ty, double tz, double radius, double size) {
+        if (!rayAvailable) {
+            return Esp2D.Visibility.UNKNOWN;
+        }
+        double[][] offsets = {
+            {0, 0.5}, {0, 0.85}, {0, 0.15},
+            {-0.5, 0.5}, {0.5, 0.5}, {0, 0.35}, {0, 0.65},
+            {-0.35, 0.75}, {0.35, 0.75}
+        };
+        for (double[] offset : offsets) {
+            double px = tx + offset[0] * radius * 2;
+            double py = ty + offset[1] * size;
+            if (clearLine(world, cx, cy, cz, px, py, tz)) {
+                return Esp2D.Visibility.VISIBLE;
+            }
+        }
+        return Esp2D.Visibility.OCCLUDED;
+    }
+
+    private boolean oreVisible(Object world, double cx, double cy, double cz, int x, int y, int z) {
+        if (!rayAvailable) {
+            return false;
+        }
+        RayHit hit = ray(world, cx, cy, cz, x + 0.5, y + 0.5, z + 0.5);
+        if (hit == null) {
+            return false;
+        }
+        try {
+            return blockPos(x, y, z).equals(hit.pos);
+        } catch (ReflectiveOperationException error) {
+            disableRay(error);
+            return false;
+        }
+    }
+
+    @SubscribeEvent
+    public void livingName(RenderLivingEvent.Specials.Pre event) {
+        if (!namesOn || event == null || event.entity == null) {
+            return;
+        }
+        try {
+            Object nameValue = name.invoke(event.entity);
+            if (NameTagStyle.isFixture((String) nameValue)) {
+                event.setCanceled(true);
+            }
+        } catch (ReflectiveOperationException error) {
+            disableRay(error);
+        }
+    }
+
+    @SubscribeEvent
+    public void tick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        ticks++;
+        try {
+            Object world = level();
+            Object player = player();
+            boolean inWorld = world != null && player != null && (Boolean) local.invoke(game);
+            if (keyTap("z", Keyboard.KEY_Z)) {
+                namesOn = !namesOn;
+                System.out.println("[Nocturne] world feature names=" + namesOn);
+            }
+            if (keyTap("x", Keyboard.KEY_X)) {
+                espOn = !espOn;
+                System.out.println("[Nocturne] world feature esp=" + espOn);
+            }
+            if (keyTap("b", Keyboard.KEY_B)) {
+                trajOn = !trajOn;
+                if (!trajOn) {
+                    preview.cancel();
+                    System.out.println("[Nocturne] world feature traj=false preview cleared");
+                } else {
+                    previewNeedsAim = true;
+                    previewReadyTick = ticks + 20;
+                    System.out.println("[Nocturne] world feature traj=true");
+                }
+            }
+            if (keyTap("c", Keyboard.KEY_C)) {
+                oreOn = !oreOn;
+                if (!oreOn) {
+                    visibleOres.clear();
+                    lastMarks.clear();
+                    lastOreLog = "";
+                    System.out.println("[Nocturne] world feature ore=false cleared");
+                } else {
+                    oreTicks = 0;
+                    System.out.println("[Nocturne] world feature ore=true");
+                }
+            }
+            if (keyTap("v", Keyboard.KEY_V)) {
+                oreFilter = nextFilter(oreFilter);
+                oreTicks = 0;
+                System.out.println("[Nocturne] ore filter=" + filterName(oreFilter));
+            }
+            if (!inWorld) {
+                if (lastLevel != null) {
+                    System.out.println("[Nocturne] world left; cleared world features");
+                    lastLevel = null;
+                    preview.cancel();
+                    previewNeedsAim = true;
+                    previewReadyTick = ticks + 20;
+                    visibleOres.clear();
+                    lastMarks.clear();
+                    tracked.clear();
+                    lastOreLog = "";
+                }
+                return;
+            }
+            if (lastLevel != world) {
+                lastLevel = world;
+                if (!worldLogged) {
+                    worldLogged = true;
+                    System.out.println("[Nocturne] world enabled features="
+                            + (namesOn ? "names," : "") + (espOn ? "esp," : "")
+                            + (trajOn ? "traj," : "") + (oreOn ? "ore" : "")
+                            + " scale=" + (settings == null ? 100 : settings.nameScale())
+                            + " color=" + String.format("%06x", tagColor));
+                } else {
+                    System.out.println("[Nocturne] world entered; marks reset");
+                }
+                previewNeedsAim = true;
+                previewReadyTick = ticks + 20;
+                oreTicks = 0;
+                visibleOres.clear();
+                lastMarks.clear();
+                lastOreLog = "";
+                tracked.clear();
+            }
+            Object camera = cameraView.invoke(game);
+            float yawNow = yaw.getFloat(camera);
+            float pitchNow = pitch.getFloat(camera);
+            double py = current[1].getDouble(player);
+            double eye = (Float) eyeHeight.invoke(player);
+            double px = current[0].getDouble(player);
+            double pz = current[2].getDouble(player);
+            double eyeY = py + eye;
+            if (settings != null) {
+                settings.apply(false);
+            }
+            if (trajOn && previewConfigured && previewNeedsAim && ticks >= previewReadyTick) {
+                previewNeedsAim = false;
+                if (!rayAvailable) {
+                    preview.cancel();
+                    System.out.println("[Nocturne] traj preview unavailable: no world raycast");
+                } else {
+                    preview.aim(previewKind, previewPos[0], previewPos[1], previewPos[2],
+                            previewMotion[0], previewMotion[1], previewMotion[2],
+                            collisionFor(world));
+                    Trajectory.Result r = preview.result();
+                    System.out.println("[Nocturne] traj preview kind=" + previewKind
+                            + " axis=" + r.axis + " ticks=" + r.ticks
+                            + " x=" + fmt(r.x) + " y=" + fmt(r.y) + " z=" + fmt(r.z));
+                }
+            }
+            if (oreOn) {
+                oreTicks++;
+                if (oreTicks % 10 == 0) {
+                    updateOres(world, px, eyeY, pz);
+                }
+            } else if (visibleOres.size() != 0) {
+                visibleOres.clear();
+            }
+            trackProjectiles(world);
+        } catch (ReflectiveOperationException error) {
+            if (!unavailableLogged) {
+                unavailableLogged = true;
+                System.err.println("[Nocturne] world tick unavailable: " + error);
+            }
+        }
+    }
+
+    private static String fmt(double value) {
+        return String.format(java.util.Locale.ROOT, "%.4f", value);
+    }
+
+    private static Set<OreCatalog.Ore> nextFilter(Set<OreCatalog.Ore> current) {
+        if (current.size() == OreCatalog.Ore.values().length) {
+            return EnumSet.of(OreCatalog.Ore.DIAMOND);
+        }
+        if (current.equals(EnumSet.of(OreCatalog.Ore.DIAMOND))) {
+            return EnumSet.of(OreCatalog.Ore.COAL);
+        }
+        if (current.equals(EnumSet.of(OreCatalog.Ore.COAL))) {
+            return EnumSet.noneOf(OreCatalog.Ore.class);
+        }
+        if (current.isEmpty()) {
+            return EnumSet.of(OreCatalog.Ore.GOLD);
+        }
+        return EnumSet.allOf(OreCatalog.Ore.class);
+    }
+
+    private static String filterName(Set<OreCatalog.Ore> filter) {
+        if (filter.isEmpty()) {
+            return "none";
+        }
+        if (filter.size() == OreCatalog.Ore.values().length) {
+            return "all";
+        }
+        StringBuilder text = new StringBuilder();
+        for (OreCatalog.Ore ore : filter) {
+            if (text.length() > 0) text.append("+");
+            text.append(ore.id);
+        }
+        return text.toString();
+    }
+
+    private void updateOres(Object world, double eyeX, double eyeY, double eyeZ) {
+        final Object levelRef = world;
+        final double ex = eyeX;
+        final double ey = eyeY;
+        final double ez = eyeZ;
+        int radius = 8;
+        String envRadius = System.getenv("NOCTURNE_ORE_RADIUS");
+        if (envRadius != null) {
+            try {
+                radius = Math.max(2, Math.min(12, Integer.parseInt(envRadius.trim())));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        int cx = (int) Math.floor(ex);
+        int cy = (int) Math.floor(ey);
+        int cz = (int) Math.floor(ez);
+        VisibleOres.View view = new VisibleOres.View() {
+            @Override
+            public int blockId(int x, int y, int z) {
+                return blockIdAt(levelRef, x, y, z);
+            }
+
+            @Override
+            public boolean exposed(int x, int y, int z) {
+                return WorldOverlay.this.exposed(levelRef, x, y, z);
+            }
+
+            @Override
+            public boolean rayVisible(int x, int y, int z) {
+                return oreVisible(levelRef, ex, ey, ez, x, y, z);
+            }
+        };
+        List<VisibleOres.Mark> marks = visibleOres.update(view, oreFilter, cx, cy, cz, radius);
+        lastMarks.clear();
+        lastMarks.addAll(marks);
+        StringBuilder summary = new StringBuilder();
+        for (VisibleOres.Mark mark : marks) {
+            if (summary.length() > 0) summary.append(", ");
+            summary.append(mark.x).append(',').append(mark.y).append(',').append(mark.z)
+                    .append('=').append(mark.ore.id);
+        }
+        String log = "filter=" + filterName(oreFilter) + " marks=" + marks.size()
+                + (summary.length() == 0 ? "" : " [" + summary + "]");
+        if (!log.equals(lastOreLog)) {
+            lastOreLog = log;
+            System.out.println("[Nocturne] ores " + log);
+        }
+    }
+
+    private Trajectory.Collision collisionFor(final Object world) {
+        return new Trajectory.Collision() {
+            @Override
+            public Trajectory.Hit cast(double x0, double y0, double z0,
+                                       double x1, double y1, double z1) {
+                RayHit hit = ray(world, x0, y0, z0, x1, y1, z1);
+                if (hit == null) {
+                    return null;
+                }
+                double dx = Math.abs(x1 - x0);
+                double dy = Math.abs(y1 - y0);
+                double dz = Math.abs(z1 - z0);
+                double[] distance = {
+                    Math.abs(hit.x - Math.rint(hit.x)),
+                    Math.abs(hit.y - Math.rint(hit.y)),
+                    Math.abs(hit.z - Math.rint(hit.z))
+                };
+                String axis = "X";
+                int best = 0;
+                if (distance[1] < distance[best]) best = 1;
+                if (distance[2] < distance[best]) best = 2;
+                if (distance[best] > 1e-3) {
+                    if (dy >= dx && dy >= dz) best = 1;
+                    else if (dz >= dx) best = 2;
+                }
+                axis = best == 0 ? "X" : best == 1 ? "Y" : "Z";
+                return new Trajectory.Hit(hit.x, hit.y, hit.z, axis);
+            }
+        };
+    }
+
+    private static String projectileKind(Object entity) {
+        String className = entity.getClass().getName();
+        if (className.endsWith("EntitySnowball")) return "SNOWBALL";
+        if (className.endsWith("EntityEgg")) return "EGG";
+        if (className.endsWith("EntityEnderPearl")) return "ENDER_PEARL";
+        if (className.endsWith("EntityArrow")) return "ARROW";
+        return null;
+    }
+
+    private void trackProjectiles(Object world) throws ReflectiveOperationException {
+        Set<Object> present = java.util.Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
+        for (Object entity : (List<?>) entities.get(world)) {
+            String kind = projectileKind(entity);
+            if (kind == null) {
+                continue;
+            }
+            present.add(entity);
+            double x = current[0].getDouble(entity);
+            double y = current[1].getDouble(entity);
+            double z = current[2].getDouble(entity);
+            Tracked state = tracked.get(entity);
+            if (state == null) {
+                state = new Tracked(++trackedSeq, kind, x, y, z, ticks);
+                tracked.put(entity, state);
+                double mx = motion[0] == null ? 0 : motion[0].getDouble(entity);
+                double my = motion[1] == null ? 0 : motion[1].getDouble(entity);
+                double mz = motion[2] == null ? 0 : motion[2].getDouble(entity);
+                System.out.println("[Nocturne] traj start id=" + state.id + " kind=" + kind
+                        + " x=" + fmt(x) + " y=" + fmt(y) + " z=" + fmt(z)
+                        + " mx=" + fmt(mx) + " my=" + fmt(my) + " mz=" + fmt(mz));
+            } else {
+                state.x = x;
+                state.y = y;
+                state.z = z;
+            }
+            state.lastTick = ticks;
+        }
+        Iterator<Map.Entry<Object, Tracked>> iterator = tracked.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<Object, Tracked> entry = iterator.next();
+            if (!present.contains(entry.getKey())) {
+                Tracked state = entry.getValue();
+                System.out.println("[Nocturne] traj end id=" + state.id + " kind=" + state.kind
+                        + " x=" + fmt(state.x) + " y=" + fmt(state.y) + " z=" + fmt(state.z)
+                        + " ticks=" + (state.lastTick - state.startTick));
+                iterator.remove();
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void serverTick(TickEvent.ServerTickEvent event) throws ReflectiveOperationException {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        serverTicks++;
+        if (!serverReflectionTried) {
+            serverReflectionTried = true;
+            try {
+                Class<?> fml = Class.forName("net.minecraftforge.fml.common.FMLCommonHandler");
+                fmlHandler = fml.getMethod("instance").invoke(null);
+                serverInstance = fml.getMethod("getMinecraftServerInstance");
+                Object server = serverInstance.invoke(fmlHandler);
+                Class<?> serverClass = Class.forName("net.minecraft.server.MinecraftServer");
+                Method found = firstMethod(serverClass, "func_71218_a", int.class);
+                if (found == null) {
+                    for (Method method : serverClass.getMethods()) {
+                        Class<?>[] params = method.getParameterTypes();
+                        if (params.length == 1 && params[0] == int.class
+                                && method.getReturnType().getName().endsWith("WorldServer")) {
+                            found = method;
+                            break;
+                        }
+                    }
+                }
+                serverWorldFor = found;
+            } catch (ReflectiveOperationException error) {
+                System.err.println("[Nocturne] server trajectory reflection unavailable: " + error);
+                return;
+            }
+        }
+        if (serverInstance == null || serverWorldFor == null || fmlHandler == null) {
+            return;
+        }
+        Object server = serverInstance.invoke(fmlHandler);
+        if (server == null) {
+            return;
+        }
+        Object world = serverWorldFor.invoke(server, 0);
+        if (world == null) {
+            return;
+        }
+        Set<Object> present = java.util.Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
+        for (Object entity : (List<?>) entities.get(world)) {
+            String kind = projectileKind(entity);
+            if (kind == null) {
+                continue;
+            }
+            present.add(entity);
+            double x = current[0].getDouble(entity);
+            double y = current[1].getDouble(entity);
+            double z = current[2].getDouble(entity);
+            Tracked state = serverTracked.get(entity);
+            if (state == null) {
+                state = new Tracked(++serverSeq, kind, x, y, z, serverTicks);
+                serverTracked.put(entity, state);
+                System.out.println("[Nocturne] straj start id=" + state.id + " kind=" + kind
+                        + " x=" + fmt(x) + " y=" + fmt(y) + " z=" + fmt(z));
+            } else {
+                state.x = x;
+                state.y = y;
+                state.z = z;
+            }
+            state.lastTick = serverTicks;
+        }
+        Iterator<Map.Entry<Object, Tracked>> iterator = serverTracked.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<Object, Tracked> entry = iterator.next();
+            if (!present.contains(entry.getKey())) {
+                Tracked state = entry.getValue();
+                System.out.println("[Nocturne] straj end id=" + state.id + " kind=" + state.kind
+                        + " x=" + fmt(state.x) + " y=" + fmt(state.y) + " z=" + fmt(state.z)
+                        + " ticks=" + (state.lastTick - state.startTick));
+                iterator.remove();
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void render(RenderWorldLastEvent frame) {
+        try {
+            Object world = level();
+            Object player = player();
+            if (world == null || player == null || cameraView.invoke(game) != player
+                    || !(Boolean) local.invoke(game) || fovMethod == null) {
+                return;
+            }
+            // glGetInteger needs the buffer position at zero; allocate fresh each frame.
+            java.nio.IntBuffer buffer = org.lwjgl.BufferUtils.createIntBuffer(16);
+            glGetInteger(GL_VIEWPORT, buffer);
+            int[] previousViewport = new int[4];
+            buffer.get(previousViewport);
+            int w = previousViewport[2];
+            int h = previousViewport[3];
+            if (w <= 0 || h <= 0) {
+                return;
+            }
+            if (settings != null) {
+                settings.apply(false);
+            }
+            float t = frame.partialTicks;
+            double cx = position(player, 0, t);
+            double baseY = position(player, 1, t);
+            double cz = position(player, 2, t);
+            double cy = baseY + (Float) eyeHeight.invoke(player);
+            float yawNow = previousYaw.getFloat(player)
+                    + (yaw.getFloat(player) - previousYaw.getFloat(player)) * t;
+            float pitchNow = previousPitch.getFloat(player)
+                    + (pitch.getFloat(player) - previousPitch.getFloat(player)) * t;
+            float fov = fovMethod.getParameterCount() == 2
+                    ? (Float) fovMethod.invoke(entityRenderer, t, true)
+                    : (Float) fovMethod.invoke(entityRenderer, t);
+            int texture = glGetInteger(GL_TEXTURE_BINDING_2D);
+            glPushAttrib(GL_ALL_ATTRIB_BITS);
+            glMatrixMode(GL_PROJECTION);
+            glPushMatrix();
+            glLoadIdentity();
+            glOrtho(0, w, h, 0, -1, 1);
+            glMatrixMode(GL_MODELVIEW);
+            glPushMatrix();
+            glLoadIdentity();
+            try {
+                glDisable(GL_LIGHTING);
+                glDisable(GL_DEPTH_TEST);
+                glDepthMask(false);
+                glDisable(GL_CULL_FACE);
+                int fontHeight = Math.max(1, Math.round(16 * tagFactor()));
+                if (oreOn) {
+                    drawOres(w, h, fov, cx, cy, cz, yawNow, pitchNow);
+                }
+                if (world != null) {
+                    drawEntities(world, player, t, w, h, fov, cx, cy, cz, yawNow, pitchNow, fontHeight);
+                }
+                if (trajOn && preview.active() && preview.result() != null) {
+                    drawPreview(w, h, fov, cx, cy, cz, yawNow, pitchNow, fontHeight);
+                }
+            } finally {
+                glPopMatrix();
+                glMatrixMode(GL_PROJECTION);
+                glPopMatrix();
+                glPopAttrib();
+                bindTexture.invoke(null, texture);
+                resetColor.invoke(null);
+            }
+        } catch (ReflectiveOperationException error) {
+            if (!unavailableLogged) {
+                unavailableLogged = true;
+                System.err.println("[Nocturne] world render unavailable: " + error);
+            }
+        }
+    }
+
+    private float tagFactor() {
+        int percent = settings == null ? 100 : settings.nameScale();
+        return new NameTagStyle(tagColor, percent).factor();
+    }
+
+    private void drawEntities(Object world, Object player, float t, int w, int h, float fov,
+                              double cx, double cy, double cz, float yawNow, float pitchNow,
+                              int fontHeight) throws ReflectiveOperationException {
+        for (Object target : (List<?>) entities.get(world)) {
+            if (!stand.isInstance(target)) {
+                continue;
+            }
+            String label = (String) name.invoke(target);
+            if (!NameTagStyle.isFixture(label)) {
+                continue;
+            }
+            double tx = position(target, 0, t);
+            double ty = position(target, 1, t);
+            double tz = position(target, 2, t);
+            double radius = width.getFloat(target) / 2;
+            double size = height.getFloat(target);
+            Esp2D.Visibility visibility = visibility(world, cx, cy, cz, tx, ty, tz, radius, size);
+            double[] bounds = ReferenceProjection.bounds(w, h, fov, cx, cy, cz,
+                    yawNow, pitchNow, tx, ty, tz, radius, size, fontHeight, reference);
+            if (bounds == null) {
+                continue;
+            }
+            if (espOn && Esp2D.renderable(visibility, true)) {
+                int[] box = Esp2D.clip(bounds[0], bounds[1], bounds[2], bounds[3], w, h);
+                if (box != null) {
+                    outline(box[0], box[1], box[2] - box[0], box[3] - box[1],
+                            tagColor, ESP_ALPHA, 1);
+                }
+            }
+            if (namesOn && visibility == Esp2D.Visibility.VISIBLE) {
+                int x = (int) Math.round(bounds[4]);
+                int baseline = (int) Math.round(bounds[5] + fontHeight);
+                centered(NameTagStyle.display(label), x, baseline, 0xFF000000 | tagColor,
+                        tagFactor());
+            }
+        }
+    }
+
+    private void drawOres(int w, int h, float fov, double cx, double cy, double cz,
+                          float yawNow, float pitchNow) {
+        if (lastMarks.isEmpty()) {
+            return;
+        }
+        // VisibleOres exposes marks only through update; re-scan is unnecessary, draw from last list.
+        for (VisibleOres.Mark mark : lastMarks) {
+            double[] bounds = ReferenceProjection.bounds(w, h, fov, cx, cy, cz,
+                    yawNow, pitchNow, mark.x + 0.5, mark.y, mark.z + 0.5, 0.5, 1.0, 8, reference);
+            if (bounds == null) {
+                continue;
+            }
+            int[] box = Esp2D.clip(bounds[0], bounds[1], bounds[2], bounds[3], w, h);
+            if (box == null) {
+                continue;
+            }
+            outline(box[0], box[1], box[2] - box[0], box[3] - box[1], ORE_COLOR, 230, 1);
+            centered(mark.ore.label, (box[0] + box[2]) / 2, box[1] - 2,
+                    0xFFFFE0A0, 0.5f);
+        }
+    }
+
+    private final List<VisibleOres.Mark> lastMarks = new ArrayList<>();
+
+    private void drawPreview(int w, int h, float fov, double cx, double cy, double cz,
+                             float yawNow, float pitchNow, int fontHeight) {
+        Trajectory.Result result = preview.result();
+        if (result == null) {
+            return;
+        }
+        List<double[]> path = result.path;
+        int lastX = 0;
+        int lastY = 0;
+        boolean have = false;
+        glDisable(GL_TEXTURE_2D);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4ub((byte) 0x60, (byte) 0xD8, (byte) 0xFF, (byte) 255);
+        glLineWidth(2);
+        for (double[] point : path) {
+            double[] b = ReferenceProjection.bounds(w, h, fov, cx, cy, cz,
+                    yawNow, pitchNow, point[0], point[1], point[2], 0, 0, fontHeight, reference);
+            if (b == null) {
+                have = false;
+                continue;
+            }
+            int x = (int) Math.round(b[4]);
+            int y = (int) Math.round(b[5] + 12 + fontHeight);
+            if (have && Math.abs(x - lastX) + Math.abs(y - lastY) > 0) {
+                glBegin(org.lwjgl.opengl.GL11.GL_LINES);
+                glVertex2i(lastX, lastY);
+                glVertex2i(x, y);
+                glEnd();
+            }
+            lastX = x;
+            lastY = y;
+            have = true;
+        }
+        double[] endBounds = ReferenceProjection.bounds(w, h, fov, cx, cy, cz,
+                yawNow, pitchNow, result.x, result.y, result.z, 0.15, 0.15, fontHeight, reference);
+        if (endBounds != null) {
+            int[] end = Esp2D.clip(endBounds[0], endBounds[1], endBounds[2], endBounds[3], w, h);
+            if (end != null) {
+                outline(end[0], end[1], Math.max(2, end[2] - end[0]),
+                        Math.max(2, end[3] - end[1]), TRAJ_COLOR, 255, 1);
+            }
+        }
+    }
+
+    private void outline(int x, int y, int w, int h, int color, int alpha, int lineWidth) {
+        glDisable(GL_TEXTURE_2D);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4ub((byte) (color >> 16), (byte) (color >> 8), (byte) color, (byte) alpha);
+        glLineWidth(lineWidth);
+        glBegin(GL_LINE_LOOP);
+        glVertex2i(x, y);
+        glVertex2i(x + w, y);
+        glVertex2i(x + w, y + h);
+        glVertex2i(x, y + h);
+        glEnd();
+    }
+
+    private void centered(String text, int x, int y, int color, float factor) {
+        glEnable(GL_TEXTURE_2D);
+        glDisable(GL_BLEND);
+        glPushMatrix();
+        try {
+            glTranslated(x, y - 16 * factor, 0);
+            glScaled(2 * factor, 2 * factor, 1);
+            int width = (Integer) textWidth.invoke(font, text);
+            draw.invoke(font, text, -width / 2, 0, color);
+        } catch (ReflectiveOperationException error) {
+            disableRay(error);
+        } finally {
+            glPopMatrix();
+        }
+    }
+}

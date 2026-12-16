@@ -199,3 +199,14 @@ OBS 捕获均未测。
 - 09.2–09.8 PASS（本机实景）：固定角色/世界切换、ArrayList 中英稳定排序、Keybinds 冲突与重启、Keystrokes 组合/失焦释放、Potion 过期/∞/窄宽度、Notification 合并/上限/清空、Inventory 空/叠加/半满/满格/切世界。证据分目录保存于 [P09/09.2–09.8](P09/)。窄宽度修复 `HudLayout.MIN_W=56` 与 `HudOverlay.drawPotions` 文字间隔，复测 [09.6/narrow.png](P09/09.6/narrow.png)；`HudTest` 109 项通过（[hud-tests.log](P09/hud-tests.log)）。
 - 过关：逐项 `G` 独立停用落盘（[09.1/ind-off.log](P09/09.1/ind-off.log)、[ind-off-all.conf](P09/09.1/ind-off-all.conf)）；GUI scale 1/2 实际显示原版 sidebar+聊天+快捷栏无遮挡（[scales/gui1-vanilla.png](P09/scales/gui1-vanilla.png)、[scales/gui2-vanilla.png](P09/scales/gui2-vanilla.png)）；冲突配置可调整/保存；实际编辑后冷启动已复核。
 - 未覆盖：Fabric 1.21.11/26.3、1.16.5、Windows/macOS 与其他分辨率/平台；适配层位于 `probe/forge189/HudOverlay.java` + `probe/hud/`，P12 补做最终接入。下一步 P10。
+
+## 2026-12-16 · P10 完成（世界同步显示，本机 Forge 1.8.9 范围）
+
+报告与现场：[P10/report.md](P10/report.md)、[P10/](P10/)。范围为 Linux Niri/XWayland、Forge 1.8.9 离线单人；未改只读总计划。
+
+- 10.1 PASS：NameTags 固定/移动/同名/长名/近远/半遮挡/全遮挡绑定、颜色与字号规则、退出重进清除；现场截图 `P10/01-world-all.png`、`02-longname.png`、`09-red-scale200.png`、`11-left-world.png`、`12-reentered.png`、`15-moving-before.png`、`16-moving-after.png`、`17-hidden-partial.png`、`18-partial-occluded.png`；日志 `game5.log`、`world-combined.log`、`partial-occlusion.log`。
+- 10.2 PASS：ESP2D 细框只画 `VISIBLE`，9 采样点遮挡判断、四边裁剪/离屏/零宽/NaN/近镜头整屏拒绝、每帧重算无旧框；`WorldFeaturesTest` 89 项通过（`P10/world-tests.log`、`world.sha256`）。
+- 10.3 PASS（1.8.9）：空地/近墙/高低差各 10 次实机投掷末位置一致，预览误差 0.4232/0.0972/0.2702 格均 ≤0.5，首次碰撞面 Y/Z/Y 一致；提前取消 10 轮清除并在就绪后重算（`traj-open.log`、`traj-wall-final.log`、`traj-height.log`、`world-combined.log`、`13-traj-wall-preview.png`、`switch-traj-off.png`）。
+- 10.4 PASS：1.8.9 8 种矿物目录与容器排除；裸露/遮盖/移除/重载/筛选/封闭日志与截图见 `game3.log`、`game5.log`、`05-ore-covered.png`–`08-ore-reloaded.png`、`filters/`；纯测试覆盖封闭、删除、重载、空筛选与残留。
+- 过关：四项独立开关与联合运行日志/截图齐全（`switch-*.png`、`01-world-all.png`、`14-combined-scoreboard.png`）；联合 P00 4711 可见帧/1223 运动可见帧，P95 0.6211px、最大 0.6937px，两项故障反例拒绝，急转 left=73/right=71（`p00-combined-normal.json`、`p00-combined-turns.json`、`p00-combined-previous-camera.json`、`p00-combined-offset-8.json`），原版计分板/聊天/快捷栏无遮挡。
+- 未覆盖：Fabric 1.16.5/1.21.11/26.3、Windows/macOS 与其他分辨率/平台；`WorldOverlay` 仅在 `probe/forge189/`，其他版本矿物/投掷物目录为 UNKNOWN，P12 补做最终接入与版本差异核对。

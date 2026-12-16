@@ -209,4 +209,10 @@ OBS 捕获均未测。
 - 10.3 PASS（1.8.9）：空地/近墙/高低差各 10 次实机投掷末位置一致，预览误差 0.4232/0.0972/0.2702 格均 ≤0.5，首次碰撞面 Y/Z/Y 一致；提前取消 10 轮清除并在就绪后重算（`traj-open.log`、`traj-wall-final.log`、`traj-height.log`、`world-combined.log`、`13-traj-wall-preview.png`、`switch-traj-off.png`）。
 - 10.4 PASS：1.8.9 8 种矿物目录与容器排除；裸露/遮盖/移除/重载/筛选/封闭日志与截图见 `game3.log`、`game5.log`、`05-ore-covered.png`–`08-ore-reloaded.png`、`filters/`；纯测试覆盖封闭、删除、重载、空筛选与残留。
 - 过关：四项独立开关与联合运行日志/截图齐全（`switch-*.png`、`01-world-all.png`、`14-combined-scoreboard.png`）；联合 P00 4711 可见帧/1223 运动可见帧，P95 0.6211px、最大 0.6937px，两项故障反例拒绝，急转 left=73/right=71（`p00-combined-normal.json`、`p00-combined-turns.json`、`p00-combined-previous-camera.json`、`p00-combined-offset-8.json`），原版计分板/聊天/快捷栏无遮挡。
-- 未覆盖：Fabric 1.16.5/1.21.11/26.3、Windows/macOS 与其他分辨率/平台；`WorldOverlay` 仅在 `probe/forge189/`，其他版本矿物/投掷物目录为 UNKNOWN，P12 补做最终接入与版本差异核对。
+ - 未覆盖：Fabric 1.16.5/1.21.11/26.3、Windows/macOS 与其他分辨率/平台；`WorldOverlay` 仅在 `probe/forge189/`，其他版本矿物/投掷物目录为 UNKNOWN，P12 补做最终接入与版本差异核对。
+
+## 2026-12-16 · P11 BLOCKED / P12.1 清点完成
+
+- P11：来源目录存在，候选模型 `19kc8kp.bin` 与 `21kc11kp.bin` 在 Nyx/eps-plus 哈希一致（`b0e79d…`、`1edf…`），但未确认用户训练版本/授权，按计划保持 **BLOCKED**，不复制资产（[P11/report.md](P11/report.md)）。
+- P12.1：官方正式版清单 1.8.9–26.4 共 67 个版本，补充旧计划遗漏的 26.4；生成 804 行矩阵（67×4 加载环境×3 平台）与原始来源快照于 [P12/12.1/](P12/12.1/)，统计 applicable=510、n/a=93、UNKNOWN=201（NeoForge 官方元数据 TLS/timeout 未证实）；所有可用组合 P12.3 未跑，状态保持 UNKNOWN。
+- 本机 JDK 8/17/21/25 可用，Java 16 缺失（1.17/1.17.1 已在矩阵标注）；复跑脚本 `probe/compat/inventory.py`，报告见 [P12/report.md](P12/report.md)。P12 仍 ACTIVE，下一步重试 NeoForge 元数据并进入 12.2 建族。

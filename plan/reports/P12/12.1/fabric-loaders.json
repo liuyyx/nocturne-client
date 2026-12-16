@@ -1,0 +1,394 @@
+{
+  "1.14": {
+    "version": "1.14",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.14",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.14",
+    "min_java": 8
+  },
+  "1.14.1": {
+    "version": "1.14.1",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.14.1",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.14.1",
+    "min_java": 8
+  },
+  "1.14.2": {
+    "version": "1.14.2",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.14.2",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.14.2",
+    "min_java": 8
+  },
+  "1.14.3": {
+    "version": "1.14.3",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.14.3",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.14.3",
+    "min_java": 8
+  },
+  "1.14.4": {
+    "version": "1.14.4",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.14.4",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.14.4",
+    "min_java": 8
+  },
+  "1.15": {
+    "version": "1.15",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.15",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.15",
+    "min_java": 8
+  },
+  "1.15.1": {
+    "version": "1.15.1",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.15.1",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.15.1",
+    "min_java": 8
+  },
+  "1.15.2": {
+    "version": "1.15.2",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.15.2",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.15.2",
+    "min_java": 8
+  },
+  "1.16": {
+    "version": "1.16",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.16",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.16",
+    "min_java": 8
+  },
+  "1.16.1": {
+    "version": "1.16.1",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.16.1",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.16.1",
+    "min_java": 8
+  },
+  "1.16.2": {
+    "version": "1.16.2",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.16.2",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.16.2",
+    "min_java": 8
+  },
+  "1.16.3": {
+    "version": "1.16.3",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.16.3",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.16.3",
+    "min_java": 8
+  },
+  "1.16.4": {
+    "version": "1.16.4",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.16.4",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.16.4",
+    "min_java": 8
+  },
+  "1.16.5": {
+    "version": "1.16.5",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.16.5",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.16.5",
+    "min_java": 8
+  },
+  "1.17": {
+    "version": "1.17",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.17",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.17",
+    "min_java": 8
+  },
+  "1.17.1": {
+    "version": "1.17.1",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.17.1",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.17.1",
+    "min_java": 8
+  },
+  "1.18": {
+    "version": "1.18",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.18",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.18",
+    "min_java": 8
+  },
+  "1.18.1": {
+    "version": "1.18.1",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.18.1",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.18.1",
+    "min_java": 8
+  },
+  "1.18.2": {
+    "version": "1.18.2",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.18.2",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.18.2",
+    "min_java": 8
+  },
+  "1.19": {
+    "version": "1.19",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.19",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.19",
+    "min_java": 8
+  },
+  "1.19.1": {
+    "version": "1.19.1",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.19.1",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.19.1",
+    "min_java": 8
+  },
+  "1.19.2": {
+    "version": "1.19.2",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.19.2",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.19.2",
+    "min_java": 8
+  },
+  "1.19.3": {
+    "version": "1.19.3",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.19.3",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.19.3",
+    "min_java": 8
+  },
+  "1.19.4": {
+    "version": "1.19.4",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.19.4",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.19.4",
+    "min_java": 8
+  },
+  "1.20": {
+    "version": "1.20",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.20",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.20",
+    "min_java": 8
+  },
+  "1.20.1": {
+    "version": "1.20.1",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.20.1",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.20.1",
+    "min_java": 8
+  },
+  "1.20.2": {
+    "version": "1.20.2",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.20.2",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.20.2",
+    "min_java": 8
+  },
+  "1.20.3": {
+    "version": "1.20.3",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.20.3",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.20.3",
+    "min_java": 8
+  },
+  "1.20.4": {
+    "version": "1.20.4",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.20.4",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.20.4",
+    "min_java": 8
+  },
+  "1.20.5": {
+    "version": "1.20.5",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.20.5",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.20.5",
+    "min_java": 8
+  },
+  "1.20.6": {
+    "version": "1.20.6",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.20.6",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.20.6",
+    "min_java": 8
+  },
+  "1.21": {
+    "version": "1.21",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21",
+    "min_java": 8
+  },
+  "1.21.1": {
+    "version": "1.21.1",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21.1",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21.1",
+    "min_java": 8
+  },
+  "1.21.10": {
+    "version": "1.21.10",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21.10",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21.10",
+    "min_java": 8
+  },
+  "1.21.11": {
+    "version": "1.21.11",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21.11",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21.11",
+    "min_java": 8
+  },
+  "1.21.2": {
+    "version": "1.21.2",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21.2",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21.2",
+    "min_java": 8
+  },
+  "1.21.3": {
+    "version": "1.21.3",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21.3",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21.3",
+    "min_java": 8
+  },
+  "1.21.4": {
+    "version": "1.21.4",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21.4",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21.4",
+    "min_java": 8
+  },
+  "1.21.5": {
+    "version": "1.21.5",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21.5",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21.5",
+    "min_java": 8
+  },
+  "1.21.6": {
+    "version": "1.21.6",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21.6",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21.6",
+    "min_java": 8
+  },
+  "1.21.7": {
+    "version": "1.21.7",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21.7",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21.7",
+    "min_java": 8
+  },
+  "1.21.8": {
+    "version": "1.21.8",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21.8",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21.8",
+    "min_java": 8
+  },
+  "1.21.9": {
+    "version": "1.21.9",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/1.21.9",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "1.21.9",
+    "min_java": 8
+  },
+  "26.1": {
+    "version": "26.1",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/26.1",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "0.0.0",
+    "min_java": 8
+  },
+  "26.1.1": {
+    "version": "26.1.1",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/26.1.1",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "0.0.0",
+    "min_java": 8
+  },
+  "26.1.2": {
+    "version": "26.1.2",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/26.1.2",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "0.0.0",
+    "min_java": 8
+  },
+  "26.2": {
+    "version": "26.2",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/26.2",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "0.0.0",
+    "min_java": 8
+  },
+  "26.3": {
+    "version": "26.3",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/26.3",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "0.0.0",
+    "min_java": 8
+  },
+  "26.4": {
+    "version": "26.4",
+    "url": "https://meta.fabricmc.net/v2/versions/loader/26.4",
+    "loader_version": "0.20.1",
+    "loader_maven": "net.fabricmc:fabric-loader:0.20.1",
+    "intermediary": "0.0.0",
+    "min_java": 8
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "retrieved": "2026-12-16",
+  "available": false,
+  "attempts": [
+    {
+      "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml",
+      "error": "URLError: <urlopen error _ssl.c:1067: The handshake operation timed out>",
+      "bytes": 0
+    },
+    {
+      "url": "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge",
+      "error": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1085)>",
+      "bytes": 0
+    }
+  ],
+  "note": "applicability remains UNKNOWN until metadata is parsed and verified"
+}

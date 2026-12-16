@@ -1,0 +1,33 @@
+# P12 · 扩展版本与加载环境（ACTIVE；12.1 清点完成）
+
+本阶段尚未 PASS。已完成 12.1 清单与矩阵；12.2/12.3/12.4 待补。12.1 原始数据、来源快照和生成脚本可复跑。
+
+## 12.1 清点（完成）
+
+- 官方正式版清单快照：`plan/reports/P12/12.1/sources/version_manifest_v2.json`（2026-12-16 抓取，`latest.release=26.4`）。
+- 对照旧计划 66 项：全部是官方正式版；官方新增 **26.4**（2026-12-08）未在旧清单中，已补入矩阵。范围 1.8.9–26.4 共 **67** 个正式版。
+- 矩阵：`plan/reports/P12/12.1/inventory.jsonl`，**804 行 = 67 版本 × 4 加载环境（vanilla/Fabric/Forge/NeoForge）× 3 平台（Linux/Windows/macOS）**。每行含版本、加载器构建、平台、适用性与依据、能力 ID、构建摘要（原版客户端 SHA-1；其他需构建后填写）、JDK 及本机 JDK、来源、游戏实例、状态、日期。
+- 统计（`summary.json`）：
+  - 适用性：`applicable=510`，`n/a=93`，`UNKNOWN=201`。
+  - 状态：`N/A=93`，`UNKNOWN=711`；本轮没有伪造 PASS（P12.3 未跑）。
+  - 原版：67/67 适用；Forge：54 个版本存在精确前缀构建，13 个版本在 Forge Maven 元数据中无对应版本（记 N/A 并附来源）；Fabric：49 个版本有官方 loader profile（0.20.1），18 个版本不在 Fabric 官方游戏列表（记 N/A）；NeoForge：67 个版本 × 3 平台均因 `maven.neoforged.net` TLS 握手超时/EOF 无法抓取官方元数据，按计划保持 UNKNOWN，不能当 N/A。
+- JDK：逐版本从官方 version JSON `javaVersion.majorVersion` 读取并写入矩阵；本机有 Java 8/17/21/25，**Java 16 缺失**（1.17、1.17.1 标记 local_jdk=null），需在 P12.3 前补齐或记录阻塞。
+- 已有四锚点证据索引写入行内 `existing_evidence`：1.8.9 Forge（P00/P02/P04/P09/P10）、1.16.5 Fabric（P03/P04）、1.21.11 Fabric（P00/P04）、26.3 Fabric（P00/P04）；但 P12.3 的 ACCEPTANCE C 全项尚未执行，矩阵状态仍为 UNKNOWN。
+- 复跑：`python3 -B probe/compat/inventory.py`（网络抓取官方清单/元数据并重写 `plan/reports/P12/12.1/`）；摘要校验见 `plan/reports/P12/12.1/sha256.txt`。
+
+### 产物
+
+- [12.1/inventory.md](12.1/inventory.md)（逐版本可读表）
+- [12.1/inventory.jsonl](12.1/inventory.jsonl)（804 行矩阵）
+- [12.1/versions.json](12.1/versions.json)、[12.1/fabric-loaders.json](12.1/fabric-loaders.json)、[12.1/neoforge-status.json](12.1/neoforge-status.json)
+- [12.1/summary.json](12.1/summary.json)、[12.1/run.log](12.1/run.log)、[12.1/sha256.txt](12.1/sha256.txt)
+- 原始快照：[sources/version_manifest_v2.json](12.1/sources/version_manifest_v2.json)、[sources/forge-maven-metadata.xml](12.1/sources/forge-maven-metadata.xml)、[sources/fabric-games.json](12.1/sources/fabric-games.json)
+
+## 未完成 / 下一步
+
+1. 重试 NeoForge 官方元数据并把 201 个 UNKNOWN 归类（只有权威资料证明不存在的组合才记 N/A）。
+2. 12.2 按实际能力差异划分适配族：先复核 1.8.9、1.21.11、26.3、1.16.5 的现成宿主接口，再取一个有新差异的版本验证后补齐族内其余版本。
+3. 12.3 在首个可用原生环境按 ACCEPTANCE C 逐格跑测；当前已有 Forge 1.8.9 与三个 Fabric 探针锚点的 P00/P03/P04 证据，但不能替代全项验收。
+4. 12.4 对比 P03 冻结文件检查新增版本只动适配器/数据/装配/对应测试。
+
+P11 仍为 BLOCKED（见 [P11/report.md](../P11/report.md)）；P12 不因 12.1 清点自动 PASS。

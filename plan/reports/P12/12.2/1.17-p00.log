@@ -1,0 +1,58 @@
+# P12.2 · 1.17 Fabric 族内复用验证（JRE 16）
+
+日期：2026-12-16
+目标：验证 1.17（官方 Java 16、Fabric/Yarn intermediary）可复用 1.18.1 的族 G 宿主适配器，并执行 P00 短测。
+环境：Java 16（Azul Zulu JRE `16.0.2+7`，通过临时目录 `/tmp/zulu16.32.15-ca-jre16.0.2-linux_x64/bin/java` 与 `PROBE_JAVA` 指定），Fabric Loader 0.20.1，Yarn `1.17+build.13`，Fabric API `0.36.0+1.17`（Modrinth 完整包，SHA-1 `f94fe86f10cdd6d846e1739c268ac1c12ab95b0b`）。
+资源边界：跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/` 与 `icons/` 可选资源，必须在 P12.3 全项验收前补齐。
+
+## 族内复用结果
+
+- 1.17 的 `HudRenderCallback(MatrixStack, float)`、单参数 `GameRenderer.getBasicProjectionMatrix(double)`（`class_1159`）、相机/绘制 intermediary API 与 1.18.1 相同。
+- 未复制 Host 实现：新增 `probe/fabric/1.17/adapter` 内容 `1.18.1`，`build.sh` 按 `adapter` 登记定位宿主源码；新增 `probe/fabric/1.17/intermediary` 标记。
+- 1.17 编译直接复用 `probe/fabric/1.18.1/Host.java`，`build=0`。
+- `probe/fabric/prepare.py` 登记 1.17 版本清单哈希与完整 Fabric API 来源；复用 1.17.1 缓存资源并校验必要资源/库。
+
+## 复跑命令
+
+```bash
+python3 -B probe/fabric/prepare.py 1.17 /tmp/p12-cache /tmp/p12-cache/1.17.1 --skip-optional-assets
+# 无 probe.jar 启动一次生成 .fabric/remappedJars/minecraft-1.17-0.20.1/client-intermediary.jar
+bash probe/fabric/build.sh /tmp/p12-cache/1.17 <baseline-game-dir>
+# 隔离桌面内（Java 16 由 PROBE_JAVA 指定）：
+PROBE_JAVA=/tmp/zulu16.32.15-ca-jre16.0.2-linux_x64/bin/java \
+PROBE_JAR=/tmp/p12-cache/1.17/probe.jar \
+TEST_SAVE=/tmp/p10-p00save PROBE_GUI_SCALE=1 \
+./probe/fabric/run.sh /tmp/p12-cache/1.17
+./probe/motion.sh /tmp/p10-motion
+```
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{
+  "frames": 4694,
+  "visible_frames": 3226,
+  "motion_frames": 2598,
+  "motion_visible_frames": 2007,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9435236377459545,
+  "max_1080": 1.0200868492205557,
+  "motion_p95_1080": 0.956968442492753,
+  "angular_speed_p95": 1771.7296155870301,
+  "angular_speed_max": 8730.037403194028,
+  "fault": null,
+  "worst_draw_frame": 2501,
+  "logged_fps": 62.760688329231776,
+  "pass": true
+}
+```
+
+## 边界
+
+- 这是 1.17 单次真机短测；1.17/1.17.1 均已用临时 JRE 16 验证，但 Java 16 尚未安装到系统路径。
+- 1.17 与 1.17.1/1.18.1/1.18.2/1.19 共用族 G Host；其他组内版本仍须逐个实测。
+- 不是 P12.3 ACCEPTANCE C 全项验收。

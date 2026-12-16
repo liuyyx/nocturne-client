@@ -1,0 +1,174 @@
+package nocturne;
+
+import java.io.IOException;
+import java.lang.reflect.Method;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.*;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector4f;
+import org.lwjgl.glfw.GLFW;
+import probe.config.CameraView;
+
+// Fabric intermediary, Yarn 1.19.4+build.2.
+public final class Host extends Markers implements ClientModInitializer {
+    private final class_310 game = class_310.method_1551();
+    private final Vector4f point = new Vector4f();
+    private final double[] reference = new double[6];
+    private class_4587 matrices;
+    private Matrix4f projection;
+    private final Quaternionf flip = new Quaternionf(0, 1, 0, 0);
+    private class_243 origin;
+    private Method fovMethod;
+    private FrameLog log;
+    private Object world;
+    private long generation;
+    private long frame;
+    private boolean fixtureHeld;
+    private int reportedScale = -1;
+
+    public void onInitializeClient() {
+        try {
+            fovMethod = class_757.class.getDeclaredMethod("method_3196", class_4184.class,
+                    float.class, boolean.class);
+            fovMethod.setAccessible(true);
+            log = new FrameLog();
+        } catch (ReflectiveOperationException | IOException error) {
+            throw new IllegalStateException(error);
+        }
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (!ready()) {
+                world = null;
+                fixtureHeld = false;
+                if (settings != null) {
+                    settings.leaveWorld(client.field_1687 == null || client.field_1724 == null
+                            ? Settings.WorldState.NOT_READY : Settings.WorldState.UNSUPPORTED);
+                }
+            }
+        });
+        HudRenderCallback.EVENT.register(this::render);
+    }
+
+    private boolean ready() {
+        return game.method_1542() && game.field_1687 != null && game.field_1724 != null;
+    }
+
+    private void render(class_4587 stack, float partial) {
+        if (!ready()) {
+            return;
+        }
+        class_1041 window = game.method_22683();
+        int width = window.method_4486();
+        int height = window.method_4502();
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        boolean down = GLFW.glfwGetKey(window.method_4490(), GLFW.GLFW_KEY_F8) == GLFW.GLFW_PRESS;
+        if (down && !fixtureHeld) {
+            game.field_1724.field_3944.method_45730("tp @p 0.5 4 0.5 0 0");
+        }
+        fixtureHeld = down;
+        if (world != game.field_1687) {
+            world = game.field_1687;
+            generation++;
+        }
+        class_4184 camera = game.field_1773.method_19418();
+        float fov;
+        try {
+            fov = ((Double) fovMethod.invoke(game.field_1773, camera, partial, true)).floatValue();
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
+        // 使用宿主矩阵投影，独立 CPU 参考只用于记录。
+        // Project with the host matrix; the CPU reference is only for evidence.
+        origin = camera.method_19326();
+        Quaternionf inverse = new Quaternionf(camera.method_23767());
+        inverse.conjugate();
+        // 1.19.4 使用 JOML 投影/相机四元数；先复制再合成视图旋转。
+        // 1.19.4 uses JOML projection and camera quaternion; copy before composing view rotation.
+        projection = new Matrix4f(game.field_1773.method_22973(fov));
+        projection.rotate(flip);
+        projection.rotate(inverse);
+        float yaw = camera.method_19330();
+        float pitch = camera.method_19329();
+        class_5498 perspective = game.field_1690.method_31044();
+        CameraView view = perspective == class_5498.field_26664 ? CameraView.FIRST_PERSON
+                : perspective == class_5498.field_26665 ? CameraView.THIRD_PERSON_BACK
+                : perspective == class_5498.field_26666 ? CameraView.THIRD_PERSON_FRONT
+                : CameraView.UNAVAILABLE;
+        begin(width, height);
+        int scale = settings == null ? 100 : settings.nameScale();
+        if (scale != reportedScale) {
+            reportedScale = scale;
+            System.out.println("[Nocturne] nameScale " + scale + " fontHeight " + fontHeight());
+        }
+        log.begin(generation, ++frame, width, height, fov, partial,
+                origin.field_1352, origin.field_1351, origin.field_1350, yaw, pitch, view);
+        matrices = stack;
+        try {
+            boolean first = true;
+            for (class_1297 entity : game.field_1687.method_18112()) {
+                if (!(entity instanceof class_1531) || entity.method_5797() == null) {
+                    continue;
+                }
+                String name = entity.method_5797().getString();
+                if (!fixture(name)) {
+                    continue;
+                }
+                boolean visible = game.field_1724.method_6057(entity);
+                class_243 p = entity.method_30950(partial);
+                double radius = entity.method_17681() / 2;
+                double size = entity.method_17682();
+                double[] measured = visible
+                        ? draw(name, p.field_1352, p.field_1351, p.field_1350, radius, size) : null;
+                double[] truth = ReferenceProjection.bounds(width, height, fov,
+                        origin.field_1352, origin.field_1351, origin.field_1350, yaw, pitch,
+                        p.field_1352, p.field_1351, p.field_1350, radius, size, fontHeight(), reference);
+                log.target(first, entity.method_5667().toString(), name, visible, measured, truth);
+                first = false;
+            }
+            log.commit();
+        } finally {
+            matrices = null;
+        }
+    }
+
+    void project(double x, double y, double z) {
+        point.set((float) (x - origin.field_1352), (float) (y - origin.field_1351),
+                (float) (z - origin.field_1350), 1);
+        point.mul(projection);
+        double w = point.w;
+        if (w <= 0) {
+            projected(0, 0, 2);
+            return;
+        }
+        projected(point.x / w, point.y / w, point.z / w);
+    }
+
+    void outline(int x, int y, int w, int h, int color) {
+        class_332.method_25294(matrices, x, y, x + w, y + 1, color);
+        class_332.method_25294(matrices, x, y + h - 1, x + w, y + h, color);
+        class_332.method_25294(matrices, x, y, x + 1, y + h, color);
+        class_332.method_25294(matrices, x + w - 1, y, x + w, y + h, color);
+    }
+
+    private float nameScaleFactor() {
+        return (settings == null ? 100 : settings.nameScale()) / 100f;
+    }
+
+    int fontHeight() {
+        return Math.max(1, Math.round(game.field_1772.field_2000 * nameScaleFactor()));
+    }
+
+    void centered(String text, int x, int y, int color) {
+        float factor = nameScaleFactor();
+        matrices.method_22903();
+        matrices.method_22904(x, y - fontHeight(), 0);
+        matrices.method_22905(factor, factor, 1);
+        game.field_1772.method_1720(matrices, text, -game.field_1772.method_1727(text) / 2,
+                0, color);
+        matrices.method_22909();
+    }
+}

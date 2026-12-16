@@ -1,0 +1,57 @@
+# P12.2 · 1.19.4 Fabric 混合新族验证
+
+日期：2026-12-16
+目标：验证 1.19.4（Java 17）的混合 API（MatrixStack HUD + JOML 投影），并执行 P00 短测。
+环境：Java 17，Fabric Loader 0.20.1，Yarn `1.19.4+build.2`，Fabric API `0.87.2+1.19.4`（Modrinth 完整包，SHA-1 `586ac174c831da9fd35edce1e36eb14c7f878ce3`）。
+资源边界：跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/` 与 `icons/` 可选资源，必须在 P12.3 全项验收前补齐。
+
+## 实际 API 差异
+
+- `HudRenderCallback` 仍为 `(MatrixStack, float)`（与族 G/1.18.1 相同）。
+- `GameRenderer.getBasicProjectionMatrix(double)` 返回 `org.joml.Matrix4f`、`Camera.getRotation()` 返回 `org.joml.Quaternionf`（与族 F/1.20.x 相同），不能再使用 `class_1158/1159/1162` 投影链。
+- 新增 `probe/fabric/1.19.4/Host.java`：`HudRenderCallback(MatrixStack, float)` + JOML `Matrix4f`/`Quaternionf`/`Vector4f` 投影，锁定为族 H。
+- `probe/fabric/prepare.py` 登记 1.19.4 版本清单哈希与完整 Fabric API 来源；`probe/fabric/1.19.4/intermediary` 标记使用基线重映射 jar。
+- 1.19.4 的 `--quickPlaySingleplayer` 未直接进入世界，按主菜单进入 Singleplayer 后加载复制测试存档。
+
+## 复跑命令
+
+```bash
+python3 -B probe/fabric/prepare.py 1.19.4 /tmp/p12-cache /tmp/p12-cache/1.20.2 --skip-optional-assets
+# 无 probe.jar 启动一次生成 .fabric/remappedJars/minecraft-1.19.4-0.20.1/client-intermediary.jar
+bash probe/fabric/build.sh /tmp/p12-cache/1.19.4 <baseline-game-dir>
+# 隔离桌面内（默认非零 maxFps）：
+PROBE_JAR=/tmp/p12-cache/1.19.4/probe.jar \
+TEST_SAVE=/tmp/p10-p00save PROBE_GUI_SCALE=1 \
+./probe/fabric/run.sh /tmp/p12-cache/1.19.4
+./probe/motion.sh /tmp/p10-motion
+```
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{
+  "frames": 4048,
+  "visible_frames": 2451,
+  "motion_frames": 2677,
+  "motion_visible_frames": 1976,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9461350091582554,
+  "max_1080": 1.015429685554792,
+  "motion_p95_1080": 0.9523089348519825,
+  "angular_speed_p95": 454.88490245425214,
+  "angular_speed_max": 14211.29690045362,
+  "fault": null,
+  "worst_draw_frame": 1500,
+  "logged_fps": 63.059891406868374,
+  "pass": true
+}
+```
+
+## 边界
+
+- 1.19.4 与 1.18.1/族 G、1.20.x/族 F 的 API 均不同，单独记录为族 H；不能据此推断 1.19.3 或更早版本。
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

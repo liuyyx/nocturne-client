@@ -1,0 +1,55 @@
+# P12.2 · 1.21.1 Fabric 族 J 验证
+
+日期：2026-12-17
+目标：验证 1.21.1（Java 21）的新 HUD 回调签名与相机四元数约定，并完成 P00 短测。
+环境：Java 21，Fabric Loader 0.20.1，Yarn `1.21.1+build.3`，Fabric API `0.116.19+1.21.1`（Modrinth 完整包，SHA-1 `4f99f687dd94ef664b6c43f7ad038f1cf861e8cf`）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源（`en_us`、纹理、字体、模型等）均通过 SHA-1 校验；准备器使用 `--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/` 与 `icons/`（游戏正常进入世界并完成 P00 短测；这些可选资源须在 P12.3 全项验收前补齐）。
+
+## 实际 API 差异
+
+- `HudRenderCallback` 回调签名变为 `(class_332 DrawContext, class_9779 RenderTickCounter)`；不再传 `float`，通过 `tick.method_60637(false)` 取得 partial tick。
+- `class_4184.method_19325` 使用 `rotationYXZ(π - yaw, -pitch, 0)`，相机四元数已包含朝向翻转；手工投影必须只乘逆旋转，不能像 1.20.6 那样再乘一次 Y 轴 180° 翻转，否则可见目标全部投影为无效。
+- 新增 `probe/fabric/1.21.1/Host.java` 锁定族 J；`GameRenderer.getBasicProjectionMatrix(double)` 仍返回 JOML `Matrix4f`。
+
+## 复跑命令
+
+```bash
+python3 -B probe/fabric/prepare.py 1.21.1 /tmp/p12-cache /tmp/p12-cache/26.4 --skip-optional-assets
+# 无 probe.jar 启动一次生成 .fabric/remappedJars/minecraft-1.21.1-0.20.1/client-intermediary.jar
+bash probe/fabric/build.sh /tmp/p12-cache/1.21.1 <baseline-game-dir>
+# 隔离桌面内：
+PROBE_JAR=/tmp/p12-cache/1.21.1/probe.jar \
+TEST_SAVE=/tmp/p10-p00save PROBE_QUICKPLAY=1 \
+PROBE_GUI_SCALE=1 ./probe/fabric/run.sh /tmp/p12-cache/1.21.1
+./probe/motion.sh /tmp/p10-motion
+```
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{
+  "frames": 4813,
+  "visible_frames": 3296,
+  "motion_frames": 2742,
+  "motion_visible_frames": 2098,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9456436987983214,
+  "max_1080": 1.0118147850424024,
+  "motion_p95_1080": 0.965993792795252,
+  "angular_speed_p95": 435.1251592738796,
+  "angular_speed_max": 9102.57693953158,
+  "fault": null,
+  "worst_draw_frame": 1907,
+  "logged_fps": 64.53825031751165,
+  "pass": true
+}
+```
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。
+- 1.21 是否复用本族 Host 需单独实测；不能仅凭相邻版本号推断。

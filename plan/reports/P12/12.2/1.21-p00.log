@@ -1,0 +1,54 @@
+# P12.2 · 1.21 Fabric 族 J 复用验证
+
+日期：2026-12-17
+目标：验证 1.21（Java 21）可复用 1.21.1 的族 J 宿主适配器，并完成 P00 短测。
+环境：Java 21，Fabric Loader 0.20.1，Yarn `1.21+build.9`，Fabric API `0.102.0+1.21`（Modrinth 完整包，SHA-1 `43035a1c6f506285a9910bc8038d1b1b925f8dd1`）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源（`en_us`、纹理、字体、模型等）均通过 SHA-1 校验；准备器使用 `--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/` 与 `icons/`（游戏正常进入世界并完成 P00 短测；这些可选资源须在 P12.3 全项验收前补齐）。
+
+## 复用方式
+
+- 通过 `probe/fabric/1.21/adapter` 登记复用 `probe/fabric/1.21.1/Host.java`，未复制实现。
+- 1.21 的 `HudRenderCallback` 同样为 `(DrawContext, RenderTickCounter)`，相机四元数同样包含朝向翻转；`GameRenderer.getBasicProjectionMatrix(double)` 返回 JOML `Matrix4f`。
+
+## 复跑命令
+
+```bash
+python3 -B probe/fabric/prepare.py 1.21 /tmp/p12-cache /tmp/p12-cache/26.4 --skip-optional-assets
+# 无 probe.jar 启动一次生成 .fabric/remappedJars/minecraft-1.21-0.20.1/client-intermediary.jar
+bash probe/fabric/build.sh /tmp/p12-cache/1.21 <baseline-game-dir>
+# 隔离桌面内：
+PROBE_JAR=/tmp/p12-cache/1.21/probe.jar \
+TEST_SAVE=/tmp/p10-p00save PROBE_QUICKPLAY=1 \
+PROBE_GUI_SCALE=1 ./probe/fabric/run.sh /tmp/p12-cache/1.21
+./probe/motion.sh /tmp/p10-motion
+```
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{
+  "frames": 4684,
+  "visible_frames": 3118,
+  "motion_frames": 2610,
+  "motion_visible_frames": 1955,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.943715092309177,
+  "max_1080": 1.0151368871768003,
+  "motion_p95_1080": 0.9653052616376822,
+  "angular_speed_p95": 435.2430832620046,
+  "angular_speed_max": 8127.889912399489,
+  "fault": null,
+  "worst_draw_frame": 2806,
+  "logged_fps": 61.9756003936267,
+  "pass": true
+}
+```
+
+## 边界
+
+- 1.21 与 1.21.1 已验证可复用同一 Host；其他 1.21.x 版本仍须逐个实测。
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

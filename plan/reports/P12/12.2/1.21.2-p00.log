@@ -1,0 +1,25 @@
+# P12.2 · 1.21.2 Fabric 族 K 验证
+
+日期：2026-12-17
+目标：验证 1.21.2（Java 21）的 FOV/投影 API 参数类型变化，并完成 P00 短测。
+环境：Java 21，Fabric Loader 0.20.1，Yarn `1.21.2+build.1`，Fabric API `0.106.1+1.21.2`（Modrinth 完整包，SHA-1 `4ad6afcfb5353bf9b8ee84d744963fbe31762a93`）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源均通过 SHA-1 校验；`--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/`、`icons/`，P12.3 前需补齐。
+
+## 实际 API 差异
+
+- `GameRenderer.getFov(...)` 返回类型由 `double` 变为 `float`；反射取值必须按 `Float`，否则运行时 `ClassCastException`。
+- `GameRenderer.getBasicProjectionMatrix(float)` 参数由 `double` 变为 `float`；旧 Host 的 `(D)` 调用字节码不兼容。
+- `HudRenderCallback(DrawContext, RenderTickCounter)` 与相机四元数翻转约定同族 J；新增 `probe/fabric/1.21.2/Host.java` 锁定族 K。
+- 1.21.2 官方版本 JSON 自带 `org.ow2.asm:asm:9.3`，与 Fabric profile 的 `9.10.1` 重复；准备器改为跳过与 Fabric profile 同 group:artifact 的游戏库。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{"frames":4608,"visible_frames":3025,"motion_frames":2684,"motion_visible_frames":2011,"camera_frame_mismatch":0,"cross_world_id_errors":0,"occluded_false_positives":0,"p95_1080":0.9435969143966109,"max_1080":1.0148147925372315,"motion_p95_1080":0.9617649303813427,"angular_speed_p95":439.56027184078977,"angular_speed_max":11305.284220885784,"fault":null,"worst_draw_frame":2132,"logged_fps":63.266642962452245,"pass":true}
+```
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

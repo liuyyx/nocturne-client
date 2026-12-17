@@ -1,0 +1,24 @@
+# P12.2 · 1.21.6 Fabric 族 L 验证
+
+日期：2026-12-17
+目标：验证 1.21.6（Java 21）的 GUI 矩阵 API 变化，并完成 P00 短测。
+环境：Java 21，Fabric Loader 0.20.1，Yarn `1.21.6+build.1`，Fabric API `0.128.2+1.21.6`（Modrinth 完整包，SHA-1 `b273a883a3864108453a5d5f0b9e4f0a870c9579`）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源均通过 SHA-1 校验；`--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/`、`icons/`，P12.3 前需补齐。
+
+## 实际 API 差异
+
+- `DrawContext.getMatrices()` 返回类型从 `class_4587`（`MatrixStack`）变为 `org.joml.Matrix3x2fStack`；文本绘制矩阵操作改为 `pushMatrix()/translate(x,y)/scale(factor)/popMatrix()`。
+- `HudRenderCallback(DrawContext, RenderTickCounter)` 仍存在；`getFov`/投影矩阵参数类型与 1.21.2 相同；相机四元数约定同族 J/K。
+- 新增 `probe/fabric/1.21.6/Host.java` 锁定族 L。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{"frames":5788,"visible_frames":4241,"motion_frames":2743,"motion_visible_frames":2114,"camera_frame_mismatch":0,"cross_world_id_errors":0,"occluded_false_positives":0,"p95_1080":0.932948467927745,"max_1080":1.012129496620318,"motion_p95_1080":0.9541613115094005,"angular_speed_p95":427.52973573783913,"angular_speed_max":9441.96927951239,"fault":null,"worst_draw_frame":3391,"logged_fps":66.55411335871774,"pass":true}
+```
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

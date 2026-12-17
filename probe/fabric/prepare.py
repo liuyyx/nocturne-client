@@ -29,6 +29,15 @@ VERSIONS = {
     '1.19.1': ('68a9d61fb59bdff45833070b0bd0cbf2aabb39a4', '0.58.5+1.19.1'),
     '1.21.1': ('eafaa9495030e6a333c5e815cd0973fefc9fd849', '0.116.19+1.21.1'),
     '1.21': ('5aeef753c1373824fa51195c0e4674b1a477f24d', '0.102.0+1.21'),
+    '1.21.2': ('d84fb14fa4088845745c121a9a9d0cf19dc9013a', '0.106.1+1.21.2'),
+    '1.21.3': ('3be5eeecc9ae4c8c978cf64e417d6db42801ea50', '0.114.1+1.21.3'),
+    '1.21.4': ('2958974f33d6ff67aa01a91ccf7a965d5339a3a1', '0.119.4+1.21.4'),
+    '1.21.5': ('c44dc29c956619f5afc507f8d6e5f4409ebb74f8', '0.128.2+1.21.5'),
+    '1.21.6': ('e552ad1736ab22bbc2ae5e11ad57c08a2773afba', '0.128.2+1.21.6'),
+    '1.21.7': ('b56f154235f9217e1081620fe6e83fac7f111963', '0.129.0+1.21.7'),
+    '1.21.8': ('cdcbf40bca55683dac993111d28f8e9d5f703323', '0.136.1+1.21.8'),
+    '1.21.9': ('185c49eeb207c2a5c037254df2070c3936a4f8d8', '0.134.1+1.21.9'),
+    '1.21.10': ('28baad3763bb84a4d3da3a22a753b503cf5e1428', '0.138.4+1.21.10'),
 }
 # Fabric Maven's 1.18.1 fabric-api artifact is a 2 KB shell; Modrinth hosts
 # the bundled module jar published for players.
@@ -101,6 +110,42 @@ FABRIC_API_OVERRIDES = {
         'https://cdn.modrinth.com/data/P7dR8mSH/versions/oGwyXeEI/fabric-api-0.102.0%2B1.21.jar',
         '43035a1c6f506285a9910bc8038d1b1b925f8dd1',
     ),
+    '1.21.2': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/UEjZZNue/fabric-api-0.106.1%2B1.21.2.jar',
+        '4ad6afcfb5353bf9b8ee84d744963fbe31762a93',
+    ),
+    '1.21.3': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/wLq4rGsB/fabric-api-0.114.1%2B1.21.3.jar',
+        'd1ffd05bd3bea0949ada538fa3b1aead57053330',
+    ),
+    '1.21.4': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/p96k10UR/fabric-api-0.119.4%2B1.21.4.jar',
+        '1c7871b6af04edc8b8f0dbad12606d67f6118a11',
+    ),
+    '1.21.5': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/kKEGlsne/fabric-api-0.128.2%2B1.21.5.jar',
+        '920dea0ac4ff08f539099215eace9fda3e3fb2e3',
+    ),
+    '1.21.6': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/F5TVHWcE/fabric-api-0.128.2%2B1.21.6.jar',
+        'b273a883a3864108453a5d5f0b9e4f0a870c9579',
+    ),
+    '1.21.7': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/JntuF9Ul/fabric-api-0.129.0%2B1.21.7.jar',
+        '60bb50ad1f7d316be9ba662e84089e1affdd44e6',
+    ),
+    '1.21.8': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/g58ofrov/fabric-api-0.136.1%2B1.21.8.jar',
+        '56a377bdbf4d83a90d6863ca91b4776f7f09a46b',
+    ),
+    '1.21.9': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/vczmWJBj/fabric-api-0.134.1%2B1.21.9.jar',
+        'c1ccbf0f5d3aca7d86963677da71e700498c3c9b',
+    ),
+    '1.21.10': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/tV4Gc0Zo/fabric-api-0.138.4%2B1.21.10.jar',
+        '0345c20b71007521a25b393091adeb45328d7c57',
+    ),
 }
 
 
@@ -159,6 +204,8 @@ def prepare(version, cache, source, skip_optional_assets=False):
     client = game['downloads']['client']
     jars = ['client.jar']
     jobs.append(('client.jar', client['url'], client['sha1']))
+    profile = json.loads(get(f'https://meta.fabricmc.net/v2/versions/loader/{version}/0.20.1/profile/json'))
+    profile_keys = {':'.join(lib['name'].split(':')[:2]) for lib in profile['libraries']}
     def allowed(lib):
         rules = lib.get('rules')
         if not rules:
@@ -173,6 +220,8 @@ def prepare(version, cache, source, skip_optional_assets=False):
     for lib in game['libraries']:
         if not allowed(lib):
             continue
+        if ':'.join(lib['name'].split(':')[:2]) in profile_keys:
+            continue
         if lib['name'].endswith('linux-aarch_64'):
             continue
         artifact = lib['downloads']['artifact']
@@ -186,7 +235,6 @@ def prepare(version, cache, source, skip_optional_assets=False):
             native = natives[classifier]
             jars.append('libraries/' + native['path'])
             jobs.append((jars[-1], native['url'], native['sha1']))
-    profile = json.loads(get(f'https://meta.fabricmc.net/v2/versions/loader/{version}/0.20.1/profile/json'))
     for lib in profile['libraries']:
         group, name, v = lib['name'].split(':')
         part = f"{group.replace('.', '/')}/{name}/{v}/{name}-{v}.jar"

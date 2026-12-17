@@ -1,0 +1,23 @@
+# P12.2 · 1.21.5 Fabric 族 K 复用验证
+
+日期：2026-12-17
+目标：验证 1.21.5（Java 21）可复用 1.21.2 的族 K Host，并完成 P00 短测。
+环境：Java 21，Fabric Loader 0.20.1，Yarn `1.21.5+build.1`，Fabric API `0.128.2+1.21.5`（Modrinth 完整包，SHA-1 `920dea0ac4ff08f539099215eace9fda3e3fb2e3`）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源均通过 SHA-1 校验；`--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/`、`icons/`，P12.3 前需补齐。
+
+## 复用方式
+
+- 通过 `probe/fabric/1.21.5/adapter` 复用 `probe/fabric/1.21.2/Host.java`，未复制实现。
+- Yarn 名称 `RenderTickCounter.getTickDelta` 改为 `getTickProgress`，但 intermediary `method_60637` 与 `(Z)F` 描述符不变，字节码兼容；HUD 回调与 GUI 矩阵 API 仍同 1.21.2。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{"frames":5129,"visible_frames":3437,"motion_frames":2791,"motion_visible_frames":2078,"camera_frame_mismatch":0,"cross_world_id_errors":0,"occluded_false_positives":0,"p95_1080":0.9331135138778119,"max_1080":1.0225234099273195,"motion_p95_1080":0.9526701854019621,"angular_speed_p95":430.0982089436197,"angular_speed_max":11784.669097800253,"fault":null,"worst_draw_frame":2406,"logged_fps":65.98595704617101,"pass":true}
+```
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

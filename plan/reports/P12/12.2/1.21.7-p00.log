@@ -1,0 +1,23 @@
+# P12.2 · 1.21.7 Fabric 族 L 复用验证
+
+日期：2026-12-17
+目标：验证 1.21.7（Java 21）可复用 1.21.6 的族 L Host，并完成 P00 短测。
+环境：Java 21，Fabric Loader 0.20.1，Yarn `1.21.7+build.8`，Fabric API `0.129.0+1.21.7`（Modrinth 完整包，SHA-1 `60bb50ad1f7d316be9ba662e84089e1affdd44e6`）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源均通过 SHA-1 校验；`--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/`、`icons/`，P12.3 前需补齐。
+
+## 复用方式
+
+- 通过 `probe/fabric/1.21.7/adapter` 复用 `probe/fabric/1.21.6/Host.java`，未复制实现。
+- `DrawContext.getMatrices()` 仍返回 `Matrix3x2fStack`；HUD 回调、投影参数与相机约定同 1.21.6。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{"frames":4564,"visible_frames":3126,"motion_frames":2559,"motion_visible_frames":1956,"camera_frame_mismatch":0,"cross_world_id_errors":0,"occluded_false_positives":0,"p95_1080":0.9403946363461755,"max_1080":1.0166618622634944,"motion_p95_1080":0.9525827548128567,"angular_speed_p95":427.51667610765367,"angular_speed_max":10374.207504114675,"fault":null,"worst_draw_frame":2269,"logged_fps":62.16336534013494,"pass":true}
+```
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

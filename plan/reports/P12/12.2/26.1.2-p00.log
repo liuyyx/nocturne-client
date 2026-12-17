@@ -1,0 +1,23 @@
+# P12.2 · 26.1.2 Fabric 族 M 复用验证
+
+日期：2026-12-17
+目标：验证 26.1.2（Java 25）可复用 26.1 的族 M Host，并完成 P00 短测。
+环境：Java 25，Fabric Loader 0.20.1，Fabric API `0.155.5+26.1.2`（Modrinth 完整包，SHA-1 `c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86`）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源均通过 SHA-1 校验；`--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/`、`icons/`，P12.3 前需补齐。测试存档在隔离工作副本内执行了世界升级确认。
+
+## 复用方式
+
+- 通过 `probe/fabric/26.1.2/adapter` 复用 `probe/fabric/26.1/Host.java`，未复制实现。
+- 直接类名 API、GLFW 输入、双参数 `extractRenderState(GuiGraphicsExtractor, DeltaTracker)` 与 `GameRenderer.getMainCamera()` 均同 26.1。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{"frames":5731,"visible_frames":4199,"motion_frames":2825,"motion_visible_frames":2173,"camera_frame_mismatch":0,"cross_world_id_errors":0,"occluded_false_positives":0,"p95_1080":0.9365145018752714,"max_1080":1.0143913069994284,"motion_p95_1080":0.9653760411059443,"angular_speed_p95":441.6107933603331,"angular_speed_max":12219.501497262392,"fault":null,"worst_draw_frame":3283,"logged_fps":67.18386589132282,"pass":true}
+```
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

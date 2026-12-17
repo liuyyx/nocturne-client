@@ -10,6 +10,8 @@ from pathlib import Path
 VERSIONS = {
     '1.21.11': ('0cf08675e8ca56593f47d784776cb6cd39d1fde6', '0.141.7+1.21.11'),
     '26.1': ('8053d0fce381ae313d060059b4d8f891ca1259f7', '0.155.5+26.1.2'),
+    '26.1.1': ('5192ffb948879e2906cab5b21ee676eae43b3820', '0.155.5+26.1.2'),
+    '26.1.2': ('9a11b900cff5fa17b1d3bbfc982ad6566d072362', '0.155.5+26.1.2'),
     '26.2': ('f0928807c1b2ea03b0ed52f8a0f3d45d68ced825', '0.161.2+26.2'),
     '26.3': ('a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7', '0.169.0+26.3'),
     '26.4': ('bd4b52d05a8ff49bef228d21b9ea5f60fda1d70a', '0.169.4+26.4'),
@@ -50,6 +52,14 @@ FABRIC_API_OVERRIDES = {
         '3bd3ad0e60c7f58761fdac6512b45ab3102d6eae',
     ),
     '26.1': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar',
+        'c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86',
+    ),
+    '26.1.1': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar',
+        'c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86',
+    ),
+    '26.1.2': (
         'https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar',
         'c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86',
     ),

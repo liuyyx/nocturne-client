@@ -1,0 +1,56 @@
+# P12.2 · 1.19.2 Fabric 新适配族验证
+
+日期：2026-12-17
+目标：验证 1.19.2（Java 17）的投影仍为 `class_1159` 但玩家聊天 API 已改名，并完成 P00 短测。
+环境：Java 17，Fabric Loader 0.20.1，Yarn `1.19.2+build.28`，Fabric API `0.77.0+1.19.2`（Modrinth 完整包，SHA-1 `558cd912d95c9dec513eb87cc813d3a68aa93fa5`）。
+资源边界：跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/` 与 `icons/` 可选资源，必须在 P12.3 全项验收前补齐。
+
+## 实际 API 差异
+
+- `HudRenderCallback(MatrixStack, float)` 与 `GameRenderer.getBasicProjectionMatrix(double)` 返回 `class_1159`、相机 `class_1158` 与族 G 相同。
+- 与 1.18.1/1.19 相比，`ClientPlayerEntity` 不再有 `method_3142(String)` 聊天入口；1.19.2 提供 `method_44099(String)` 发送命令（不带前导斜杠）。
+- 因此新增 `probe/fabric/1.19.2/Host.java`（仅改 F8 命令发送入口并记录 Yarn 版本），锁定为族 I；不能直接复用族 G Host，也不等同 JOML 投影的族 H。
+- `intermediary` 标记使用基线重映射 jar。
+
+## 复跑命令
+
+```bash
+python3 -B probe/fabric/prepare.py 1.19.2 /tmp/p12-cache /tmp/p12-cache/1.19.4 --skip-optional-assets
+# 无 probe.jar 启动一次生成 .fabric/remappedJars/minecraft-1.19.2-0.20.1/client-intermediary.jar
+bash probe/fabric/build.sh /tmp/p12-cache/1.19.2 <baseline-game-dir>
+# 隔离桌面内：
+PROBE_JAR=/tmp/p12-cache/1.19.2/probe.jar \
+TEST_SAVE=/tmp/p10-p00save PROBE_GUI_SCALE=1 \
+./probe/fabric/run.sh /tmp/p12-cache/1.19.2
+./probe/motion.sh /tmp/p10-motion
+```
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{
+  "frames": 5004,
+  "visible_frames": 3398,
+  "motion_frames": 2867,
+  "motion_visible_frames": 2167,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9513605497110258,
+  "max_1080": 1.0142663952274142,
+  "motion_p95_1080": 0.9722769233645131,
+  "angular_speed_p95": 438.2263106572919,
+  "angular_speed_max": 7485.250438458353,
+  "fault": null,
+  "worst_draw_frame": 2705,
+  "logged_fps": 66.71365558922619,
+  "pass": true
+}
+```
+
+## 边界
+
+- 仅锁定 1.19.2；1.19.1 与其他版本待逐个实测。
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

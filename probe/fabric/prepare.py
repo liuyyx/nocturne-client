@@ -16,6 +16,7 @@ VERSIONS = {
     '26.3': ('a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7', '0.169.0+26.3'),
     '26.4': ('bd4b52d05a8ff49bef228d21b9ea5f60fda1d70a', '0.169.4+26.4'),
     '1.20.6': ('2a132a0c00dba735ae8a4f09e4544879ba2110f9', '0.100.8+1.20.6'),
+    '1.15.1': ('18c3063de87ae126b4e017121219ba802be0755b', '0.4.27+build.286-1.15'),
     '1.15.2': ('e9d0adb8f642abe422909ede50f651b2b58a3573', '0.28.5+1.15'),
     '1.16': ('e9d21d375f9c961f0e9731d4e463306d76e77c48', '0.13.1+build.370-1.16'),
     '1.16.1': ('54fa3af57d041d2771e66d390197b2c0288e697c', '0.18.0+build.387-1.16.1'),
@@ -53,6 +54,10 @@ VERSIONS = {
 # Fabric Maven's 1.18.1 fabric-api artifact is a 2 KB shell; Modrinth hosts
 # the bundled module jar published for players.
 FABRIC_API_OVERRIDES = {
+    '1.15.1': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/0.4.27%2Bbuild.286-1.15/fabric-api-0.4.27%2Bbuild.286-1.15.jar',
+        'b29fa5c45c02619c50cbd3cb51b637c1f7790a72',
+    ),
     '1.15.2': (
         'https://cdn.modrinth.com/data/P7dR8mSH/versions/0.28.5%2B1.15/fabric-api-0.28.5%2B1.15.jar',
         '83c53b84472e29c776ddf7d74518b2ea57d329ec',

@@ -9,6 +9,8 @@ from pathlib import Path
 
 VERSIONS = {
     '1.21.11': ('0cf08675e8ca56593f47d784776cb6cd39d1fde6', '0.141.7+1.21.11'),
+    '26.1': ('8053d0fce381ae313d060059b4d8f891ca1259f7', '0.155.5+26.1.2'),
+    '26.2': ('f0928807c1b2ea03b0ed52f8a0f3d45d68ced825', '0.161.2+26.2'),
     '26.3': ('a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7', '0.169.0+26.3'),
     '26.4': ('bd4b52d05a8ff49bef228d21b9ea5f60fda1d70a', '0.169.4+26.4'),
     '1.20.6': ('2a132a0c00dba735ae8a4f09e4544879ba2110f9', '0.100.8+1.20.6'),
@@ -42,6 +44,14 @@ VERSIONS = {
 # Fabric Maven's 1.18.1 fabric-api artifact is a 2 KB shell; Modrinth hosts
 # the bundled module jar published for players.
 FABRIC_API_OVERRIDES = {
+    '26.1': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar',
+        'c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86',
+    ),
+    '26.2': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/DObWGuFb/fabric-api-0.161.2%2B26.2.jar',
+        '8f9e9b7263127296ff1c607b3944138599ce9919',
+    ),
     '1.18.1': (
         'https://cdn.modrinth.com/data/P7dR8mSH/versions/0.46.6%2B1.18/fabric-api-0.46.6%2B1.18.jar',
         'c73a64983ee850cda3b98e6bff9831fa6e9260b6',

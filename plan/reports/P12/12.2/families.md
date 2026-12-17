@@ -7,6 +7,7 @@
 | 锚点 | 宿主入口与渲染能力 | JDK | 映射/键盘 | 已有证据 |
 |---|---|---|---|---|
 | 1.8.9 Forge | `RenderWorldLastEvent`、固定管线 GL、`HudOverlay`/`WorldOverlay`；反射字段/方法名 | 8 | MCP/SRG 字段名；LWJGL2 `Keyboard` | P00/P02/P04/P09/P10 |
+| 1.15.2 Fabric | `HudRenderCallback(float)` 无矩阵参数；用 RenderSystem 与 `class_332.fill`；需独立 Host | 8 | Yarn 1.15.2 intermediary (`class_*`)；GLFW | [1.15.2-p00.log](1.15.2-p00.log) |
 | 1.16 Fabric | `GameOptions.perspective` 为 int、无 `getLerpedPos`；无 `fabric-lifecycle-events-v1`；需独立 Host | 8 | Yarn 1.16 intermediary (`class_*`)；GLFW | [1.16-p00.log](1.16-p00.log) |
 | 1.16.1 Fabric | `GameOptions.perspective` 为 int、无 `getLerpedPos`；`ClientTickEvents` 可用；需独立 Host | 8 | Yarn 1.16.1 intermediary (`class_*`)；GLFW | [1.16.1-p00.log](1.16.1-p00.log) |
 | 1.16.2 Fabric | 复用 1.16.5 Host；`HudRenderCallback(MatrixStack, float)`、`class_1159` 投影、`class_1158` 旋转、`method_3142` 命令入口 | 8 | Yarn 1.16.2 intermediary (`class_*`)；GLFW | [1.16.2-p00.log](1.16.2-p00.log) |
@@ -54,6 +55,7 @@
 - **族 A（legacy Forge/固定管线）**：代表 1.8.9 Forge。差异：Forge 事件总线、MCP/SRG 反射、固定管线 GL、Java 8；当前仅 1.8.9 适配器。
 - **族 B（legacy Fabric/Yarn + HudRenderCallback）**：代表 1.16.5 Fabric。差异：Fabric `HudRenderCallback`、`MatrixStack` 绘制、intermediary `class_*`、Java 8；已验证 1.16.5 全套 P00/P04 与 P03。1.16.4 通过 `probe/fabric/1.16.4/adapter` 复用 1.16.5 Host（未复制实现），真机通过 P00 短测（4230 帧、2054 运动可见帧、P95 0.962 px），见 [1.16.4-p00.log](1.16.4-p00.log)。1.16.3 通过 `probe/fabric/1.16.3/adapter` 复用 1.16.5 Host，真机通过 P00 短测（5649 帧、2063 运动可见帧、P95 0.933 px），见 [1.16.3-p00.log](1.16.3-p00.log)。1.16.2 通过 `probe/fabric/1.16.2/adapter` 复用 1.16.5 Host，真机通过 P00 短测（4302 帧、2046 运动可见帧、P95 0.951 px），见 [1.16.2-p00.log](1.16.2-p00.log)。
 - **族 O（1.16/1.16.1 Fabric/Yarn + int perspective + 手动实体插值）**：代表 1.16.1 Fabric。差异：无 `Perspective` 枚举（`GameOptions.field_1850` int）、无 `Entity.getLerpedPos(float)`（改用手动插值）；1.16 另缺 `fabric-lifecycle-events-v1`，使用 `probe/fabric/1.16/Host.java`，1.16.1 使用 `probe/fabric/1.16.1/Host.java`。1.16.1 真机 P00 短测通过（5838 帧、2015 运动可见帧、P95 0.939 px），见 [1.16.1-p00.log](1.16.1-p00.log)；1.16 真机 P00 短测通过（5270 帧、2022 运动可见帧、P95 0.939 px），见 [1.16-p00.log](1.16-p00.log)。
+- **族 P（1.15.2 Fabric/Yarn + `HudRenderCallback(float)`）**：代表 1.15.2 Fabric。差异：回调只传 partial tick，无 `MatrixStack`/`DrawContext`；矩形用 `class_332.fill`，文本用 `FontRenderer.method_1720`，名称缩放通过 RenderSystem 矩阵；另沿用 int perspective 与手动实体插值；新增 `probe/fabric/1.15.2/Host.java`。真机 P00 短测通过（4738 帧、2075 运动可见帧、P95 0.963 px），见 [1.15.2-p00.log](1.15.2-p00.log)。
 - **族 C（现代 Fabric/Yarn + HudElementRegistry）**：代表 1.21.11 Fabric。差异：`HudElementRegistry`、`DrawContext` 绘制、Yarn intermediary、Java 21；已验证 P00/P02/P04。
 - **族 D（26.x Fabric/直接类名 + SDL）**：代表 26.3 Fabric。差异：直接类名 API、`GuiGraphicsExtractor`、SDL 键盘、Java 25；已验证 P00/P02/P04 探针，但 P09/P10 世界/编辑器尚未接入。
 - **族 E（26.4 Fabric/直接类名 + `extractRenderState`）**：代表 26.4 Fabric。差异：`HudElement` 从 `(context, tick)` 变为 `extractRenderState(GuiGraphicsExtractor)`，时间从 `Minecraft.getDeltaTracker()` 获取；新增 `probe/fabric/26.4/Host.java`。已真机运行升级后的测试世界并通过 P00 短测（4926 帧、1975 运动可见帧、P95 0.933 px、遮挡误报 0、相机错帧 0），见 [26.4-p00.log](26.4-p00.log)。仅锁定 26.4 本身，其他 26.x 版本尚未验证。
@@ -70,6 +72,6 @@
 
 ## 待办
 
-1. 已用 26.1 锁定族 M、用 26.2 锁定族 N、用 26.3 锁定族 D、用 26.4 锁定族 E、用 1.20.6 锁定族 F、用 1.18.1 锁定族 G、用 1.19.4 锁定族 H、用 1.19.2 锁定族 I、用 1.21.1 锁定族 J、用 1.21.2 锁定族 K、用 1.21.6 锁定族 L、用 1.16/1.16.1 锁定族 O，并用 1.16.2/1.16.3/1.16.4/1.17/1.17.1/1.18/1.18.2/1.19/1.19.1/1.19.3/1.20/1.20.1/1.20.2/1.20.3/1.20.4/1.20.5/1.21/1.21.3/1.21.4/1.21.5/1.21.7/1.21.8/1.21.9/1.21.10/26.1.1/26.1.2 验证族内 Host 复用；1.17/1.17.1 已通过临时 JRE 16 验证；1.19–1.20.6 全组逐个实测完成；1.21–1.21.10 已逐个实测，1.21.11 为锚点；26.1–26.4 已逐个实测；继续补齐其他族版本；1.16/1.16.1/1.16.2/1.16.3/1.16.4/1.17/1.17.1/1.18/1.18.1/1.18.2/1.19/1.19.1/1.19.2/1.19.3/1.19.4/1.20/1.20.1/1.20.2/1.20.3/1.20.4/1.20.5/1.20.6/1.21/1.21.1/1.21.2/1.21.3/1.21.4/1.21.5/1.21.6/1.21.7/1.21.8/1.21.9/1.21.10/26.1/26.1.1/26.1.2/26.2 的可选音频/语言资源待补。
+1. 已用 26.1 锁定族 M、用 26.2 锁定族 N、用 26.3 锁定族 D、用 26.4 锁定族 E、用 1.20.6 锁定族 F、用 1.18.1 锁定族 G、用 1.19.4 锁定族 H、用 1.19.2 锁定族 I、用 1.21.1 锁定族 J、用 1.21.2 锁定族 K、用 1.21.6 锁定族 L、用 1.16/1.16.1 锁定族 O、用 1.15.2 锁定族 P，并用 1.16.2/1.16.3/1.16.4/1.17/1.17.1/1.18/1.18.2/1.19/1.19.1/1.19.3/1.20/1.20.1/1.20.2/1.20.3/1.20.4/1.20.5/1.21/1.21.3/1.21.4/1.21.5/1.21.7/1.21.8/1.21.9/1.21.10/26.1.1/26.1.2 验证族内 Host 复用；1.17/1.17.1 已通过临时 JRE 16 验证；1.19–1.20.6 全组逐个实测完成；1.21–1.21.10 已逐个实测，1.21.11 为锚点；26.1–26.4 已逐个实测；继续补齐其他族版本；1.15.2/1.16/1.16.1/1.16.2/1.16.3/1.16.4/1.17/1.17.1/1.18/1.18.1/1.18.2/1.19/1.19.1/1.19.2/1.19.3/1.19.4/1.20/1.20.1/1.20.2/1.20.3/1.20.4/1.20.5/1.20.6/1.21/1.21.1/1.21.2/1.21.3/1.21.4/1.21.5/1.21.6/1.21.7/1.21.8/1.21.9/1.21.10/26.1/26.1.1/26.1.2/26.2 的可选音频/语言资源待补。
 2. P12.3 ACCEPTANCE C 逐格跑测前，不得把尚未全项验收的族标为 PASS；NeoForge 仍 UNKNOWN。
 3. 复用策略：按同一族复用宿主适配器，只改版本数据/构建注册/测试；不得在公共层新增版本分支或复制同名实现。

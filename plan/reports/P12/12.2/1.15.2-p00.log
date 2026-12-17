@@ -1,0 +1,25 @@
+# P12.2 · 1.15.2 Fabric 族 P 验证
+
+日期：2026-12-17
+目标：验证 1.15.2（Java 8）的旧 HUD 回调与绘制 API，并完成 P00 短测。
+环境：Java 8，Fabric Loader 0.20.1，Fabric API `0.28.5+1.15`（Modrinth 完整包，SHA-1 `83c53b84472e29c776ddf7d74518b2ea57d329ec`）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源均通过 SHA-1 校验；`--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/`、`icons/`，P12.3 前需补齐。测试存档在隔离工作副本内执行了世界升级确认。
+
+## 实际 API 差异
+
+- `HudRenderCallback` 只有 `onHudRender(float)`，没有 `MatrixStack`/`DrawContext` 参数。
+- 尚无 `DrawContext` 实例；矩形用 `class_332.fill(x1,y1,x2,y2,color)`（内部取当前 RenderSystem modelview 矩阵），文本用 `FontRenderer.method_1720(String,float,float,int)`，名称缩放通过 `RenderSystem.pushMatrix/translatef/scalef/popMatrix`。
+- 相机视角仍为 `GameOptions.field_1850` int，实体无 `getLerpedPos`，按上一 tick 与当前坐标手写插值；投影矩阵通过 `GameRenderer.method_22973(camera, partial, true)` 获取（由重映射字节码确认）。
+- 新增 `probe/fabric/1.15.2/Host.java` 锁定族 P。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{"frames":4738,"visible_frames":3101,"motion_frames":2791,"motion_visible_frames":2075,"camera_frame_mismatch":0,"cross_world_id_errors":0,"occluded_false_positives":0,"p95_1080":0.9625465829093451,"max_1080":1.0161986209006375,"motion_p95_1080":0.9775298213366623,"angular_speed_p95":431.4144497955797,"angular_speed_max":12262.607153051653,"fault":null,"worst_draw_frame":2812,"logged_fps":66.97677158401173,"pass":true}
+```
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

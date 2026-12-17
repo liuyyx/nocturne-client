@@ -1,0 +1,23 @@
+# P12.2 · 1.16.3 Fabric 族 B 复用验证
+
+日期：2026-12-17
+目标：验证 1.16.3（Java 8）可复用 1.16.5 的族 B Host，并完成 P00 短测。
+环境：Java 8，Fabric Loader 0.20.1，Fabric API `0.25.0+build.415-1.16`（Modrinth 完整包，SHA-1 `a38d71e251d949697cc2475c43cc9d9ccf501d24`）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源均通过 SHA-1 校验；`--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/`、`icons/`，P12.3 前需补齐。测试存档在隔离工作副本内执行了世界升级确认。
+
+## 复用方式
+
+- 通过 `probe/fabric/1.16.3/adapter` 复用 `probe/fabric/1.16.5/Host.java`，未复制实现。
+- `HudRenderCallback(MatrixStack, float)`、`class_1159` 投影、`class_1158` 旋转、`class_1162` 投影点与 `method_3142` 命令入口均与 1.16.5 相同；1.16.3 无 quickplay，手动进入测试世界。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{"frames":5649,"visible_frames":4051,"motion_frames":2734,"motion_visible_frames":2063,"camera_frame_mismatch":0,"cross_world_id_errors":0,"occluded_false_positives":0,"p95_1080":0.9330284480037856,"max_1080":1.01175300765519,"motion_p95_1080":0.9642301158022817,"angular_speed_p95":429.25364535034174,"angular_speed_max":9159.007887396026,"fault":null,"worst_draw_frame":2050,"logged_fps":66.88296013142333,"pass":true}
+```
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

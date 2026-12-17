@@ -1,0 +1,25 @@
+# P12.2 · 1.15 Fabric HUD Mixin 验证
+
+日期：2026-12-17
+目标：验证 1.15（Java 8）在 Fabric API 无 HUD 渲染事件时通过 Mixin 注入完成 P00 短测。
+环境：Java 8，Fabric Loader 0.20.1，Fabric API `0.4.24+build.279-1.15`（Modrinth 完整包，SHA-1 `db3e28c0b84b4e1c792692891b0315cbeb5a4818`）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源均通过 SHA-1 校验；`--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/`、`icons/`，P12.3 前需补齐。测试存档在隔离工作副本内执行了世界升级确认。
+
+## 实际 API 差异
+
+- Fabric API 0.4.24 未提供 `HudRenderCallback`（也无 `fabric-rendering-v1`），也无 `fabric-lifecycle-events-v1`；由 `probe/fabric/1.15/HudMixin.java` 在 `InGameHud.method_1753(float)` 返回处注入 `Host.onHud(float)`。
+- `HudMixin` 放在独立 `nocturne.mixin` 包，由 `mixins.json` 配置；`build.sh` 支持按版本目录可选编译 `HudMixin.java` 并写入 mixin 配置与模块依赖。
+- 绘制沿用 1.15 系列的 `class_332.fill`、`FontRenderer.method_1720` 与 RenderSystem 矩阵；相机制 int perspective 与手动实体插值；投影矩阵取 `GameRenderer.method_22973(camera, partial, true)`。
+- 新增 `probe/fabric/1.15/Host.java` 与 `probe/fabric/1.15/HudMixin.java`。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{"frames":5371,"visible_frames":3844,"motion_frames":2717,"motion_visible_frames":2043,"camera_frame_mismatch":0,"cross_world_id_errors":0,"occluded_false_positives":0,"p95_1080":0.9332593685461144,"max_1080":1.01175300765519,"motion_p95_1080":0.955257799524172,"angular_speed_p95":427.5847652394533,"angular_speed_max":12095.538768589418,"fault":null,"worst_draw_frame":1837,"logged_fps":65.44324483281892,"pass":true}
+```
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。

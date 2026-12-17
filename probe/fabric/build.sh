@@ -14,10 +14,18 @@ mkdir "$work/classes"
 cp=$(<"$cache/classpath")
 if [[ $version == 1.16.5 ]]; then
     cp="$cache/mods/*:$cp"
+    modules='"fabric-rendering-v1":"*","fabric-lifecycle-events-v1":"*"'
 else
+    modules='"fabric-rendering-v1":"*"'
     for module in fabric-rendering-v1 fabric-lifecycle-events-v1 fabric-api-base; do
-        unzip -p "$cache/fabric-api.jar" "META-INF/jars/$module-*.jar" > "$work/$module.jar"
-        cp="$work/$module.jar:$cp"
+        entry=$(unzip -Z1 "$cache/fabric-api.jar" "META-INF/jars/$module-*.jar" 2>/dev/null || true)
+        if [[ -n $entry ]]; then
+            unzip -p "$cache/fabric-api.jar" "$entry" > "$work/$module.jar"
+            cp="$work/$module.jar:$cp"
+            if [[ $module == fabric-lifecycle-events-v1 ]]; then
+                modules+=',"fabric-lifecycle-events-v1":"*"'
+            fi
+        fi
     done
 fi
 if [[ -f $src/$version/intermediary ]]; then
@@ -34,6 +42,6 @@ fi
     "$src/../config/CameraView.java" "$src/../forge189/Settings.java" "$host"
 cat > "$work/classes/fabric.mod.json" <<JSON
 {"schemaVersion":1,"id":"nocturneprobe","version":"0.1.0","environment":"client",
- "entrypoints":{"client":["nocturne.Host"]},"depends":{"minecraft":"=$version","fabric-rendering-v1":"*","fabric-lifecycle-events-v1":"*"}}
+ "entrypoints":{"client":["nocturne.Host"]},"depends":{"minecraft":"=$version",$modules}}
 JSON
 "$jdk/jar" cf "$cache/probe.jar" -C "$work/classes" .

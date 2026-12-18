@@ -223,4 +223,5 @@ OBS 捕获均未测。
 - 12.2 Fabric：官方适用 49 个版本全部有 P00 证据（46 个 `P12/12.2/*-p00.log` + 1.16.5/1.21.11/26.3 三锚点）。本轮新增 1.14–1.14.4 族 Q（1.14.4 独立 Host/Mixin，1.14–1.14.3 通过 adapter 复用）及 1.15/1.15.1/1.15.2 族 P；此前已补齐 1.16–1.21.10、26.1–26.4。各版短测均 `pass: true`，遮挡误报与相机错帧为 0。
 - 构建/装配修正：`probe/fabric/build.sh` 支持按版本目录可选 `HudMixin`，修复无模块依赖时 `fabric.mod.json` 尾逗号；`probe/fabric/prepare.py` 登记 1.14–1.14.4 客户端/API 校验来源。
 - P12.4：按 P02 复审 P08.1 `Settings.java` 的 `overlay-key` 扩展（协议、`gui.conf`、线程归属、投影、故障恢复未变），刷新 [P04/common.sha256](P04/common.sha256) 的 `Settings.java` 摘要；P03 `after.sha256` 39 项中 27 项一致、12 项属允许适配/测试/装配，P04 基线 17/17 OK（[12.4/review.md](P12/12.4/review.md)、[12.4/precheck.txt](P12/12.4/precheck.txt)）。
-- 仍未完成：P12.3 ACCEPTANCE C 逐格验收与 Forge/vanilla/NeoForge 的 12.2/12.3（Fabric 探针使用 `--skip-optional-assets`，可选音频/语言资源待补）；NeoForge 官方 Maven 两次重试仍超时，201 项保持 UNKNOWN；P11 仍 BLOCKED。
+- 资源前置：P12.2 的 46 个 Fabric 缓存可选音频/语言资源已补齐到共享对象池；46 份 asset index 共 10902 个唯一对象，大小与 SHA-1 校验失败均为 0，46 个缓存链接均有效（[12.3/resources.log](P12/12.3/resources.log)）。三锚点（1.16.5/1.21.11/26.3）缓存资源未在该批内。
+- 仍未完成：P12.3 ACCEPTANCE C 逐格验收与 Forge/vanilla/NeoForge 的 12.2/12.3；NeoForge 官方 Maven 两次重试仍超时，201 项保持 UNKNOWN；P11 仍 BLOCKED。

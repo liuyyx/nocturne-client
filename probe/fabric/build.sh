@@ -35,24 +35,29 @@ if [[ -f $src/$version/intermediary ]]; then
     mapped=${2:?Supply the baseline game directory}
     cp="$mapped/.fabric/remappedJars/minecraft-$version-0.20.1/client-intermediary.jar:$cp"
 fi
-host="$src/$version/Host.java"
+host_dir="$src/$version"
 if [[ -f $src/$version/adapter ]]; then
-    host="$src/$(<"$src/$version/adapter")/Host.java"
+    host_dir="$src/$(<"$src/$version/adapter")"
 fi
+host="$host_dir/Host.java"
 mixin_src=()
-if [[ -f $src/$version/HudMixin.java ]]; then
-    mixin_src=("$src/$version/HudMixin.java")
+if [[ -f $host_dir/HudMixin.java ]]; then
+    mixin_src=("$host_dir/HudMixin.java")
 fi
 "$jdk/javac" --release "$major" -proc:none -d "$work/classes" -cp "$cp" \
     "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
     "$src/../config/CameraView.java" "$src/../forge189/Settings.java" "$host" "${mixin_src[@]}"
 mixins=''
-if [[ -f $src/$version/mixins.json ]]; then
-    cp "$src/$version/mixins.json" "$work/classes/nocturne.mixins.json"
+if [[ -f $host_dir/mixins.json ]]; then
+    cp "$host_dir/mixins.json" "$work/classes/nocturne.mixins.json"
     mixins='"mixins":["nocturne.mixins.json"],'
+fi
+depends="\"minecraft\":\"=$version\""
+if [[ -n $modules ]]; then
+    depends+=",$modules"
 fi
 cat > "$work/classes/fabric.mod.json" <<JSON
 {"schemaVersion":1,"id":"nocturneprobe","version":"0.1.0","environment":"client",
- $mixins"entrypoints":{"client":["nocturne.Host"]},"depends":{"minecraft":"=$version",$modules}}
+ $mixins"entrypoints":{"client":["nocturne.Host"]},"depends":{$depends}}
 JSON
 "$jdk/jar" cf "$cache/probe.jar" -C "$work/classes" .

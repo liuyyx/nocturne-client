@@ -16,6 +16,11 @@ VERSIONS = {
     '26.3': ('a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7', '0.169.0+26.3'),
     '26.4': ('bd4b52d05a8ff49bef228d21b9ea5f60fda1d70a', '0.169.4+26.4'),
     '1.20.6': ('2a132a0c00dba735ae8a4f09e4544879ba2110f9', '0.100.8+1.20.6'),
+    '1.14': ('0fd01dd81eaa451d3130b1cf025a10f129585b10', '0.2.7+build.127'),
+    '1.14.1': ('183e49ba0fabb5ef8a304f8f5907fa887f40c466', '0.3.0-pre+build.157a'),
+    '1.14.2': ('83299b3bf3139ebd9ae5547b3144dcf68d4cb1fd', '0.3.0+build.185'),
+    '1.14.3': ('e21618620e02be5a14543d1d17ffdba941d09aa8', '0.3.0+build.198'),
+    '1.14.4': ('be146d5f66a3627ed0a87c234c4d8dde8ab35098', '0.28.5+1.14'),
     '1.15': ('833322370ab320e77717097082effe1d124d48bd', '0.4.24+build.279-1.15'),
     '1.15.1': ('18c3063de87ae126b4e017121219ba802be0755b', '0.4.27+build.286-1.15'),
     '1.15.2': ('e9d0adb8f642abe422909ede50f651b2b58a3573', '0.28.5+1.15'),
@@ -55,6 +60,26 @@ VERSIONS = {
 # Fabric Maven's 1.18.1 fabric-api artifact is a 2 KB shell; Modrinth hosts
 # the bundled module jar published for players.
 FABRIC_API_OVERRIDES = {
+    '1.14': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/0.2.7%2Bbuild.127/fabric-0.2.7%2Bbuild.127.jar',
+        '554edd4ffb7c05585acc8b7700f523e4b1fc0cde',
+    ),
+    '1.14.1': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/0.3.0-pre%2Bbuild.157a/fabric-api-0.3.0-pre%2Bbuild.157a.jar',
+        'cb82d9938671906d54e584fe16aeef52c3f373fe',
+    ),
+    '1.14.2': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/0.3.0%2Bbuild.185/fabric-api-0.3.0%2Bbuild.185.jar',
+        '43ceca71cab0c61ccc32fd8cda94b12eae9d49df',
+    ),
+    '1.14.3': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/0.3.0%2Bbuild.198/fabric-api-0.3.0%2Bbuild.198.jar',
+        '62d6b2f1baf0c165ff5cfdf0a21b4ba8bf40dc48',
+    ),
+    '1.14.4': (
+        'https://cdn.modrinth.com/data/P7dR8mSH/versions/0.28.5%2B1.14/fabric-api-0.28.5%2B1.14.jar',
+        'c8fd8dfd6980778c4f1d420f148eac7231fe9a03',
+    ),
     '1.15': (
         'https://cdn.modrinth.com/data/P7dR8mSH/versions/0.4.24%2Bbuild.279-1.15/fabric-api-0.4.24%2Bbuild.279-1.15.jar',
         'db3e28c0b84b4e1c792692891b0315cbeb5a4818',

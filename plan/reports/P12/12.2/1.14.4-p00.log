@@ -1,0 +1,27 @@
+# P12.2 · 1.14.4 Fabric HUD Mixin 验证
+
+日期：2026-12-17
+目标：验证 1.14.4（Java 8）在 Fabric API 无 HUD 渲染事件且旧矩阵/渲染 API 下通过 Mixin 注入完成 P00 短测。
+环境：Java 8，Fabric Loader 0.20.1，Fabric API `0.28.5+1.14`（Modrinth 完整包）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源均通过 SHA-1 校验；`--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/`、`icons/`，P12.3 前需补齐。测试存档在隔离工作副本内执行了世界升级确认。
+
+## 实际 API 差异
+
+- Fabric API 0.28.5 已有 `fabric-lifecycle-events-v1`，但无 `HudRenderCallback`；由 `probe/fabric/1.14.4/HudMixin.java` 在 `InGameHud.method_1753(float)` 返回处注入 `Host.onHud(float)`。
+- 1.14.4 没有 `MatrixStack`/`RenderSystem`，使用 `GlStateManager` 矩阵；绘制仍用 `class_332.fill`、`FontRenderer.method_1720`。
+- 1.14.4 的 `class_1159` 旧矩阵没有可用的 `GameRenderer` 投影导出/四元数旋转 API；`Host` 由相机位置、yaw、pitch、FOV 与视口自行计算 NDC 投影（与独立参考投影同式），仅用于屏幕坐标，不捕获 GL 矩阵。
+- 窗口从 `MinecraftClient.field_1704` 获取；`GameOptions.perspective` 为 int；无 `getLerpedPos`，实体位置手动线性插值。
+- 新增 `probe/fabric/1.14.4/Host.java`、`HudMixin.java`、`mixins.json`、`intermediary`。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{"frames":4965,"visible_frames":3328,"motion_frames":2391,"motion_visible_frames":1798,"camera_frame_mismatch":0,"cross_world_id_errors":0,"occluded_false_positives":0,"p95_1080":0.9433347264738884,"max_1080":1.0117221201457827,"motion_p95_1080":0.9612758433254193,"angular_speed_p95":583.2473767490588,"angular_speed_max":9121.134551639967,"fault":null,"worst_draw_frame":1493,"logged_fps":61.95205397380995,"pass":true}
+```
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。
+- 1.14.4 探针的投影由 CPU 公式计算而非捕获宿主 GL 矩阵，P12.3 需在原生环境复核。

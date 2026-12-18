@@ -1,0 +1,26 @@
+# P12.2 · 1.14.3 Fabric HUD Mixin 验证
+
+日期：2026-12-18
+目标：验证 1.14.3（Java 8）复用 1.14.4 的 Fabric HUD Mixin Host 完成 P00 短测。
+环境：Java 8，Fabric Loader 0.20.1，Fabric API `0.3.0+build.198`（Modrinth 完整包，SHA-1 `62d6b2f1baf0c165ff5cfdf0a21b4ba8bf40dc48`）。
+资源边界：官方客户端、库、Fabric Loader/API 及必要资源均通过 SHA-1 校验；`--skip-optional-assets` 跳过 `*.ogg` 音频、非 `en_us` 语言、`realms/`、`icons/`。测试存档在隔离工作副本内执行了世界升级确认。
+
+## 实际 API 差异
+
+- Fabric API 0.3.0 无 `HudRenderCallback`，复用 `probe/fabric/1.14.4/Host.java` 与 `HudMixin.java`（`probe/fabric/1.14.3/adapter`，未复制实现），通过 `InGameHud.method_1753` 注入 HUD。
+- 该版本仅提供 `fabric-api-base` 模块，Host 不依赖 `fabric-rendering-v1`/`fabric-lifecycle-events-v1`。
+- 与 1.14.4 同样无 `MatrixStack`/`RenderSystem`，使用 `GlStateManager` 与 CPU 投影计算（与独立参考同式，属于探针限制，P12.3 需复核原生投影）。
+- `probe/fabric/1.14.3/intermediary` 标记经本地 baseline 完成 intermediary 映射。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py <隔离实例>/frames.jsonl` 退出 0：
+
+```json
+{"frames":4247,"visible_frames":2728,"motion_frames":2249,"motion_visible_frames":1575,"camera_frame_mismatch":0,"cross_world_id_errors":0,"occluded_false_positives":0,"p95_1080":0.9514479033604206,"max_1080":1.0156311254321317,"motion_p95_1080":0.9704641750425017,"angular_speed_p95":636.0803615521863,"angular_speed_max":10759.921715089811,"fault":null,"worst_draw_frame":2031,"logged_fps":61.74856087027638,"pass":true}
+```
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收。
+- 探针投影由 CPU 公式计算而非捕获宿主 GL 矩阵，P12.3 需在原生环境复核。

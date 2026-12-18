@@ -217,3 +217,10 @@ OBS 捕获均未测。
 - P12.1：官方正式版清单 1.8.9–26.4 共 67 个版本，补充旧计划遗漏的 26.4；生成 804 行矩阵（67×4 加载环境×3 平台）与原始来源快照于 [P12/12.1/](P12/12.1/)，统计 applicable=510、n/a=93、UNKNOWN=201（NeoForge 官方元数据 TLS/timeout 未证实）；所有可用组合 P12.3 未跑，状态保持 UNKNOWN。
  - 本机 JDK 8/17/21/25 可用，Java 16 缺失（1.17/1.17.1 已在矩阵标注）；复跑脚本 `probe/compat/inventory.py`，报告见 [P12/report.md](P12/report.md)。P12 仍 ACTIVE，下一步重试 NeoForge 元数据并进入 12.2 建族。
 - P12.2 候选族与 12.4 预检：记录四锚点真实 API/JDK 差异（[12.2/families.md](P12/12.2/families.md)），尚未取新版本实测锁定；P03/P04 冻结文件预检发现 `Settings.java` 被 P08.1 `da4b5a6a` 修改，P02 基线需复审（[12.4/precheck.txt](P12/12.4/precheck.txt)）。
+
+## 2026-12-18 · P12.2 Fabric 全组与 P12.4 完成
+
+- 12.2 Fabric：官方适用 49 个版本全部有 P00 证据（46 个 `P12/12.2/*-p00.log` + 1.16.5/1.21.11/26.3 三锚点）。本轮新增 1.14–1.14.4 族 Q（1.14.4 独立 Host/Mixin，1.14–1.14.3 通过 adapter 复用）及 1.15/1.15.1/1.15.2 族 P；此前已补齐 1.16–1.21.10、26.1–26.4。各版短测均 `pass: true`，遮挡误报与相机错帧为 0。
+- 构建/装配修正：`probe/fabric/build.sh` 支持按版本目录可选 `HudMixin`，修复无模块依赖时 `fabric.mod.json` 尾逗号；`probe/fabric/prepare.py` 登记 1.14–1.14.4 客户端/API 校验来源。
+- P12.4：按 P02 复审 P08.1 `Settings.java` 的 `overlay-key` 扩展（协议、`gui.conf`、线程归属、投影、故障恢复未变），刷新 [P04/common.sha256](P04/common.sha256) 的 `Settings.java` 摘要；P03 `after.sha256` 39 项中 27 项一致、12 项属允许适配/测试/装配，P04 基线 17/17 OK（[12.4/review.md](P12/12.4/review.md)、[12.4/precheck.txt](P12/12.4/precheck.txt)）。
+- 仍未完成：P12.3 ACCEPTANCE C 逐格验收与 Forge/vanilla/NeoForge 的 12.2/12.3（Fabric 探针使用 `--skip-optional-assets`，可选音频/语言资源待补）；NeoForge 官方 Maven 两次重试仍超时，201 项保持 UNKNOWN；P11 仍 BLOCKED。

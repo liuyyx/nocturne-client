@@ -1,36 +1,28 @@
-# P12.4 预检 2026-12-16
+# P12.4 预检 2026-12-18
 
 ## P03 after.sha256 vs 当前树
-total=39 same=29 changed=10 missing=0
-changed:
+
+total=39 same=27 changed=12 missing=0
+changed (均属适配器/测试/装配或 P04 既有设置面板改动):
   probe/fabric/1.16.5/Host.java
   probe/fabric/1.16.5/run.sh
   probe/fabric/1.21.11/Host.java
   probe/fabric/26.3/Host.java
+  probe/fabric/build.sh
+  probe/fabric/prepare.py
   probe/fabric/run.sh
   probe/forge189/Probe.java
   probe/forge189/Settings.java
   probe/forge189/SettingsTest.java
   probe/forge189/run.sh
   probe/panel/src/main.rs
-missing: []
 
 ## P04 common.sha256 check
-probe/Markers.java: OK
-probe/FrameLog.java: OK
-probe/ReferenceProjection.java: OK
-probe/config/CameraView.java: OK
-probe/config/FutureConfigGuard.java: OK
-probe/config/HistoryGuardsTest.java: OK
-probe/config/Lifecycle.java: OK
-probe/forge189/Settings.java: FAILED
-# Cause: modified by P08.1 commit da4b5a6a (overlay key setting); P04 common baseline was not refreshed. Needs P02 contract review/baseline decision before P12.4 PASS.
-probe/intent-cases.tsv: OK
-probe/intent-cases-scale.tsv: OK
-probe/panel/Cargo.toml: OK
-probe/panel/Cargo.lock: OK
-probe/panel/src/main.rs: OK
-probe/score_frame_log.py: OK
-plan/reports/P02/contract.md: OK
-probe/migration/legacy-v1.json: OK
-probe/migration/import_v1.py: OK
+
+sha256sum -c plan/reports/P04/common.sha256: 17/17 OK
+- probe/forge189/Settings.java: OK（P08.1 overlay-key 经 P02 复审后刷新基线，见 review.md）
+- 公共业务层未发现新的加载器/平台/版本分支；1.14.x 与其余版本差异仅在版本目录、adapter/intermediary 数据和 build/prepare 装配脚本中。
+
+## 结论
+
+P12.4 防退化预检通过；12.3 ACCEPTANCE C 逐格验收仍未执行。

@@ -1,0 +1,52 @@
+# P12.2 · 1.16.5 Forge P00 短测
+
+日期：2026-12-19
+目标：验证 1.16.5 Forge（Java 8，Forge 36/ModLauncher 8.1.3，MatrixStack/RenderSystem）在 Forge 事件下通过 P00 短测。
+环境：OpenJDK 8u514（Java 8），Forge `1.16.5-36.2.42`，Minecraft 1.16.5，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+资源边界：官方 `1.16.5.json` 客户端、63 条类路径项/库按 SHA-1 校验；官方 `1.16` asset index SHA-1 校验；2615 个 asset object（2596 个唯一哈希）全部存在且大小/SHA-1 校验失败为 0（`probe/forge1165/prepare.py`）。
+
+## 实际 API / 装配差异
+
+- 模组元数据仍为 `META-INF/mods.toml`，`loaderVersion="[36,)"`，依赖 Forge `36`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；添加 `pack.mcmeta`。
+- 启动仍为 ModLauncher：`--launchTarget fmlclient --fml.forgeVersion 36.2.42 --fml.mcVersion 1.16.5 --fml.forgeGroup net.minecraftforge --fml.mcpVersion 20210115.111550`；运行时显式加入 `forge-1.16.5-36.2.42-client.jar`、`client-1.16.5-20210115.111550-srg.jar`、`client-1.16.5-20210115.111550-extra.jar`、`forge-1.16.5-36.2.42-universal.jar` 与官方库。
+- **ModLauncher**：Forge 36.2.42 已自带 ModLauncher `8.1.3`（与 P12.3 建议版本一致），无需 1.16.3/1.16.4 的覆盖 jar；在 JDK 8u514 直接启动正常。
+- **安装器签名**：Forge 1.16.5 安装器 jar 带 `META-INF/FORGE.SF`/`FORGE.DSA` 签名；改写 `install_profile.json` 后 Java 拒绝加载（仅显示笼统安装失败），需在隔离缓存副本中去掉签名条目。安装器在新 JDK 8 上生成的 slim/extra/patched jar 哈希也与 install_profile 预期不同（slim `cfc61ccedab9dedc8ada92cd803296fb5b1446de`、extra `edce28e9ef358812303938afb344540d0078cb10`、patched `1b7ffb78588cd3ab67e9c265c35fb36cc2caa309`）；缓存副本同时替换为处理器实际产物哈希后安装成功。需在 P12.3 前固化可复现安装步骤。
+- 1.16.5 的 API 与 1.16.2/1.16.4 同：`TickEvent` 在 `net.minecraftforge.event.TickEvent`；`FontRenderer.func_238405_a_(MatrixStack, String, float, float, int)`；Entity 前帧字段 `field_70169_q/70167_r/70166_s` 与当前 getter `func_226277_ct_/func_226278_cu_/func_226281_cx_`；`GameSettings` third-person 为 `func_243230_g()` 返回 `PointOfView`。通过 `probe/forge1165/adapter` 复用 `probe/forge1162/Probe.java`（未复制实现）；日志的 probe ready 行仍沿用 1.16.2 文案。屏幕投影仍用 CPU 相机基（与独立参考同式），P12.3 需用宿主投影矩阵复核。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.16.5；接受 1.14.2→1.16.5 提示后直接进入世界，未出现缺失注册表条目提示；日志有 `Ignoring unknown attribute 'forge.swimSpeed'` 与 `forge.nameTagDistance` 警告；`allowCommands` 保持 1，F8 归位与遮挡场景正常。场景命令整理在 [scene.txt](../../../../probe/forge1165/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 4725,
+  "visible_frames": 3491,
+  "motion_frames": 4052,
+  "motion_visible_frames": 2832,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 1.1864273822669062,
+  "max_1080": 1.2581646589631472,
+  "motion_p95_1080": 1.1907786988400724,
+  "angular_speed_p95": 664.9921892163576,
+  "angular_speed_max": 1120.7498615664445,
+  "fault": null,
+  "worst_draw_frame": 4880,
+  "logged_fps": 103.04066017668316,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=237.4590`，`max_1080=136837.92`。
+- `offset-8`：`pass=false`，`p95_1080=15.2859`，`max_1080=15.3230`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.16.5，不代表更高版本。
+- 1.16.5 探针使用 CPU 投影公式（与独立参考同式），不是宿主 MatrixStack/RenderSystem 投影；P12.3 前需复核。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.16.5。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

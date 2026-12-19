@@ -285,3 +285,8 @@ OBS 捕获均未测。
 
 - Forge 1.16.4（`1.16.4-35.1.37`，Java 8）真机 P00 短测通过：4645 帧、3450 可见帧、2830 运动可见帧，P95 1.180 px、最大 1.261 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 246.71 px）与 `offset-8`（P95 15.29 px）反例均拒绝，见 [P12/12.2/1.16.4-forge-p00.log](P12/12.2/1.16.4-forge-p00.log)。
 - 新增 `probe/forge1164/`：通过 `adapter` 复用 `probe/forge1162/Probe.java`（API 同 1.16.2）；Forge 35.1.37 自带 ModLauncher 8.0.9 在本机 JDK 8u514 同样不兼容，`prepare.py` 用 SHA-1 校验的 ModLauncher 8.1.3 覆盖（P12.3 前需复核）；62 条类路径/2615 资源对象 SHA-1 校验；夹具由 `fixture-1.14.2` 升级，接受升级提示后无缺失注册表提示、`allowCommands=1`，CPU 投影限制沿用 1.15 记录。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
+## 2026-12-19 · P12.2 Forge 1.16.5 P00 短测
+
+- Forge 1.16.5（`1.16.5-36.2.42`，Java 8）真机 P00 短测通过：4725 帧、3491 可见帧、2832 运动可见帧，P95 1.186 px、最大 1.258 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 237.46 px）与 `offset-8`（P95 15.29 px）反例均拒绝，见 [P12/12.2/1.16.5-forge-p00.log](P12/12.2/1.16.5-forge-p00.log)。
+- 新增 `probe/forge1165/`：通过 `adapter` 复用 `probe/forge1162/Probe.java`（API 同 1.16.2）；Forge 36.2.42 自带 ModLauncher 8.1.3，无需覆盖；安装器 jar 带签名，改写 `install_profile.json` 时移除 `FORGE.SF`/`FORGE.DSA` 并替换 slim/extra/patched 哈希；63 条类路径/2615 资源对象 SHA-1 校验；夹具由 `fixture-1.14.2` 升级，接受升级提示后无缺失注册表提示、`allowCommands=1`，CPU 投影限制沿用 1.15 记录。Forge 其余版本（1.17.1+）、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。

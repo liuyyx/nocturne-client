@@ -23,6 +23,7 @@
 | 1.17.1 Forge | Forge 37/ModLauncher 9/Bootstraplauncher；Java 16；类路径排除 client-srg/forge-client；核心 OpenGL 下禁用旧固定管线（只记 CPU 投影帧日志）；独立探针 | 16 | SRG 字段名；LWJGL3 GLFW | [1.17.1-forge-p00.log](1.17.1-forge-p00.log) |
 | 1.18 Forge | Forge 38/ModLauncher 9/Bootstraplauncher；Java 17；事件改 `RenderLevelLastEvent`；类路径排除 client-srg/forge-client；核心 OpenGL 下禁用旧固定管线（只记 CPU 投影帧日志）；独立探针 | 17 | SRG 字段名；LWJGL3 GLFW | [1.18-forge-p00.log](1.18-forge-p00.log) |
 | 1.18.1 Forge | Forge 39/ModLauncher 9.1.3/Bootstraplauncher 1.0；Java 17；API 与 1.18 同；通过 `adapter` 复用 1.18 探针（未复制实现）；CPU 投影帧日志限制同 1.18 | 17 | SRG 字段名；LWJGL3 GLFW | [1.18.1-forge-p00.log](1.18.1-forge-p00.log) |
+| 1.18.2 Forge | Forge 40/ModLauncher 9.1.3/Bootstraplauncher 1.0/SecureJarHandler 1.0.8/ASM 9.7.1/JarJarFileSystems 0.3.19；Java 17；`RenderLevelLastEvent` 仍触发但已标记移除，`RenderLevelStageEvent` 同时存在；通过 `adapter` 复用 1.18 探针（未复制实现）；CPU 投影帧日志限制同 1.18；`options.txt` 的 `fov` 为归一化存储（`0.0`=70°） | 17 | SRG 字段名；LWJGL3 GLFW | [1.18.2-forge-p00.log](1.18.2-forge-p00.log) |
 | 1.14.4 Fabric | Fabric API 无 `HudRenderCallback`；Mixin 注入 `InGameHud.method_1753`；无 `MatrixStack`/`RenderSystem`，用 `GlStateManager` 与 CPU 投影 | 8 | Yarn 1.14.4 intermediary (`class_*`)；GLFW | [1.14.4-p00.log](1.14.4-p00.log) |
 | 1.15 Fabric | Fabric API 无 `HudRenderCallback`/`fabric-lifecycle-events-v1`；用 Mixin 注入 `InGameHud.method_1753`；需独立 Host | 8 | Yarn 1.15 intermediary (`class_*`)；GLFW | [1.15-p00.log](1.15-p00.log) |
 | 1.15.1 Fabric | `HudRenderCallback(float)` 无矩阵参数；无 `fabric-lifecycle-events-v1`；需独立 Host | 8 | Yarn 1.15.1 intermediary (`class_*`)；GLFW | [1.15.1-p00.log](1.15.1-p00.log) |
@@ -90,9 +91,11 @@
 - **族 N（26.2 Fabric/直接类名 + GLFW + `extractRenderState` 双参数 + `mainCamera`）**：代表 26.2 Fabric。差异：相机访问器改名 `GameRenderer.mainCamera()`，其余同 26.1；新增 `probe/fabric/26.2/Host.java`。真机 P00 短测通过（5448 帧、2255 运动可见帧、P95 0.941 px），见 [26.2-p00.log](26.2-p00.log)。
 - **其他 JDK 边界**：1.17/1.17.1 官方要求 Java 16（系统路径缺失，矩阵 local_jdk=null；两者均已用临时 Azul JRE 16 验证）；1.20.5+ 要求 Java 21；26.1+ 要求 Java 25。它们是否形成独立 API 族需用首个新版本实机验证，不能凭 JDK 号直接切族。
 
+Forge 1.18.2 真机通过 P00 短测（2878 帧、2195 可见帧、1820 运动可见帧、P95 0.966 px、最大 1.021 px、遮挡误报与相机错帧均为 0；`previous-camera`/`offset-8` 反例拒绝），见 [1.18.2-forge-p00.log](1.18.2-forge-p00.log)。通过 `probe/forge1182/adapter` 复用 1.18 探针；Bootstraplauncher 1.0.0/ModLauncher 9.1.3/SecureJarHandler 1.0.8/ASM 9.7.1/JarJarFileSystems 0.3.19；系统 Java 17 直装安装器成功。
+
 ## 待办
 
 1. 已用 26.1 锁定族 M、用 26.2 锁定族 N、用 26.3 锁定族 D、用 26.4 锁定族 E、用 1.20.6 锁定族 F、用 1.18.1 锁定族 G、用 1.19.4 锁定族 H、用 1.19.2 锁定族 I、用 1.21.1 锁定族 J、用 1.21.2 锁定族 K、用 1.21.6 锁定族 L、用 1.16/1.16.1 锁定族 O、用 1.15/1.15.2 锁定族 P，用 1.14.4 锁定族 Q，并用 1.14/1.14.1/1.14.2/1.14.3（复用族 Q Host）/1.15.1/1.16.2/1.16.3/1.16.4/1.17/1.17.1/1.18/1.18.2/1.19/1.19.1/1.19.3/1.20/1.20.1/1.20.2/1.20.3/1.20.4/1.20.5/1.21/1.21.3/1.21.4/1.21.5/1.21.7/1.21.8/1.21.9/1.21.10/26.1.1/26.1.2 验证族内 Host 复用；1.17/1.17.1 已通过临时 JRE 16 验证；1.19–1.20.6 全组逐个实测完成；1.21–1.21.10 已逐个实测，1.21.11 为锚点；26.1–26.4 已逐个实测；继续补齐其他族版本；1.14/1.14.1/1.14.2/1.14.3/1.14.4/1.15/1.15.1/1.15.2/1.16/1.16.1/1.16.2/1.16.3/1.16.4/1.17/1.17.1/1.18/1.18.1/1.18.2/1.19/1.19.1/1.19.2/1.19.3/1.19.4/1.20/1.20.1/1.20.2/1.20.3/1.20.4/1.20.5/1.20.6/1.21/1.21.1/1.21.2/1.21.3/1.21.4/1.21.5/1.21.6/1.21.7/1.21.8/1.21.9/1.21.10/26.1/26.1.1/26.1.2/26.2 的可选音频/语言资源待补。
-2. Forge 1.12.2/1.13.2/1.14.2/1.14.3/1.14.4/1.15/1.15.1/1.15.2/1.16.1/1.16.2/1.16.3/1.16.4/1.16.5/1.17.1/1.18/1.18.1 已分别用 1305/1648/2044/2044/2044/2102/2102/2102/2615/2615/2615/2615/2615/3051/3071/3071 个官方资源对象通过大小/SHA-1 校验；其余 Forge 版本与 vanilla/NeoForge 仍待补。
+2. Forge 1.12.2/1.13.2/1.14.2/1.14.3/1.14.4/1.15/1.15.1/1.15.2/1.16.1/1.16.2/1.16.3/1.16.4/1.16.5/1.17.1/1.18/1.18.1/1.18.2 已分别用 1305/1648/2044/2044/2044/2102/2102/2102/2615/2615/2615/2615/2615/3051/3071/3071/3071 个官方资源对象通过大小/SHA-1 校验；其余 Forge 版本与 vanilla/NeoForge 仍待补。
 3. P12.3 ACCEPTANCE C 逐格跑测前，不得把尚未全项验收的族标为 PASS；NeoForge 仍 UNKNOWN。
 4. 复用策略：按同一族复用宿主适配器，只改版本数据/构建注册/测试；不得在公共层新增版本分支或复制同名实现。

@@ -225,3 +225,8 @@ OBS 捕获均未测。
 - P12.4：按 P02 复审 P08.1 `Settings.java` 的 `overlay-key` 扩展（协议、`gui.conf`、线程归属、投影、故障恢复未变），刷新 [P04/common.sha256](P04/common.sha256) 的 `Settings.java` 摘要；P03 `after.sha256` 39 项中 27 项一致、12 项属允许适配/测试/装配，P04 基线 17/17 OK（[12.4/review.md](P12/12.4/review.md)、[12.4/precheck.txt](P12/12.4/precheck.txt)）。
 - 资源前置：P12.2 的 46 个 Fabric 缓存可选音频/语言资源已补齐到共享对象池；46 份 asset index 共 10902 个唯一对象，大小与 SHA-1 校验失败均为 0，46 个缓存链接均有效（[12.3/resources.log](P12/12.3/resources.log)）。三锚点（1.16.5/1.21.11/26.3）缓存资源未在该批内。
 - 仍未完成：P12.3 ACCEPTANCE C 逐格验收与 Forge/vanilla/NeoForge 的 12.2/12.3；NeoForge 官方 Maven 两次重试仍超时，201 项保持 UNKNOWN；P11 仍 BLOCKED。
+
+## 2026-12-19 · P12.2 Forge 1.12.2 P00 短测
+
+- Forge 1.12.2（`1.12.2-14.23.5.2864`，Java 8）真机 P00 短测通过：3117 帧、2721 可见帧、2277 运动可见帧，P95 0.966 px、最大 1.017 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 390.13 px）与 `offset-8`（P95 12.35 px）反例均拒绝，见 [P12/12.2/1.12.2-forge-p00.log](P12/12.2/1.12.2-forge-p00.log)。
+- 新增 `probe/forge1122/`（Probe/run/round/prepare/scene）：FML 需 `mcmod.info` 且 mod id 小写，`RenderWorldLastEvent` 使用 `getPartialTicks()`；官方客户端/库与 1305 个资源对象通过 SHA-1 校验；公共模型与协议未改。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。

@@ -1,0 +1,59 @@
+# P12.2 · 1.20 Forge P00 短测
+
+日期：2026-12-19
+目标：验证 1.20 Forge（Java 17，Forge 46/ModLauncher 10/Bootstraplauncher 1.1，核心 OpenGL）在 Forge 事件下通过 P00 短测，并适配 `RenderLevelLastEvent` 移除后的 `RenderLevelStageEvent`。
+环境：OpenJDK 17（系统 `/usr/lib/jvm/java-17-openjdk`），Forge `1.20-46.0.14`，Minecraft 1.20，隔离 Niri/XWayland，RTX 5060（`prime-run`），`guiScale=2`、`fov=70`。
+资源边界：官方 `1.20.json` 客户端、75 条类路径项/库按 SHA-1 校验；官方 `5` asset index SHA-1 校验；3600 个 asset object（3577 个唯一哈希）全部存在且大小/SHA-1 校验失败为 0；7 个 Linux native 共享库由 `.so` 条目抽取（`probe/forge120/prepare.py`）。
+
+## 实际 API / 装配差异
+
+- 模组元数据仍为 `META-INF/mods.toml`，`loaderVersion="[46,)"`，依赖 Forge `46`、Minecraft `1.20`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；`pack.mcmeta` pack_format 15。
+- 模块化启动依赖：Bootstraplauncher `1.1.2`、ModLauncher `10.0.8`、SecureJarHandler `2.1.6`、ASM `9.5`、EventBus `6.0.3`、ForgeSPI `7.0.0`、Coremods `5.0.1`、Nashorn `15.3`；JarJar 系列为 `JarJarSelector`/`JarJarMetadata`/`JarJarFileSystems` `0.3.19`；模块路径 8 项并包含 JarJarFileSystems；`-DignoreList` 包含 `JarJarFileSystems`；`-DmergeModules=jna-5.10.0.jar,jna-platform-5.10.0.jar`；`--add-opens`/`--add-exports` 同 1.19.4；`--launchTarget forgeclient --fml.forgeVersion 46.0.14 --fml.mcVersion 1.20 --fml.mcpVersion 20230608.053357`。
+- 类路径隔离同 1.19.4：`-cp` 仅保留 `client-1.20-...-extra.jar`、`forge-1.20-46.0.14-universal.jar` 与官方库，排除 `client-1.20-...-srg.jar`、`forge-1.20-46.0.14-client.jar` 及 `:natives-*` 原生包；编译 Probe 另用缓存内 `javafmllanguage`/`fmlcore`/`mclanguage` 1.20-46.0.14 jar，`javac --release 17`。
+- 安装器：预置 SHA-1 校验的官方 `client_mappings`（8,001,434 字节，与 `1.20.json` 一致）避免 DOWNLOAD_MOJMAPS 下载；使用系统 Java 17 运行 `--installClient` 一次成功（无签名剥离/哈希旁路）。
+- 1.20 原版元数据同样把 Linux native 作为独立 `:natives-linux` artifact；`probe/forge120/prepare.py` 跳过这些 jar 进入 `-cp`，抽取 7 个 `.so` 到 `natives/`。
+- API 变化（本次新增独立 `probe/forge120/Probe.java`）：
+  - Forge 1.20 的 universal jar 中 `RenderLevelLastEvent` 已移除，仅保留 `RenderLevelStageEvent`（阶段含 `AFTER_SKY`/`AFTER_SOLID_BLOCKS`/.../`AFTER_WEATHER`/`AFTER_LEVEL`）。探针改用 `RenderLevelStageEvent` 并仅在 `Stage.AFTER_LEVEL`（接近旧 `RenderLevelLastEvent` 的末尾时机）读取 `getPartialTick()` 记录帧；静态编译无 removal 警告。
+  - `LocalPlayer.f_108617_` → `ClientPacketListener.m_246623_(String)` 命令包 API 与 1.19.3/1.19.4 相同；夹具复位继续发送不带前导 `/` 的 `tp @p 0.5 4 0.5 0 0`，日志出现 `Teleported` 且场景复位成功。
+  - 其余反射名不变：`Entity.m_20148_`（UUID）、`Options.f_92068_`（`OptionInstance<Integer>` FOV，经 `OptionInstance.m_231551_()` 读取）、`LivingEntity.m_142582_`（hasLineOfSight）、`ClientLevel.m_104735_`（entitiesForRendering）。
+  - `run.sh` 默认 `PROBE_FOV=70.0`，帧日志实际 FOV 为 70.0。
+- 核心 OpenGL 上下文限制同 1.17.1/1.18：探针不调用旧固定管线 GL 绘制，用 `GLFW.glfwGetFramebufferSize` 取帧尺寸，`outline`/`centered` 只保留注入故障检查；本 P00 短测只验证 CPU 投影与逐帧日志一致性，标签/边框的宿主 PoseStack/RenderSystem 绘制留待 P12.3 复核。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.20；升级后日志出现 `Unidentified mapping from registry ...` / `There are unidentified mappings in this world` 与未知属性警告，随后进入世界；`allowCommands` 保持 1，F8 发送命令复位成功（日志 `Teleported`）。场景命令整理在 [scene.txt](../../../../probe/forge120/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3292,
+  "visible_frames": 2511,
+  "motion_frames": 2840,
+  "motion_visible_frames": 2062,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9577022461896314,
+  "max_1080": 1.0176412887833703,
+  "motion_p95_1080": 0.9728312791811918,
+  "angular_speed_p95": 6933.8425005692525,
+  "angular_speed_max": 15870.617083662759,
+  "fault": null,
+  "worst_draw_frame": 4528,
+  "logged_fps": 72.56448639372408,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=368.7742`，`max_1080=184952.43`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3698`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.20。
+- 1.20 探针只记录 CPU 投影坐标与评分日志，不实际绘制标签/边框（核心上下文下旧固定管线不可用，宿主 PoseStack/RenderSystem 绘制待 P12.3 实现/复核）；CPU 投影与独立参考同式。
+- 1.20 已改用 `RenderLevelStageEvent.AFTER_LEVEL`；P12.3 应确认该阶段与最终渲染相机同步路径一致。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.20。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

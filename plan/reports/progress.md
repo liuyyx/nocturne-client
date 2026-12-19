@@ -300,3 +300,8 @@ OBS 捕获均未测。
 
 - Forge 1.18（`1.18-38.0.17`，Java 17）真机 P00 短测通过：2598 帧、1958 可见帧、1661 运动可见帧，P95 0.970 px、最大 1.015 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 450.93 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.18-forge-p00.log](P12/12.2/1.18-forge-p00.log)。
 - 新增独立 `probe/forge118/Probe.java`：Java 17、Forge 38、`RenderLevelLastEvent`（`getPartialTick`）替代 `RenderWorldLastEvent`；Bootstraplauncher/ModLauncher 9 模块化启动与类路径排除策略同 1.17.1；系统 Java 17 直装 Forge 1.18 安装器成功；核心 OpenGL 下不实际绘制标签/边框，仅记录 CPU 投影帧日志；64 条类路径/3071 资源对象 SHA-1 校验；夹具由 `fixture-1.14.2` 升级，出现未识别 registry 映射警告后继续进入世界，`allowCommands=1`，F8 复位成功。Forge 其余版本（1.18.1+）、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
+## 2026-12-19 · P12.2 Forge 1.18.1 P00 短测
+
+- Forge 1.18.1（`1.18.1-39.1.2`，Java 17）真机 P00 短测通过：2660 帧、2033 可见帧、1686 运动可见帧，P95 0.974 px、最大 1.012 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 453.18 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.18.1-forge-p00.log](P12/12.2/1.18.1-forge-p00.log)。
+- 新增 `probe/forge1181/`：通过 `adapter` 复用 `probe/forge118/Probe.java`（API 同 1.18，渲染事件仍为 `RenderLevelLastEvent`），`run.sh` 修复 adapter 宿主解析；Bootstraplauncher 1.0.0/ModLauncher 9.1.3/SecureJarHandler 1.0.3/ASM 9.2；系统 Java 17 直装安装器成功；类路径隔离与核心 OpenGL 限制同 1.18；64 条类路径/3071 资源对象 SHA-1 校验；夹具由 `fixture-1.14.2` 升级，出现未识别 registry 映射警告后继续进入世界，`allowCommands=1`，F8 复位成功。Forge 其余版本（1.18.2+）、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。

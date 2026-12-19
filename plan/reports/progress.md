@@ -255,3 +255,8 @@ OBS 捕获均未测。
 
 - Forge 1.15（`1.15-29.0.4`，Java 8）真机 P00 短测通过：2906 帧、1997 可见帧、1667 运动可见帧，P95 0.971 px、最大 1.021 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 362.32 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.15-forge-p00.log](P12/12.2/1.15-forge-p00.log)。
 - 新增 `probe/forge115/`：Forge 29、`net.minecraftforge.event.TickEvent`、`RenderWorldLastEvent.getMatrixStack()`、`RenderSystem`/`MatrixStack`、private 坐标字段反射；GL 矩阵投影失效后改用与独立参考同式的 CPU 投影（P12.3 需用宿主投影复核）；57 条类路径/2102 资源对象 SHA-1 校验；夹具由 1.14.2 夹具升级并接受 6 个注册表条目提示。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
+## 2026-12-19 · P12.2 Forge 1.15.1 P00 短测
+
+- Forge 1.15.1（`1.15.1-30.0.51`，Java 8）真机 P00 短测通过：3054 帧、2084 可见帧、1725 运动可见帧，P95 0.982 px、最大 1.025 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 371.90 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.15.1-forge-p00.log](P12/12.2/1.15.1-forge-p00.log)。
+- 新增 `probe/forge1151/`：通过 `adapter` 复用 `probe/forge115/Probe.java`（Forge 30 仍用新包 `event.TickEvent`），新增启动/准备脚本与 57 条类路径/2102 资源对象 SHA-1 校验；夹具由 `fixture-1.14.2` 升级，注册表提示已处理，CPU 投影限制沿用 1.15 记录。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。

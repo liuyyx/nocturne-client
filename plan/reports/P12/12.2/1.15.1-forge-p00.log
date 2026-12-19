@@ -1,0 +1,51 @@
+# P12.2 · 1.15.1 Forge P00 短测
+
+日期：2026-12-19
+目标：验证 1.15.1 Forge（Java 8，Forge 30/ModLauncher，RenderSystem/MatrixStack）在 Forge 事件下通过 P00 短测，并确认可复用 1.15 适配器。
+环境：OpenJDK 8u514（Java 8），Forge `1.15.1-30.0.51`，Minecraft 1.15.1，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+资源边界：官方 `1.15.1.json` 客户端、57 条类路径项/库按 SHA-1 校验；`1.15` asset index SHA-1 校验；2102 个 asset object（2083 个唯一哈希）全部存在且大小/SHA-1 校验失败为 0（`probe/forge1151/prepare.py`）。
+
+## 实际 API / 装配差异
+
+- 模组元数据仍为 `META-INF/mods.toml`，`loaderVersion="[24,)"`，依赖 Forge `30`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；添加 `pack.mcmeta`。
+- 模组启动仍为 ModLauncher：`--launchTarget fmlclient --fml.forgeVersion 30.0.51 --fml.mcVersion 1.15.1 --fml.forgeGroup net.minecraftforge --fml.mcpVersion 20191217.105819`；运行时类路径显式加入 `forge-1.15.1-30.0.51-client.jar`、`client-1.15.1-20191217.105819-srg.jar`、`client-1.15.1-extra.jar`、`forge-1.15.1-30.0.51-universal.jar` 与官方库。
+- 安装器处理器在新 JDK 8 上生成的 slim/extra/patched jar 哈希与 install_profile 预期不同（slim `b820b9f68dd5c7f8162aee835eeac6e5780c8453`、extra `907cb90ed57338e51702cfd453d28bc269c2e999`、patched `32a1510f165c7ad9519e8d8be9fce5c86a485d45`）；在隔离缓存副本中把校验值替换为处理器实际产物哈希后安装成功。需在 P12.3 前固化可复现安装步骤。
+- 1.15.1 的 `TickEvent` 仍在 `net.minecraftforge.event.TickEvent`（与 1.15 同），通过 `probe/forge1151/adapter` 复用 `probe/forge115/Probe.java`（未复制探针实现）；`RenderWorldLastEvent.getMatrixStack()`、`RenderSystem`/`MatrixStack`、private 字段反射与 CPU 投影限制同 1.15 记录，P12.3 需用宿主投影矩阵复核。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.15.1；接受 1.14.2→1.15.1 提示与 Forge 缺失 6 个注册表条目提示（5 个 `parrot.initiate.*` 声音事件与 `memory_module_type/golem_spawn_conditions`），`allowCommands` 保持 1，F8 归位与遮挡场景正常。场景命令整理在 [scene.txt](../../../../probe/forge1151/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3054,
+  "visible_frames": 2084,
+  "motion_frames": 2691,
+  "motion_visible_frames": 1725,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9815997970424152,
+  "max_1080": 1.0247053504020602,
+  "motion_p95_1080": 0.9818288905715219,
+  "angular_speed_p95": 657.6851662094253,
+  "angular_speed_max": 1184.4383519738735,
+  "fault": null,
+  "worst_draw_frame": 3455,
+  "logged_fps": 66.49400248682709,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=371.9009`，`max_1080=16745766.54`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3695`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.15.1，不代表 1.15.2 或更高版本。
+- 1.15.1 探针复用 1.15 的 CPU 投影公式（与独立参考同式），不是宿主 MatrixStack/RenderSystem 投影；P12.3 前需复核。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.15.1。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

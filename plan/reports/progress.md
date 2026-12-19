@@ -235,3 +235,8 @@ OBS 捕获均未测。
 
 - Forge 1.13.2（`1.13.2-25.0.223`，Java 8）真机 P00 短测通过：3050 帧、2577 可见帧、1726 运动可见帧，P95 0.962 px、最大 1.025 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 567.10 px）与 `offset-8`（P95 12.35 px）反例均拒绝，见 [P12/12.2/1.13.2-forge-p00.log](P12/12.2/1.13.2-forge-p00.log)。
 - 新增 `probe/forge1132/`：ModLauncher/Forge 25、`META-INF/mods.toml`、GLFW 输入、无 GLU 矩阵投影与 63 条类路径/1648 资源对象 SHA-1 校验；安装器处理器哈希与 2019 预期不一致的旁路已在日志披露，需 P12.3 前复核。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
+## 2026-12-19 · P12.2 Forge 1.14.4 P00 短测
+
+- Forge 1.14.4（`1.14.4-28.2.30`，Java 8）真机 P00 短测通过：2743 帧、2097 可见帧、1355 运动可见帧，P95 1.022 px、最大 1.027 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 618.61 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.14.4-forge-p00.log](P12/12.2/1.14.4-forge-p00.log)。
+- 新增 `probe/forge1144/`：Forge 28/ModLauncher、`ClientWorld`/`ArmorStandEntity`、`TickEvent` 新包、`GlStateManager` 新包、GLFW 输入、直接矩阵投影与 58 条类路径/2044 资源对象 SHA-1 校验；安装器处理器哈希旁路已在日志披露，需 P12.3 前复核。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。

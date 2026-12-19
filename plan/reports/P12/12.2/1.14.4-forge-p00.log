@@ -1,0 +1,53 @@
+# P12.2 · 1.14.4 Forge P00 短测
+
+日期：2026-12-19
+目标：验证 1.14.4 Forge（Java 8，Forge 28/ModLauncher，固定管线 GL）在 Forge 事件下通过 P00 短测，并记录相对 1.13.2 的实际 API/装配差异。
+环境：OpenJDK 8u514（Java 8），Forge `1.14.4-28.2.30`，Minecraft 1.14.4，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+资源边界：官方 `1.14.4.json` 客户端、58 条类路径项/库按 SHA-1 校验；`1.14` asset index SHA-1 校验；2044 个 asset object（2025 个唯一哈希）全部存在且大小/SHA-1 校验失败为 0（`probe/forge1144/prepare.py`）。
+
+## 实际 API / 装配差异
+
+- 模组元数据仍为 `META-INF/mods.toml`，`loaderVersion="[24,)"`，依赖 Forge `28`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；添加 `pack.mcmeta` 避免资源包告警。
+- 模组启动仍为 ModLauncher：`--launchTarget fmlclient --fml.forgeVersion 28.2.30 --fml.mcVersion 1.14.4 --fml.forgeGroup net.minecraftforge --fml.mcpVersion 20190829.143755`；运行时类路径显式加入 `forge-1.14.4-28.2.30-client.jar`、`client-1.14.4-20190829.143755-srg.jar`、`client-1.14.4-extra-stable.jar`、`forge-1.14.4-28.2.30-universal.jar` 与官方库。
+- 安装器处理器在 2026 年 JDK 8 上生成的 slim/extra/patched jar 哈希与 2019 年 install_profile 预期不同（slim `a87473fdd44558115b41f30ca0b92a2cc31357f9`、extra `af662f3594270de26b789c38a0b086068246c8a5`、patched `4cac1708d33d5cb4351bfb77d8a4445cd6d495e7`）；在隔离缓存副本中把校验值替换为处理器实际产物哈希后安装成功。与 1.13.2 相同，需在 P12.3 前固化可复现安装步骤。
+- `RenderWorldLastEvent.getPartialTicks()` 保持不变；`TickEvent` 从 `fml.common.gameevent` 移到 `net.minecraftforge.event.TickEvent`，`ClientTickEvent` 在 `MinecraftForge.EVENT_BUS` 的 END 相位触发；`@SubscribeEvent` 仍为 `net.minecraftforge.eventbus.api.SubscribeEvent`。
+- 类名/入口变化：世界为 `net.minecraft.client.world.ClientWorld`，玩家为 `ClientPlayerEntity`，盔甲架为 `net.minecraft.entity.item.ArmorStandEntity`；`ClientWorld.func_217416_b()` 返回实体 `Iterable`；实体宽高改用 `func_213311_cf()`/`func_213302_cg()`；`MainWindow.func_198092_i()` 返回 GLFW 窗口句柄。
+- `GlStateManager` 移到 `com.mojang.blaze3d.platform.GlStateManager`，可用可读方法 `bindTexture(int)`、`color4f(float,float,float,float)`（无旧 `func_179117_G`）；`FontRenderer.func_175063_a(String,float,float,int)`、`func_78256_a`、`field_78288_b` 可用；`GameSettings.field_74320_O`/`field_74334_X` 可用；`LivingEntity.func_70685_l` 仍提供视线判断；`func_145748_c_` + `ITextComponent.getString()` 读取标签。
+- 输入继续使用 LWJGL3 GLFW；F8 归位在 1.14.4 实测触发 `/tp @p 0.5 4 0.5 0 0`；投影继续用捕获矩阵直接计算 NDC。
+- 测试场景沿用 1.13.2 夹具存档（`Reference`），在隔离副本升级到 1.14.4：接受 Forge 缺失注册表提示（villagerprofessions 与 6 个旧版条目）后，两个可见标注和墙后遮挡目标保持正确。场景命令整理在 [scene.txt](../../../../probe/forge1144/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 2743,
+  "visible_frames": 2097,
+  "motion_frames": 1965,
+  "motion_visible_frames": 1355,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 1.0221561968370922,
+  "max_1080": 1.0271242546593495,
+  "motion_p95_1080": 1.0221894177251867,
+  "angular_speed_p95": 1014.7064950304026,
+  "angular_speed_max": 1291.3841989247057,
+  "fault": null,
+  "worst_draw_frame": 1729,
+  "logged_fps": 60.489371333002566,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=618.6128`，`max_1080=55680.20`。
+- `offset-8`：`pass=false`，`p95_1080=12.3646`，`max_1080=12.3753`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.14.4，不代表 1.14.2/1.14.3 或后续 Forge 版本。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.14.4。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

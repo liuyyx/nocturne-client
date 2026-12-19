@@ -1,0 +1,60 @@
+# P12.2 · 1.19 Forge P00 短测
+
+日期：2026-12-19
+目标：验证 1.19 Forge（Java 17，Forge 41/ModLauncher 10/Bootstraplauncher 1.1，核心 OpenGL）在 Forge 事件下通过 P00 短测，并适配 1.19 API 变化。
+环境：OpenJDK 17（系统 `/usr/lib/jvm/java-17-openjdk`），Forge `1.19-41.1.0`，Minecraft 1.19，隔离 Niri/XWayland，RTX 5060（`prime-run`），`guiScale=2`、`fov=70`。
+资源边界：官方 `1.19.json` 客户端、72 条类路径项/库按 SHA-1 校验；官方 `1.19` asset index SHA-1 校验；3390 个 asset object（3364 个唯一哈希）全部存在且大小/SHA-1 校验失败为 0；7 个 Linux native 共享库由 `.so` 条目抽取（`probe/forge119/prepare.py`）。
+
+## 实际 API / 装配差异
+
+- 模组元数据仍为 `META-INF/mods.toml`，`loaderVersion="[41,)"`，依赖 Forge `41`、Minecraft `1.19`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；`pack.mcmeta` pack_format 9。
+- 模块化启动依赖升级：Bootstraplauncher `1.1.2`、ModLauncher `10.0.8`、SecureJarHandler `2.1.4`、ASM `9.3`、EventBus `6.0.0`、ForgeSPI `6.0.0`、JarJar `0.3.9`；模块路径 7 项（无 JarJarFileSystems）；`-DignoreList` 保持 `lowcodelanguage` 且不含 JarJarFileSystems；`-DmergeModules` 改为 jna `5.10.0`/jna-platform `5.10.0`；`--add-opens` 含 `java.util.jar` 与 `java.lang.invoke`，`--add-exports` 同 1.18.2；`--launchTarget forgeclient --fml.forgeVersion 41.1.0 --fml.mcVersion 1.19 --fml.mcpVersion 20220607.102129`。
+- 类路径隔离同 1.18：`-cp` 仅保留 `client-1.19-...-extra.jar`、`forge-1.19-41.1.0-universal.jar` 与官方库，排除 `client-1.19-...-srg.jar`、`forge-1.19-41.1.0-client.jar` 及 `:natives-*` 原生包；编译 Probe 另用缓存内 `javafmllanguage`/`fmlcore`/`mclanguage` 1.19-41.1.0 jar，`javac --release 17`。
+- 安装器：使用系统 Java 17 运行 Forge 1.19 安装器，直接安装成功（无签名剥离/哈希旁路）。
+- 1.19 原版元数据把 Linux native 改为独立 `:natives-linux` artifact，jar 内 `.so` 位于 `linux/x64/...` 子目录；`probe/forge119/prepare.py` 跳过这些 jar 进入 `-cp`，并按 `.so` 基名抽取 7 个库到 `natives/`（`libglfw.so`、`libjemalloc.so`、`liblwjgl.so`、`liblwjgl_opengl.so`、`liblwjgl_stb.so`、`liblwjgl_tinyfd.so`、`libopenal.so`）。
+- API 变化（本次新增独立 `probe/forge119/Probe.java`，不复制 1.18 反射路径直接复用）：
+  - `RenderLevelLastEvent` 仍存在且实际触发，但已标记 `@Deprecated(forRemoval)`（`javac` 给出 removal 警告）；同时存在 `RenderLevelStageEvent`。
+  - `Entity` UUID getter 由 `m_142081_` 改为 `m_20148_`。
+  - `Options` 的 FOV 由 `double f_92068_` 改为 `OptionInstance<Integer> f_92068_`，通过 `OptionInstance.m_231551_()` 读取；`run.sh` 默认 `PROBE_FOV=70.0`，帧日志实际 FOV 为 70.0（游戏退出时会把 `options.txt` 重写为 `fov:0.0`）。
+  - 1.19 把聊天与命令拆分：`LocalPlayer.m_108739_(String)` 只发送普通聊天（首轮测试 `/tp ...` 被当成聊天 `<NocturneTest> /tp ...`，未重置场景）；夹具复位改用 `LocalPlayer.m_234156_(String)`（发送 `ServerboundChatCommandPacket`）并传入不带前导 `/` 的命令 `tp @p 0.5 4 0.5 0 0`，日志出现 `Teleported` 且场景复位成功。
+  - 其余反射名沿用：`LivingEntity.m_142582_`（hasLineOfSight，LocalPlayer 继承）、`ClientLevel.m_104735_`（entitiesForRendering）等。
+- 核心 OpenGL 上下文限制同 1.17.1/1.18：探针不调用旧固定管线 GL 绘制，用 `GLFW.glfwGetFramebufferSize` 取帧尺寸，`outline`/`centered` 只保留注入故障检查；本 P00 短测只验证 CPU 投影与逐帧日志一致性，标签/边框的宿主 PoseStack/RenderSystem 绘制留待 P12.3 复核。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.19；升级后日志出现 `Unidentified mapping from registry ...` / `There are unidentified mappings in this world` 与未知属性警告，随后进入世界；`allowCommands` 保持 1，F8 发送命令复位成功。场景命令整理在 [scene.txt](../../../../probe/forge119/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 2962,
+  "visible_frames": 2186,
+  "motion_frames": 2634,
+  "motion_visible_frames": 1863,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9689833321066482,
+  "max_1080": 1.0214938711253674,
+  "motion_p95_1080": 0.9816201577785085,
+  "angular_speed_p95": 7260.0266918347825,
+  "angular_speed_max": 19282.54515784043,
+  "fault": null,
+  "worst_draw_frame": 2016,
+  "logged_fps": 64.583722352836,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=386.7606`，`max_1080=29755.86`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3760`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.19。
+- 1.19 探针只记录 CPU 投影坐标与评分日志，不实际绘制标签/边框（核心上下文下旧固定管线不可用，宿主 PoseStack/RenderSystem 绘制待 P12.3 实现/复核）；CPU 投影与独立参考同式。
+- `RenderLevelLastEvent` 在 1.19 已标记移除，P12.3 应优先评估迁移到 `RenderLevelStageEvent`。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.19。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

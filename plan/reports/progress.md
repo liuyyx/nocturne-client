@@ -315,3 +315,8 @@ OBS 捕获均未测。
 
 - Forge 1.19（`1.19-41.1.0`，Java 17）真机 P00 短测通过：2962 帧、2186 可见帧、1863 运动可见帧，P95 0.969 px、最大 1.021 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 386.76 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.19-forge-p00.log](P12/12.2/1.19-forge-p00.log)。
 - 新增独立 `probe/forge119/Probe.java`：适配 Entity UUID getter `m_142081_`→`m_20148_`、FOV 由 double 改为 `OptionInstance<Integer>`（`m_231551_()`）、1.19 聊天/命令拆分（夹具复位改用 `LocalPlayer.m_234156_` 命令包，不带前导 `/`）；Bootstraplauncher 1.1.2/ModLauncher 10.0.8/SecureJarHandler 2.1.4/ASM 9.3；系统 Java 17 直装安装器成功；`prepare.py` 适配 `:natives-linux` 独立 artifact 并抽取 7 个 `.so`；72 条类路径/3390 资源对象 SHA-1 校验；夹具由 `fixture-1.14.2` 升级，出现未识别 registry 映射警告后继续进入世界，`allowCommands=1`，F8 复位成功（日志 `Teleported`）。Forge 其余版本（1.19 之后）、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
+## 2026-12-19 · P12.2 Forge 1.19.1 P00 短测
+
+- Forge 1.19.1（`1.19.1-42.0.9`，Java 17）真机 P00 短测通过：3171 帧、2388 可见帧、1977 运动可见帧，P95 0.977 px、最大 1.015 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 408.62 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.19.1-forge-p00.log](P12/12.2/1.19.1-forge-p00.log)。
+- 新增独立 `probe/forge1191/Probe.java`：1.19.1 移除 `m_234156_(String)`/`m_108739_(String)`，夹具复位改用 `LocalPlayer.m_234148_(String, Component)` 命令包（不带前导 `/`，第二参数 `null`）；Bootstraplauncher 1.1.2/ModLauncher 10.0.8/SecureJarHandler 2.1.4/ASM 9.3/JarJarFileSystems 0.3.16；JarJarSelector/JarJarMetadata 0.3.16；`mergeModules` 仅 JNA 5.10.0；系统 Java 17 直装安装器（首次 DOWNLOAD_MOJMAPS 超时后，以 SHA-1 校验的官方 client mappings 7,235,104 字节补齐缓存重跑成功）；`prepare.py` 抽取 `:natives-linux` 7 个 `.so`；74 条类路径/3390 资源对象 SHA-1 校验；夹具由 `fixture-1.14.2` 升级，出现未识别 registry 映射警告后继续进入世界，`allowCommands=1`，F8 复位成功（日志 `Teleported`）。Forge 其余版本（1.19.1 之后）、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。

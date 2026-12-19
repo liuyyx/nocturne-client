@@ -240,3 +240,8 @@ OBS 捕获均未测。
 
 - Forge 1.14.4（`1.14.4-28.2.30`，Java 8）真机 P00 短测通过：2743 帧、2097 可见帧、1355 运动可见帧，P95 1.022 px、最大 1.027 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 618.61 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.14.4-forge-p00.log](P12/12.2/1.14.4-forge-p00.log)。
 - 新增 `probe/forge1144/`：Forge 28/ModLauncher、`ClientWorld`/`ArmorStandEntity`、`TickEvent` 新包、`GlStateManager` 新包、GLFW 输入、直接矩阵投影与 58 条类路径/2044 资源对象 SHA-1 校验；安装器处理器哈希旁路已在日志披露，需 P12.3 前复核。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
+## 2026-12-19 · P12.2 Forge 1.14.2 P00 短测
+
+- Forge 1.14.2（`1.14.2-26.0.63`，Java 8）真机 P00 短测通过：2819 帧、2149 可见帧、1371 运动可见帧，P95 1.019 px、最大 1.027 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 661.10 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.14.2-forge-p00.log](P12/12.2/1.14.2-forge-p00.log)。
+- 新增 `probe/forge1142/`：Forge 26、旧包 `fml.common.gameevent.TickEvent`、升级夹具 `allowCommands=1` 修复与 58 条类路径/2044 资源对象 SHA-1 校验；其余 API 与 1.14.4 同，未复制公共模型。安装器处理器哈希旁路已在日志披露。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。

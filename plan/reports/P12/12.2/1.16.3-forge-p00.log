@@ -1,0 +1,52 @@
+# P12.2 · 1.16.3 Forge P00 短测
+
+日期：2026-12-19
+目标：验证 1.16.3 Forge（Java 8，Forge 34/ModLauncher，MatrixStack/RenderSystem）在 Forge 事件下通过 P00 短测，并记录 JDK 8u514 下的 ModLauncher 兼容性问题。
+环境：OpenJDK 8u514（Java 8），Forge `1.16.3-34.1.42`，Minecraft 1.16.3，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+资源边界：官方 `1.16.3.json` 客户端、60 条类路径项/库按 SHA-1 校验；官方 `1.16` asset index SHA-1 校验；2615 个 asset object（2596 个唯一哈希）全部存在且大小/SHA-1 校验失败为 0；ModLauncher 8.1.3 覆盖 jar 单独按 SHA-1 校验（`probe/forge1163/prepare.py`）。
+
+## 实际 API / 装配差异
+
+- 模组元数据仍为 `META-INF/mods.toml`，`loaderVersion="[34,)"`，依赖 Forge `34`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；添加 `pack.mcmeta`。
+- 模组启动仍为 ModLauncher：`--launchTarget fmlclient --fml.forgeVersion 34.1.42 --fml.mcVersion 1.16.3 --fml.forgeGroup net.minecraftforge --fml.mcpVersion 20201025.185957`；运行时显式加入 `forge-1.16.3-34.1.42-client.jar`、`client-1.16.3-20201025.185957-srg.jar`、`client-1.16.3-20201025.185957-extra.jar`、`forge-1.16.3-34.1.42-universal.jar` 与官方库。
+- **JDK 兼容性**：Forge 34.1.42 自带的 ModLauncher `8.0.6` 在本机 JDK 8u514 启动时失败：`NoSuchMethodError: sun.security.util.ManifestEntryVerifier.<init>(Ljava/util/jar/Manifest;)V`（8u514 已改为 `(Manifest, String)` 构造器）。`prepare.py` 把类路径中的 `cpw.mods:modlauncher:8.0.6` 替换为官方 Maven 的 ModLauncher `8.1.3`（`modules`/`SecureJarHandler` 使用反射适配新旧构造器），独立 SHA-1 `6d0bfd78e025a87d43985e30907aa9ecbc51b2d6` 校验；覆盖 jar 位于缓存根 `modlauncher-8.1.3.jar`。P12.3 前需复核此依赖覆盖策略。
+- 安装器处理器在新 JDK 8 上生成的 slim/extra/patched jar 哈希与 install_profile 预期不同（slim `5f32aa11d607dbb8acc7a5c637c6092bde94598c`、extra `4b734bb6431cef080a89ae1c18da07ecb176625a`、patched `93feec1705e82c3295e4ca6ae36f727906796173`）；在隔离缓存副本中把校验值替换为处理器实际产物哈希后安装成功。需在 P12.3 前固化可复现安装步骤。
+- 1.16.3 的 API 与 1.16.2 同：`TickEvent` 在 `net.minecraftforge.event.TickEvent`；`FontRenderer.func_238405_a_(MatrixStack, String, float, float, int)`；Entity 前帧字段 `field_70169_q/70167_r/70166_s` 与当前 getter `func_226277_ct_/func_226278_cu_/func_226281_cx_`；`GameSettings` third-person 为 `func_243230_g()` 返回 `PointOfView`。通过 `probe/forge1163/adapter` 复用 `probe/forge1162/Probe.java`（未复制实现）；日志的 probe ready 行仍沿用 1.16.2 文案。屏幕投影仍用 CPU 相机基（与独立参考同式），P12.3 需用宿主投影矩阵复核。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.16.3；接受 1.14.2→1.16.3 提示后直接进入世界，未出现缺失注册表条目提示；日志有 `Ignoring unknown attribute 'forge.swimSpeed'` 与 `forge.nameTagDistance` 警告；`allowCommands` 保持 1，F8 归位与遮挡场景正常。场景命令整理在 [scene.txt](../../../../probe/forge1163/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 4656,
+  "visible_frames": 3455,
+  "motion_frames": 3959,
+  "motion_visible_frames": 2775,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 1.1971609582350982,
+  "max_1080": 1.251784504162755,
+  "motion_p95_1080": 1.2086993408701474,
+  "angular_speed_p95": 664.4072843241373,
+  "angular_speed_max": 1273.3356662121964,
+  "fault": null,
+  "worst_draw_frame": 4302,
+  "logged_fps": 100.7929726067607,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=242.2737`，`max_1080=93732.14`。
+- `offset-8`：`pass=false`，`p95_1080=15.2856`，`max_1080=15.3235`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.16.3，不代表更高版本。
+- 1.16.3 探针使用 CPU 投影公式（与独立参考同式），不是宿主 MatrixStack/RenderSystem 投影；P12.3 前需复核。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.16.3。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

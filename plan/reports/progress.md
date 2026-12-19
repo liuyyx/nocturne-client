@@ -275,3 +275,8 @@ OBS 捕获均未测。
 
 - Forge 1.16.2（`1.16.2-33.0.61`，Java 8）真机 P00 短测通过：4504 帧、3355 可见帧、2711 运动可见帧，P95 1.201 px、最大 1.256 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 247.62 px）与 `offset-8`（P95 15.27 px）反例均拒绝，见 [P12/12.2/1.16.2-forge-p00.log](P12/12.2/1.16.2-forge-p00.log)。
 - 新增独立 `probe/forge1162/Probe.java`：适配 `GameSettings.field_74320_O` 移除、改为 `PointOfView` 枚举与 `func_243230_g()`；新增启动/准备脚本与 60 条类路径/2615 资源对象 SHA-1 校验；夹具由 `fixture-1.14.2` 升级，接受升级提示后无缺失注册表提示、`allowCommands=1`，CPU 投影限制沿用 1.15 记录。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
+## 2026-12-19 · P12.2 Forge 1.16.3 P00 短测
+
+- Forge 1.16.3（`1.16.3-34.1.42`，Java 8）真机 P00 短测通过：4656 帧、3455 可见帧、2775 运动可见帧，P95 1.197 px、最大 1.252 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 242.27 px）与 `offset-8`（P95 15.29 px）反例均拒绝，见 [P12/12.2/1.16.3-forge-p00.log](P12/12.2/1.16.3-forge-p00.log)。
+- 新增 `probe/forge1163/`：通过 `adapter` 复用 `probe/forge1162/Probe.java`（API 同 1.16.2）；Forge 34.1.42 自带 ModLauncher 8.0.6 在本机 JDK 8u514 启动失败，`prepare.py` 用 SHA-1 校验的 ModLauncher 8.1.3 覆盖（P12.3 前需复核）；60 条类路径/2615 资源对象 SHA-1 校验；夹具由 `fixture-1.14.2` 升级，接受升级提示后无缺失注册表提示、`allowCommands=1`，CPU 投影限制沿用 1.15 记录。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。

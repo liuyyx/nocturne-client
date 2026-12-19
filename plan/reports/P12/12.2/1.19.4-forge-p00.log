@@ -1,0 +1,58 @@
+# P12.2 · 1.19.4 Forge P00 短测
+
+日期：2026-12-19
+目标：验证 1.19.4 Forge（Java 17，Forge 45/ModLauncher 10/Bootstraplauncher 1.1，核心 OpenGL）在 Forge 事件下通过 P00 短测，并确认复用 1.19.3 探针。
+环境：OpenJDK 17（系统 `/usr/lib/jvm/java-17-openjdk`），Forge `1.19.4-45.4.5`，Minecraft 1.19.4，隔离 Niri/XWayland，RTX 5060（`prime-run`），`guiScale=2`、`fov=70`。
+资源边界：官方 `1.19.4.json` 客户端、74 条类路径项/库按 SHA-1 校验；官方 `3` asset index SHA-1 校验；3587 个 asset object（3561 个唯一哈希）全部存在且大小/SHA-1 校验失败为 0；7 个 Linux native 共享库由 `.so` 条目抽取（`probe/forge1194/prepare.py`）。
+
+## 实际 API / 装配差异
+
+- 模组元数据仍为 `META-INF/mods.toml`，`loaderVersion="[45,)"`，依赖 Forge `45`、Minecraft `1.19.4`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；`pack.mcmeta` pack_format 13。
+- 模块化启动依赖：Bootstraplauncher `1.1.2`、ModLauncher `10.0.8`、SecureJarHandler `2.1.6`、ASM `9.7.1`、EventBus `6.0.3`、ForgeSPI `6.0.0`、Coremods `5.2.4`、Nashorn `15.4`；JarJar 系列为 `JarJarSelector`/`JarJarMetadata`/`JarJarFileSystems` `0.3.19`；模块路径 8 项并包含 JarJarFileSystems；`-DignoreList` 包含 `JarJarFileSystems`；`-DmergeModules=jna-5.12.1.jar,jna-platform-5.12.1.jar`；`--add-opens`/`--add-exports` 同 1.19.3；`--launchTarget forgeclient --fml.forgeVersion 45.4.5 --fml.mcVersion 1.19.4 --fml.mcpVersion 20230314.122934`。
+- 类路径隔离同 1.19.3：`-cp` 仅保留 `client-1.19.4-...-extra.jar`、`forge-1.19.4-45.4.5-universal.jar` 与官方库，排除 `client-1.19.4-...-srg.jar`、`forge-1.19.4-45.4.5-client.jar` 及 `:natives-*` 原生包；编译 Probe 另用缓存内 `javafmllanguage`/`fmlcore`/`mclanguage` 1.19.4-45.4.5 jar，`javac --release 17`。
+- 安装器：预置 SHA-1 校验的官方 `client_mappings`（7,844,191 字节，与 `1.19.4.json` 一致）避免 DOWNLOAD_MOJMAPS 下载；使用系统 Java 17 运行 `--installClient` 一次成功（无签名剥离/哈希旁路）。
+- 1.19.4 原版元数据同样把 Linux native 作为独立 `:natives-linux` artifact；`probe/forge1194/prepare.py` 跳过这些 jar 进入 `-cp`，抽取 7 个 `.so` 到 `natives/`。
+- API 与 1.19.3 相同：通过 `probe/forge1194/adapter` 复用 `probe/forge1193/Probe.java`（未复制实现），日志 probe ready 文案沿用 `Forge 1.19.3 probe ready`。
+  - `RenderLevelLastEvent` 仍存在且实际触发，但已标记 `@Deprecated(forRemoval)`；同时存在 `RenderLevelStageEvent`。
+  - 反射名不变：`Entity.m_20148_`（UUID）、`Options.f_92068_`（`OptionInstance<Integer>` FOV，经 `OptionInstance.m_231551_()` 读取）、`LocalPlayer.f_108617_` → `ClientPacketListener.m_246623_(String)`（命令包）、`LivingEntity.m_142582_`（hasLineOfSight）、`ClientLevel.m_104735_`（entitiesForRendering）。
+  - `run.sh` 默认 `PROBE_FOV=70.0`，帧日志实际 FOV 为 70.0。
+- 核心 OpenGL 上下文限制同 1.17.1/1.18：探针不调用旧固定管线 GL 绘制，用 `GLFW.glfwGetFramebufferSize` 取帧尺寸，`outline`/`centered` 只保留注入故障检查；本 P00 短测只验证 CPU 投影与逐帧日志一致性，标签/边框的宿主 PoseStack/RenderSystem 绘制留待 P12.3 复核。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.19.4；升级后日志出现 `Unidentified mapping from registry ...` / `There are unidentified mappings in this world` 与未知属性警告，随后进入世界；`allowCommands` 保持 1，F8 发送命令复位成功（日志 `Teleported`）。场景命令整理在 [scene.txt](../../../../probe/forge1194/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3095,
+  "visible_frames": 2340,
+  "motion_frames": 2719,
+  "motion_visible_frames": 1964,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9677398906386268,
+  "max_1080": 1.018509566251433,
+  "motion_p95_1080": 0.9677398906386268,
+  "angular_speed_p95": 7329.445404613024,
+  "angular_speed_max": 14199.830128744528,
+  "fault": null,
+  "worst_draw_frame": 4047,
+  "logged_fps": 68.60940913916725,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=410.5491`，`max_1080=37385179.91`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3727`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.19.4。
+- 1.19.4 探针复用 1.19.3 实现（只记录 CPU 投影坐标与评分日志，不实际绘制标签/边框；核心上下文下旧固定管线不可用，宿主 PoseStack/RenderSystem 绘制待 P12.3 实现/复核）；CPU 投影与独立参考同式。
+- `RenderLevelLastEvent` 在 1.19.4 已标记移除，P12.3 应优先评估迁移到 `RenderLevelStageEvent`。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.19.4。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

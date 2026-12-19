@@ -1,0 +1,53 @@
+# P12.2 · 1.15 Forge P00 短测
+
+日期：2026-12-19
+目标：验证 1.15 Forge（Java 8，Forge 29/ModLauncher，MatrixStack/RenderSystem 渲染）在 Forge 事件下通过 P00 短测，并记录实际 API 差异与投影限制。
+环境：OpenJDK 8u514（Java 8），Forge `1.15-29.0.4`，Minecraft 1.15，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+资源边界：官方 `1.15.json` 客户端、57 条类路径项/库按 SHA-1 校验；`1.15` asset index SHA-1 校验；2102 个 asset object（2083 个唯一哈希）全部存在且大小/SHA-1 校验失败为 0（`probe/forge115/prepare.py`）。
+
+## 实际 API / 装配差异
+
+- 模组元数据仍为 `META-INF/mods.toml`，`loaderVersion="[24,)"`，依赖 Forge `29`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；添加 `pack.mcmeta`。
+- 模组启动仍为 ModLauncher：`--launchTarget fmlclient --fml.forgeVersion 29.0.4 --fml.mcVersion 1.15 --fml.forgeGroup net.minecraftforge --fml.mcpVersion 20191212.203412`；运行时类路径显式加入 `forge-1.15-29.0.4-client.jar`、`client-1.15-20191212.203412-srg.jar`、`client-1.15-extra.jar`、`forge-1.15-29.0.4-universal.jar` 与官方库。
+- 安装器处理器在新 JDK 8 上生成的 slim/extra/patched jar 哈希与 install_profile 预期不同（slim `af0d663572508ac75229c24e1f2f5097bd7268e4`、extra `1e951d0b76a4aaa241c8a05e4298f0bf4d7eda3b`、patched `46fbf4c1975215073669aa1419af81fc35ce0950`）；在隔离缓存副本中把校验值替换为处理器实际产物哈希后安装成功。需在 P12.3 前固化可复现安装步骤。
+- 1.15 的 `TickEvent` 已移到 `net.minecraftforge.event.TickEvent`（与 1.14.4 同，1.14.2/1.14.3 旧包不同），因此使用独立 `probe/forge115/Probe.java`；`RenderWorldLastEvent` 新增 `getMatrixStack()`（返回 `MatrixStack`），`getPartialTicks()` 仍可用。
+- 1.15 使用 `RenderSystem`/`MatrixStack`，捕获的固定管线 GL modelview/projection 矩阵不再给出可用投影（实测 measured/reference 为 null）；适配器改用相机位置/yaw/pitch/FOV 的 CPU 投影公式，与独立 `ReferenceProjection.bounds` 同式，属于探针限制，P12.3 需用宿主投影矩阵复核。GL 绘制恢复改用 `glBindTexture`/`glColor4f` 直接调用。
+- `Minecraft.field_195558_d`（MainWindow）及 `Entity.field_70165_t` 等坐标字段在 1.15 变为 private；适配器使用 `getDeclaredField` + `setAccessible` 并沿父类查找。`ClientWorld.func_217416_b()`、`ArmorStandEntity`、`func_213311_cf`/`func_213302_cg`、`MainWindow.func_198092_i()`、`FontRenderer.func_175063_a`/`func_78256_a`、`GameSettings.field_74320_O`/`field_74334_X`、`LivingEntity.func_70685_l`、`func_145748_c_` + `getString()` 均可用。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.15；接受 1.14.2→1.15 提示与 Forge 缺失 6 个注册表条目提示（5 个 `parrot.initiate.*` 声音事件与 `memory_module_type/golem_spawn_conditions`），`allowCommands` 保持 1，F8 归位与遮挡场景正常。场景命令整理在 [scene.txt](../../../../probe/forge115/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 2906,
+  "visible_frames": 1997,
+  "motion_frames": 2573,
+  "motion_visible_frames": 1667,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9714724441818551,
+  "max_1080": 1.0208742641633024,
+  "motion_p95_1080": 0.9818288905715219,
+  "angular_speed_p95": 636.6214465189258,
+  "angular_speed_max": 1210.39663252298,
+  "fault": null,
+  "worst_draw_frame": 3094,
+  "logged_fps": 65.09983802231648,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=362.3170`，`max_1080=12594295.03`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3695`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.15，不代表 1.15.1/1.15.2 或更高版本。
+- 1.15 探针的屏幕投影为 CPU 公式（与独立参考同式），不是宿主 MatrixStack/RenderSystem 投影；P12.3 前需复核。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.15。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

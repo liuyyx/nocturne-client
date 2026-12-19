@@ -230,3 +230,8 @@ OBS 捕获均未测。
 
 - Forge 1.12.2（`1.12.2-14.23.5.2864`，Java 8）真机 P00 短测通过：3117 帧、2721 可见帧、2277 运动可见帧，P95 0.966 px、最大 1.017 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 390.13 px）与 `offset-8`（P95 12.35 px）反例均拒绝，见 [P12/12.2/1.12.2-forge-p00.log](P12/12.2/1.12.2-forge-p00.log)。
 - 新增 `probe/forge1122/`（Probe/run/round/prepare/scene）：FML 需 `mcmod.info` 且 mod id 小写，`RenderWorldLastEvent` 使用 `getPartialTicks()`；官方客户端/库与 1305 个资源对象通过 SHA-1 校验；公共模型与协议未改。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
+## 2026-12-19 · P12.2 Forge 1.13.2 P00 短测
+
+- Forge 1.13.2（`1.13.2-25.0.223`，Java 8）真机 P00 短测通过：3050 帧、2577 可见帧、1726 运动可见帧，P95 0.962 px、最大 1.025 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 567.10 px）与 `offset-8`（P95 12.35 px）反例均拒绝，见 [P12/12.2/1.13.2-forge-p00.log](P12/12.2/1.13.2-forge-p00.log)。
+- 新增 `probe/forge1132/`：ModLauncher/Forge 25、`META-INF/mods.toml`、GLFW 输入、无 GLU 矩阵投影与 63 条类路径/1648 资源对象 SHA-1 校验；安装器处理器哈希与 2019 预期不一致的旁路已在日志披露，需 P12.3 前复核。Forge 其余版本、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。

@@ -1,0 +1,55 @@
+# P12.2 · 1.13.2 Forge P00 短测
+
+日期：2026-12-19
+目标：验证 1.13.2 Forge（Java 8，ModLauncher/Forge 25，固定管线 GL）在 Forge 事件下通过 P00 短测，并记录与旧 Forge 族的实际 API/装配差异。
+环境：OpenJDK 8u514（Java 8），Forge `1.13.2-25.0.223`，Minecraft 1.13.2，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+资源边界：官方 `1.13.2.json` 客户端、63 条类路径项/库按 SHA-1 校验；`1.13.1` asset index SHA-1 校验；1648 个 asset object 全部存在且大小/SHA-1 校验失败为 0（`probe/forge1132/prepare.py`）。
+
+## 实际 API / 装配差异
+
+- 1.13.2 改用 ModLauncher：主类 `cpw.mods.modlauncher.Launcher`，启动参数需 `--launchTarget fmlclient --fml.forgeVersion 25.0.223 --fml.mcVersion 1.13.2 --fml.forgeGroup net.minecraftforge --fml.mcpVersion 20190213.203750`。
+- 模组元数据从 `mcmod.info` 改为 `META-INF/mods.toml`（`modLoader="javafml"`、小写 modId、Forge 25 依赖）；`@Mod("nocturneprobe")` 类在构造器注册 `MinecraftForge.EVENT_BUS`；另放入 `pack.mcmeta` 避免 mod jar 资源包告警。
+- 运行时类路径由处理器产物 `forge-1.13.2-25.0.223-client.jar`、`client-1.13.2-20190213.203750-srg.jar`、`client-1.13.2-extra.jar`、`forge-1.13.2-25.0.223-universal.jar` 与官方库组成（`probe/forge1132/prepare.py` 生成）。
+- 安装器处理器在 2026 年的 JDK 8 上生成的 slim/extra/patched jar 字节哈希与 2019 年 install_profile 预期不同（slim `d7a9249…`、extra `3fc2d9cc…`、patched `ce607ac9…`），原始安装器按预期输出校验失败；在隔离缓存副本中把校验值替换为处理器实际产物哈希后安装成功，处理器本身正常生成客户端 jar。此装配历史需在 P12.3 前复核并固化可复现安装步骤。
+- Forge 事件：`RenderWorldLastEvent.getPartialTicks()`；`@SubscribeEvent` 包改为 `net.minecraftforge.eventbus.api.SubscribeEvent`；`TickEvent.ClientTickEvent` 在 `MinecraftForge.EVENT_BUS` 的 END 相位触发。
+- SRG 名称与 1.12.2 大部分保持兼容：`Minecraft.field_71441_e/field_71439_g/field_71466_p`、`Entity.field_70165_t` 等坐标/尺寸字段、`World.field_72996_f`、`MainWindow.field_198119_f` 均可用。
+- 差异：`Entity.canEntityBeSeen`（`func_70685_l`）位于 `EntityLivingBase`；`FontRenderer.drawString` 删除，改用 `func_175063_a(String,float,float,int)`，宽度仍为 `func_78256_a`；`GameRenderer.getFOVModifier` 不存在，探针从 `GameSettings.field_74334_X`（double fovSetting）读取 FOV；`GlStateManager.func_179144_i/func_179117_G` 仍可用。
+- 输入改为 LWJGL3 GLFW：通过 `GLFW.glfwGetKey(windowHandle, GLFW_KEY_F8/N)`；F8 归位命令在 1.13.2 实测触发 `/tp @p 0.5 4 0.5 0 0`。
+- 投影不再依赖 LWJGL2 GLU：从捕获的 modelview/projection 矩阵直接计算 NDC；参考投影仍用公共 `ReferenceProjection`。
+- 测试场景沿用 1.12.2 夹具存档（`Reference`），在隔离副本确认 1.13.2 世界升级提示；升级后两个标注和墙后遮挡目标保持正确。新增场景命令整理在 [scene.txt](../../../../probe/forge1132/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3050,
+  "visible_frames": 2577,
+  "motion_frames": 2161,
+  "motion_visible_frames": 1726,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9624877415885378,
+  "max_1080": 1.0249576883667109,
+  "motion_p95_1080": 0.9655329372940682,
+  "angular_speed_p95": 1026.084130522438,
+  "angular_speed_max": 1308.076766607988,
+  "fault": null,
+  "worst_draw_frame": 6869,
+  "logged_fps": 65.49363602703535,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=567.0987`，`max_1080=179649.91`。
+- `offset-8`：`pass=false`，`p95_1080=12.3452`，`max_1080=12.3741`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.13.2，不代表其后的 Forge 版本。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.13.2。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

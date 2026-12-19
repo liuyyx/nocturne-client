@@ -290,3 +290,8 @@ OBS 捕获均未测。
 
 - Forge 1.16.5（`1.16.5-36.2.42`，Java 8）真机 P00 短测通过：4725 帧、3491 可见帧、2832 运动可见帧，P95 1.186 px、最大 1.258 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 237.46 px）与 `offset-8`（P95 15.29 px）反例均拒绝，见 [P12/12.2/1.16.5-forge-p00.log](P12/12.2/1.16.5-forge-p00.log)。
 - 新增 `probe/forge1165/`：通过 `adapter` 复用 `probe/forge1162/Probe.java`（API 同 1.16.2）；Forge 36.2.42 自带 ModLauncher 8.1.3，无需覆盖；安装器 jar 带签名，改写 `install_profile.json` 时移除 `FORGE.SF`/`FORGE.DSA` 并替换 slim/extra/patched 哈希；63 条类路径/2615 资源对象 SHA-1 校验；夹具由 `fixture-1.14.2` 升级，接受升级提示后无缺失注册表提示、`allowCommands=1`，CPU 投影限制沿用 1.15 记录。Forge 其余版本（1.17.1+）、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
+## 2026-12-19 · P12.2 Forge 1.17.1 P00 短测
+
+- Forge 1.17.1（`1.17.1-37.1.1`，Java 16 / Azul Zulu 16.0.2）真机 P00 短测通过：2894 帧、2157 可见帧、1769 运动可见帧，P95 0.958 px、最大 1.016 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 434.57 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.17.1-forge-p00.log](P12/12.2/1.17.1-forge-p00.log)。
+- 新增独立 `probe/forge1171/Probe.java`：Java 16 运行时 + Java 17 `javac --release 16`；Bootstraplauncher/ModLauncher 9 模块化启动，`-cp` 排除 `client-srg`/`forge-client`（避免 FML game layer 重复模块/包），FML 从 `libraryDirectory` 加载；核心 OpenGL 上下文禁止旧固定管线（会触发 LWJGL 原生致命错误），短测只记录 CPU 投影帧日志，不实际绘制标签/边框；67 条类路径/3051 资源对象 SHA-1 校验；夹具由 `fixture-1.14.2` 自动升级，`allowCommands=1`，`generic.reachDistance`/`forge.swimSpeed`/`forge.nameTagDistance` 警告；logged_fps 约 61.9、angular_speed_p95 约 7268 deg/s 需 P12.3 复核。Forge 其余版本（1.18+）、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。

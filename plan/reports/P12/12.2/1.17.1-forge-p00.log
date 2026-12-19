@@ -1,0 +1,55 @@
+# P12.2 · 1.17.1 Forge P00 短测
+
+日期：2026-12-19
+目标：验证 1.17.1 Forge（Java 16，Forge 37/ModLauncher 9/Bootstraplauncher，核心 OpenGL）在 Forge 事件下通过 P00 短测，并记录 1.17.1 的模块化启动与核心上下文限制。
+环境：Azul Zulu JRE 16.0.2（`$HOME/.cache/nocturne-jre16`，`JAVA16_HOME` 可覆盖；编译用 Java 17 `javac --release 16`），Forge `1.17.1-37.1.1`，Minecraft 1.17.1，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×768`，`guiScale=2`、`fov=70`。
+资源边界：官方 `1.17.1.json` 客户端、67 条类路径项/库按 SHA-1 校验；官方 `1.17` asset index SHA-1 校验；3051 个 asset object（3032 个唯一哈希）全部存在且大小/SHA-1 校验失败为 0（`probe/forge1171/prepare.py`）。
+
+## 实际 API / 装配差异
+
+- 模组元数据仍为 `META-INF/mods.toml`，`loaderVersion="[37,)"`，依赖 Forge `37`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；`pack.mcmeta` pack_format 7。
+- Forge 1.17.1 改用模块化启动：`--launchTarget forgeclient`，主类 `cpw.mods.bootstraplauncher.BootstrapLauncher`（Bootstraplauncher 0.1.17、ModLauncher 9.0.7、SecureJarHandler 0.9.54）。需传入 Forge 版本 JSON 的 `-DignoreList`、`-DmergeModules`、`-DlibraryDirectory`、`-p`（汇总 bootstraplauncher/securejarhandler/ASM 的 7 个 jar）、`--add-modules ALL-MODULE-PATH`、`--add-opens java.base/java.util.jar=cpw.mods.securejarhandler`、`--add-exports java.base/sun.security.util=cpw.mods.securejarhandler`、`--add-exports jdk.naming.dns/com.sun.jndi.dns=java.naming`。
+- **类路径隔离**：`client-1.17.1-...-srg.jar` 与 `forge-1.17.1-37.1.1-client.jar` 不能放进 bootstrap `-cp`，否则会与 FML 自己放入 game layer 的 `minecraft`/`forge` 模块产生重复包（`ResolutionException: Modules minecraft and client export package ...` / `Module minecraft contains package ...`）。`prepare.py` 仅在 `-cp` 保留 `client-...-extra.jar`、`forge-...-universal.jar` 与官方库，仍校验 client-srg/forge-client；FML 从 `libraryDirectory` 自行加载它们。编译 ProBe 时另用缓存内的 `javafmllanguage`/`fmlcore`/`mclanguage` jar 提供 `@Mod` 注解。
+- 安装器处理器在新 JDK 8 上生成的 slim/extra jar 哈希与 install_profile 预期不同（slim `575137e96c1124d5183029123ce6e8d9fc730251`、extra `6ed3e0afbc01f0b18f1098201aa1fed296bb2109`）；在隔离缓存副本中替换这两个校验值后安装成功（安装后 client jar 实测 SHA-1 为 `f5f9d2b469572b7d92721a5eb8ce0ebb342472e5`，与 profile 中 `7233cb...` 不同但安装器未再拒绝；需在 P12.3 前复核）。安装器 jar 本身无签名条目。
+- 1.17.1 API 变化：运行时使用 SRG 名；`Minecraft.m_91087_()` 单例、`m_91092_()` 单机服务器、`m_91288_()` 摄像机实体、字段 `f_91073_/f_91074_/f_91066_/f_90990_`；`Window.m_85439_()` 句柄；`Options.f_92068_`（double FOV）与 `m_92176_()` 返回 `CameraType` 枚举（公共 `CameraView.fromHost` 已支持枚举名）；Entity 在 `net.minecraft.world.entity.Entity`，ArmorStand 在 `net.minecraft.world.entity.decoration.ArmorStand`，前帧位置 `f_19854_/f_19855_/f_19856_`，当前位置 getter `m_20185_/m_20186_/m_20189_`，yaw/pitch `f_19857_/f_19858_`、前帧 `f_19859_/f_19860_`，宽高 `m_20205_/m_20206_`，眼高 `m_20192_`，显示名 `m_5446_`，UUID `m_142081_`，可见性 `m_142582_`，实体列表 `ClientLevel.m_104735_()`，聊天命令 `LocalPlayer.m_108739_()`（F8 发送 `/tp` 复位成功）。
+- **核心上下文限制**：1.17.1 使用核心 OpenGL 上下文，调用旧固定管线（`glPushAttrib`/`glMatrixMode`/`glOrtho`/`glBegin` 等）会直接触发 LWJGL 原生致命错误并中止 JVM。因此 `probe/forge1171/Probe.java` 不使用任何旧 GL 绘制：用 `GLFW.glfwGetFramebufferSize` 取帧尺寸，`outline`/`centered` 仅保留注入故障检查而不实际绘制；P00 短测只验证 CPU 投影与逐帧日志一致性。标签/边框的宿主 PoseStack/RenderSystem 绘制留到 P12.3 复核。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.17.1；进入世界后 `allowCommands` 保持 1，日志有 `Ignoring unknown attribute 'generic.reachDistance'`、`forge.swimSpeed`、`forge.nameTagDistance` 警告；F8 归位与遮挡场景正常。场景命令整理在 [scene.txt](../../../../probe/forge1171/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 2894,
+  "visible_frames": 2157,
+  "motion_frames": 2505,
+  "motion_visible_frames": 1769,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9576851121234204,
+  "max_1080": 1.0164220877592345,
+  "motion_p95_1080": 0.9672949186400622,
+  "angular_speed_p95": 7268.0589054469165,
+  "angular_speed_max": 19874.88015252146,
+  "fault": null,
+  "worst_draw_frame": 2619,
+  "logged_fps": 61.944172105304936,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=434.5661`，`max_1080=1048137.81`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3695`。
+
+观察：本轮 logged_fps 约 61.9、angular_speed_p95 约 7268 deg/s（明显高于 1.16.x 批次的约 660 deg/s / 100 fps）；评分仍通过全部硬门槛，但 1.17.1 输入/帧节奏需在 P12.3 复核。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.17.1，不代表更高版本。
+- 1.17.1 探针只记录 CPU 投影坐标与评分日志，**不实际绘制标签/边框**（核心上下文下旧固定管线不可用，宿主 PoseStack/RenderSystem 绘制待 P12.3 实现/复核）。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.17.1。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

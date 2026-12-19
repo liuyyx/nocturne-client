@@ -1,0 +1,59 @@
+# P12.2 · 1.19.3 Forge P00 短测
+
+日期：2026-12-19
+目标：验证 1.19.3 Forge（Java 17，Forge 44/ModLauncher 10/Bootstraplauncher 1.1，核心 OpenGL）在 Forge 事件下通过 P00 短测，并适配 1.19.3 命令 API 迁移。
+环境：OpenJDK 17（系统 `/usr/lib/jvm/java-17-openjdk`），Forge `1.19.3-44.1.23`，Minecraft 1.19.3，隔离 Niri/XWayland，RTX 5060（`prime-run`），`guiScale=2`、`fov=70`。
+资源边界：官方 `1.19.3.json` 客户端、75 条类路径项/库按 SHA-1 校验；官方 `2` asset index SHA-1 校验；3554 个 asset object（3528 个唯一哈希）全部存在且大小/SHA-1 校验失败为 0；7 个 Linux native 共享库由 `.so` 条目抽取（`probe/forge1193/prepare.py`）。
+
+## 实际 API / 装配差异
+
+- 模组元数据仍为 `META-INF/mods.toml`，`loaderVersion="[44,)"`，依赖 Forge `44`、Minecraft `1.19.3`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；`pack.mcmeta` pack_format 12。
+- 模块化启动依赖：Bootstraplauncher `1.1.2`、ModLauncher `10.0.8`、SecureJarHandler `2.1.6`、ASM `9.3`、EventBus `6.0.3`、ForgeSPI `6.0.0`、Coremods `5.0.1`、Nashorn `15.3`；JarJar 系列为 `JarJarSelector`/`JarJarMetadata`/`JarJarFileSystems` `0.3.19`；模块路径 8 项并包含 JarJarFileSystems；`-DignoreList` 包含 `JarJarFileSystems`；`-DmergeModules=jna-5.10.0.jar,jna-platform-5.10.0.jar`；`--add-opens`/`--add-exports` 同 1.19.2；`--launchTarget forgeclient --fml.forgeVersion 44.1.23 --fml.mcVersion 1.19.3 --fml.mcpVersion 20221207.122022`。
+- 类路径隔离同 1.19.2：`-cp` 仅保留 `client-1.19.3-...-extra.jar`、`forge-1.19.3-44.1.23-universal.jar` 与官方库，排除 `client-1.19.3-...-srg.jar`、`forge-1.19.3-44.1.23-client.jar` 及 `:natives-*` 原生包；编译 Probe 另用缓存内 `javafmllanguage`/`fmlcore`/`mclanguage` 1.19.3-44.1.23 jar，`javac --release 17`。
+- 安装器：预置 SHA-1 校验的官方 `client_mappings`（7,574,170 字节，与 `1.19.3.json` 一致）避免 DOWNLOAD_MOJMAPS 下载；首次安装因镜像库下载缓慢在超时前未完成，重跑同一 `--installClient` 安装器完成（无签名剥离/哈希旁路）。
+- 1.19.3 原版元数据同样把 Linux native 作为独立 `:natives-linux` artifact；`probe/forge1193/prepare.py` 跳过这些 jar 进入 `-cp`，抽取 7 个 `.so` 到 `natives/`。
+- API 变化（本次新增独立 `probe/forge1193/Probe.java`，适配 1.19.3 命令 API 迁移）：
+  - `RenderLevelLastEvent` 仍存在且实际触发，但已标记 `@Deprecated(forRemoval)`；同时存在 `RenderLevelStageEvent`。
+  - 1.19.3 把聊天/命令方法从 `LocalPlayer` 移到 `ClientPacketListener`：1.19.1 使用的 `m_234148_(String, Component)`、`m_242614_`、`m_241927_` 均不在 `LocalPlayer`。`LocalPlayer.f_108617_` 为公开的 `ClientPacketListener` 字段；其 `m_246623_(String)` 构造并发送带 `ArgumentSignatures` 的 `ServerboundChatCommandPacket`（另有 `m_246979_(String)` 无签名变体）。夹具复位改为反射 `LocalPlayer.f_108617_` 后调用 `ClientPacketListener.m_246623_`，传入不带前导 `/` 的 `tp @p 0.5 4 0.5 0 0`；日志出现 `Teleported` 且场景复位成功。
+  - 其余反射名同 1.19.2：`Entity.m_20148_`（UUID）、`Options.f_92068_`（`OptionInstance<Integer>` FOV，经 `OptionInstance.m_231551_()` 读取）、`LivingEntity.m_142582_`（hasLineOfSight）、`ClientLevel.m_104735_`（entitiesForRendering）。
+  - `run.sh` 默认 `PROBE_FOV=70.0`，帧日志实际 FOV 为 70.0。
+- 核心 OpenGL 上下文限制同 1.17.1/1.18：探针不调用旧固定管线 GL 绘制，用 `GLFW.glfwGetFramebufferSize` 取帧尺寸，`outline`/`centered` 只保留注入故障检查；本 P00 短测只验证 CPU 投影与逐帧日志一致性，标签/边框的宿主 PoseStack/RenderSystem 绘制留待 P12.3 复核。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.19.3；升级后日志出现 `Unidentified mapping from registry ...` / `There are unidentified mappings in this world` 与未知属性警告，随后进入世界；`allowCommands` 保持 1，F8 发送命令复位成功。场景命令整理在 [scene.txt](../../../../probe/forge1193/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3163,
+  "visible_frames": 2380,
+  "motion_frames": 2770,
+  "motion_visible_frames": 1991,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9815997970424152,
+  "max_1080": 1.0177008135191703,
+  "motion_p95_1080": 0.9830803427419263,
+  "angular_speed_p95": 7646.910549917386,
+  "angular_speed_max": 19287.980877759946,
+  "fault": null,
+  "worst_draw_frame": 4156,
+  "logged_fps": 68.66320067027789,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=397.0682`，`max_1080=4449170.68`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3734`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.19.3。
+- 1.19.3 探针只记录 CPU 投影坐标与评分日志，不实际绘制标签/边框（核心上下文下旧固定管线不可用，宿主 PoseStack/RenderSystem 绘制待 P12.3 实现/复核）；CPU 投影与独立参考同式。
+- `RenderLevelLastEvent` 在 1.19.3 已标记移除，P12.3 应优先评估迁移到 `RenderLevelStageEvent`。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.19.3。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

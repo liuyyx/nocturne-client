@@ -1,0 +1,53 @@
+# P12.2 · 1.21 Forge P00 短测
+
+日期：2026-12-20
+目标：验证 1.21 Forge（Java 21，Forge 51.0.33，ForgeBootstrap 2.x，核心 OpenGL，运行时使用 Mojang 官方类/字段/方法名）在 Forge 事件下通过 P00 短测。
+环境：OpenJDK 21（`/usr/lib/jvm/java-21-openjdk/bin/java`，21.0.13.1）；编译使用系统 `javac` 25 的 `--release 21`；隔离 Niri/XWayland，RTX 5060（`prime-run`），`guiScale=2`、`fov=70`。
+资源边界：官方 `1.21.json` 客户端（SHA-1 `0e9a07b9bb3390602f977073aa12884a4ce12431`，26,836,080 字节）与库按 SHA-1 校验；86 条类路径项；官方 `17` asset index（SHA-1 `c1feca4b523888876f22164a64feb377e463085f`）校验通过；3913 个 asset object（3890 个唯一哈希）全部存在且 SHA-1 校验通过；8 个 Linux native `.so` 由 `probe/forge121/prepare.py` 抽取。Forge 安装器 `forge-1.21-51.0.33-installer.jar` SHA-1 `5249b3c3ca3d9a2cb8a8d321e3eef67ca64af85f`（6,246,566 字节）；安装器未下载 53 个原版库，已从 Mojang 官方库地址补齐并按 SHA-1 校验；处理后 `client-1.21-official.jar` SHA-1 `f6b0482f95f292e091bfa0243db34a03423898eb`（27,677,723 字节）。
+
+## 实际 API / 装配差异
+
+- 模组元数据为 `META-INF/mods.toml`，`loaderVersion="[51,)"`，依赖 Forge `[51,)`、Minecraft `[1.21]`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；`pack.mcmeta` pack_format 34。
+- 启动装配延续 1.20.3/1.20.6：入口 `net.minecraftforge.bootstrap.ForgeBootstrap`，参数 `--launchTarget forge_client`，以 `-DlibraryDirectory` 指向库目录，直接使用完整 classpath（`forge-1.21-51.0.33-client.jar` 与全部声明库）；子版本 id 为 `1.21-forge-51.0.33`。核心依赖：bootstrap `2.1.3`、securemodules `2.2.19`、unsafe `0.9.2`、ASM `9.7`、guava `32.1.2-jre`、failureaccess `1.0.1`、ModLauncher `10.2.1`、EventBus `6.2.8`、ForgeSPI `7.1.4`、Coremods `5.1.6`、Nashorn `15.4`、JNA `5.14.0`、Log4j `2.22.1`、JarJarFileSystems `0.3.26`。
+- 运行时使用 Mojang 官方类/字段/方法名（缓存客户端 jar 为 `client-1.21-official.jar`）；1.21 与 1.20.6 的反射 API 相同，通过 `probe/forge121/adapter` 登记复用 `probe/forge1206/Probe.java`，未复制实现；公共模型未改。使用 `Minecraft.getInstance()/getSingleplayerServer()/getCameraEntity()`、字段 `level/player/options/window`、`Options.getCameraType()/fov`、`Entity.getName()/getUUID()/getEyeHeight()/getX()/getY()/getZ()/getBbWidth()/getBbHeight()` 与 `yRot/yRotO/xRot/xRotO`、`LivingEntity.hasLineOfSight(Entity)`、`LocalPlayer.connection` + `ClientPacketListener.sendCommand(String)`。
+- 事件仍为 `RenderLevelStageEvent.Stage.AFTER_LEVEL`，并通过 `getPartialTick()` 读取部分 tick。启动日志出现 `Illegal option value 2870 for translation{key='options.fov', args=[]}`（`options.txt` 的 `fov:70.0` 写法），帧日志实际 FOV 为 70.0；`run.sh` 默认 `PROBE_FOV=70.0`。
+- 核心 OpenGL 上下文限制同 1.20.6：探针不调用旧固定管线 GL 绘制，`outline`/`centered` 只保留故障注入检查；本 P00 短测只验证 CPU 投影与逐帧日志一致性。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.21；升级后日志出现缺失/未识别 registry 映射警告但继续进入世界，`allowCommands=1`，F8 复位成功（日志 `[Nocturne] Fixture reset requested` 与 `Teleported NocturneTest to 0.500000, 4.000000, 0.500000`）。场景命令整理在 [scene.txt](../../../../probe/forge121/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3168,
+  "visible_frames": 2412,
+  "motion_frames": 2721,
+  "motion_visible_frames": 1971,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9742995179162551,
+  "max_1080": 1.0100262222176613,
+  "motion_p95_1080": 0.9831402182886252,
+  "angular_speed_p95": 8249.25553106808,
+  "angular_speed_max": 30245.673190021174,
+  "fault": null,
+  "worst_draw_frame": 40721,
+  "logged_fps": 69.60709035799346,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=390.0263`，`max_1080=32624.1785`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3724`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.21。
+- 1.21 通过 `adapter` 复用 1.20.6 探针（Mojang 官方运行时名，Forge 51 映射差异相同），只记录 CPU 投影坐标与评分日志，不实际绘制标签/边框；宿主 PoseStack/RenderSystem 绘制待 P12.3 实现/复核。
+- 1.21 继续使用 `RenderLevelStageEvent.AFTER_LEVEL`；P12.3 应确认该阶段与最终渲染相机同步路径一致。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.21。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

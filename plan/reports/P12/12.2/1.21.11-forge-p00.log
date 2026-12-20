@@ -1,0 +1,52 @@
+# P12.2 · 1.21.11 Forge P00 短测
+
+日期：2026-12-20
+目标：验证 1.21.11 Forge（Java 21，Forge 61.2.5，EventBus 7.0.5，ForgeBootstrap 2.x，核心 OpenGL，运行时使用 Mojang 官方类/字段/方法名）在 Forge 事件下通过 P00 短测。
+环境：OpenJDK 21（`/usr/lib/jvm/java-21-openjdk/bin/java`，21.0.13.1）；编译使用系统 `javac` 25 的 `--release 21`；隔离 Niri/XWayland，RTX 5060（`prime-run`），`guiScale=2`、`fov=70`。
+资源边界：官方 `1.21.11.json` 客户端（SHA-1 `ba2df812c2d12e0219c489c4cd9a5e1f0760f5bd`，31,152,600 字节）与库按 SHA-1 校验；89 条类路径项；官方 `29` asset index（SHA-1 `8506eefcca7fa2cb44c4b5cb34f9ddb32611df6a`）校验通过；4593 个 asset object（4593 个唯一哈希）全部存在且 SHA-1 校验通过（其中 23 个缺失对象从官方资源地址补齐）；9 个 Linux native `.so` 由 `probe/forge12111/prepare.py` 抽取。Forge 安装器 `forge-1.21.11-61.2.5-installer.jar` SHA-1 `74513382a8b92ca003530a4300318d355132b0e1`（9,430,325 字节）；预置官方 `1.21.11.json` 与客户端 jar 后 `--installClient` 一次成功（`Successfully installed client into launcher`）；安装器未下载 57 个库/native artifact，已从官方 artifact 地址补齐并按 SHA-1/大小校验；处理后 `client-1.21.11-official.jar` SHA-1 `30a7252f08508f83ddcafa39883fabd77596df72`（32,228,566 字节），`forge-1.21.11-61.2.5-client.jar` SHA-1 `f2a31288eeb181a9004f90c8921fe76196e72bf1`（32,624,851 字节）。`prepare.py` 在类路径按 `group:artifact` 去重，Forge 声明依赖优先于原版声明；native 仍从完整库清单抽取。
+
+## 实际 API / 装配差异
+
+- 模组元数据为 `META-INF/mods.toml`，`loaderVersion="[61,)"`，依赖 Forge `[61,)`、Minecraft `[1.21.11]`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`。`pack.mcmeta` 使用 `min_format=75`、`max_format=75`（`SharedConstants.RESOURCE_PACK_FORMAT_MAJOR=75`、min 0；data pack major 94、min 1）。
+- 启动装配延续 1.21.10：入口 `net.minecraftforge.bootstrap.ForgeBootstrap`，参数 `--launchTarget forge_client`，以 `-DlibraryDirectory` 指向库目录，直接使用完整 classpath（`forge-1.21.11-61.2.5-client.jar` 与全部声明库）；子版本 id 为 `1.21.11-forge-61.2.5`。核心依赖：bootstrap `2.1.8`、bootstrap-api `2.1.8`、securemodules `2.2.24`、unsafe `0.9.2`、ASM `9.10.1`、guava `33.5.0-jre`、failureaccess `1.0.3`、ModLauncher `10.2.6`、EventBus `7.0.5`、ForgeSPI `8.0.0`、Coremods-API `5.3.1`、Nashorn `15.4`、JNA `5.15.0`、Log4j `2.24.1`、JarJarFileSystems `0.4.2`。
+- Forge 61.2.5 使用 EventBus 7.0.5；`TickEvent`/`RenderTickEvent` 的接口与 `RenderTickEvent.Post` record `timer()` 签名经 `javap` 对比与 1.21.9/1.21.10 相同，`Window.handle()` 仍存在；通过 `probe/forge12111/adapter` 复用 `probe/forge1219/Probe.java`（未复制实现），日志 ready 文案沿用 `Forge 1.21.9 probe ready`。其余 Mojang 官方反射 API 与 1.21.10 相同：`Minecraft.getInstance()/getSingleplayerServer()/getCameraEntity()`、字段 `level/player/options/window`、`Options.getCameraType()/fov`、`Entity.getName()/getUUID()/getEyeHeight()/getX()/getY()/getZ()/getBbWidth()/getBbHeight()` 与 `yRot/yRotO/xRot/xRotO`、`LivingEntity.hasLineOfSight(Entity)`、`LocalPlayer.connection` + `ClientPacketListener.sendCommand(String)`。公共模型未改。
+- 启动日志出现 `Illegal option value 2870 for FOV`（`options.txt` 的 `fov:70.0` 写法），帧日志实际 FOV 为 70.0；`run.sh` 默认 `PROBE_FOV=70.0`。
+- 核心 OpenGL 上下文限制同 1.21.10：探针不调用旧固定管线 GL 绘制，`outline`/`centered` 只保留故障注入检查；本 P00 短测只验证 CPU 投影与逐帧日志一致性。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.21.11；升级后日志出现缺失 registry/未识别映射告警，但继续进入世界；夹具既有 Left/Right/Hidden 三个 armor stand 与场景保留，按 F8 复位（探针发送 `tp @p 0.5 4 0.5 0 0`）定位到 `0.500000, 4.000000, 0.500000`。场景命令整理在 [scene.txt](../../../../probe/forge12111/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3366,
+  "visible_frames": 2584,
+  "motion_frames": 2960,
+  "motion_visible_frames": 2181,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9578050576230308,
+  "max_1080": 1.0233479211955134,
+  "motion_p95_1080": 0.9613467072156034,
+  "angular_speed_p95": 6200.040874343516,
+  "angular_speed_max": 14867.906943448284,
+  "fault": null,
+  "worst_draw_frame": 5904,
+  "logged_fps": 75.32350980129321,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=342.1528`，`max_1080=94770.1631`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3757`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.21.11。
+- 1.21.11 通过 `adapter` 复用 1.21.9 探针（EventBus 7.0.5 的 `TickEvent`/`RenderTickEvent` 签名与 1.21.9 一致），只记录 CPU 投影坐标与评分日志，不实际绘制标签/边框；宿主 PoseStack/RenderSystem 绘制待 P12.3 实现/复核。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.21.11。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

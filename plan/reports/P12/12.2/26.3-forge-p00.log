@@ -1,0 +1,55 @@
+# P12.2 · 26.3 Forge P00 短测
+
+日期：2026-12-20
+目标：验证 26.3 Forge（Java 25，Forge 66.1.12，EventBus 7.0.6，ForgeBootstrap 2.1.8，LWJGL 3.4.3/SDL，核心 OpenGL，运行时使用 Mojang 官方类/字段/方法名）在 Forge 事件下通过 P00 短测。
+
+环境：OpenJDK 25.0.5.1（`/usr/lib/jvm/java-25-openjdk/bin/java`）；编译使用 JDK 25 的 `javac`/`jar`；隔离 Niri/XWayland，RTX 5060（`prime-run`），`guiScale=2`、`fov=70`，窗口 960×600（实际 viewport 1248×743）。
+
+资源边界：官方 `26.3.json` 客户端（SHA-1 `e877b6a07acd633fb3bb475002175cec036e7b87`，41,483,720 字节）与库按 SHA-1 校验；91 条类路径项；官方 `34` asset index（SHA-1 `56132402bccfa768f4c4d8f2a9db1f9df3fa8dfe`）校验通过；5149 个 asset object（5149 个唯一哈希）全部存在且 SHA-1 校验通过（其中 141 个缺失对象补齐）；11 个 Linux native `.so` 由 `probe/forge26_3/prepare.py` 抽取；39 个安装器未下载的官方库按 26.3 JSON 的 SHA-1 补齐。Forge 安装器 `forge-26.3-66.1.12-installer.jar` SHA-1 `acc6a18c94de3a2d57323f8e25bd4bafc3a6cd41`（8,007,316 字节）；处理后 `forge-26.3-66.1.12-client.jar` SHA-1 `1a54a9c1e0456198927a37a759e6c4ea2fc10282`（82,958,066 字节），`forge-26.3-66.1.12-universal.jar` SHA-1 `f0967775b2eccd4d0e60f1eab87a2541b580d3ad`（2,793,503 字节）。
+
+## 实际 API / 装配差异
+
+- 模组元数据为 `META-INF/mods.toml`，`loaderVersion="[66,)"`，依赖 Forge `[66,)`、Minecraft `[26.3]`。`pack.mcmeta` 使用 `min_format=97`、`max_format=97`。
+- 启动装配延续 ForgeBootstrap 2.x：入口 `net.minecraftforge.bootstrap.ForgeBootstrap`，参数 `--launchTarget forge_client`，以 `-DlibraryDirectory` 指向库目录，直接使用完整 classpath；子版本 id 为 `26.3-forge-66.1.12`。核心依赖：bootstrap `2.1.8`、bootstrap-api `2.1.8`、securemodules `2.2.24`、unsafe `0.9.2`、ASM `9.10.1`、guava `33.6.0-jre`、failureaccess `1.0.3`、ModLauncher `10.2.6`、EventBus `7.0.6`、ForgeSPI `8.0.0`、Coremods-API `5.3.1`、JNA `5.17.0`、Log4j `2.26.0`、LWJGL `3.4.3`、JarJarFileSystems `0.4.2`。
+- 26.3 输入/窗口 API 变化：独立新增 `probe/forge26_3/Probe.java`（未复用 26.1 探针），不再引用已移除的 `org.lwjgl.glfw.GLFW`；改用 `com.mojang.blaze3d.platform.InputConstants.isKeyDown(int)` 与 `KEY_F8`/`KEY_N`（SDL 键盘后端），帧缓冲尺寸改由 `Window.getWidth()/getHeight()` 读取；ready 文案为 `Forge 26.3 probe ready`。`Minecraft`/`Options`/`Entity`/`ClientLevel` 的官方反射目标仍可用（`ClientLevel.entitiesForRendering()`、`Entity.getYRot()/getXRot()`）。
+- 核心 OpenGL 上下文限制同前：探针不调用旧固定管线 GL 绘制，`outline`/`centered` 只保留故障注入检查；本 P00 短测只验证 CPU 投影与逐帧日志一致性。
+- 启动日志出现 `Illegal option value 2870 for FOV`（`options.txt` 的 `fov:70.0` 写法），帧日志实际 FOV 为 70.0；Narrator/OpenAL 因离线实例缺库不可用，不影响 P00。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 26.3；首次启动需确认升级并进入世界（升级完成），夹具既有 Left/Right/Hidden 三个 armor stand 与场景保留。按 F8 复位（探针发送 `tp @p 0.5 4 0.5 0 0`）后日志 `Teleported NocturneTest to 0.500000, 4.000000, 0.500000`。场景命令整理在 [scene.txt](../../../../probe/forge26_3/scene.txt)。
+- 隔离 Niri 下 26.3 使用 SDL 键盘；启动命令仍需 `env -u WAYLAND_DISPLAY` 走 XWayland。`round.sh` 的焦点匹配更新为 `*Minecraft*26.3*`。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3600,
+  "visible_frames": 2676,
+  "motion_frames": 3098,
+  "motion_visible_frames": 2182,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9536555064966088,
+  "max_1080": 1.0215633586251796,
+  "motion_p95_1080": 0.9576222900807855,
+  "angular_speed_p95": 663.3462773211648,
+  "angular_speed_max": 1203.1420723632018,
+  "fault": null,
+  "worst_draw_frame": 4532,
+  "logged_fps": 76.80074924876757,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=342.2017`，`max_1080=467845.6363`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3737`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 26.3。
+- 探针只记录 CPU 投影坐标与评分日志，不实际绘制标签/边框；宿主 PoseStack/RenderSystem 绘制待 P12.3 实现/复核。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 26.3。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

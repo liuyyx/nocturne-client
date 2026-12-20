@@ -440,3 +440,8 @@ OBS 捕获均未测。
 
 - Forge 26.2（`26.2-65.1.9`，Java 25）真机 P00 短测通过：1818 帧、1378 可见帧、1179 运动可见帧，P95 0.974 px、最大 1.018 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 733.90 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/26.2-forge-p00.log](P12/12.2/26.2-forge-p00.log)。
 - 新增 `probe/forge26_2/`：通过 `adapter` 复用 `probe/forge26_1/Probe.java`；`pack.mcmeta` 使用 `min_format=88`/`max_format=88`；`prepare.py` 修正 natives 去重顺序以纳入官方 `org.lwjgl:lwjgl:3.4.1:unsafe`（`lwjgl-3.4.1-unsafe.jar`），补齐 33 个未下载库（gson 2.14.0/icu4j 78.3/netty 4.2.15/log4j 2.26.0 等），抽取 12 个 Linux native `.so`，92 条类路径/5059 资源对象（5059 唯一哈希）SHA-1 校验通过；asset index `32`；安装器 `forge-26.2-65.1.9-installer.jar` SHA-1 `89919ac6914a29f39cce7b8ee3c9dbae50aa929b`；`round.sh` 焦点匹配 26.2；日志帧率约 36.7 fps。Forge 其余版本（26.3+）、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
+## 2026-12-20 · P12.2 Forge 26.3 P00 短测
+
+- Forge 26.3（`26.3-66.1.12`，Java 25）真机 P00 短测通过：3600 帧、2676 可见帧、2182 运动可见帧，P95 0.954 px、最大 1.022 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 342.20 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/26.3-forge-p00.log](P12/12.2/26.3-forge-p00.log)。
+- 新增独立 `probe/forge26_3/Probe.java`：26.3 移除 GLFW 改用 SDL 键盘（`InputConstants.isKeyDown`/`KEY_F8`/`KEY_N`）与 LWJGL 3.4.3，帧缓冲改 `Window.getWidth()`/`getHeight()`；回显 `Forge 26.3 probe ready`；`pack.mcmeta` 使用 `min_format=97`/`max_format=97`；`prepare.py` 延续 natives 去重修正，抽取 11 个 Linux native `.so`，91 条类路径/5149 资源对象（5149 唯一哈希）SHA-1 校验通过；asset index `34`（补齐 141 个资源对象与 39 个官方库）；安装器 `forge-26.3-66.1.12-installer.jar` SHA-1 `acc6a18c94de3a2d57323f8e25bd4bafc3a6cd41`；`round.sh` 焦点匹配 26.3。Forge 其余版本（26.4）、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。

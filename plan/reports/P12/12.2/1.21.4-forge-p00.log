@@ -1,0 +1,52 @@
+# P12.2 · 1.21.4 Forge P00 短测
+
+日期：2026-12-20
+目标：验证 1.21.4 Forge（Java 21，Forge 54.1.22，ForgeBootstrap 2.x，核心 OpenGL，运行时使用 Mojang 官方类/字段/方法名）在 Forge 事件下通过 P00 短测。
+环境：OpenJDK 21（`/usr/lib/jvm/java-21-openjdk/bin/java`，21.0.13.1）；编译使用系统 `javac` 25 的 `--release 21`；隔离 Niri/XWayland，RTX 5060（`prime-run`），`guiScale=2`、`fov=70`。
+资源边界：官方 `1.21.4.json` 客户端（SHA-1 `a7e5a6024bfd3cd614625aa05629adf760020304`，28,335,587 字节）与库按 SHA-1 校验；96 条类路径项；官方 `19` asset index（SHA-1 `6f042af94fd7f4fca5bd71148b18c22a0d81a8bd`）校验通过；4041 个 asset object（4041 个唯一哈希）全部存在且 SHA-1 校验通过；9 个 Linux native `.so` 由 `probe/forge1214/prepare.py` 抽取。Forge 安装器 `forge-1.21.4-54.1.22-installer.jar` SHA-1 `c445499201106cd56123029315a8e53228ea677b`（9,111,901 字节）；安装器未下载 113 个库（原版库与 Forge 声明库），已从 Mojang 官方库地址补齐并按 SHA-1 校验；处理后 `client-1.21.4-official.jar` SHA-1 `1848e6275e667d4196ec13b7785a4d13cc6b7a82`（29,185,890 字节），`forge-1.21.4-54.1.22-client.jar` SHA-1 `7e7d911be6deea351a1bbf77dda80fbc3e756eb1`。`prepare.py` 在类路径按 `group:artifact` 去重，Forge 声明的 guava 32.1.2-jre/failureaccess 1.0.1/ASM 9.9.1 优先于原版 `1.21.4.json` 的 guava 33.3.1-jre/failureaccess 1.0.2/ASM 9.6，否则 ForgeBootstrap SecureModuleFinder 报 `failureaccess`/`com.google.common.util.concurrent.internal` 包冲突启动失败；native 仍从完整库清单抽取。
+
+## 实际 API / 装配差异
+
+- 模组元数据为 `META-INF/mods.toml`，`loaderVersion="[54,)"`，依赖 Forge `[54,)`、Minecraft `[1.21.4]`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`；`pack.mcmeta` pack_format 46（`SharedConstants.RESOURCE_PACK_FORMAT=46`）。
+- 启动装配延续 1.21.3：入口 `net.minecraftforge.bootstrap.ForgeBootstrap`，参数 `--launchTarget forge_client`，以 `-DlibraryDirectory` 指向库目录，直接使用完整 classpath（`forge-1.21.4-54.1.22-client.jar` 与全部声明库）；子版本 id 为 `1.21.4-forge-54.1.22`。核心依赖：bootstrap `2.1.8`、bootstrap-api `2.1.8`、securemodules `2.2.24`、unsafe `0.9.2`、ASM `9.9.1`、guava `32.1.2-jre`、failureaccess `1.0.1`、ModLauncher `10.2.4`、EventBus `6.2.27`、ForgeSPI `7.1.5`、Coremods `5.2.6`、Nashorn `15.4`、JNA `5.15.0`、Log4j `2.24.1`、JarJarFileSystems `0.3.26`。
+- Forge 54.1.22 仍未包含 `RenderLevelStageEvent`；通过 `probe/forge1214/adapter` 复用 `probe/forge1213/Probe.java`，订阅 `TickEvent.RenderTickEvent.Post`（补丁后的 `Minecraft` 在 `GameRenderer.render(DeltaTracker, boolean)` 后触发），部分 tick 取 `DeltaTracker.getGameTimeDeltaPartialTick(false)`。其余 Mojang 官方反射 API 与 1.21.3 相同：`Minecraft.getInstance()/getSingleplayerServer()/getCameraEntity()`、字段 `level/player/options/window`、`Options.getCameraType()/fov`、`Entity.getName()/getUUID()/getEyeHeight()/getX()/getY()/getZ()/getBbWidth()/getBbHeight()` 与 `yRot/yRotO/xRot/xRotO`、`LivingEntity.hasLineOfSight(Entity)`、`LocalPlayer.connection` + `ClientPacketListener.sendCommand(String)`。公共模型未改。
+- 启动日志出现 `Illegal option value 2870 for translation{key='options.fov', args=[]}`（`options.txt` 的 `fov:70.0` 写法），帧日志实际 FOV 为 70.0；`run.sh` 默认 `PROBE_FOV=70.0`。
+- 核心 OpenGL 上下文限制同 1.21.3：探针不调用旧固定管线 GL 绘制，`outline`/`centered` 只保留故障注入检查；本 P00 短测只验证 CPU 投影与逐帧日志一致性。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 1.21.4；升级后日志出现 3 个缺失 registry 与未识别映射警告但继续进入世界，`allowCommands=1`，场景命令成功执行并定位到 `0.500000, 4.000000, 0.500000`。场景命令整理在 [scene.txt](../../../../probe/forge1214/scene.txt)。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3371,
+  "visible_frames": 2533,
+  "motion_frames": 2960,
+  "motion_visible_frames": 2125,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9722746368717731,
+  "max_1080": 1.0214114029682466,
+  "motion_p95_1080": 0.9803975036140418,
+  "angular_speed_p95": 7756.452243059344,
+  "angular_speed_max": 21582.975349044675,
+  "fault": null,
+  "worst_draw_frame": 7733,
+  "logged_fps": 75.08339239185219,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=366.6832`，`max_1080=81791.5078`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3729`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.21.4。
+- 1.21.4 通过 `adapter` 复用 1.21.3 探针（Forge 54 仍无 `RenderLevelStageEvent`），只记录 CPU 投影坐标与评分日志，不实际绘制标签/边框；宿主 PoseStack/RenderSystem 绘制待 P12.3 实现/复核。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.21.4。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

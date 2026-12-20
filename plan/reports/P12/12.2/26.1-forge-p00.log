@@ -1,0 +1,56 @@
+# P12.2 · 26.1 Forge P00 短测
+
+日期：2026-12-20
+目标：验证 26.1 Forge（Java 25，Forge 62.0.9，EventBus 7.0.1，ForgeBootstrap 2.1.8，核心 OpenGL，运行时使用 Mojang 官方类/字段/方法名）在 Forge 事件下通过 P00 短测。
+
+环境：OpenJDK 25.0.5.1（`/usr/lib/jvm/java-25-openjdk/bin/java`）；编译使用同一 JDK 25 的 `javac`/`jar`；隔离 Niri/XWayland，RTX 5060（`prime-run`），`guiScale=2`、`fov=70`，窗口 960×600（实际 viewport 1248×743）。
+
+资源边界：官方 `26.1.json` 客户端（SHA-1 `191771837687b766537a8c4607cb6fad79c533a1`，38,113,398 字节）与库按 SHA-1 校验；88 条类路径项；官方 `30` asset index（SHA-1 `28d0cb06c1243c5e251bf183a20c2e4d31315d4e`）校验通过；4752 个 asset object（4752 个唯一哈希）全部存在且 SHA-1 校验通过；9 个 Linux native `.so` 由 `probe/forge26_1/prepare.py` 抽取。Forge 安装器 `forge-26.1-62.0.9-installer.jar` SHA-1 `c056b14c0f11226a0b6a03ed5e27452310353404`（7,970,007 字节）；处理后 `forge-26.1-62.0.9-client.jar` SHA-1 `7bd7f36bd766bec3edf78c230b792f2f4aa6b401`（38,255,606 字节），`forge-26.1-62.0.9-universal.jar` SHA-1 `85293de42bacbfd385d7c16c7691fb28adc9bc15`（2,793,203 字节）。
+
+## 实际 API / 装配差异
+
+- 模组元数据为 `META-INF/mods.toml`，`loaderVersion="[62,)"`，依赖 Forge `[62,)`、Minecraft `[26.1]`；`@Mod("nocturneprobe")` 构造器注册 `MinecraftForge.EVENT_BUS`。`pack.mcmeta` 使用 `min_format=84`、`max_format=84`。
+- 启动装配延续 ForgeBootstrap 2.x：入口 `net.minecraftforge.bootstrap.ForgeBootstrap`，参数 `--launchTarget forge_client`，以 `-DlibraryDirectory` 指向库目录，直接使用完整 classpath；子版本 id 为 `26.1-forge-62.0.9`。核心依赖：bootstrap `2.1.8`、bootstrap-api `2.1.8`、securemodules `2.2.24`、unsafe `0.9.2`、ASM `9.9.1`、guava `33.5.0-jre`、failureaccess `1.0.3`、ModLauncher `10.2.4`、EventBus `7.0.1`、ForgeSPI `8.0.0`、Coremods-API `5.3.0`、JNA `5.17.0`、Log4j `2.25.2`、LWJGL `3.4.1`、JarJarFileSystems `0.4.2`。
+- Forge 62 / EventBus 7.0.1 下订阅 `TickEvent.ClientTickEvent.Post` 与 `TickEvent.RenderTickEvent.Post`；`@SubscribeEvent` 来自 `net.minecraftforge.eventbus.api.listener.SubscribeEvent`；渲染事件 record `timer()` 通过 `getGameTimeDeltaPartialTick(false)` 读取部分 tick；`Window.handle()` 取 GLFW 句柄。
+- 使用 Mojang 官方运行时名：`Minecraft.getInstance()/getSingleplayerServer()/getCameraEntity()`、字段 `level/player/options`、`Options.getCameraType()/fov`、`Entity.getName()/getUUID()/getEyeHeight()/getX()/getY()/getZ()/getBbWidth()/getBbHeight()` 与 `xo/yo/zo`、`yRot/yRotO`、`xRot/xRotO`、`LivingEntity.hasLineOfSight(Entity)`、`World.entitiesForRendering()`、`LocalPlayer.connection` + `ClientPacketListener.sendCommand(String)`。
+- 核心 OpenGL 上下文限制同 1.21.9–1.21.11：探针不调用旧固定管线 GL 绘制，`outline`/`centered` 只保留故障注入检查；本 P00 短测只验证 CPU 投影与逐帧日志一致性。
+- 启动日志出现 `Illegal option value 2870 for FOV`（`options.txt` 的 `fov:70.0` 写法），帧日志实际 FOV 为 70.0；`run.sh` 默认 `PROBE_FOV=70.0`。Narrator/OpenAL 因离线实例缺库不可用，不影响 P00。
+- 测试夹具沿用 `fixture-1.14.2` 副本升级到 26.1；首次启动需确认升级并进入世界（升级完成），夹具既有 Left/Right/Hidden 三个 armor stand 与场景保留。按 F8 复位（探针发送 `tp @p 0.5 4 0.5 0 0`）后日志 `Teleported NocturneTest to 0.500000, 4.000000, 0.500000`。场景命令整理在 [scene.txt](../../../../probe/forge26_1/scene.txt)。
+- 隔离 Niri 下 GLFW 3.4 默认选 Wayland 时以 `GLFW error before init: [0x1000C]Wayland: The platform does not provide the window position` 崩溃；启动命令需 `env -u WAYLAND_DISPLAY` 走 XWayland。首次进入世界后停用失焦暂停，窗口实际 1248×743。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3457,
+  "visible_frames": 2587,
+  "motion_frames": 2996,
+  "motion_visible_frames": 2134,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9607783439327424,
+  "max_1080": 1.0152336378314446,
+  "motion_p95_1080": 0.9616077881651034,
+  "angular_speed_p95": 4323.424151928331,
+  "angular_speed_max": 21574.39838058839,
+  "fault": null,
+  "worst_draw_frame": 8108,
+  "logged_fps": 76.05158229879078,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=373.0677`，`max_1080=59613.5441`。
+- `offset-8`：`pass=false`，`p95_1080=12.3571`，`max_1080=12.3729`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 26.1。
+- 探针只记录 CPU 投影坐标与评分日志，不实际绘制标签/边框；宿主 PoseStack/RenderSystem 绘制待 P12.3 实现/复核。
+- 探针仅接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 26.1。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

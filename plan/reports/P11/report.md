@@ -12,7 +12,8 @@
 
 ## 11.1 行为基准（草稿）
 
-- 已从旧 Nocturne `50b30594`、eps-plus、Nyx 提取 Kill Aura 可观察设置/默认值/启停/暂停/选靶/攻击/ESP 行为，见 [11.1-behavior-spec.md](11.1-behavior-spec.md)；仅行为核对，未复制来源实现，11.1 未实现/未真机验收。
+- 已从旧 Nocturne `50b30594`、eps-plus、Nyx 提取 Kill Aura 可观察设置/默认值/启停/暂停/选靶/攻击/ESP 行为，见 [11.1-behavior-spec.md](11.1-behavior-spec.md)；仅行为核对，未复制来源实现。
+- 纯模型 `probe/combat/KillAura.java` 已实现设置默认值、目标过滤/优先级、Single/Switch、转角步进、1.8/1.9+ 攻击节奏；`probe/combat/KillAuraTest.java` 24 checks 通过（[11.1-tests.log](11.1-tests.log)）。Forge 1.8.9 宿主接线与离线两轮场景尚未实现/验收。
 
 ## 未通过项与解除条件
 

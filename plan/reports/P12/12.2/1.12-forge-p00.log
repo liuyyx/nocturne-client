@@ -1,0 +1,54 @@
+# P12.2 · 1.12 Forge P00 短测
+
+日期：2026-12-21
+目标：验证 1.12 Forge（Java 8，固定管线 GL）在 Forge 事件下通过 P00 短测，并核对与 1.12.1/1.12.2 探针的复用边界。
+环境：OpenJDK 8u514（Java 8），Forge `1.12-14.21.1.2443`，Minecraft 1.12，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+
+## 资源与装配
+
+- 官方 `1.12.json` 客户端 SHA-1 `909823f9c467f9934687f136bc95a667a0d19d7f`（10,177,098 字节）；`1.12` asset index SHA-1 `a21e1ded1a24ea1548dd8db0cf30b6acb02655a9`；1305 个 asset object 全部按大小/SHA-1 校验通过。
+- 1.12 Forge 安装器 `forge-1.12-14.21.1.2443-installer.jar` SHA-1 `69b96cb5585cb0585622d2bbd31ba38836f8e51a`（5,207,176 字节，与 Forge Maven `.sha1` 一致）没有 `--installClient` 选项；按内嵌 `install_profile.json` 的 `versionInfo` 手工装配：从安装器提取 `forge-1.12-14.21.1.2443-universal.jar`（SHA-1 `5a9afe9f9295c93176305819f34afc6fa6464a32`，4,555,860 字节）到 `net/minecraftforge/forge/1.12-14.21.1.2443/forge-1.12-14.21.1.2443.jar`，生成标准子版本 JSON（19 条库、`inheritsFrom: "1.12"`、`id: "1.12-forge-14.21.1.2443"`）。
+- 复用 1.12.1 缓存的官方库与资源；原版 39 条库与 19 条 Forge 子库均按 SHA-1/安装器 checksums 校验，无签名剥离/哈希旁路。`probe/forge112/prepare.py` 生成 51 条类路径项、6 个 Linux native `.so`，全部 1305 个资源对象校验通过。
+
+## 实际 API / 适配差异
+
+- 与 1.12.1/1.12.2 相比，探针源码只改版本标识：`@Mod(acceptedMinecraftVersions = "1.12")`、`mcmod.info` 的 `mcversion: "1.12"`、启动参数 `--version 1.12-forge-14.21.1.2443`、ready 文案 `[Nocturne] Forge 1.12 probe ready`；`round.sh` 焦点匹配 `*Minecraft*1.12*`。
+- 已核对 `deobfuscation_data-1.12.lzma` 含全部探针 SRG 符号（`field_71441_e/field_71439_g/field_71466_p/field_72996_f`、`field_70130_N/field_70131_O/field_70142_S/field_70163_u/field_70177_z`、`func_71410_x/func_70685_l/func_78481_a/func_95999_t/func_71165_d/field_71460_t`）；`RenderWorldLastEvent.getPartialTicks()`、`TickEvent.ClientTickEvent`、`MinecraftForge.EVENT_BUS.register(this)` 与 1.12.1/1.12.2 一致。
+- 场景夹具沿用 1.12.2/1.12.1 标尺与遮挡（[scene.txt](../../../../probe/forge112/scene.txt)）；1.12 普通世界在施工区域上方暴露了地下水和岩浆，流动液体在首轮会推动玩家使相机漂移。已把场景改为先传送到 `y=20`，铺设 `y=3` 石地板、`y=10` 石顶棚及四周石围壁（`x=±12`、`z=-4/16`，`y=4..9`），清空内部后布置标尺与遮挡墙，最后回到 `0.5 4 0.5`；修复后连续读取帧日志确认相机稳定在 `[0.5, 5.62, 0.5, 0, 0]`，目标 `Left`/`Right` 可见、`Hidden` 遮挡。
+- 新增 `probe/forge112/Probe.java`、`run.sh`、`round.sh`、`prepare.py`、`scene.txt`；公共 `Markers`/`ReferenceProjection`/`FrameLog`/`Settings` 未改。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 2997,
+  "visible_frames": 1924,
+  "motion_frames": 2539,
+  "motion_visible_frames": 1529,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9683813147465465,
+  "max_1080": 1.0209769084924651,
+  "motion_p95_1080": 0.9754849262662584,
+  "angular_speed_p95": 814.2654481234486,
+  "angular_speed_max": 1387.7805199715308,
+  "fault": null,
+  "worst_draw_frame": 10806,
+  "logged_fps": 64.76054410025947,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=397.4725`，`max_1080=53716.2513`。
+- `offset-8`：`pass=false`，`p95_1080=12.3451`，`max_1080=12.3725`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.12 这一版本，不代表全部旧版 Forge。
+- 探针只接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.12，需在 P12.3 按需补做。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

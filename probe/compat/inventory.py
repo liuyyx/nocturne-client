@@ -21,6 +21,10 @@ DATE = "2026-12-16"
 START = "1.8.9"
 PLATFORMS = ("linux", "windows", "macos")
 LOADERS = ("vanilla", "fabric", "forge", "neoforge")
+VANILLA_BLOCK_REASON = (
+    "no supported vanilla host entry; plan prohibits process injection, "
+    "network interception and loader substitution"
+)
 MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 FORGE_META = "https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml"
 FABRIC_GAMES = "https://meta.fabricmc.net/v2/versions/game"
@@ -264,7 +268,12 @@ def main():
         for loader in LOADERS:
             family = families[loader]
             for platform in PLATFORMS:
-                status = "N/A" if family["applicability"] == "n/a" else "UNKNOWN"
+                if family["applicability"] == "n/a":
+                    status = "N/A"
+                elif loader == "vanilla":
+                    status = "BLOCKED"
+                else:
+                    status = "UNKNOWN"
                 row_out = {
                     "version": version,
                     "release_date": detail["release_time"],
@@ -274,7 +283,7 @@ def main():
                     "platform": platform,
                     "applicability": family["applicability"],
                     "evidence": family.get("evidence"),
-                    "reason": family.get("reason"),
+                    "reason": VANILLA_BLOCK_REASON if loader == "vanilla" else family.get("reason"),
                     "capability_id": "C01",
                     "build_digest": detail["client"]["sha1"] if loader == "vanilla" else "UNKNOWN",
                     "jdk": jdk_major,
@@ -362,7 +371,7 @@ def main():
         jdk = detail["java"]["major"]
         local = jdks.get(jdk, "missing")
         lines.append(f"| {version} | {jdk} | {forge_build} | {fabric_build} | {local} |")
-    lines += ["", "状态说明：所有可用组合尚未在 P12.3 验收，状态保持 UNKNOWN；不存在官方加载器组合为 N/A，原因见 JSONL 行。"]
+    lines += ["", "状态说明：vanilla 适用行因无受支持宿主入口记 BLOCKED；其他可用组合尚未在 P12.3 验收，状态保持 UNKNOWN；不存在官方加载器组合为 N/A，原因见 JSONL 行。"]
     (EVIDENCE / "inventory.md").write_text("\n".join(lines) + "\n")
     print(json.dumps({"versions": len(series), "rows": len(rows), "summary": summary}, ensure_ascii=False, indent=2))
 

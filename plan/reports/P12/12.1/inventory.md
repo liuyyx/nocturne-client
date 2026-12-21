@@ -16,7 +16,7 @@
 - loader: fabric=201, forge=201, neoforge=201, vanilla=201
 - platform: linux=268, macos=268, windows=268
 - applicability: UNKNOWN=201, applicable=510, n/a=93
-- status: N/A=93, UNKNOWN=711
+- status: BLOCKED=201, N/A=93, UNKNOWN=510
 
 ## 逐版本锁定（构建摘要/实例/测试结果仍 UNKNOWN）
 
@@ -90,4 +90,4 @@
 | 26.3 | 25 | 26.3-66.1.12 | 0.20.1 | /usr/lib/jvm/java-25-openjdk |
 | 26.4 | 25 | 26.4-67.0.6 | 0.20.1 | /usr/lib/jvm/java-25-openjdk |
 
-状态说明：所有可用组合尚未在 P12.3 验收，状态保持 UNKNOWN；不存在官方加载器组合为 N/A，原因见 JSONL 行。
+状态说明：vanilla 适用行因无受支持宿主入口记 BLOCKED；其他可用组合尚未在 P12.3 验收，状态保持 UNKNOWN；不存在官方加载器组合为 N/A，原因见 JSONL 行。

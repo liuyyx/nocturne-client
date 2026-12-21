@@ -1,10 +1,10 @@
-593ee3cffa52ca181f1edce9c9b12afb80ca298293ae79edbe76b48c48a40d36  probe/compat/inventory.py
-7cc73f482c11c4a08e9a8c1d086d71a98a92b2e7562acc43d873b569af147da6  plan/reports/P12/12.1/inventory.jsonl
-97dc8e3804d82b5b560aba0fe920b2b111f701d96400948cfdf6e960944f0e96  plan/reports/P12/12.1/inventory.md
+2f127920570971de0c772c4feb4cfd4c5935111cbe55b90a6d66c39632414f33  probe/compat/inventory.py
+286caca1fe9775e90350e696d9b474e07a5708c97fc04d468331c82f98ab1ed0  plan/reports/P12/12.1/inventory.jsonl
+57399aa00f3543fc1120599826e984146ea0a03ba4e6b664ad4e61758d97d91e  plan/reports/P12/12.1/inventory.md
 d02ed6cd52a61426dc43955451986c601d9230419ed78719addfb95206075b0c  plan/reports/P12/12.1/versions.json
 4006a1323e4ca2004bfc82358620ebbcd65bc663ae39930e5ce8a4cb46ae5226  plan/reports/P12/12.1/fabric-loaders.json
 04b2a1fdbd416a4757e88148fbb40e103c828740ef14f491796e44aad7b85f9c  plan/reports/P12/12.1/neoforge-status.json
-0474dc420b405ae5cdcef76e80632ed236f4a55a4a237c883b83635828554170  plan/reports/P12/12.1/summary.json
+36202e49f5cd390660fb53843a220e8e3878c87e91f7b9e0f7b39279c2dcae33  plan/reports/P12/12.1/summary.json
 e964b88e118e6553c19816f2e41aaba09564d125465ca5cfc59a37ec8e4ced97  plan/reports/P12/12.1/run.log
 f9817c30c9205760563ed5215a65aca75b70b12d1e633ad0209fa5868c684ee4  plan/reports/P12/12.1/sources/fabric-games.json
 a7af00acfd87a5f06d7fee7f3632728476d692a5b9da44e08eaff791179a4f83  plan/reports/P12/12.1/sources/forge-maven-metadata.xml

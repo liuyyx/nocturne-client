@@ -54,8 +54,8 @@
 | 1.16.3 | 8 | 1.16.3-34.1.42 | 0.20.1 | /usr/lib/jvm/java-8-openjdk |
 | 1.16.4 | 8 | 1.16.4-35.1.37 | 0.20.1 | /usr/lib/jvm/java-8-openjdk |
 | 1.16.5 | 8 | 1.16.5-36.2.42 | 0.20.1 | /usr/lib/jvm/java-8-openjdk |
-| 1.17 | 16 | n/a | 0.20.1 | missing |
-| 1.17.1 | 16 | 1.17.1-37.1.1 | 0.20.1 | missing |
+| 1.17 | 16 | n/a | 0.20.1 | /home/liuyyx/.cache/nocturne-jre16 |
+| 1.17.1 | 16 | 1.17.1-37.1.1 | 0.20.1 | /home/liuyyx/.cache/nocturne-jre16 |
 | 1.18 | 17 | 1.18-38.0.17 | 0.20.1 | /usr/lib/jvm/java-17-openjdk |
 | 1.18.1 | 17 | 1.18.1-39.1.2 | 0.20.1 | /usr/lib/jvm/java-17-openjdk |
 | 1.18.2 | 17 | 1.18.2-40.3.12 | 0.20.1 | /usr/lib/jvm/java-17-openjdk |

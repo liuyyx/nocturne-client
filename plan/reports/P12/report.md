@@ -11,7 +11,7 @@
   - 适用性：`applicable=510`，`n/a=93`，`UNKNOWN=201`。
   - 状态：`BLOCKED=201`，`N/A=93`，`UNKNOWN=510`；本轮没有伪造 PASS（P12.3 未跑）。
   - 原版：67/67 适用；其中 67 版本 × 3 平台共 201 行因无受支持原版宿主入口按计划记 `BLOCKED`（见 [12.2/vanilla-blocked.log](12.2/vanilla-blocked.log)）；Forge：54 个版本存在精确前缀构建，13 个版本在 Forge Maven 元数据中无对应版本（记 N/A 并附来源）；Fabric：49 个版本有官方 loader profile（0.20.1），18 个版本不在 Fabric 官方游戏列表（记 N/A）；NeoForge：67 个版本 × 3 平台均因 `maven.neoforged.net` TLS 握手超时/EOF 无法抓取官方元数据，按计划保持 UNKNOWN，不能当 N/A。
-- JDK：逐版本从官方 version JSON `javaVersion.majorVersion` 读取并写入矩阵；本机有 Java 8/17/21/25，**Java 16 缺失**（1.17、1.17.1 标记 local_jdk=null），需在 P12.3 前补齐或记录阻塞。
+- JDK：逐版本从官方 version JSON `javaVersion.majorVersion` 读取并写入矩阵；本机有 Java 8/17/21/25；Java 16 持久缓存位于 `$HOME/.cache/nocturne-jre16`（1.17/1.17.1 行 `local_jdk` 已登记），`probe/fabric/run.sh` 对 Java 16 自动回退该路径，不再依赖临时目录。
 - 已有四锚点证据索引写入行内 `existing_evidence`：1.8.9 Forge（P00/P02/P04/P09/P10）、1.16.5 Fabric（P03/P04）、1.21.11 Fabric（P00/P04）、26.3 Fabric（P00/P04）；但 P12.3 的 ACCEPTANCE C 全项尚未执行，矩阵中 vanilla 201 行为 BLOCKED，其余可用组合为 UNKNOWN。
 - 复跑：`python3 -B probe/compat/inventory.py`（网络抓取官方清单/元数据并重写 `plan/reports/P12/12.1/`）；摘要校验见 `plan/reports/P12/12.1/sha256.txt`。
 

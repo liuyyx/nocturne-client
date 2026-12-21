@@ -451,6 +451,11 @@ OBS 捕获均未测。
 - Forge 26.4（`26.4-67.0.6`，Java 25）真机 P00 短测通过：3235 帧、2437 可见帧、2032 运动可见帧，P95 0.970 px、最大 1.018 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 377.20 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/26.4-forge-p00.log](P12/12.2/26.4-forge-p00.log)。
 - 新增独立 `probe/forge26_4/Probe.java`：Forge 67 / EventBus 7.0.6 移除 `MinecraftForge.EVENT_BUS`，改为 `TickEvent.ClientTickEvent.Post.BUS.addListener(...)` 与 `TickEvent.RenderTickEvent.Post.BUS.addListener(...)`；回显 `Forge 26.4 probe ready`；`pack.mcmeta` 使用 `min_format=104`/`max_format=104`；输入/窗口沿用 SDL `InputConstants.isKeyDown` 与 `Window.getWidth()/getHeight()`；`prepare.py` 抽取 11 个 Linux native `.so`，92 条类路径/5404 资源对象（5404 唯一哈希）SHA-1 校验通过；asset index `36`（补齐 48 个官方库）；安装器 `forge-26.4-67.0.6-installer.jar` SHA-1 `82cca17840ad611eddebbd59141e3ab61fada653`；`round.sh` 焦点匹配 26.4。Forge 1.8.9 与 1.9–1.12.1 旧版适配、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
 
+## 2026-12-21 · P12.1 Java 16 持久路径登记
+
+- `probe/compat/inventory.py` 的 JDK 探测新增 `$HOME/.cache/nocturne-jre16`（Azul Zulu 16.0.2，`bin/java` 可执行）作为 Java 16 路径；1.17/1.17.1 的 24 行（2 版本 × 4 加载器 × 3 平台）`local_jdk` 已从 null 更新为该路径，`versions.json` 与 `inventory.md` 同步，`sha256.txt` 校验通过。
+- `probe/fabric/run.sh` 在未显式设置 `PROBE_JAVA` 且版本要求 Java 16 时自动使用该持久缓存，不再依赖 `/tmp` 临时 JRE；Java 16 未安装到 `/usr/lib/jvm`，但路径已固定可复跑。
+
 ## 2026-12-21 · P12.2 原版阻塞与 NeoForge 元数据重试
 
 - Forge 54 个适用版本的 P12.2 P00 短测日志已全部补齐（`plan/reports/P12/12.2/*-forge-p00.log` 54 份）。

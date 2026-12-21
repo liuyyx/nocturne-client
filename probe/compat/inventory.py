@@ -72,6 +72,9 @@ def installed_jdks():
         match = re.match(r"java-(\d+)", path.name)
         if match:
             result[int(match.group(1))] = path.as_posix()
+    cached16 = Path.home() / ".cache/nocturne-jre16"
+    if (cached16 / "bin/java").is_file():
+        result[16] = cached16.as_posix()
     return result
 
 

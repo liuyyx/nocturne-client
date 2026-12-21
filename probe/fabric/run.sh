@@ -4,7 +4,14 @@ cache=$(realpath "$1")
 version=$(basename "$cache")
 major=$(jq -r .javaVersion.majorVersion "$cache/game.json")
 assets=$(jq -r .assetIndex.id "$cache/game.json")
-java=${PROBE_JAVA:-/usr/lib/jvm/java-$major-openjdk/bin/java}
+java=${PROBE_JAVA:-}
+if [[ -z $java ]]; then
+    if [[ $major == 16 && -x $HOME/.cache/nocturne-jre16/bin/java ]]; then
+        java=$HOME/.cache/nocturne-jre16/bin/java
+    else
+        java=/usr/lib/jvm/java-$major-openjdk/bin/java
+    fi
+fi
 work=$(mktemp -d)
 echo "Test instance: $work"
 mkdir "$work/mods"

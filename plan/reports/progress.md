@@ -451,6 +451,11 @@ OBS 捕获均未测。
 - Forge 26.4（`26.4-67.0.6`，Java 25）真机 P00 短测通过：3235 帧、2437 可见帧、2032 运动可见帧，P95 0.970 px、最大 1.018 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 377.20 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/26.4-forge-p00.log](P12/12.2/26.4-forge-p00.log)。
 - 新增独立 `probe/forge26_4/Probe.java`：Forge 67 / EventBus 7.0.6 移除 `MinecraftForge.EVENT_BUS`，改为 `TickEvent.ClientTickEvent.Post.BUS.addListener(...)` 与 `TickEvent.RenderTickEvent.Post.BUS.addListener(...)`；回显 `Forge 26.4 probe ready`；`pack.mcmeta` 使用 `min_format=104`/`max_format=104`；输入/窗口沿用 SDL `InputConstants.isKeyDown` 与 `Window.getWidth()/getHeight()`；`prepare.py` 抽取 11 个 Linux native `.so`，92 条类路径/5404 资源对象（5404 唯一哈希）SHA-1 校验通过；asset index `36`（补齐 48 个官方库）；安装器 `forge-26.4-67.0.6-installer.jar` SHA-1 `82cca17840ad611eddebbd59141e3ab61fada653`；`round.sh` 焦点匹配 26.4。Forge 1.8.9 与 1.9–1.12.1 旧版适配、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
 
+## 2026-12-21 · P12.2 Forge 1.8.9 P00 短测
+
+- Forge 1.8.9（`1.8.9-11.15.1.2318-1.8.9`，Java 8）P12.2 P00 短测通过：2933 帧、2244 可见帧、1819 运动可见帧，P95 0.963 px、最大 1.015 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 337.72 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.8.9-forge-p00.log](P12/12.2/1.8.9-forge-p00.log)。
+- 使用本机既有 `~/.minecraft/versions/1.8.9-Forge` 安装（Forge `11.15.1.2318`），新增 `probe/forge189/prepare.py` 与 `round.sh`；`prepare.py` 校验 50 条类路径/7 个 native/734 个 asset object；既有 `Probe.java` 使用 `RenderWorldLastEvent.partialTicks` 公开字段（与 1.9+ 的 `getPartialTicks()` 不同），未启用 `NOCTURNE_HUD`/`NOCTURNE_WORLD`，仅跑 P00 标记/帧日志；新建超平坦创造世界并执行既有 `scene.txt`，相机稳定在 `[0.5, 5.62, 0.5, 0, 0]`，Left/Right 可见、Hidden 遮挡。Forge 适用版本已全部补齐 P12.2 P00 短测；vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
 ## 2026-12-21 · P12.2 Forge 1.9 P00 短测
 
 - Forge 1.9（`1.9-12.16.1.1938-1.9.0`，Java 8）真机 P00 短测通过：2979 帧、2541 可见帧、2116 运动可见帧，P95 0.961 px、最大 1.022 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 448.60 px）与 `offset-8`（P95 12.35 px）反例均拒绝，见 [P12/12.2/1.9-forge-p00.log](P12/12.2/1.9-forge-p00.log)。

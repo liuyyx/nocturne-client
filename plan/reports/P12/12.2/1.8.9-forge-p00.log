@@ -1,0 +1,54 @@
+# P12.2 · 1.8.9 Forge P00 短测
+
+日期：2026-12-21
+目标：验证 1.8.9 Forge（Java 8，固定管线 GL）在既有锚点安装与 Forge 事件下通过 P12.2 的 P00 短测，并核对与 1.9/1.10 系列的 API 差异。
+环境：OpenJDK 8u514（Java 8），Forge `1.8.9-11.15.1.2318-1.8.9`，Minecraft 1.8.9，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+
+## 资源与装配
+
+- 使用本机既有安装 `~/.minecraft/versions/1.8.9-Forge`（无安装器再装配）：`1.8.9-Forge.json` SHA-1 `b506c76b59fe1bba8f19026a1fccf3174cb00bf6`（57,725 字节）；`1.8.9-Forge.jar` 客户端 SHA-1 `3870888a6c3d349d3771a3e9d16c9bf5e076b908`（8,461,484 字节）；Forge `11.15.1.2318` jar SHA-1 `beda619c465af293e63952dd573c137c17c0a4cd`。
+- `probe/forge189/prepare.py` 核验既有安装：50 条类路径项（客户端 jar + 49 库）、7 个 Linux native、`1.8` asset index SHA-1 `f6ad102bcaa53b1a58358f16e376d548d44933ec`、734 个 asset object 全部按大小/SHA-1 校验通过。
+- 启动脚本复用既有 `probe/forge189/run.sh --markers`（`MC_ROOT` 指向 `~/.minecraft`，`--assetIndex 1.8`，子版本 `--version 1.8.9`）；为 P12.2 新增 `round.sh` 与 `prepare.py`，未改既有探针主逻辑。
+
+## 实际 API / 适配差异
+
+- 1.8.9 的 `RenderWorldLastEvent` 暴露公开 `partialTicks` 字段（探针读取 `frame.partialTicks`），与 1.9+ 的 `getPartialTicks()` 不同；`TickEvent.ClientTickEvent` 同样使用 `phase` + `END` 过滤；`MinecraftForge.EVENT_BUS.register(this)` 注册路径相同。既有 `probe/forge189/Probe.java` 已覆盖这些 1.8.9 反射符号。
+- 既有 `Probe.java` 同时包含 P09/P10 的 `HudOverlay`/`WorldOverlay`/`Settings` 代码；本次未设置 `NOCTURNE_HUD`/`NOCTURNE_WORLD`，仅启用 P00 标记/投影与 `frames.jsonl` 逐帧日志。日志确认 `originalHitBoxes=true`、Forge `11.15.1.2318` 初始化并加载 4 个 mod。
+- 场景使用既有 [scene.txt](../../../../probe/forge189/scene.txt)（1.8.9 语法 `CustomName:Left`、`ArmorStand`），并按既有锚点在 UI 中新建超平坦创造世界；相机经 `/tp @p 0.5 4 0.5 0 0` 定位，帧日志确认相机稳定在 `[0.5, 5.62, 0.5, 0, 0]`，`Left`/`Right` 可见、`Hidden` 被遮挡。
+- 启动日志中的 `Minecraft Crash Report` 行是 Forge 1.8.9 `SplashProgress` 的加载画面调试信息（`Loading screen debug info`），不是运行时崩溃；游戏随后正常加入世界。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 2933,
+  "visible_frames": 2244,
+  "motion_frames": 2498,
+  "motion_visible_frames": 1819,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9628059449504929,
+  "max_1080": 1.0150714013535924,
+  "motion_p95_1080": 0.9663614180948398,
+  "angular_speed_p95": 724.8775813099245,
+  "angular_speed_max": 3133.6987841304403,
+  "fault": null,
+  "worst_draw_frame": 5784,
+  "logged_fps": 62.56696342225431,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=337.7183`，`max_1080=254340.1085`。
+- `offset-8`：`pass=false`，`p95_1080=12.3569`，`max_1080=12.3739`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.8.9 这一版本。
+- 探针只接入 P00 标记/投影评分链路；既有 1.8.9 锚点的 P09/P10 证据不在本次 P12.2 短测范围内，P12.3 仍需按项复核。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

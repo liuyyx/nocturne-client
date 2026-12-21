@@ -521,3 +521,9 @@ OBS 捕获均未测。
 
 - Forge 1.12.1（`1.12.1-14.22.1.2485`，Java 8）真机 P00 短测通过：2986 帧、2550 可见帧、2121 运动可见帧，P95 0.975 px、最大 1.023 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 480.49 px）与 `offset-8`（P95 12.34 px）反例均拒绝，见 [P12/12.2/1.12.1-forge-p00.log](P12/12.2/1.12.1-forge-p00.log)。
 - 新增 `probe/forge1121/`：复用 `probe/forge1122/Probe.java` 的 1.12.2 事件/反射截面，仅改 `@Mod`/`mcmod.info`/版本参数/ready/焦点匹配；`deobfuscation_data-1.12.1.lzma` 已核对全部探针 SRG 符号；1.12.1 安装器无 `--installClient` CLI，按内嵌 `install_profile.json` 手工装配子版本 JSON（19 条库）并提取 universal jar，补齐 `realms:1.10.17` 与 4 个 Forge 库，全部 SHA-1 校验；`prepare.py` 生成 51 条类路径/6 个 native，1305 个 asset object 校验通过；安装器 SHA-1 `d2440e6007512ed148c4887fa0a43ac37b6e5d70`；场景施工改为先传送到 `y=20` 再铺 `y=3` 地板/墙，避免掉出世界。Forge 1.8.9 与 1.9–1.12 旧版适配、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
+## 2026-12-21 · P11.1 Kill Aura Forge 1.8.9 宿主与两轮离线场景
+
+- 新增 `probe/forge189/KillAuraOverlay.java`：Forge 1.8.9 宿主接入选靶、Single/Switch、目标类别/隐身过滤、平滑转角、CPS 攻击、暂停（界面/失焦/死亡/旁观/载具/使用物品）、K 键禁用、世界切换清理与 ESP 四模式（CaptureMark/Circle/Firefly/Deobf）；ESP 复用 `Probe.render` 矩阵上下文，Deobf 命中标记/超时清理/禁用清理已接入。
+- 纯模型 `probe/combat/KillAura.java` 增加 ESP 配置；`KillAuraTest` 26 checks 通过，见 [P11/11.1-tests.log](P11/11.1-tests.log)。
+- 真机两轮（独立进程/独立存档副本，默认 Forge 1.8.9、Linux Niri 隔离桌面）覆盖空世界、单个、多个、暂停、禁用、退出世界、切换世界；补充切换目标+CaptureMark、Firefly、Deobf、ESP 关闭+类别过滤、弓+箭使用物品暂停。日志与截图见 [P11/11.1/report.md](P11/11.1/report.md)。P11.2 仍 BLOCKED，11.3–11.5 未开始，P11 未签。

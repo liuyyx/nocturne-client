@@ -1,0 +1,46 @@
+# P11.1 Kill Aura · Forge 1.8.9 离线两轮与补充场景
+
+日期：2026-12-21
+范围：Linux Niri 隔离桌面、Forge 1.8.9（11.15.1.2318）、Java 8、离线单人世界。仅自有测试世界与测试实体，未连接公共服务器。
+
+## 实现与入口
+
+- 纯模型：`probe/combat/KillAura.java`，测试 `probe/combat/KillAuraTest.java`（26 checks，见 [11.1-tests.log](../11.1-tests.log)）。
+- 宿主适配：`probe/forge189/KillAuraOverlay.java`；由 `Probe.java` 在 `NOCTURNE_KILLAURA=1` 时注册，并复用 `Probe.render` 的投影/矩阵上下文绘制 ESP。
+- 配置环境变量：`NOCTURNE_KA_DEBUG`、`NOCTURNE_KA_SEARCH`、`NOCTURNE_KA_AIM`、`NOCTURNE_KA_CPS`、`NOCTURNE_KA_TARGET`、`NOCTURNE_KA_SWITCH_MS`、`NOCTURNE_KA_PRIORITY`、`NOCTURNE_KA_MOBS` 等目标开关、`NOCTURNE_KA_ESP`、`NOCTURNE_KA_ESP_MODE`（`CAPTURE_MARK`/`CIRCLE`/`FIREFLY`/`DEOBF`）、`NOCTURNE_KA_ESP_SIZE`、`NOCTURNE_KA_CIRCLE`、`NOCTURNE_KA_DEOBF_*`、`NOCTURNE_KA_ESP_MAIN/SECOND`。
+- 运行脚本：`probe/forge189/run.sh` 支持 `TEST_SAVE2` 第二存档与 `NOCTURNE_SOFTWARE_GL=1`；本次两轮使用默认 `prime-run` 硬件渲染，通过隔离桌面持续截图推进帧。
+
+## 两轮固定场景
+
+两轮使用独立副本世界，分别启动新进程；从相同初始状态执行 `/gamemode 1`、`/fill 4 129 8 16 129 26 stone`、`/tp 10.5 130 10.5 0 0`、关闭刷怪/昼夜、`/time set 18000`、`/weather clear`。
+
+| 场景 | 第一轮（默认配置，Search 4） | 第二轮（Search 6，保持击退后的活跃目标） |
+|---|---|---|
+| 空世界 | [game.log](r1/game.log)、[01-empty.png](r1/01-empty.png)；无 target/attack 日志 | [game.log](r2/game.log)、[01-empty.png](r2/01-empty.png)；无 target/attack 日志 |
+| 单个假人 | 目标 `id=301`，攻击并伤害 20→18.16；[02-single.png](r1/02-single.png) | 目标 `id=270`，`candidates=1`，攻击/伤害；[02-single.png](r2/02-single.png) 检出 ESP 像素 |
+| 多个目标 | 第二只生成后目标 `id=307`；[07-multiple.png](r1/07-multiple.png) | 在独立平台生成两只，`id=295`、`candidates=2`；[07-multiple.png](r2/07-multiple.png) 检出 ESP 像素 |
+| 暂停 | 聊天界面 `state=paused:screen`，之后无攻击；恢复 `state=active`；[03-paused.png](r1/03-paused.png)、[04-resumed.png](r1/04-resumed.png) | 目标活跃时开聊天：先清目标，`state=paused:screen` 期间无攻击；[03-paused.png](r2/03-paused.png)、[04-resumed.png](r2/04-resumed.png) |
+| 禁用 | `enabled=false` → `state=disabled`，之后无攻击；再启用恢复；[05-disabled.png](r1/05-disabled.png)、[06-reenabled.png](r1/06-reenabled.png) | 活跃目标 `id=270` 在 `enabled=false` 前记录 `target cleared id=270`；再启用恢复；[05-disabled.png](r2/05-disabled.png)、[06-reenabled.png](r2/06-reenabled.png) |
+| 退出世界 | 暂停菜单保存退出 → `world changed` → `state=idle`；[08-pause-menu.png](r1/08-pause-menu.png)、[09-title.png](r1/09-title.png) | 同上；[08-pause-menu.png](r2/08-pause-menu.png)、[09-title.png](r2/09-title.png) |
+| 切换世界 | 进入 `Reference2` 后 `world changed` 且无旧目标，再生成新目标 `id=645`；[10-world2-empty.png](r1/10-world2-empty.png)、[11-world2-target.png](r1/11-world2-target.png) | 进入 `Reference2` 无旧目标；初始化后生成目标 `id=600`；[10-world2-empty.png](r2/10-world2-empty.png)、[11-world2-target.png](r2/11-world2-target.png) |
+| 最终退出 | 再次保存退出 → `state=idle`；[12-final-title.png](r1/12-final-title.png) | 同左；[12-final-title.png](r2/12-final-title.png) |
+
+说明：僵尸击退会把目标推出默认 Search 4；第一轮因此常在截图前丢失目标，但攻击/伤害/清空与恢复日志完整。第二轮使用 Search 6 让目标在击退后仍留在候选集，专门验证活跃目标上的暂停与禁用清理。`Esp2D.clip` 会拒绝近镜头整屏框，故极近目标（如第二轮世界二 0.2 格）不显示 ESP 框，但目标选择与攻击仍正常。
+
+## 补充场景
+
+| 场景 | 环境/输入 | 结果与证据 |
+|---|---|---|
+| 目标切换 + CaptureMark | `NOCTURNE_KA_TARGET=SWITCH NOCTURNE_KA_SWITCH_MS=300 NOCTURNE_KA_CPS=1 NOCTURNE_KA_ESP_MODE=CAPTURE_MARK`，两只僵尸 | 日志交替记录目标 `id=82/84`，`candidates=2`；[game.log](capturemark-switch/game.log)、[capturemark.png](capturemark-switch/capturemark.png)（检出粉色谱线） |
+| Firefly ESP | `NOCTURNE_KA_ESP_MODE=FIREFLY NOCTURNE_KA_CPS=1`，单目标 | [game.log](firefly/game.log)、[firefly.png](firefly/firefly.png)（检出粉色谱线） |
+| Deobf ESP | `NOCTURNE_KA_ESP_MODE=DEOBF NOCTURNE_KA_CPS=1`，单目标；攻击后禁用再恢复，退出世界 | 命中记录 `deobf mark id=82`；旧效果超时 `deobf clear id=39`；禁用后截图无粉色谱线；[game.log](deobf/game.log)、[deobf.png](deobf/deobf.png)、[deobf-disabled.png](deobf/deobf-disabled.png) |
+| ESP 关闭 + 类别过滤 | `NOCTURNE_KA_ESP=0 NOCTURNE_KA_MOBS=0 NOCTURNE_KA_ANIMALS=1`，先僵尸后牛 | 只选到 `category=ANIMAL health=10.0`（牛），`esp=OFF`；截图无粉色谱线；[game.log](espoff-filter/game.log)、[espoff-filter.png](espoff-filter/espoff-filter.png) |
+| Pause On Eat 近似（使用物品） | 生存模式给予弓+箭，跨帧按住右键；默认 `pauseOnEat=true` | `state=paused:use` 期间无攻击，释放后 `state=active`；[game.log](pause-use/game.log)、[before-use.png](pause-use/before-use.png)、[paused-use.png](pause-use/paused-use.png) |
+
+## 差异与限制
+
+- 仅接入 Forge 1.8.9；Fabric 1.21.11/26.3、1.16.5 与其他加载器未接入 P11.1 宿主。
+- `1.9+` 攻击蓄力仅在纯模型测试中验证；1.8.9 宿主固定传入攻击强度 1.0。
+- `Pause On Eat` 按旧 Nocturne 的“正在使用任意物品”近似（`isUsingItem`），不是只判定食物；`Pause On Scaffold` 因 Scaffold 模块尚未实现而保持配置字段。
+- 失焦、死亡、旁观、载具暂停分支已实现但本轮未逐项真机注入；ESP Deobf 的击杀淡出未单独做击杀计时，已测命中标记、超时清理和禁用清理。
+- 未连接公共服务器；未覆盖 Windows/macOS。

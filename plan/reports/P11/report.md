@@ -1,6 +1,6 @@
 # P11 · 离线玩法行为迁移（BLOCKED，未签）
 
-状态：BLOCKED。按总计划，源资产无法确认时继续别项，P11 保持 BLOCKED，随后检查 P07–P10 并进入 P12（当前先做 P12.1）。
+状态：BLOCKED（11.2 源资产未确认；11.3–11.5 尚未开始）。按总计划，源资产无法确认时继续别项，P11 保持 BLOCKED；11.1 已完成本机 Forge 1.8.9 实现与两轮离线验收，不改变整体 BLOCKED 状态。
 
 ## 来源核对
 
@@ -13,11 +13,12 @@
 ## 11.1 行为基准（草稿）
 
 - 已从旧 Nocturne `50b30594`、eps-plus、Nyx 提取 Kill Aura 可观察设置/默认值/启停/暂停/选靶/攻击/ESP 行为，见 [11.1-behavior-spec.md](11.1-behavior-spec.md)；仅行为核对，未复制来源实现。
-- 纯模型 `probe/combat/KillAura.java` 已实现设置默认值、目标过滤/优先级、Single/Switch、转角步进、1.8/1.9+ 攻击节奏；`probe/combat/KillAuraTest.java` 24 checks 通过（[11.1-tests.log](11.1-tests.log)）。Forge 1.8.9 宿主接线与离线两轮场景尚未实现/验收。
+- 纯模型 `probe/combat/KillAura.java` 已实现设置默认值、目标过滤/优先级、Single/Switch、转角步进、1.8/1.9+ 攻击节奏及 ESP 配置；`probe/combat/KillAuraTest.java` 26 checks 通过（[11.1-tests.log](11.1-tests.log)）。
+- Forge 1.8.9 宿主 `probe/forge189/KillAuraOverlay.java` 已接入选靶/攻击/暂停/禁用/世界切换及四种 ESP 模式；两轮默认场景与切换/ESP/过滤/使用物品补充场景见 [11.1/report.md](11.1/report.md)。仍仅覆盖 Forge 1.8.9，未改变 P11 BLOCKED。
 
 ## 未通过项与解除条件
 
 - 11.2 BLOCKED：需要用户确认目标模型是哪一份哈希、对应训练版本和可再分发/使用授权；确认后才实现并验证原模型加载、回放精度、缺失/损坏/不兼容/切换/关闭处理。
-- 11.1 Kill Aura、11.3 Scaffold、11.4 Stealer、11.5 InvManager 尚未开始验收；P11 阶段未签，后续需在每个任务独立离线场景至少两轮记录行为清单、日志/截图、与来源差异。
+- 11.3 Scaffold、11.4 Stealer、11.5 InvManager 尚未开始验收；P11 阶段未签，后续需在每个任务独立离线场景至少两轮记录行为清单、日志/截图、与来源差异。
 
 解锁最小条件：确认 11.2 资产来源与授权（或明确决定只保留阻塞状态）后，再按计划逐项完成 11.1–11.5 并复核；在此之前不将 P11 记为 PASS。

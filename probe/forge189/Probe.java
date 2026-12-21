@@ -111,6 +111,7 @@ public final class Probe extends Markers {
     private FrameLog frameLog;
     private HudOverlay hudOverlay;
     private WorldOverlay worldOverlay;
+    private KillAuraOverlay killAuraOverlay;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
@@ -188,6 +189,11 @@ public final class Probe extends Markers {
                 bindTexture, resetColor, world, player, local, screenOpen, settings);
             MinecraftForge.EVENT_BUS.register(worldOverlay);
             System.out.println("[Nocturne] world overlay registered");
+        }
+        if ("1".equals(System.getenv("NOCTURNE_KILLAURA"))) {
+            killAuraOverlay = new KillAuraOverlay(game, world, player, screenOpen);
+            MinecraftForge.EVENT_BUS.register(killAuraOverlay);
+            System.out.println("[Nocturne] killaura registered");
         }
         MinecraftForge.EVENT_BUS.register(this);
     }
@@ -343,6 +349,9 @@ public final class Probe extends Markers {
                         tx - cx, ty - baseY, tz - cz, radius, size, fontHeight(), reference);
                 frameLog.target(first, id.invoke(target).toString(), label, canSee, measured, truth);
                 first = false;
+            }
+            if (killAuraOverlay != null) {
+                killAuraOverlay.renderEsp(camera, w, h, viewMatrix, projection);
             }
             frameLog.commit();
         } finally {

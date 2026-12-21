@@ -24,6 +24,10 @@ public final class KillAura {
         V1_8, V1_9_PLUS
     }
 
+    public enum EspMode {
+        CAPTURE_MARK, CIRCLE, FIREFLY, DEOBF
+    }
+
     public static final class Config {
         public boolean pauseOnEat = true;
         public boolean pauseOnScaffold = true;
@@ -44,7 +48,20 @@ public final class KillAura {
         public boolean water = false;
         public boolean others = false;
         public boolean invisible = true;
+        public boolean swingHand = true;
         public int cps = 12;
+        public boolean esp = true;
+        public EspMode espMode = EspMode.CIRCLE;
+        public double espSize = 1.2;
+        public double circleRadius = 0.75;
+        public double deobfSize = 0.75;
+        public double deobfSpins = 3.0;
+        public double deobfWobble = 1.0;
+        public double deobfFlyHeight = 5.0;
+        public double espRotationSpeed = 2.0;
+        public double espWaveSpeed = 3.0;
+        public int espMain = 0xFFFFB7C5;
+        public int espSecond = 0xFFFF85A1;
     }
 
     public static final class Target {
@@ -163,10 +180,12 @@ public final class KillAura {
             return null;
         }
         boolean present = false;
-        for (Candidate candidate : candidates) {
-            if (candidate.target == target) {
-                present = true;
-                break;
+        if (target != null) {
+            for (Candidate candidate : candidates) {
+                if (candidate.target.id == target.id) {
+                    present = true;
+                    break;
+                }
             }
         }
         if (!present) {

@@ -25,6 +25,11 @@ public final class KillAuraTest {
                 "default disabled categories");
         check(config.cps == 12 && config.searchRange == 4.0 && config.rotationSpeed == 180.0,
                 "default numbers");
+        check(config.swingHand && config.esp && config.espMode == KillAura.EspMode.CIRCLE,
+                "default combat and esp flags");
+        check(config.espSize == 1.2 && config.circleRadius == 0.75
+                && config.deobfSize == 0.75 && config.deobfSpins == 3.0,
+                "default esp numbers");
 
         List<KillAura.Target> world = Arrays.asList(
                 target(1, KillAura.Category.ANIMAL, 0, 3, 10),
@@ -63,8 +68,17 @@ public final class KillAuraTest {
         aura.select(world, 0.5, 5.62, 0.5, 0, 0);
         KillAura.Target first = aura.choose(1000);
         KillAura.Target early = aura.choose(1050);
+        // 宿主每 tick 重建 Target；切换必须按 id 保持同一目标，而非对象身份。
+        List<KillAura.Target> rebuilt = Arrays.asList(
+                target(1, KillAura.Category.ANIMAL, 0, 3, 10),
+                target(2, KillAura.Category.MONSTER, 0, 2, 4),
+                target(3, KillAura.Category.PLAYER, 0, 1, 20),
+                target(4, KillAura.Category.VILLAGER, 0, 1.5, 20),
+                new KillAura.Target(6, KillAura.Category.PLAYER, 0, 4, 1, 0.6, 1.8, 20,
+                        true, true, false));
+        aura.select(rebuilt, 0.5, 5.62, 0.5, 0, 0);
         KillAura.Target second = aura.choose(1100);
-        check(first.id == 1 && early == first && second.id == 2, "switch delay");
+        check(first.id == 1 && early.id == 1 && second.id == 2, "switch delay");
         check(aura.select(Arrays.<KillAura.Target>asList(), 0.5, 5.62, 0.5, 0, 0).isEmpty(),
                 "empty selection");
         check(aura.choose(1200) == null, "empty clears target");

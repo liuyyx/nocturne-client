@@ -1,0 +1,21 @@
+# P12.1 · NeoForge 官方元数据重试（2026-12-21）
+
+日期：2026-12-21
+目的：重试官方 NeoForge Maven 元数据，尝试把 inventory 中 201 个 NeoForge UNKNOWN 归类。
+
+## 尝试与结果
+
+- `https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml`：
+  `curl -4 -sS --connect-timeout 15 --max-time 40` 连接超时（timeout，0 bytes）。
+- `https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge`：
+  同上连接超时（0 bytes）。
+- `https://maven.neoforged.net/releases/net/neoforged/forge/maven-metadata.xml`：
+  同上连接超时（0 bytes）。
+- 本机 `getent hosts maven.neoforged.net` 只返回 IPv6 `2a03:2880:f11f:83:face:b00c:0:25de`；`curl -6` 与默认（IPv6）均连接超时（10 s）。
+- 通过 `dns.google` DoH 查询 A 记录得到 `178.249.213.2`、`178.249.213.27`、`95.173.204.16`、`95.173.204.19`、`95.173.204.22`、`95.173.204.25`；分别用 `curl --resolve maven.neoforged.net:443:<ip>` 直连 443 仍连接超时（8 s）。
+- `https://r.jina.ai/...` 代理连接超时；Cloudflare DoH 连接超时。
+- 仅 `git ls-remote --tags https://github.com/neoforged/NeoForge.git` 可访问（140 个标签），但标签不是 Maven 发布构建清单，不能替代官方加载器构建记录，未用于改写 applicability。
+
+## 结论
+
+官方 NeoForge Maven 元数据在本机网络仍不可达；201 个 NeoForge 行继续保持 `UNKNOWN`，不伪造 N/A 或构建号，待官方元数据恢复后重新运行 P12.1 归类。

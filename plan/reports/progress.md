@@ -451,6 +451,12 @@ OBS 捕获均未测。
 - Forge 26.4（`26.4-67.0.6`，Java 25）真机 P00 短测通过：3235 帧、2437 可见帧、2032 运动可见帧，P95 0.970 px、最大 1.018 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 377.20 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/26.4-forge-p00.log](P12/12.2/26.4-forge-p00.log)。
 - 新增独立 `probe/forge26_4/Probe.java`：Forge 67 / EventBus 7.0.6 移除 `MinecraftForge.EVENT_BUS`，改为 `TickEvent.ClientTickEvent.Post.BUS.addListener(...)` 与 `TickEvent.RenderTickEvent.Post.BUS.addListener(...)`；回显 `Forge 26.4 probe ready`；`pack.mcmeta` 使用 `min_format=104`/`max_format=104`；输入/窗口沿用 SDL `InputConstants.isKeyDown` 与 `Window.getWidth()/getHeight()`；`prepare.py` 抽取 11 个 Linux native `.so`，92 条类路径/5404 资源对象（5404 唯一哈希）SHA-1 校验通过；asset index `36`（补齐 48 个官方库）；安装器 `forge-26.4-67.0.6-installer.jar` SHA-1 `82cca17840ad611eddebbd59141e3ab61fada653`；`round.sh` 焦点匹配 26.4。Forge 1.8.9 与 1.9–1.12.1 旧版适配、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
 
+## 2026-12-21 · P12.2 原版阻塞与 NeoForge 元数据重试
+
+- Forge 54 个适用版本的 P12.2 P00 短测日志已全部补齐（`plan/reports/P12/12.2/*-forge-p00.log` 54 份）。
+- 原版（vanilla）67 个官方版本 × 3 平台共 201 行：无受支持的原版宿主入口（计划禁止进程注入/拦改网络/绕过捕获），按 P12 过关条件记为 BLOCKED，见 [P12/12.2/vanilla-blocked.log](P12/12.2/vanilla-blocked.log)；不以 Forge/Fabric 证据替代。
+- 重试官方 NeoForge Maven 元数据仍不可达（IPv4 DoH 找到 A 记录后直连 443 也超时；仅 GitHub 标签可访问但不是构建清单），201 个 NeoForge UNKNOWN 保持不变，见 [P12/12.1/neoforge-retry-2026-12-21.log](P12/12.1/neoforge-retry-2026-12-21.log)。
+
 ## 2026-12-21 · P12.2 Forge 1.8.9 P00 短测
 
 - Forge 1.8.9（`1.8.9-11.15.1.2318-1.8.9`，Java 8）P12.2 P00 短测通过：2933 帧、2244 可见帧、1819 运动可见帧，P95 0.963 px、最大 1.015 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 337.72 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/1.8.9-forge-p00.log](P12/12.2/1.8.9-forge-p00.log)。

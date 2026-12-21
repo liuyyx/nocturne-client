@@ -1,0 +1,55 @@
+# P12.2 · 1.12.1 Forge P00 短测
+
+日期：2026-12-21
+目标：验证 1.12.1 Forge（Java 8，固定管线 GL）在 Forge 事件下通过 P00 短测，并核对与 1.12.2 探针的实际复用边界。
+环境：OpenJDK 8u514（Java 8），Forge `1.12.1-14.22.1.2485`，Minecraft 1.12.1，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+
+## 资源与装配
+
+- 官方 `1.12.1.json` 客户端 SHA-1 `83385d346cf7f97d1e447b888750fb88e9928b93`（10,178,558 字节）；`1.12` asset index SHA-1 `a21e1ded1a24ea1548dd8db0cf30b6acb02655a9`；1305 个 asset object 全部按大小/SHA-1 校验通过。
+- 1.12.1 Forge 安装器 `forge-1.12.1-14.22.1.2485-installer.jar` SHA-1 `d2440e6007512ed148c4887fa0a43ac37b6e5d70`（5,208,716 字节）内置 `install_profile.json`，但没有 `--installClient` 命令行选项（`--help` 只有 `--installServer`/`--extract`/`--offline`）。因此按其内嵌 `versionInfo` 手工装配：从安装器提取 `forge-1.12.1-14.22.1.2485-universal.jar`（SHA-1 `16b5c26dd2f5204ec68fd433db73c438ab5c8d03`，4,557,253 字节）到 `net/minecraftforge/forge/1.12.1-14.22.1.2485/forge-1.12.1-14.22.1.2485.jar`，生成标准子版本 JSON（19 条库、`inheritsFrom: "1.12.1"`、`id: "1.12.1-forge-14.22.1.2485"`）。
+- 复用了 1.12.2 缓存的公共资源与库（相同 asset index `1.12` 和大部分原版库），补齐官方原版缺失的 `com.mojang:realms:1.10.17`，以及 1.12.1 安装配置中的 4 个 Forge 库：`org.ow2.asm:asm-all:5.2`、`jline:jline:2.13`、`org.scala-lang.plugins:scala-continuations-library_2.11:1.0.2`、`org.scala-lang.plugins:scala-continuations-plugin_2.11.1:1.0.2`；四者实际 SHA-1 与 Forge Maven `.sha1` 一致（`2ea49e08...`、`2d9530d0...`、`0e517c53...`、`f361a328...`）；原版库与安装器 checksums 均按 SHA-1 校验，无签名剥离/哈希旁路。
+- `probe/forge1121/prepare.py` 重新生成 51 条类路径项、6 个 Linux native `.so`，并校验全部资源对象。1.12.1 的 `install/versions/1.12.1` 使用官方 `1.12.1.jar` 与 JSON。
+
+## 实际 API / 适配差异
+
+- 与 1.12.2 相比，探针源码只改版本标识：`@Mod(acceptedMinecraftVersions = "1.12.1")`、`mcmod.info` 的 `mcversion: "1.12.1"`、启动参数 `--version 1.12.1-forge-14.22.1.2485` 和 ready 文案 `[Nocturne] Forge 1.12.1 probe ready`；`round.sh` 焦点匹配 `*Minecraft*1.12.1*`。
+- `RenderWorldLastEvent.getPartialTicks()`、`TickEvent.ClientTickEvent`（END 阶段）、`MinecraftForge.EVENT_BUS.register(this)` 等 Forge 事件 API 与 1.12.2 相同；`Probe.java` 中所有反射字段/方法与 1.12.1 通用：已核对 `deobfuscation_data-1.12.1.lzma` 含 `field_71441_e/field_71439_g/field_71466_p/field_72996_f`、`field_70130_N/field_70131_O`、`func_71410_x/func_70685_l/func_78481_a/func_95999_t/func_71165_d` 等全部探针符号。
+- 场景夹具沿用 1.12.2 标尺与遮挡（[scene.txt](../../../../probe/forge1121/scene.txt)），但 1.12.1 默认世界在地表生成，施工前先把玩家传送到 `0.5 20 0.5`，清空并铺设 `y=3` 地板/墙后再传送回 `0.5 4 0.5`，避免施工期间掉出世界。隔离 XWayland 下 `xdotool type` 对 `@`/`_` 映射不稳定，场景命令改用隔离剪贴板粘贴执行。
+- 新增 `probe/forge1121/Probe.java`、`run.sh`、`round.sh`、`prepare.py`、`scene.txt`；公共 `Markers`/`ReferenceProjection`/`FrameLog`/`Settings` 未改。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 2986,
+  "visible_frames": 2550,
+  "motion_frames": 2551,
+  "motion_visible_frames": 2121,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9751639657780033,
+  "max_1080": 1.0227205333838507,
+  "motion_p95_1080": 0.9770386671121072,
+  "angular_speed_p95": 823.3909420355859,
+  "angular_speed_max": 1526.6167384648095,
+  "fault": null,
+  "worst_draw_frame": 28086,
+  "logged_fps": 65.28769018349999,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=480.4939`，`max_1080=122224.3922`。
+- `offset-8`：`pass=false`，`p95_1080=12.3441`，`max_1080=12.3748`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.12.1 这一版本，不代表全部旧版 Forge。
+- 探针只接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.12.1，需在 P12.3 按需补做。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

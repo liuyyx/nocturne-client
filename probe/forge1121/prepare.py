@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Build a launch classpath and Linux natives from a verified Forge 1.12.1 cache."""
+import hashlib
+import json
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+VERSION = "1.12.1"
+FORGE = "14.22.1.2485"
+
+
+def allowed(lib):
+    rules = lib.get("rules")
+    if not rules:
+        return True
+    allowed = False
+    for rule in rules:
+        os_name = rule.get("os", {}).get("name")
+        matches = os_name is None or os_name == "linux"
+        if matches:
+            allowed = rule.get("action") == "allow"
+    return allowed
+
+
+def verify(path, sha1):
+    digest = hashlib.sha1(path.read_bytes()).hexdigest()
+    if digest != sha1:
+        raise SystemExit(f"SHA-1 mismatch: {path} expected {sha1} got {digest}")
+
+
+def main():
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else "~/.cache/nocturne-forge-1.12.1").expanduser().resolve()
+    versions = root / "install" / "versions"
+    base = json.loads((versions / VERSION / f"{VERSION}.json").read_text())
+    child_id = f"{VERSION}-forge-{FORGE}"
+    child = json.loads((versions / child_id / f"{child_id}.json").read_text())
+    libraries = root / "install" / "libraries"
+    client = versions / VERSION / f"{VERSION}.jar"
+    if not client.is_file():
+        raise SystemExit(f"Missing client jar: {client}")
+    verify(client, base["downloads"]["client"]["sha1"])
+    cp = [str(client)]
+    natives_dir = root / "natives"
+    shutil.rmtree(natives_dir, ignore_errors=True)
+    natives_dir.mkdir(parents=True)
+    seen = set()
+    for lib in base["libraries"] + child["libraries"]:
+        if not allowed(lib):
+            continue
+        name = lib["name"]
+        if name in seen:
+            continue
+        seen.add(name)
+        downloads = lib.get("downloads", {})
+        artifact = downloads.get("artifact")
+        if artifact:
+            jar = libraries / artifact["path"]
+            if not jar.is_file():
+                raise SystemExit(f"Missing library: {jar}")
+            verify(jar, artifact["sha1"])
+            cp.append(str(jar))
+        natives = lib.get("natives", {}).get("linux")
+        classifier = downloads.get("classifiers", {}).get(natives) if natives else None
+        if classifier:
+            jar = libraries / classifier["path"]
+            if not jar.is_file():
+                raise SystemExit(f"Missing natives: {jar}")
+            verify(jar, classifier["sha1"])
+            with zipfile.ZipFile(jar) as archive:
+                for info in archive.infolist():
+                    if info.is_dir() or info.filename.startswith("META-INF/"):
+                        continue
+                    target = natives_dir / info.filename
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with archive.open(info) as src, target.open("wb") as dst:
+                        shutil.copyfileobj(src, dst)
+    assets_index = root / "assets" / "indexes" / f"{base['assetIndex']['id']}.json"
+    if not assets_index.is_file():
+        raise SystemExit(f"Missing asset index: {assets_index}")
+    verify(assets_index, base["assetIndex"]["sha1"])
+    objects = json.loads(assets_index.read_text())["objects"]
+    for name, obj in objects.items():
+        path = root / "assets" / "objects" / obj["hash"][:2] / obj["hash"]
+        if not path.is_file():
+            raise SystemExit(f"Missing asset object: {name}")
+        verify(path, obj["hash"])
+    (root / "classpath").write_text(":".join(cp))
+    print(f"classpath entries: {len(cp)}; natives: {len(list(natives_dir.iterdir()))}; "
+          f"assets: {len(objects)} verified")
+
+
+if __name__ == "__main__":
+    main()

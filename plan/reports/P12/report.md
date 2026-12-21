@@ -149,6 +149,8 @@ Forge 26.3 真机通过 P00 短测（3600 帧、2676 可见帧、2182 运动可�
 
 Forge 26.4 真机通过 P00 短测（3235 帧、2437 可见帧、2032 运动可见帧，P95 0.970 px、最大 1.018 px，遮挡误报与相机错帧均为 0；`previous-camera` 与 `offset-8` 故障反例均拒绝），见 [26.4-forge-p00.log](12.2/26.4-forge-p00.log)。Forge 67 / EventBus 7.0.6 移除 `MinecraftForge.EVENT_BUS`，新增独立 `probe/forge26_4/Probe.java` 改用 `TickEvent.ClientTickEvent.Post.BUS.addListener` 与 `TickEvent.RenderTickEvent.Post.BUS.addListener`；`pack.mcmeta` 的 `min_format`/`max_format` 104；asset index `36`（5404 对象/5404 唯一）；`prepare.py` 抽取 11 个 Linux native `.so`，92 条类路径/5404 资源对象 SHA-1 校验通过，补齐 48 个官方库；JNA 5.19.1-mojang/LWJGL 3.4.3-mojang/EventBus 7.0.6/ASM 9.10.1/ModLauncher 10.2.6/Log4j 2.26.0；`round.sh` 焦点匹配 26.4；F8 复位定位到 `0.5 4 0.5`。核心 OpenGL 下只记录 CPU 投影帧日志，P12.3 复核。
 
+Forge 1.12.1 真机通过 P00 短测（2986 帧、2550 可见帧、2121 运动可见帧，P95 0.975 px、最大 1.023 px，遮挡误报与相机错帧均为 0；`previous-camera` 与 `offset-8` 故障反例均拒绝），见 [1.12.1-forge-p00.log](12.2/1.12.1-forge-p00.log)。复用 1.12.2 探针的 Forge 事件/反射截面，仅改版本标识（`@Mod`、`mcmod.info`、启动参数、ready、焦点匹配）；核对了 `deobfuscation_data-1.12.1.lzma` 的全部探针 SRG 符号；1.12.1 安装器无 `--installClient`，按内嵌 `install_profile.json` 手工装配 19 条库并提取 universal jar，补齐 `realms:1.10.17` 与 4 个 Forge 库（SHA-1 校验）；`prepare.py` 验证 51 条类路径/6 个 native/1305 个资源对象；`scene.txt` 先传送到 `y=20` 施工再回到 `y=4`，避免掉出世界。Forge 1.8.9 与 1.9–1.12 其余旧版、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
 ## 12.4 防止架构退化（完成）
 
 已按 P02 强模型复审流程审查 P08.1 对 `probe/forge189/Settings.java` 的 `overlay-key` 扩展（见 [12.4/review.md](12.4/review.md)）：`settings`/`request`/`ack` 协议、`gui.conf` 格式、线程归属、世界/投影与故障恢复均未改变，仅在既有设置工作线程读取独立可选文件，属于 02.1 允许的输入/控件扩展；未修改 P02 契约，刷新 P04 [common.sha256](../P04/common.sha256) 中 `Settings.java` 摘要。

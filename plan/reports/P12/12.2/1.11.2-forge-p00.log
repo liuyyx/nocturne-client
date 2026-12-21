@@ -1,0 +1,56 @@
+# P12.2 · 1.11.2 Forge P00 短测
+
+日期：2026-12-21
+目标：验证 1.11.2 Forge（Java 8，固定管线 GL）在 Forge 事件下通过 P00 短测，并核对与 1.12 系列探针的复用边界。
+环境：OpenJDK 8u514（Java 8），Forge `1.11.2-13.20.1.2588`，Minecraft 1.11.2，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+
+## 资源与装配
+
+- 官方 `1.11.2.json` 客户端 SHA-1 `db5aa600f0b0bf508aaf579509b345c4e34087be`（9,198,097 字节）；`1.11` asset index SHA-1 `c64959fe73672e9b053b157f57b6aba318d0b3b5`；1196 个 asset object 全部按大小/SHA-1 校验通过（补齐其中缺失的 187 个对象）。
+- 1.11.2 Forge 安装器 `forge-1.11.2-13.20.1.2588-installer.jar` SHA-1 `623a72990b4e9a730ce67dbcd23566a685a2912d`（5,082,505 字节，与 Forge Maven `.sha1` 一致）没有 `--installClient` 选项；按内嵌 `install_profile.json` 的 `versionInfo` 手工装配：提取 `forge-1.11.2-13.20.1.2588-universal.jar`（SHA-1 `acd5d24c3f58590b6a9da6e0e2aa14bd6dcc5166`，4,487,772 字节）到 `net/minecraftforge/forge/1.11.2-13.20.1.2588/forge-1.11.2-13.20.1.2588.jar`，生成标准子版本 JSON（19 条库、`inheritsFrom: "1.11.2"`、`id: "1.11.2-forge-13.20.1.2588"`）。
+- 复用 1.12 缓存，补齐 13 个原版库（`com.mojang:netty:1.8.8`、`net.java.dev.jna:jna:3.4.0`、`io.netty:netty-all:4.0.23.Final`、`guava:17.0`、`commons-lang3:3.3.2`、`commons-io:2.4`、`commons-codec:1.9`、`gson:2.2.4`、`authlib:1.5.24`、`realms:1.10.16`、`fastutil:7.0.12_mojang`、`log4j-api/core:2.0-beta9`）与 2 个 Forge 子库（`asm-all:5.0.3`、`jopt-simple:4.6`），均按 SHA-1 校验，无签名剥离/哈希旁路。
+- `probe/forge1112/prepare.py` 生成 50 条类路径项、6 个 Linux native `.so`，并校验全部 1196 个资源对象。
+
+## 实际 API / 适配差异
+
+- 与 1.12/1.12.1/1.12.2 相比，`Probe.java` 源码只改版本标识：`@Mod(acceptedMinecraftVersions = "1.11.2")`、`mcmod.info` 的 `mcversion: "1.11.2"`、启动参数 `--version 1.11.2-forge-13.20.1.2588`、ready 文案 `[Nocturne] Forge 1.11.2 probe ready`；`run.sh` 使用 `--assetIndex 1.11`，`round.sh` 焦点匹配 `*Minecraft*1.11.2*`。
+- `RenderWorldLastEvent` 在 1.11.2 已有 `getPartialTicks()`；`TickEvent.ClientTickEvent` 的 `phase` 为公开字段，`TickEvent.Phase` 为 `START`/`END` 枚举，与 1.12.2 探针一致；`MinecraftForge.EVENT_BUS.register(this)` 注册路径相同。
+- 已核对 `deobfuscation_data-1.11.2.lzma` 含探针所需全部 SRG 符号（字段 `field_71441_e/field_71439_g/field_71466_p/field_72996_f` 等，方法 `func_71410_x/func_70685_l/func_78481_a/func_95999_t/func_71165_d`、`GlStateManager.func_179144_i/func_179117_G`、`FontRenderer.func_78276_b/func_78256_a` 等），无需另写反射适配层。
+- 场景夹具沿用 1.12 的封闭石质外壳版本（[scene.txt](../../../../probe/forge1112/scene.txt)）：先传送 `y=20`，铺设 `y=3` 地板、`y=10` 顶棚和四周石围壁，清空内部后布置标尺与遮挡墙，最后回到 `0.5 4 0.5`；修复后连续读取帧日志确认相机稳定在 `[0.5, 5.62, 0.5, 0, 0]`，`Left`/`Right` 可见、`Hidden` 被遮挡。
+- 新增 `probe/forge1112/Probe.java`、`run.sh`、`round.sh`、`prepare.py`、`scene.txt`；公共 `Markers`/`ReferenceProjection`/`FrameLog`/`Settings` 未改。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 2945,
+  "visible_frames": 2237,
+  "motion_frames": 2455,
+  "motion_visible_frames": 1777,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9710403695503526,
+  "max_1080": 1.0253270759359792,
+  "motion_p95_1080": 0.9787794825850962,
+  "angular_speed_p95": 793.969653450626,
+  "angular_speed_max": 1377.794016477988,
+  "fault": null,
+  "worst_draw_frame": 5621,
+  "logged_fps": 63.559550789513736,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=370.6933`，`max_1080=647531.4970`。
+- `offset-8`：`pass=false`，`p95_1080=12.3476`，`max_1080=12.3734`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.11.2 这一版本，不代表全部旧版 Forge。
+- 探针只接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.11.2，需在 P12.3 按需补做。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

@@ -190,6 +190,8 @@ Forge 1.8.9 真机通过 P12.2 P00 短测（2933 帧、2244 可见帧、1819 运
 
 ## 待办
 
+P12.3 准入（2026-12-21）：P11 BLOCKED；Forge 1.8.9 已有 P00/P02/P04/P08/P09/P10 但缺 P11；Fabric 三锚点 P08/P09/P10 未接线；其余版本仅有 P12.2 P00 短测。矩阵见 [12.3/README.md](../12.3/README.md)。
+
 Java 16 持久缓存：`$HOME/.cache/nocturne-jre16`（Zulu 16.0.2）已登记到 P12.1 清单的 1.17/1.17.1 `local_jdk`；Fabric `run.sh` 对 Java 16 自动回退该路径（`PROBE_JAVA` 仍可覆盖）。
 
 原版入口阻塞（2026-12-21）：67 个官方版本 × 3 平台共 201 个 vanilla 行无受支持宿主入口，按计划记为 BLOCKED，见 [vanilla-blocked.log](vanilla-blocked.log)。NeoForge 201 个 UNKNOWN 重试官方 Maven 元数据仍不可达，保留待补，见 [12.1/neoforge-retry-2026-12-21.log](../12.1/neoforge-retry-2026-12-21.log)。

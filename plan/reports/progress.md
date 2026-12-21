@@ -451,6 +451,11 @@ OBS 捕获均未测。
 - Forge 26.4（`26.4-67.0.6`，Java 25）真机 P00 短测通过：3235 帧、2437 可见帧、2032 运动可见帧，P95 0.970 px、最大 1.018 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 377.20 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/26.4-forge-p00.log](P12/12.2/26.4-forge-p00.log)。
 - 新增独立 `probe/forge26_4/Probe.java`：Forge 67 / EventBus 7.0.6 移除 `MinecraftForge.EVENT_BUS`，改为 `TickEvent.ClientTickEvent.Post.BUS.addListener(...)` 与 `TickEvent.RenderTickEvent.Post.BUS.addListener(...)`；回显 `Forge 26.4 probe ready`；`pack.mcmeta` 使用 `min_format=104`/`max_format=104`；输入/窗口沿用 SDL `InputConstants.isKeyDown` 与 `Window.getWidth()/getHeight()`；`prepare.py` 抽取 11 个 Linux native `.so`，92 条类路径/5404 资源对象（5404 唯一哈希）SHA-1 校验通过；asset index `36`（补齐 48 个官方库）；安装器 `forge-26.4-67.0.6-installer.jar` SHA-1 `82cca17840ad611eddebbd59141e3ab61fada653`；`round.sh` 焦点匹配 26.4。Forge 1.8.9 与 1.9–1.12.1 旧版适配、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
 
+## 2026-12-21 · P12.3 准入与阻塞矩阵
+
+- 核对 P12.3 ACCEPTANCE C 准入：P11 仍 BLOCKED；Forge 1.8.9 具备 P00/P02/P04/P08/P09/P10 证据但缺 P11，三个 Fabric 锚点仅 P00/P03/P04，P08/P09/P10 未接线；其余适用版本仅完成 P12.2 P00 短测。矩阵见 [P12/12.3/README.md](P12/12.3/README.md)。
+- 验证 Java 16 回退：`probe/fabric/run.sh` 在 `PROBE_JAVA` 未设置、版本要求 Java 16 时解析到 `/home/liuyyx/.cache/nocturne-jre16/bin/java`（`bash -x` 假缓存实测）；P12.3 仍未开始逐格执行，不能签 PASS。
+
 ## 2026-12-21 · P12.1 Java 16 持久路径登记
 
 - `probe/compat/inventory.py` 的 JDK 探测新增 `$HOME/.cache/nocturne-jre16`（Azul Zulu 16.0.2，`bin/java` 可执行）作为 Java 16 路径；1.17/1.17.1 的 24 行（2 版本 × 4 加载器 × 3 平台）`local_jdk` 已从 null 更新为该路径，`versions.json` 与 `inventory.md` 同步，`sha256.txt` 校验通过。

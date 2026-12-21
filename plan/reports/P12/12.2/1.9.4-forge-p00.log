@@ -1,0 +1,56 @@
+# P12.2 · 1.9.4 Forge P00 短测
+
+日期：2026-12-21
+目标：验证 1.9.4 Forge（Java 8，固定管线 GL）在 Forge 事件下通过 P00 短测，并核对与 1.10 系列探针的复用边界。
+环境：OpenJDK 8u514（Java 8），Forge `1.9.4-12.17.0.2317-1.9.4`，Minecraft 1.9.4，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+
+## 资源与装配
+
+- 官方 `1.9.4.json` 客户端 SHA-1 `4a61c873be90bb1196d68dac7b29870408c56969`（8,736,083 字节）；`1.9` asset index SHA-1 `d7aae43ea69d80cc3441bee4179abd791f6534cd`；1049 个 asset object 全部按大小/SHA-1 校验通过（补齐缺失的 146 个对象）。
+- 1.9.4 Forge 安装器 `forge-1.9.4-12.17.0.2317-1.9.4-installer.jar` SHA-1 `232ac831345de678d5b5ef41b78f3a969210eeea`（4,685,630 字节，与 Forge Maven `.sha1` 一致）；构建号带 `-1.9.4` 后缀。该安装器没有 `--installClient` 选项；按内嵌 `install_profile.json` 的 `versionInfo` 手工装配：提取 `forge-1.9.4-12.17.0.2317-1.9.4-universal.jar`（SHA-1 `c6ad3066d8a6ec4011a32c17787e1440de618857`，4,047,247 字节）到 `net/minecraftforge/forge/1.9.4-12.17.0.2317-1.9.4/forge-1.9.4-12.17.0.2317-1.9.4.jar`，生成标准子版本 JSON（19 条库、`inheritsFrom: "1.9.4"`、`id: "1.9.4-forge-12.17.0.2317-1.9.4"`）。
+- 复用 1.10 缓存；补齐官方原版缺失的 `com.mojang:realms:1.8.19`；原版库与 19 条 Forge 子库全部按 SHA-1/安装器 checksums 校验，无签名剥离/哈希旁路。
+- `probe/forge194/prepare.py` 生成 50 条类路径项、6 个 Linux native `.so`，并校验全部 1049 个资源对象。
+
+## 实际 API / 适配差异
+
+- 与 1.10/1.10.2/1.11 系列相比，`Probe.java` 源码只改版本标识：`@Mod(acceptedMinecraftVersions = "1.9.4")`、`mcmod.info` 的 `mcversion: "1.9.4"`、启动参数 `--version 1.9.4-forge-12.17.0.2317-1.9.4`、ready 文案 `[Nocturne] Forge 1.9.4 probe ready`；`run.sh` 使用 `--assetIndex 1.9`，`round.sh` 焦点匹配 `*Minecraft*1.9.4*`。
+- `RenderWorldLastEvent.getPartialTicks()`、`TickEvent.ClientTickEvent` 的公开 `phase` 字段及 `TickEvent.Phase` 枚举与 1.10.2/1.11.2 相同（`javap` 核对）；`MinecraftForge.EVENT_BUS.register(this)` 注册路径相同。
+- 已核对 `deobfuscation_data-1.9.4.lzma` 含探针所需全部 SRG 符号（`field_71441_e/field_71439_g/field_71466_p/field_72996_f` 等字段，`func_71410_x/func_70685_l/func_78481_a/func_95999_t/func_71165_d`、`GlStateManager.func_179144_i/func_179117_G`、`FontRenderer.func_78276_b/func_78256_a` 等方法）。
+- 场景沿用 1.10 系列写法（[scene.txt](../../../../probe/forge194/scene.txt)）：实体 ID 为 `ArmorStand`（CamelCase），方块 ID 为 `quartz_block`/`coal_block`/`gold_block`；封闭石质外壳，先传送 `y=20` 施工后回到 `0.5 4 0.5`。1.9.4 首轮服务端出现 `Can't keep up` 跳 tick，短间隔命令流下部分 `/fill` 未完整执行导致玩家掉出世界；重生后以更慢间隔（剪贴板后约 450 ms、聊天打开后约 350 ms、粘贴后约 300 ms、回车后约 750 ms）重放同一 `scene.txt`，帧日志确认相机稳定在 `[0.5, 5.62, 0.5, 0, 0]`，`Left`/`Right` 可见、`Hidden` 被遮挡，随后完成评分。
+- 新增 `probe/forge194/Probe.java`、`run.sh`、`round.sh`、`prepare.py`、`scene.txt`；公共 `Markers`/`ReferenceProjection`/`FrameLog`/`Settings` 未改。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3055,
+  "visible_frames": 2333,
+  "motion_frames": 2583,
+  "motion_visible_frames": 1878,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9657959662552943,
+  "max_1080": 1.0179112046190173,
+  "motion_p95_1080": 0.9717992350723256,
+  "angular_speed_p95": 793.7490091899406,
+  "angular_speed_max": 1269.2713502689933,
+  "fault": null,
+  "worst_draw_frame": 14905,
+  "logged_fps": 65.43604072424593,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=282.6519`，`max_1080=30147.3462`。
+- `offset-8`：`pass=false`，`p95_1080=12.3456`，`max_1080=12.3743`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.9.4 这一版本，不代表全部旧版 Forge。
+- 探针只接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.9.4，需在 P12.3 按需补做。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

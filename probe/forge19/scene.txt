@@ -1,0 +1,26 @@
+/gamemode creative
+/tp @p 0.5 20 0.5 0 0
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/weather clear
+/time set 6000
+/kill @e[type=ArmorStand]
+/fill -12 0 -4 12 10 16 air
+/fill -12 3 -4 12 3 16 stone
+/fill -12 4 -4 12 10 16 air
+/fill -12 10 -4 12 10 16 stone
+/fill -12 4 -4 12 9 16 air
+/fill -12 4 -4 -12 9 16 stone
+/fill 12 4 -4 12 9 16 stone
+/fill -12 4 -4 12 9 -4 stone
+/fill -12 4 16 12 9 16 stone
+/fill -8 4 12 8 8 12 quartz_block
+/fill -8 5 12 8 5 12 coal_block
+/fill 0 4 12 0 8 12 gold_block
+/fill -1 4 5 0 7 5 stone
+/summon ArmorStand -2.5 4 8.5 {CustomName:"Left",ShowArms:1b,NoGravity:1b,Invulnerable:1b}
+/summon ArmorStand 3.5 4 8.5 {CustomName:"Right",ShowArms:1b,NoGravity:1b,Invulnerable:1b}
+/summon ArmorStand 0.5 4 8.5 {CustomName:"Hidden",ShowArms:1b,NoGravity:1b,Invulnerable:1b}
+/time set 6000
+/tp @p 0.5 4 0.5 0 0

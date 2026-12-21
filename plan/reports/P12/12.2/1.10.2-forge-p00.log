@@ -1,0 +1,56 @@
+# P12.2 · 1.10.2 Forge P00 短测
+
+日期：2026-12-21
+目标：验证 1.10.2 Forge（Java 8，固定管线 GL）在 Forge 事件下通过 P00 短测，并核对与 1.11 系列探针的复用边界。
+环境：OpenJDK 8u514（Java 8），Forge `1.10.2-12.18.3.2511`，Minecraft 1.10.2，隔离 Niri/XWayland，RTX 5060（`prime-run`），视口 `1248×743`，`guiScale=2`、`fov=70`。
+
+## 资源与装配
+
+- 官方 `1.10.2.json` 客户端 SHA-1 `dc8e75ac7274ff6af462b0dcec43c307de668e40`（8,857,653 字节）；`1.10` asset index SHA-1 `7c2800b458376b8fc0b738382fb7784328fddda9`；1112 个 asset object 全部按大小/SHA-1 校验通过（补齐缺失的 186 个对象）。
+- 1.10.2 Forge 安装器 `forge-1.10.2-12.18.3.2511-installer.jar` SHA-1 `641236a90140cbd6cd1425b2115ee6ee026789ce`（4,939,151 字节，与 Forge Maven `.sha1` 一致）没有 `--installClient` 选项；按内嵌 `install_profile.json` 的 `versionInfo` 手工装配：提取 `forge-1.10.2-12.18.3.2511-universal.jar`（SHA-1 `7560ca0432084f1b34d8b355371ba5889000544a`，4,317,031 字节）到 `net/minecraftforge/forge/1.10.2-12.18.3.2511/forge-1.10.2-12.18.3.2511.jar`，生成标准子版本 JSON（19 条库、`inheritsFrom: "1.10.2"`、`id: "1.10.2-forge-12.18.3.2511"`）。
+- 复用 1.11 缓存；补齐官方原版缺失的 `com.mojang:authlib:1.5.22` 与 `com.mojang:realms:1.9.8`；原版库与 19 条 Forge 子库全部按 SHA-1/安装器 checksums 校验，无签名剥离/哈希旁路。
+- `probe/forge1102/prepare.py` 生成 50 条类路径项、6 个 Linux native `.so`，并校验全部 1112 个资源对象。
+
+## 实际 API / 适配差异
+
+- 与 1.11/1.11.2/1.12 系列相比，`Probe.java` 源码只改版本标识：`@Mod(acceptedMinecraftVersions = "1.10.2")`、`mcmod.info` 的 `mcversion: "1.10.2"`、启动参数 `--version 1.10.2-forge-12.18.3.2511`、ready 文案 `[Nocturne] Forge 1.10.2 probe ready`；`run.sh` 使用 `--assetIndex 1.10`，`round.sh` 焦点匹配 `*Minecraft*1.10.2*`。
+- `RenderWorldLastEvent.getPartialTicks()`、`TickEvent.ClientTickEvent` 的公开 `phase` 字段及 `TickEvent.Phase` 枚举与 1.11.2/1.12.2 相同（`javap` 核对）；`MinecraftForge.EVENT_BUS.register(this)` 注册路径相同。
+- 已核对 `deobfuscation_data-1.10.2.lzma` 含探针所需全部 SRG 符号（`field_71441_e/field_71439_g/field_71466_p/field_72996_f` 等字段，`func_71410_x/func_70685_l/func_78481_a/func_95999_t/func_71165_d`、`GlStateManager.func_179144_i/func_179117_G`、`FontRenderer.func_78276_b/func_78256_a` 等方法）。
+- 场景命令差异：1.10.2 的实体 ID 是 `ArmorStand`（CamelCase），`armor_stand` 会报 `Entity type 'armor_stand' is invalid`；[scene.txt](../../../../probe/forge1102/scene.txt) 的 `/kill @e[type=ArmorStand]` 与 `/summon ArmorStand ...` 已改用该写法。方块 ID（`quartz_block`/`coal_block`/`gold_block`）与 1.11 相同；场景沿用封闭石质外壳，先传送 `y=20` 施工后回到 `0.5 4 0.5`；帧日志确认相机稳定在 `[0.5, 5.62, 0.5, 0, 0]`，`Left`/`Right` 可见、`Hidden` 被遮挡。
+- 新增 `probe/forge1102/Probe.java`、`run.sh`、`round.sh`、`prepare.py`、`scene.txt`；公共 `Markers`/`ReferenceProjection`/`FrameLog`/`Settings` 未改。
+
+## P00 短测评分
+
+`python3 -B probe/score_frame_log.py frames.jsonl`：
+
+```json
+{
+  "frames": 3073,
+  "visible_frames": 1879,
+  "motion_frames": 2589,
+  "motion_visible_frames": 1440,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.9605813238915598,
+  "max_1080": 1.0189450932365858,
+  "motion_p95_1080": 0.9685399190803832,
+  "angular_speed_p95": 853.1896772580958,
+  "angular_speed_max": 1392.118649167613,
+  "fault": null,
+  "worst_draw_frame": 12684,
+  "logged_fps": 65.37785371390044,
+  "pass": true
+}
+```
+
+故障反例均被拒绝：
+
+- `previous-camera`：`pass=false`，`p95_1080=253.5194`，`max_1080=20962.7363`。
+- `offset-8`：`pass=false`，`p95_1080=12.3448`，`max_1080=12.3719`。
+
+## 边界
+
+- 这是 P00 短测，不是 P12.3 ACCEPTANCE C 全项验收；仅验证 Forge 1.10.2 这一版本，不代表全部旧版 Forge。
+- 探针只接入 P00 标记/投影；未把 P09 HUD 编辑器、P10 世界叠加迁到 1.10.2，需在 P12.3 按需补做。
+- 隔离桌面为 Linux XWayland；未覆盖 Windows/macOS 或其他合成器。

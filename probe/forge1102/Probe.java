@@ -1,0 +1,312 @@
+package nocturne;
+
+import net.minecraftforge.client.event.RenderWorldLastEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.util.glu.GLU;
+
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.util.List;
+
+import static org.lwjgl.opengl.GL11.GL_ALL_ATTRIB_BITS;
+import static org.lwjgl.opengl.GL11.GL_BLEND;
+import static org.lwjgl.opengl.GL11.GL_CULL_FACE;
+import static org.lwjgl.opengl.GL11.GL_DEPTH_TEST;
+import static org.lwjgl.opengl.GL11.GL_LIGHTING;
+import static org.lwjgl.opengl.GL11.GL_LINE_LOOP;
+import static org.lwjgl.opengl.GL11.GL_MODELVIEW;
+import static org.lwjgl.opengl.GL11.GL_MODELVIEW_MATRIX;
+import static org.lwjgl.opengl.GL11.GL_ONE_MINUS_SRC_ALPHA;
+import static org.lwjgl.opengl.GL11.GL_PROJECTION;
+import static org.lwjgl.opengl.GL11.GL_PROJECTION_MATRIX;
+import static org.lwjgl.opengl.GL11.GL_SRC_ALPHA;
+import static org.lwjgl.opengl.GL11.GL_TEXTURE_2D;
+import static org.lwjgl.opengl.GL11.GL_TEXTURE_BINDING_2D;
+import static org.lwjgl.opengl.GL11.GL_VIEWPORT;
+import static org.lwjgl.opengl.GL11.glBegin;
+import static org.lwjgl.opengl.GL11.glBlendFunc;
+import static org.lwjgl.opengl.GL11.glColor4ub;
+import static org.lwjgl.opengl.GL11.glDepthMask;
+import static org.lwjgl.opengl.GL11.glDisable;
+import static org.lwjgl.opengl.GL11.glEnable;
+import static org.lwjgl.opengl.GL11.glEnd;
+import static org.lwjgl.opengl.GL11.glGetFloat;
+import static org.lwjgl.opengl.GL11.glGetInteger;
+import static org.lwjgl.opengl.GL11.glLineWidth;
+import static org.lwjgl.opengl.GL11.glLoadIdentity;
+import static org.lwjgl.opengl.GL11.glMatrixMode;
+import static org.lwjgl.opengl.GL11.glOrtho;
+import static org.lwjgl.opengl.GL11.glPopAttrib;
+import static org.lwjgl.opengl.GL11.glPopMatrix;
+import static org.lwjgl.opengl.GL11.glPushAttrib;
+import static org.lwjgl.opengl.GL11.glPushMatrix;
+import static org.lwjgl.opengl.GL11.glScaled;
+import static org.lwjgl.opengl.GL11.glTranslated;
+import static org.lwjgl.opengl.GL11.glVertex2i;
+
+// Forge 1.10.2 P00 短测适配器；纯模型与评分协议复用公共探针。
+// Forge 1.10.2 P00 short-test adapter; pure models and scoring protocol are shared.
+@Mod(modid = "nocturneprobe", version = "0.1", clientSideOnly = true,
+        acceptedMinecraftVersions = "1.10.2")
+public final class Probe extends Markers {
+    private Object game;
+    private Field world;
+    private Field player;
+    private Field font;
+    private Field entities;
+    private Field width;
+    private Field height;
+    private final Field[] previous = new Field[3];
+    private final Field[] current = new Field[3];
+    private Method local;
+    private Method view;
+    private Method visible;
+    private Method name;
+    private Method draw;
+    private Method textWidth;
+    private Method fixtureCommand;
+    private Class<?> stand;
+    private Method bindTexture;
+    private Method resetColor;
+    private final FloatBuffer viewMatrix = BufferUtils.createFloatBuffer(16);
+    private final FloatBuffer projection = BufferUtils.createFloatBuffer(16);
+    private final IntBuffer viewport = BufferUtils.createIntBuffer(16);
+    private final FloatBuffer screen = BufferUtils.createFloatBuffer(3);
+    private boolean held;
+    private boolean failNextLabel = "1".equals(System.getenv("NOCTURNE_FAIL_LABEL_ONCE"));
+    private boolean fixtureHeld;
+    private Method id;
+    private Method eyeHeight;
+    private Field yaw;
+    private Field previousYaw;
+    private Field pitch;
+    private Field previousPitch;
+    private Method fovMethod;
+    private Object entityRenderer;
+    private Field thirdPersonView;
+    private Object options;
+    private FrameLog frameLog;
+    private Object previousWorld;
+    private long worldGeneration;
+    private long frameNumber;
+    private final double[] reference = new double[6];
+
+    @Mod.EventHandler
+    public void init(FMLInitializationEvent event) throws ReflectiveOperationException, IOException {
+        Class<?> mc = Class.forName("net.minecraft.client.Minecraft");
+        Class<?> entity = Class.forName("net.minecraft.entity.Entity");
+        stand = Class.forName("net.minecraft.entity.item.EntityArmorStand");
+        game = mc.getMethod("func_71410_x").invoke(null);
+        local = mc.getMethod("func_71356_B");
+        view = mc.getMethod("func_175606_aa");
+        world = mc.getField("field_71441_e");
+        player = mc.getField("field_71439_g");
+        font = mc.getField("field_71466_p");
+        options = mc.getField("field_71474_y").get(game);
+        thirdPersonView = options.getClass().getField("field_74320_O");
+        entities = world.getType().getField("field_72996_f");
+        visible = player.getType().getMethod("func_70685_l", entity);
+        fixtureCommand = player.getType().getMethod("func_71165_d", String.class);
+        name = entity.getMethod("func_95999_t");
+        width = entity.getField("field_70130_N");
+        height = entity.getField("field_70131_O");
+        String[] last = {"field_70142_S", "field_70137_T", "field_70136_U"};
+        String[] now = {"field_70165_t", "field_70163_u", "field_70161_v"};
+        for (int i = 0; i < 3; i++) {
+            previous[i] = entity.getField(last[i]);
+            current[i] = entity.getField(now[i]);
+        }
+        draw = font.getType().getMethod("func_78276_b", String.class, int.class, int.class, int.class);
+        textWidth = font.getType().getMethod("func_78256_a", String.class);
+        Class<?> state = Class.forName("net.minecraft.client.renderer.GlStateManager");
+        bindTexture = state.getMethod("func_179144_i", int.class);
+        resetColor = state.getMethod("func_179117_G");
+        yaw = entity.getField("field_70177_z");
+        previousYaw = entity.getField("field_70126_B");
+        pitch = entity.getField("field_70125_A");
+        previousPitch = entity.getField("field_70127_C");
+        entityRenderer = mc.getField("field_71460_t").get(game);
+        for (Method method : entityRenderer.getClass().getDeclaredMethods()) {
+            if (method.getName().equals("func_78481_a")) {
+                method.setAccessible(true);
+                fovMethod = method;
+            }
+        }
+        if (fovMethod == null) {
+            throw new NoSuchMethodException("getFOVModifier");
+        }
+        id = entity.getMethod("func_110124_au");
+        eyeHeight = entity.getMethod("func_70047_e");
+        frameLog = new FrameLog();
+        MinecraftForge.EVENT_BUS.register(this);
+        System.out.println("[Nocturne] Forge 1.10.2 probe ready");
+    }
+
+    private double position(Object e, int axis, float t) throws IllegalAccessException {
+        double start = previous[axis].getDouble(e);
+        return start + (current[axis].getDouble(e) - start) * t;
+    }
+
+    @SubscribeEvent
+    public void tick(TickEvent.ClientTickEvent event) throws ReflectiveOperationException {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        boolean fixtureDown = Keyboard.isKeyDown(Keyboard.KEY_F8);
+        if (fixtureDown && !fixtureHeld && world.get(game) != null) {
+            fixtureCommand.invoke(player.get(game), "/tp @p 0.5 4 0.5 0 0");
+            System.out.println("[Nocturne] Fixture reset requested");
+        }
+        fixtureHeld = fixtureDown;
+    }
+
+    @SubscribeEvent
+    public void render(RenderWorldLastEvent frame) throws ReflectiveOperationException {
+        Object level = world.get(game);
+        Object camera = player.get(game);
+        if (level == null || camera == null || view.invoke(game) != camera
+                || !(Boolean) local.invoke(game)) {
+            return;
+        }
+        boolean down = Keyboard.isKeyDown(Keyboard.KEY_N);
+        if (down && !held) {
+            toggleNames();
+        }
+        held = down;
+        glGetInteger(GL_VIEWPORT, viewport);
+        int w = viewport.get(2);
+        int h = viewport.get(3);
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        begin(w, h);
+        glGetFloat(GL_MODELVIEW_MATRIX, viewMatrix);
+        glGetFloat(GL_PROJECTION_MATRIX, projection);
+        int texture = glGetInteger(GL_TEXTURE_BINDING_2D);
+        glPushAttrib(GL_ALL_ATTRIB_BITS);
+        glMatrixMode(GL_PROJECTION);
+        glPushMatrix();
+        glLoadIdentity();
+        glOrtho(0, w, h, 0, -1, 1);
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
+        glLoadIdentity();
+        try {
+            glDisable(GL_LIGHTING);
+            glDisable(GL_DEPTH_TEST);
+            glDepthMask(false);
+            glDisable(GL_CULL_FACE);
+            float t = frame.getPartialTicks();
+            double cx = position(camera, 0, t);
+            double baseY = position(camera, 1, t);
+            double cz = position(camera, 2, t);
+            double cy = baseY + (Float) eyeHeight.invoke(camera);
+            float y = previousYaw.getFloat(camera)
+                    + (yaw.getFloat(camera) - previousYaw.getFloat(camera)) * t;
+            float p = previousPitch.getFloat(camera)
+                    + (pitch.getFloat(camera) - previousPitch.getFloat(camera)) * t;
+            if (level != previousWorld) {
+                previousWorld = level;
+                worldGeneration++;
+            }
+            float actualFov = fovMethod.getParameterCount() == 2
+                    ? (Float) fovMethod.invoke(entityRenderer, t, true)
+                    : (Float) fovMethod.invoke(entityRenderer, t);
+            frameLog.begin(worldGeneration, ++frameNumber, w, h, actualFov, t, cx, cy, cz, y, p,
+                    probe.config.CameraView.fromHost(thirdPersonView.get(options)));
+            boolean first = true;
+            for (Object target : (List<?>) entities.get(level)) {
+                if (!stand.isInstance(target)) {
+                    continue;
+                }
+                String label = (String) name.invoke(target);
+                if (!fixture(label)) {
+                    continue;
+                }
+                boolean canSee = (Boolean) visible.invoke(camera, target);
+                double tx = position(target, 0, t);
+                double ty = position(target, 1, t);
+                double tz = position(target, 2, t);
+                double radius = width.getFloat(target) / 2;
+                double size = height.getFloat(target);
+                double[] measured = canSee
+                        ? draw(label, tx - cx, ty - baseY, tz - cz, radius, size) : null;
+                double[] truth = ReferenceProjection.boundsMatrix(w, h, projection, viewMatrix,
+                        tx - cx, ty - baseY, tz - cz, radius, size, fontHeight(), reference);
+                frameLog.target(first, id.invoke(target).toString(), label, canSee, measured, truth);
+                first = false;
+            }
+            frameLog.commit();
+        } finally {
+            glPopMatrix();
+            glMatrixMode(GL_PROJECTION);
+            glPopMatrix();
+            glPopAttrib();
+            bindTexture.invoke(null, texture);
+            resetColor.invoke(null);
+        }
+    }
+
+    void project(double x, double y, double z) {
+        if (!GLU.gluProject((float) x, (float) y, (float) z,
+                viewMatrix, projection, viewport, screen)) {
+            projected(0, 0, Double.NaN);
+            return;
+        }
+        projected(2 * (screen.get(0) - viewport.get(0)) / viewport.get(2) - 1,
+                2 * (screen.get(1) - viewport.get(1)) / viewport.get(3) - 1,
+                2 * screen.get(2) - 1);
+    }
+
+    void outline(int x, int y, int w, int h, int color) {
+        glDisable(GL_TEXTURE_2D);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4ub((byte) (color >> 16), (byte) (color >> 8), (byte) color, (byte) 76);
+        glLineWidth(2);
+        glBegin(GL_LINE_LOOP);
+        glVertex2i(x, y);
+        glVertex2i(x + w, y);
+        glVertex2i(x + w, y + h);
+        glVertex2i(x, y + h);
+        glEnd();
+    }
+
+    private float nameScaleFactor() {
+        return (settings == null ? 100 : settings.nameScale()) / 100f;
+    }
+
+    int fontHeight() {
+        return Math.max(1, Math.round(16 * nameScaleFactor()));
+    }
+
+    void centered(String label, int x, int y, int color) {
+        if (failNextLabel) {
+            failNextLabel = false;
+            throw new IllegalStateException("Injected label fault (offline probe)");
+        }
+        glEnable(GL_TEXTURE_2D);
+        glDisable(GL_BLEND);
+        float factor = nameScaleFactor();
+        glPushMatrix();
+        try {
+            glTranslated(x, y - 16 * factor, 0);
+            glScaled(2 * factor, 2 * factor, 1);
+            Object renderer = font.get(game);
+            draw.invoke(renderer, label, -(Integer) textWidth.invoke(renderer, label) / 2, 0, color);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot draw label", e);
+        } finally {
+            glPopMatrix();
+        }
+    }
+}

@@ -155,6 +155,8 @@ Forge 1.12 真机通过 P00 短测（2997 帧、1924 可见帧、1529 运动可�
 
 Forge 1.11.2 真机通过 P00 短测（2945 帧、2237 可见帧、1777 运动可见帧，P95 0.971 px、最大 1.025 px，遮挡误报与相机错帧均为 0；`previous-camera` 与 `offset-8` 故障反例均拒绝），见 [1.11.2-forge-p00.log](12.2/1.11.2-forge-p00.log)。复用 1.12 系列探针截面（`RenderWorldLastEvent.getPartialTicks()`、公开 `TickEvent.phase` 与 1.12.2 一致），仅改版本标识；核对 `deobfuscation_data-1.11.2.lzma` 全部探针 SRG 符号；安装器无 `--installClient`，按内嵌 `install_profile.json` 手工装配 19 条库并提取 universal jar，补齐 13 个原版库、2 个 Forge 子库与 187 个资源对象；`prepare.py` 验证 50 条类路径/6 个 native/1196 个资源对象；`scene.txt` 沿用封闭石质外壳。Forge 1.8.9 与 1.9–1.11 旧版、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
 
+Forge 1.11 真机通过 P00 短测（2990 帧、2541 可见帧、2065 运动可见帧，P95 0.964 px、最大 1.008 px，遮挡误报与相机错帧均为 0；`previous-camera` 与 `offset-8` 故障反例均拒绝），见 [1.11-forge-p00.log](12.2/1.11-forge-p00.log)。复用 1.11.2/1.12 系列探针截面，仅改版本标识；核对 `deobfuscation_data-1.11.lzma` 全部探针 SRG 符号；安装器无 `--installClient`，按内嵌 `install_profile.json` 手工装配 19 条库并提取 universal jar，补齐 `realms:1.10.4`；`prepare.py` 验证 50 条类路径/6 个 native/1196 个资源对象；`scene.txt` 沿用封闭石质外壳。Forge 1.8.9 与 1.9–1.10.2 旧版、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
 ## 12.4 防止架构退化（完成）
 
 已按 P02 强模型复审流程审查 P08.1 对 `probe/forge189/Settings.java` 的 `overlay-key` 扩展（见 [12.4/review.md](12.4/review.md)）：`settings`/`request`/`ack` 协议、`gui.conf` 格式、线程归属、世界/投影与故障恢复均未改变，仅在既有设置工作线程读取独立可选文件，属于 02.1 允许的输入/控件扩展；未修改 P02 契约，刷新 P04 [common.sha256](../P04/common.sha256) 中 `Settings.java` 摘要。

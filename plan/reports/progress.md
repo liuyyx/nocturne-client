@@ -451,6 +451,11 @@ OBS 捕获均未测。
 - Forge 26.4（`26.4-67.0.6`，Java 25）真机 P00 短测通过：3235 帧、2437 可见帧、2032 运动可见帧，P95 0.970 px、最大 1.018 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 377.20 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/26.4-forge-p00.log](P12/12.2/26.4-forge-p00.log)。
 - 新增独立 `probe/forge26_4/Probe.java`：Forge 67 / EventBus 7.0.6 移除 `MinecraftForge.EVENT_BUS`，改为 `TickEvent.ClientTickEvent.Post.BUS.addListener(...)` 与 `TickEvent.RenderTickEvent.Post.BUS.addListener(...)`；回显 `Forge 26.4 probe ready`；`pack.mcmeta` 使用 `min_format=104`/`max_format=104`；输入/窗口沿用 SDL `InputConstants.isKeyDown` 与 `Window.getWidth()/getHeight()`；`prepare.py` 抽取 11 个 Linux native `.so`，92 条类路径/5404 资源对象（5404 唯一哈希）SHA-1 校验通过；asset index `36`（补齐 48 个官方库）；安装器 `forge-26.4-67.0.6-installer.jar` SHA-1 `82cca17840ad611eddebbd59141e3ab61fada653`；`round.sh` 焦点匹配 26.4。Forge 1.8.9 与 1.9–1.12.1 旧版适配、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
 
+## 2026-12-21 · P12.2 Forge 1.10 P00 短测
+
+- Forge 1.10（`1.10-12.18.0.2000-1.10.0`，Java 8）真机 P00 短测通过：2988 帧、2555 可见帧、2110 运动可见帧，P95 0.972 px、最大 1.022 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 492.72 px）与 `offset-8`（P95 12.35 px）反例均拒绝，见 [P12/12.2/1.10-forge-p00.log](P12/12.2/1.10-forge-p00.log)。
+- 新增 `probe/forge110/`：复用 1.10.2/1.11 系列探针截面，仅改 `@Mod`/`mcmod.info`/启动版本/ready/焦点匹配；构建号带 `-1.10.0` 后缀；核对 `deobfuscation_data-1.10.lzma` 全部探针 SRG 符号；安装器无 `--installClient`，按内嵌 `install_profile.json` 手工装配 19 条库并提取 universal jar，补齐 `realms:1.9.1`，复用 1112 个资源对象；`prepare.py` 生成 50 条类路径/6 个 native；场景沿用 `ArmorStand` 与封闭石质外壳。Forge 1.8.9 与 1.9–1.9.4 旧版适配、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
+
 ## 2026-12-21 · P12.2 Forge 1.10.2 P00 短测
 
 - Forge 1.10.2（`1.10.2-12.18.3.2511`，Java 8）真机 P00 短测通过：3073 帧、1879 可见帧、1440 运动可见帧，P95 0.961 px、最大 1.019 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 253.52 px）与 `offset-8`（P95 12.34 px）反例均拒绝，见 [P12/12.2/1.10.2-forge-p00.log](P12/12.2/1.10.2-forge-p00.log)。

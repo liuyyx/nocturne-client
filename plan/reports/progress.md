@@ -451,6 +451,11 @@ OBS 捕获均未测。
 - Forge 26.4（`26.4-67.0.6`，Java 25）真机 P00 短测通过：3235 帧、2437 可见帧、2032 运动可见帧，P95 0.970 px、最大 1.018 px，遮挡误报与相机错帧均为 0；`previous-camera`（P95 377.20 px）与 `offset-8`（P95 12.36 px）反例均拒绝，见 [P12/12.2/26.4-forge-p00.log](P12/12.2/26.4-forge-p00.log)。
 - 新增独立 `probe/forge26_4/Probe.java`：Forge 67 / EventBus 7.0.6 移除 `MinecraftForge.EVENT_BUS`，改为 `TickEvent.ClientTickEvent.Post.BUS.addListener(...)` 与 `TickEvent.RenderTickEvent.Post.BUS.addListener(...)`；回显 `Forge 26.4 probe ready`；`pack.mcmeta` 使用 `min_format=104`/`max_format=104`；输入/窗口沿用 SDL `InputConstants.isKeyDown` 与 `Window.getWidth()/getHeight()`；`prepare.py` 抽取 11 个 Linux native `.so`，92 条类路径/5404 资源对象（5404 唯一哈希）SHA-1 校验通过；asset index `36`（补齐 48 个官方库）；安装器 `forge-26.4-67.0.6-installer.jar` SHA-1 `82cca17840ad611eddebbd59141e3ab61fada653`；`round.sh` 焦点匹配 26.4。Forge 1.8.9 与 1.9–1.12.1 旧版适配、vanilla、NeoForge 及 P12.3 ACCEPTANCE C 仍待补。
 
+## 2026-12-21 · P11.1 Kill Aura 行为基准草稿
+
+- 从只读来源（旧 Nocturne `50b30594`、eps-plus、Nyx）提取 Kill Aura 设置项/默认值/范围、启停/暂停/世界切换、七类目标过滤、Single/Switch 与优先级、1.8/1.9+ 攻击节奏、ESP 四模式及离线基准场景，见 [P11/11.1-behavior-spec.md](P11/11.1-behavior-spec.md)。
+- 仅行为基准草稿：未复制来源实现，未开始编码与真机两轮验收；11.2 AI 模型仍 BLOCKED，P11 仍未签。
+
 ## 2026-12-21 · P12.3 准入与阻塞矩阵
 
 - 核对 P12.3 ACCEPTANCE C 准入：P11 仍 BLOCKED；Forge 1.8.9 具备 P00/P02/P04/P08/P09/P10 证据但缺 P11，三个 Fabric 锚点仅 P00/P03/P04，P08/P09/P10 未接线；其余适用版本仅完成 P12.2 P00 短测。矩阵见 [P12/12.3/README.md](P12/12.3/README.md)。

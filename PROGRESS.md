@@ -13,7 +13,8 @@ Forge 1.8.9 product integration: GUI settings -> persisted `gui.conf` -> Bridge 
 - Review Agent global audit completed; first product-path runtime test PASS (GUI request/ack + module toggles + nameScale; no env module flags).
 - Targeted Review Agent follow-up found no P0; fixed bridge timeout/hello resync, F8 fixture gating, HUD target/F10 product mode, config migration, dead GUI control filtering, singleplayer guards.
 - Follow-up compile/unit PASS: GUI 28 tests, probe javac, SettingsTest.
-- Remaining integration work: delayed-start/restart/F8 runtime recheck (Test Agent running), HUD visual toggle check, `client.sh` smoke.
+- Delayed-start/restart/F8/`client.sh` runtime recheck PASS (Test Agent).
+- Remaining integration work: HUD visual toggle verification, dead demo control cleanup completion, final review/regression.
 
 ## Next
 

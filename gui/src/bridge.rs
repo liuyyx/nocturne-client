@@ -131,6 +131,7 @@ impl Bridge {
         if hello != self.last_hello {
             self.last_hello = hello;
             self.last.clear();
+            self.queue.clear();
             self.busy = None;
             self.watch = None;
             self.last_message = None;

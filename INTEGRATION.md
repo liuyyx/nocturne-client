@@ -22,6 +22,8 @@ Test Agent run 2026-12-22 (no env module flags; only `NOCTURNE_STATE`):
 - Evidence: `/tmp/nocturne-int-test2/{request,ack,game.log,gui.log,frames.jsonl,gui-final.png}` (ephemeral test evidence).
 - Follow-up fixes: Bridge requeues timed-out requests and resets on Java `hello` (delayed start/restart); F8 fixture teleport gated; HUD target stays real player across world change/F10 gated; old `gui.conf` ignores removed IDs; unused GUI controls filtered; singleplayer guards; `client.sh` added.
 - Follow-up compile/unit: GUI 28 passed; probe javac OK; SettingsTest OK (`/tmp/gui-test2.log`, `/tmp/javac-probe2.log`, `/tmp/settingstest-run2.log`).
+- Focused runtime recheck PASS: delayed game start (GUI first 5s) applied all 22 host settings; product-mode F8 no teleport; game restart while GUI open re-applied all settings via hello/requeue; `client.sh` smoke started both windows and bridge files. Evidence `/tmp/nocturne-recheck/`, `/tmp/nocturne-client-smoke/`.
+- Bridge hello reset now clears stale queue too (duplicate pre-game requests removed).
 
 ## Guardrails
 

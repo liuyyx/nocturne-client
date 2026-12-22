@@ -527,3 +527,9 @@ OBS 捕获均未测。
 - 新增 `probe/forge189/KillAuraOverlay.java`：Forge 1.8.9 宿主接入选靶、Single/Switch、目标类别/隐身过滤、平滑转角、CPS 攻击、暂停（界面/失焦/死亡/旁观/载具/使用物品）、K 键禁用、世界切换清理与 ESP 四模式（CaptureMark/Circle/Firefly/Deobf）；ESP 复用 `Probe.render` 矩阵上下文，Deobf 命中标记/超时清理/禁用清理已接入。
 - 纯模型 `probe/combat/KillAura.java` 增加 ESP 配置；`KillAuraTest` 26 checks 通过，见 [P11/11.1-tests.log](P11/11.1-tests.log)。
 - 真机两轮（独立进程/独立存档副本，默认 Forge 1.8.9、Linux Niri 隔离桌面）覆盖空世界、单个、多个、暂停、禁用、退出世界、切换世界；补充切换目标+CaptureMark、Firefly、Deobf、ESP 关闭+类别过滤、弓+箭使用物品暂停。日志与截图见 [P11/11.1/report.md](P11/11.1/report.md)。P11.2 仍 BLOCKED，11.3–11.5 未开始，P11 未签。
+
+## 2026-12-21 · P11.3 Scaffold 核心实现与两轮离线场景
+
+- 新增 `probe/movement/Scaffold.java`（默认配置/黑名单/延迟/放置/耗尽/取消状态）与 `ScaffoldTest.java`（31 checks），日志 [P11/11.3-tests.log](P11/11.3-tests.log)。
+- 新增 `probe/forge189/ScaffoldOverlay.java` 并接入 `Probe`/`run.sh`：热键栏选方块、目标与支撑校验、`PlayerControllerMP.func_178890_a` 放置、槽位恢复、J 键取消、世界切换清理。
+- Forge 1.8.9 两轮离线场景覆盖无材料、3 个石头逐格放置耗尽（3→2→1→0）、取消后无放置、恢复放置、离开世界清理；证据见 [P11/11.3/report.md](P11/11.3/report.md)。未移植 GodBridge/Polar/Elowen/Raven、旋转管理、SafeWalk 等扩展能力；P11.2 仍 BLOCKED，11.4/11.5 未开始，P11 未签。

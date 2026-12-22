@@ -195,6 +195,10 @@ public final class Probe extends Markers {
             MinecraftForge.EVENT_BUS.register(killAuraOverlay);
             System.out.println("[Nocturne] killaura registered");
         }
+        if ("1".equals(System.getenv("NOCTURNE_SCAFFOLD"))) {
+            MinecraftForge.EVENT_BUS.register(new ScaffoldOverlay(game, world, player, screenOpen));
+            System.out.println("[Nocturne] scaffold registered");
+        }
         MinecraftForge.EVENT_BUS.register(this);
     }
 

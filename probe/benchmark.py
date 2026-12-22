@@ -3,7 +3,10 @@
 import argparse
 import json
 import math
+import os
+import subprocess
 import sys
+import time
 
 
 def load(path):
@@ -58,19 +61,104 @@ def self_test():
     assert abs(result["p50_ms"] - 16.0) < 1e-6
     assert abs(result["p95_ms"] - 16.0) < 1e-6
     assert result["long_frames_over_50ms"] == 0
+    assert median_round_p95([10.0, 30.0, 20.0]) == 20.0
+    assert worst_round_p95([10.0, 30.0, 20.0]) == 30.0
     print("benchmark self-test OK")
+
+
+def median_round_p95(values):
+    return percentile(values, 0.5)
+
+
+def worst_round_p95(values):
+    return max(values)
+
+
+def proc_sample(pid):
+    with open(f"/proc/{pid}/status", encoding="utf8") as stream:
+        status = {}
+        for line in stream:
+            key, _, value = line.partition(":")
+            status[key] = value.strip()
+    with open(f"/proc/{pid}/stat", encoding="utf8") as stream:
+        fields = stream.read().split()
+    ticks = int(fields[13]) + int(fields[14])
+    rss_kb = int(status.get("VmRSS", "0 kB").split()[0])
+    threads = int(status.get("Threads", "0"))
+    try:
+        fds = len(os.listdir(f"/proc/{pid}/fd"))
+    except OSError:
+        fds = None
+    return {"rss_kb": rss_kb, "threads": threads, "fds": fds, "ticks": ticks}
+
+
+def resource_stats(pid, duration, interval=1.0):
+    samples = []
+    previous = proc_sample(pid)
+    previous_time = time.monotonic()
+    deadline = previous_time + duration
+    while time.monotonic() < deadline:
+        time.sleep(min(interval, max(0.0, deadline - time.monotonic())))
+        now = proc_sample(pid)
+        now_time = time.monotonic()
+        elapsed = max(now_time - previous_time, 1e-6)
+        hz = os.sysconf(os.sysconf_names["SC_CLK_TCK"])
+        cpu = (now["ticks"] - previous["ticks"]) / hz / elapsed * 100.0
+        samples.append({
+            "rss_kb": now["rss_kb"],
+            "threads": now["threads"],
+            "fds": now["fds"],
+            "cpu_percent": cpu,
+        })
+        previous = now
+        previous_time = now_time
+    if not samples:
+        return {"samples": 0}
+    fds = [sample["fds"] for sample in samples if sample["fds"] is not None]
+    return {
+        "samples": len(samples),
+        "rss_kb_min": min(sample["rss_kb"] for sample in samples),
+        "rss_kb_max": max(sample["rss_kb"] for sample in samples),
+        "threads_max": max(sample["threads"] for sample in samples),
+        "fds_max": max(fds) if fds else None,
+        "cpu_percent_max": max(sample["cpu_percent"] for sample in samples),
+    }
+
+
+def nvidia_sample():
+    try:
+        output = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total",
+             "--format=csv,noheader,nounits"], text=True, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    values = output.strip().splitlines()[0].split(",")
+    return {"gpu_util_percent": float(values[0]), "vram_used_mb": float(values[1]),
+            "vram_total_mb": float(values[2])}
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("frames")
+    parser.add_argument("frames", nargs="?")
     parser.add_argument("--warmup", type=float, default=0.0)
     parser.add_argument("--sample", type=float, default=0.0)
+    parser.add_argument("--pid", type=int)
+    parser.add_argument("--duration", type=float, default=0.0)
+    parser.add_argument("--interval", type=float, default=1.0)
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         self_test()
         return
+    if args.pid:
+        result = resource_stats(args.pid, args.duration, args.interval)
+        gpu = nvidia_sample()
+        if gpu:
+            result["gpu"] = gpu
+        print(json.dumps(result, indent=2))
+        return
+    if not args.frames:
+        parser.error("frames path required")
     rows = load(args.frames)
     print(json.dumps(frame_stats(rows, args.warmup, args.sample), indent=2))
 

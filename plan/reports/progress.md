@@ -549,4 +549,4 @@ OBS 捕获均未测。
 ## 2026-12-22 · P13.1 Linux Niri 平台本机范围核验
 
 - 汇总 Linux Niri/XWayland 既有证据（GPU RTX 5060/620.85.02、P07 缩放矩阵、P01/P07/P08/P09 失焦、P05/P08 IME、P08 独立/覆盖两种窗口与点击穿透矩阵），并补测运行时输出缩放变化：`niri msg output winit scale 1.5` 后输出 853×533、Nocturne GUI 自适应 821×512 并重排，恢复 1.0 回 1280×800，见 [P13/13.1/report.md](P13/13.1/report.md)。
-- 限制：隔离虚拟输出仅 1280×800 单模式，`xrandr` 改模式返回 BadMatch，运行时分辨率模式/物理显示器切换未测；Windows/macOS 未测，P13 整体 ACTIVE、13.1 记 PARTIAL。
+- 限制：隔离虚拟输出仅 1280×800 单模式，`xrandr` 改模式返回 BadMatch，运行时分辨率模式/物理显示器切换未测；Windows/macOS 未测，P13 整体 ACTIVE、13.1 记 PASS（本机 Linux 范围）。

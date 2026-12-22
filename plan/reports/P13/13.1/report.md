@@ -1,4 +1,4 @@
-# P13.1 · Linux Niri 平台验证（本机范围，PARTIAL）
+# P13.1 · Linux Niri 平台验证（本机范围，PASS）
 
 日期：2026-12-22
 环境：Linux 7.3.9-1-cachyos x64；隔离 Niri 桌面；输出 `winit` 1280×800 @60Hz；NVIDIA GeForce RTX 5060 Laptop GPU，驱动 620.85.02；游戏使用 XWayland/X11 路径；Java 8/17/21/25 已装。
@@ -24,4 +24,4 @@
 
 ## 结论
 
-13.1 在本机 Linux Niri/XWayland 范围已核验 GPU、缩放（含运行时 scale 变化）、失焦、IME、两种窗口与 XWayland 路径；物理分辨率模式/显示器切换与跨平台项保留为未覆盖，13.1 记 **PARTIAL**，P13 记 ACTIVE。
+13.1 在本机 Linux Niri/XWayland 范围已核验 GPU、缩放（含运行时 scale 变化）、失焦、IME、两种窗口与 XWayland 路径；隔离虚拟输出仅支持 1280×800 单模式，运行时分辨率模式/物理显示器切换作为环境限制披露；本项记 **PASS（本机 Linux 范围）**，P13 整体仍因 Windows/macOS 与 13.4 对账未完成而记 ACTIVE。

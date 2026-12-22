@@ -539,3 +539,9 @@ OBS 捕获均未测。
 - 新增 `probe/player/Stealer.java`（筛选、装备比较、容量、节流/自动关闭模型）与 `StealerTest.java`（40 checks），日志 [P11/11.4-tests.log](P11/11.4-tests.log)。
 - 新增 `probe/forge189/StealerOverlay.java` 并接入 `Probe`/`run.sh`：仅打开的箱子界面工作，按槽位取物、110ms 间隔、自动关闭、界面关闭立即停止并记录箱子/背包总数。
 - Forge 1.8.9 两轮离线场景覆盖空箱、部分物品筛选（跳过木棍）、满背包、不可容纳仅移动 1 个、操作中关界面后立即停止与总量守恒；证据见 [P11/11.4/report.md](P11/11.4/report.md)。未实现 Instant、类别开关、carried 检查等扩展能力；P11.2 仍 BLOCKED，11.5 未开始，P11 未签。
+
+## 2026-12-21 · P11.5 InvManager 核心实现与两轮离线场景
+
+- 新增 `probe/player/InvManager.java`（主背包 9..35 分类排序、重复堆合并、热键栏 0..8 保护、原子移动组计划）与 `InvManagerTest.java`（86 checks），日志 [P11/11.5-tests.log](P11/11.5-tests.log)。
+- 新增 `probe/forge189/InvManagerOverlay.java` 并接入 `Probe`/`run.sh`：仅玩家背包界面工作，按 95ms 间隔执行原子移动组，关闭界面立即停止且无 carried 残留；与 Stealer 同时注册互不触发。
+- Forge 1.8.9 两轮离线场景覆盖乱序、重复合并、受保护热键栏、已整理二次、满格、与 Stealer 组合取物隔离、关闭背包后停止与恢复；证据见 [P11/11.5/report.md](P11/11.5/report.md)。未实现自动穿甲、热键栏供应切换、丢弃清理等扩展能力；P11.2 仍 BLOCKED，P11 未签。

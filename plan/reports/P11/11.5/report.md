@@ -1,0 +1,29 @@
+# P11.5 InvManager · Forge 1.8.9 离线两轮
+
+日期：2026-12-21
+范围：Linux Niri 隔离桌面、Forge 1.8.9（11.15.1.2318）、Java 8、离线单人世界，自建箱子测试位与可恢复测试背包；两轮同时注册 Stealer 与 InvManager 验证组合行为。
+
+## 实现
+
+- 纯模型：`probe/player/InvManager.java`，测试 `probe/player/InvManagerTest.java`（86 checks，见 [11.5-tests.log](../11.5-tests.log)）。
+- 宿主：`probe/forge189/InvManagerOverlay.java`，由 `Probe.java` 在 `NOCTURNE_INVMANAGER=1` 时注册；`M` 键可切换启停（界面外）。
+- 宿主行为：只在 `GuiInventory` 打开的玩家背包界面工作；读取 36 格 `mainInventory`；受保护热键栏 `0..8` 与盔甲栏不触碰；只整理主背包 `9..35`；同一物品键重复堆合并、按装备/食物/方块/药水/其他分类排序；每个原子移动组（2/3 次 `PlayerControllerMP.func_78753_a(windowId, slot, 0, 0, player)` 点击）在同一个客户端 tick 内完成，组间固定 95 ms；关闭界面立即 `screen_closed` 停止且不残留 carried 物品；已整理后记录 `clean` 不再动作。
+- 纯模型默认配置按 eps/Nyx 基线：`Min Delay=95`、`Max Delay=135`、`Protected Slots=9`；完整规则与差异见 [11.5-behavior-spec.md](../11.5-behavior-spec.md)。
+
+## 两轮固定场景
+
+两轮独立启动、独立存档副本；每轮从生存模式、平台 `x=296..302, z=296..301, y=129` 开始，同时启用 `NOCTURNE_STEALER=1 NOCTURNE_INVMANAGER=1`。两轮关键结果一致（组合关闭位置因时序分别为 5/4 个移动组，均满足关闭后停止与总量守恒）。
+
+| 场景 | 第一轮 | 第二轮 |
+|---|---|---|
+| 乱序/重复/受保护 | `invCount=138`；`plan moves=7 clicks=17`；执行 7 组后 `clean invCount=138`；热键栏 0..2 与 before 相同；主背包 `bow,bow,apple32,stone32,arrow32,stick16`；[01-sorted.png](r1/01-sorted.png) | 同样 `moves=7 clicks=17`、`clean 138`、受保护位不变、排序一致；[01-sorted.png](r2/01-sorted.png) |
+| 已整理第二次 | 重新打开 `invCount=138`；无 `move`，直接 `clean`；[02-second-clean.png](r1/02-second-clean.png) | 同样 `clean` 且 `moves=0`；[02-second-clean.png](r2/02-second-clean.png) |
+| 满格 | 36 格全满；`invCount=36`；`plan moves=9 clicks=27`；9 组交换后 `clean 36`；热键栏 9 弓不变；主背包 9 药水→9 船→9 矿车；[03-full-sorted.png](r1/03-full-sorted.png) | 同样 `moves=9 clicks=27`、`clean 36`、全满且排序一致；[03-full-sorted.png](r2/03-full-sorted.png) |
+| 与 Stealer 组合/取物隔离 | 箱子 `apple16`+`bow1`，`stealer open chestCount=17 invCount=145`，取 `slot0 apple`，`close chestCount=1 invCount=161`；箱子期间无 `invmanager plan/move` | 同样取 `apple`、`145→161`、箱子期间无 InvManager 动作 |
+| 关闭背包中停止/恢复 | 打开背包 `invCount=161`，`plan moves=7 clicks=16`；执行 5 组后按 E：`stop reason=screen_closed moves=5`，无后续移动；重新打开仍 `invCount=161`，`plan moves=2 clicks=5` 完成排序并 `clean 161`；[04-closed-during.png](r1/04-closed-during.png)、[05-combined-sorted.png](r1/05-combined-sorted.png) | 执行 4 组后按 E：`stop moves=4`；重新打开仍 `invCount=161`，`plan moves=3 clicks=8` 完成并 `clean 161`；[04-closed-during.png](r2/04-closed-during.png)、[05-combined-sorted.png](r2/05-combined-sorted.png) |
+
+## 差异与限制
+
+- 覆盖乱序、重复合并、满格、受保护栏位、已整理二次、与 Stealer 同时开启及关闭界面立即停止；未实现自动穿甲、热键栏供应切换、丢弃清理、offhand、耐久/附魔评分等来源扩展。
+- 受保护栏位固定为热键栏 0..8 与盔甲栏；物品分类按 1.8.9 非本地化名与伤害值归一化。
+- 仅 Forge 1.8.9；未覆盖其他版本/加载器与公共服务器。

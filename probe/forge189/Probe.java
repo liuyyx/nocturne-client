@@ -203,6 +203,10 @@ public final class Probe extends Markers {
             MinecraftForge.EVENT_BUS.register(new StealerOverlay(game, player, screenOpen));
             System.out.println("[Nocturne] stealer registered");
         }
+        if ("1".equals(System.getenv("NOCTURNE_INVMANAGER"))) {
+            MinecraftForge.EVENT_BUS.register(new InvManagerOverlay(game, player, screenOpen));
+            System.out.println("[Nocturne] invmanager registered");
+        }
         MinecraftForge.EVENT_BUS.register(this);
     }
 

@@ -36,7 +36,7 @@ if [[ ${1:-} == --markers ]]; then
     mkdir "$work/classes" "$work/mods"
     "$jdk/javac" -proc:none -cp "$cp" -d "$work/classes" "$src/Probe.java" "$src/Settings.java" \
       "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
- "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/../hud/"*.java \
+ "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" "$src/../hud/"*.java \
  "$src/../world/"*.java \
  "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
  "$src/../config/CameraView.java" "$src/../combat/"*.java "$src/../movement/"*.java \

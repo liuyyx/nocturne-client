@@ -199,6 +199,10 @@ public final class Probe extends Markers {
             MinecraftForge.EVENT_BUS.register(new ScaffoldOverlay(game, world, player, screenOpen));
             System.out.println("[Nocturne] scaffold registered");
         }
+        if ("1".equals(System.getenv("NOCTURNE_STEALER"))) {
+            MinecraftForge.EVENT_BUS.register(new StealerOverlay(game, player, screenOpen));
+            System.out.println("[Nocturne] stealer registered");
+        }
         MinecraftForge.EVENT_BUS.register(this);
     }
 

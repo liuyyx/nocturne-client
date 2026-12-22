@@ -533,3 +533,9 @@ OBS 捕获均未测。
 - 新增 `probe/movement/Scaffold.java`（默认配置/黑名单/延迟/放置/耗尽/取消状态）与 `ScaffoldTest.java`（31 checks），日志 [P11/11.3-tests.log](P11/11.3-tests.log)。
 - 新增 `probe/forge189/ScaffoldOverlay.java` 并接入 `Probe`/`run.sh`：热键栏选方块、目标与支撑校验、`PlayerControllerMP.func_178890_a` 放置、槽位恢复、J 键取消、世界切换清理。
 - Forge 1.8.9 两轮离线场景覆盖无材料、3 个石头逐格放置耗尽（3→2→1→0）、取消后无放置、恢复放置、离开世界清理；证据见 [P11/11.3/report.md](P11/11.3/report.md)。未移植 GodBridge/Polar/Elowen/Raven、旋转管理、SafeWalk 等扩展能力；P11.2 仍 BLOCKED，11.4/11.5 未开始，P11 未签。
+
+## 2026-12-21 · P11.4 Stealer 核心实现与两轮离线场景
+
+- 新增 `probe/player/Stealer.java`（筛选、装备比较、容量、节流/自动关闭模型）与 `StealerTest.java`（40 checks），日志 [P11/11.4-tests.log](P11/11.4-tests.log)。
+- 新增 `probe/forge189/StealerOverlay.java` 并接入 `Probe`/`run.sh`：仅打开的箱子界面工作，按槽位取物、110ms 间隔、自动关闭、界面关闭立即停止并记录箱子/背包总数。
+- Forge 1.8.9 两轮离线场景覆盖空箱、部分物品筛选（跳过木棍）、满背包、不可容纳仅移动 1 个、操作中关界面后立即停止与总量守恒；证据见 [P11/11.4/report.md](P11/11.4/report.md)。未实现 Instant、类别开关、carried 检查等扩展能力；P11.2 仍 BLOCKED，11.5 未开始，P11 未签。

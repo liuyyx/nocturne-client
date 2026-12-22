@@ -1,0 +1,182 @@
+package nocturne.player;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+// P11.4 Stealer 纯模型:箱子筛选、装备比较、容量与节流/自动关闭。
+// P11.4 Stealer pure model: chest filtering, gear comparison, room and pacing/auto-close.
+public final class Stealer {
+    public static final class Config {
+        public int minDelayMs = 110;
+        public int maxDelayMs = 140;
+        public int closeDelayMs = 100;
+        public boolean autoClose = true;
+        public boolean pickEnderChest = false;
+        public boolean usefulOnly = true;
+    }
+
+    public enum Kind { ARMOR, SWORD, PICKAXE, AXE, SHOVEL, BOW, OTHER }
+    public enum Action { NONE, TAKE, CLOSE }
+
+    public static final class Candidate {
+        public final int slot;
+        public final String name;
+        public final int count;
+        public final int maxStack;
+        public final boolean useful;
+        public final Kind kind;
+        public final double score;
+        public final boolean hasRoom;
+
+        public Candidate(int slot, String name, int count, int maxStack,
+                         boolean useful, Kind kind, double score, boolean hasRoom) {
+            this.slot = slot;
+            this.name = name;
+            this.count = count;
+            this.maxStack = maxStack;
+            this.useful = useful;
+            this.kind = kind;
+            this.score = score;
+            this.hasRoom = hasRoom;
+        }
+    }
+
+    public static final class Decision {
+        public final Action action;
+        public final int slot;
+        public final String reason;
+
+        public Decision(Action action, int slot, String reason) {
+            this.action = action;
+            this.slot = slot;
+            this.reason = reason;
+        }
+    }
+
+    private static final Decision NONE = new Decision(Action.NONE, -1, "");
+    private final Config config;
+    private int currentMenu = -1;
+    private long nextTakeAt;
+    private long closeAt = -1;
+    private int takeCount;
+
+    public Stealer(Config config) {
+        this.config = config;
+    }
+
+    public Config config() {
+        return config;
+    }
+
+    public int takeCount() {
+        return takeCount;
+    }
+
+    public int currentMenu() {
+        return currentMenu;
+    }
+
+    public void reset() {
+        currentMenu = -1;
+        nextTakeAt = 0;
+        closeAt = -1;
+        takeCount = 0;
+    }
+
+    public static boolean acceptsTitle(String title, int rows, boolean pickEnderChest) {
+        if (title == null) {
+            return false;
+        }
+        String name = title.trim();
+        if (rows == 6) {
+            return "Large Chest".equals(name) || "container.chestDouble".equals(name);
+        }
+        if (rows != 3) {
+            return false;
+        }
+        return "Chest".equals(name) || "container.chest".equals(name)
+                || pickEnderChest && ("Ender Chest".equals(name) || "container.enderchest".equals(name));
+    }
+
+    public static int delayFor(Config config, long random) {
+        int min = Math.max(0, config.minDelayMs);
+        int max = Math.max(min, config.maxDelayMs);
+        int span = max - min;
+        if (span == 0) {
+            return min;
+        }
+        long value = random < 0 ? -random : random;
+        return min + (int) (value % (span + 1));
+    }
+
+    public Decision step(long now, boolean active, int menuKey, boolean titleAccepted,
+                         List<Candidate> candidates, Map<Kind, Double> inventoryBest, long random) {
+        if (!active || menuKey < 0 || !titleAccepted) {
+            reset();
+            return NONE;
+        }
+        if (menuKey != currentMenu) {
+            currentMenu = menuKey;
+            nextTakeAt = now + delayFor(config, random);
+            closeAt = -1;
+            takeCount = 0;
+        }
+        if (now < nextTakeAt) {
+            return NONE;
+        }
+
+        Map<Kind, Double> bestInChest = new HashMap<Kind, Double>();
+        for (Candidate candidate : candidates) {
+            if (candidate == null || candidate.count <= 0 || candidate.kind == Kind.OTHER) {
+                continue;
+            }
+            Double previous = bestInChest.get(candidate.kind);
+            if (previous == null || candidate.score > previous) {
+                bestInChest.put(candidate.kind, candidate.score);
+            }
+        }
+
+        Candidate chosen = null;
+        for (Candidate candidate : candidates) {
+            if (candidate == null || candidate.count <= 0 || !candidate.hasRoom) {
+                continue;
+            }
+            if (config.usefulOnly && !candidate.useful) {
+                continue;
+            }
+            if (candidate.kind != Kind.OTHER) {
+                Double inventoryScore = inventoryBest == null ? null : inventoryBest.get(candidate.kind);
+                if (inventoryScore != null && candidate.score <= inventoryScore) {
+                    continue;
+                }
+                Double chestScore = bestInChest.get(candidate.kind);
+                if (chestScore != null && candidate.score < chestScore) {
+                    continue;
+                }
+            }
+            chosen = candidate;
+            break;
+        }
+
+        if (chosen != null) {
+            takeCount++;
+            nextTakeAt = now + delayFor(config, random);
+            closeAt = -1;
+            return new Decision(Action.TAKE, chosen.slot, "take");
+        }
+
+        if (!config.autoClose) {
+            closeAt = -1;
+            return NONE;
+        }
+        if (closeAt < 0) {
+            closeAt = now + Math.max(0, config.closeDelayMs);
+        }
+        if (now >= closeAt) {
+            closeAt = -1;
+            return new Decision(Action.CLOSE, -1, "no_eligible");
+        }
+        return NONE;
+    }
+}

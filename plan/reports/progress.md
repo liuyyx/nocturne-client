@@ -545,3 +545,8 @@ OBS 捕获均未测。
 - 新增 `probe/player/InvManager.java`（主背包 9..35 分类排序、重复堆合并、热键栏 0..8 保护、原子移动组计划）与 `InvManagerTest.java`（86 checks），日志 [P11/11.5-tests.log](P11/11.5-tests.log)。
 - 新增 `probe/forge189/InvManagerOverlay.java` 并接入 `Probe`/`run.sh`：仅玩家背包界面工作，按 95ms 间隔执行原子移动组，关闭界面立即停止且无 carried 残留；与 Stealer 同时注册互不触发。
 - Forge 1.8.9 两轮离线场景覆盖乱序、重复合并、受保护热键栏、已整理二次、满格、与 Stealer 组合取物隔离、关闭背包后停止与恢复；证据见 [P11/11.5/report.md](P11/11.5/report.md)。未实现自动穿甲、热键栏供应切换、丢弃清理等扩展能力；P11.2 仍 BLOCKED，P11 未签。
+
+## 2026-12-22 · P13.1 Linux Niri 平台本机范围核验
+
+- 汇总 Linux Niri/XWayland 既有证据（GPU RTX 5060/620.85.02、P07 缩放矩阵、P01/P07/P08/P09 失焦、P05/P08 IME、P08 独立/覆盖两种窗口与点击穿透矩阵），并补测运行时输出缩放变化：`niri msg output winit scale 1.5` 后输出 853×533、Nocturne GUI 自适应 821×512 并重排，恢复 1.0 回 1280×800，见 [P13/13.1/report.md](P13/13.1/report.md)。
+- 限制：隔离虚拟输出仅 1280×800 单模式，`xrandr` 改模式返回 BadMatch，运行时分辨率模式/物理显示器切换未测；Windows/macOS 未测，P13 整体 ACTIVE、13.1 记 PARTIAL。

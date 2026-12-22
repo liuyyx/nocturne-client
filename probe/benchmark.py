@@ -63,6 +63,8 @@ def self_test():
     assert result["long_frames_over_50ms"] == 0
     assert median_round_p95([10.0, 30.0, 20.0]) == 20.0
     assert worst_round_p95([10.0, 30.0, 20.0]) == 30.0
+    assert summarize_states({"off": [{"p95_ms": 10.0}, {"p95_ms": 30.0}, {"p95_ms": 20.0}]})[
+        "off"] == {"p95_median_ms": 20.0, "p95_worst_ms": 30.0, "rounds": 3}
     print("benchmark self-test OK")
 
 
@@ -72,6 +74,18 @@ def median_round_p95(values):
 
 def worst_round_p95(values):
     return max(values)
+
+
+def summarize_states(rounds_by_state):
+    result = {}
+    for state, rounds in rounds_by_state.items():
+        values = [round_result["p95_ms"] for round_result in rounds]
+        result[state] = {
+            "p95_median_ms": median_round_p95(values),
+            "p95_worst_ms": worst_round_p95(values),
+            "rounds": len(values),
+        }
+    return result
 
 
 def proc_sample(pid):
@@ -145,6 +159,7 @@ def main():
     parser.add_argument("--pid", type=int)
     parser.add_argument("--duration", type=float, default=0.0)
     parser.add_argument("--interval", type=float, default=1.0)
+    parser.add_argument("--summarize")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -156,6 +171,10 @@ def main():
         if gpu:
             result["gpu"] = gpu
         print(json.dumps(result, indent=2))
+        return
+    if args.summarize:
+        with open(args.summarize, encoding="utf8") as stream:
+            print(json.dumps(summarize_states(json.load(stream)), indent=2))
         return
     if not args.frames:
         parser.error("frames path required")

@@ -53,7 +53,7 @@ impl ConfigFile {
     pub fn load(&self) -> (Store, Option<String>) {
         let mut store = Store::demo(Lang::En);
         match fs::read_to_string(&self.path) {
-            Ok(text) => match store.load_text(&text) {
+            Ok(text) => match store.load_text_compat(&text) {
                 Ok(()) => (store, None),
                 Err(error) => {
                     store = Store::demo(Lang::En);
@@ -105,9 +105,7 @@ mod tests {
         let dir = temp_dir();
         let config = ConfigFile::new(&dir);
         let mut store = Store::demo(Lang::En);
-        store
-            .set("displayName", Value::Text("夜间 A".into()))
-            .unwrap();
+        store.set("nameScale", Value::Int(150)).unwrap();
         store.set("accent", Value::Color(0x1020_3040)).unwrap();
         config.save(&store).unwrap();
         let (loaded, error) = config.load();

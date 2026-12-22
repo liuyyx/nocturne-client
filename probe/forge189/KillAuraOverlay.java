@@ -41,6 +41,8 @@ final class KillAuraOverlay {
     private final Field worldField;
     private final Field playerField;
     private final Field screenField;
+    private final Settings settings;
+    private final Method local;
     private final Field controllerField;
     private final Field entitiesField;
     private final Field posX;
@@ -84,12 +86,15 @@ final class KillAuraOverlay {
     private long currentTargetId = Long.MIN_VALUE;
     private long lastDebugLog;
 
-    KillAuraOverlay(Object game, Field worldField, Field playerField, Field screenField)
+    KillAuraOverlay(Object game, Field worldField, Field playerField, Field screenField,
+                    Settings settings, Method local)
             throws ReflectiveOperationException {
         this.game = game;
         this.worldField = worldField;
         this.playerField = playerField;
         this.screenField = screenField;
+        this.settings = settings;
+        this.local = local;
         Class<?> mc = game.getClass();
         controllerField = mc.getField("field_71442_b");
         entitiesField = worldField.getType().getField("field_72996_f");
@@ -130,6 +135,23 @@ final class KillAuraOverlay {
         entityId = entity.getMethod("func_145782_y");
         model = new KillAura(configure());
         debug = envBool("NOCTURNE_KA_DEBUG", false);
+        enabled = settings == null ? true : settings.flag("killAura", false);
+        syncConfig();
+    }
+
+    private void syncConfig() {
+        if (settings == null) {
+            return;
+        }
+        KillAura.Config config = model.config();
+        double range = settings.number("killAuraRange", 4);
+        config.searchRange = range;
+        config.aimRange = Math.min(3.0, range);
+        config.cps = settings.number("killAuraCps", 12);
+        config.players = settings.flag("killAuraPlayers", true);
+        config.mobs = settings.flag("killAuraMobs", true);
+        config.animals = settings.flag("killAuraAnimals", true);
+        config.esp = settings.flag("killAuraEsp", true);
     }
 
     private static KillAura.Config configure() {
@@ -255,17 +277,35 @@ final class KillAuraOverlay {
         }
         boolean playing = screenField.get(game) == null && worldField.get(game) != null
                 && playerField.get(game) != null;
-        boolean down = playing && Keyboard.isKeyDown(Keyboard.KEY_K);
-        if (down && !keyHeld) {
-            enabled = !enabled;
-            model.reset();
-            clearTarget();
-            deobfEffects.clear();
-            System.out.println("[Nocturne] killaura enabled=" + enabled);
+        if (settings != null) {
+            boolean next = settings.flag("killAura", false);
+            if (next != enabled) {
+                enabled = next;
+                model.reset();
+                clearTarget();
+                deobfEffects.clear();
+                System.out.println("[Nocturne] killaura enabled=" + enabled);
+            }
+            syncConfig();
+        } else {
+            boolean down = playing && Keyboard.isKeyDown(Keyboard.KEY_K);
+            if (down && !keyHeld) {
+                enabled = !enabled;
+                model.reset();
+                clearTarget();
+                deobfEffects.clear();
+                System.out.println("[Nocturne] killaura enabled=" + enabled);
+            }
+            keyHeld = down;
         }
-        keyHeld = down;
         Object level = worldField.get(game);
         Object player = playerField.get(game);
+        if (level != null && player != null && !(Boolean) local.invoke(game)) {
+            transition("unsupported");
+            model.reset();
+            clearTarget();
+            return;
+        }
         if (level != lastWorld) {
             lastWorld = level;
             model.reset();

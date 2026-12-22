@@ -75,6 +75,7 @@ public final class HudOverlay {
     private final Field worldField;
     private final Method local;
     private final Field screenOpen;
+    private final Settings settings;
     private final Method setUnicodeFlag;
     private final Path stateDir;
 
@@ -120,7 +121,8 @@ public final class HudOverlay {
     private boolean unicodeWarned;
 
     public HudOverlay(Object game, Object font, Method drawString, Method textWidth, Method resetColor,
-                      Field playerField, Field worldField, Method local, Field screenOpen) {
+                      Field playerField, Field worldField, Method local, Field screenOpen,
+                      Settings settings) {
         this.game = game;
         this.font = font;
         this.drawString = drawString;
@@ -130,6 +132,7 @@ public final class HudOverlay {
         this.worldField = worldField;
         this.local = local;
         this.screenOpen = screenOpen;
+        this.settings = settings;
         Method unicode = null;
         try {
             unicode = font.getClass().getMethod("func_78264_a", boolean.class);
@@ -151,6 +154,16 @@ public final class HudOverlay {
     }
 
     private void setupScenario() {
+        if (settings != null && System.getenv("NOCTURNE_HUD_SCENARIO") == null
+                && System.getenv("NOCTURNE_HUD_TARGET") == null) {
+            scenario = "product";
+            fixtureTarget = "player";
+            setHudEnabled("keybinds", false);
+            setHudEnabled("potion_hud", false);
+            setHudEnabled("notifications", false);
+            System.out.println("[Nocturne] hud product mode target=real-player");
+            return;
+        }
         List<ArrayListHud.Entry> entries = new ArrayList<>();
         entries.add(new ArrayListHud.Entry("inventory", "Inventory HUD", "背包 HUD", true));
         entries.add(new ArrayListHud.Entry("array", "ArrayList", "列表", true));
@@ -259,7 +272,9 @@ public final class HudOverlay {
             lastInventoryOccupied = -1;
             lastInventoryTotal = -1;
             if (previous) {
-                fixtureTarget = "none";
+                if (settings == null) {
+                    fixtureTarget = "none";
+                }
                 targetHud.setTarget(null);
                 System.out.println("[Nocturne] hud world changed: cleared target/inventory");
             }
@@ -273,6 +288,7 @@ public final class HudOverlay {
         if (focused) {
             updateKeystrokes();
         }
+        updateModules();
         updateTarget(player);
         updateInventory(player);
         targetHud.update(0.05f);
@@ -326,8 +342,43 @@ public final class HudOverlay {
         }
     }
 
+    private void updateModules() {
+        if (settings == null) {
+            return;
+        }
+        List<ArrayListHud.Entry> entries = new ArrayList<>();
+        entries.add(new ArrayListHud.Entry("killaura", "Kill Aura", "杀戮光环",
+                settings.flag("killAura", false)));
+        entries.add(new ArrayListHud.Entry("scaffold", "Scaffold", "自动搭路",
+                settings.flag("scaffold", false)));
+        entries.add(new ArrayListHud.Entry("stealer", "Chest Stealer", "自动取物",
+                settings.flag("stealer", false)));
+        entries.add(new ArrayListHud.Entry("invmanager", "Inventory Manager", "背包整理",
+                settings.flag("invManager", false)));
+        entries.add(new ArrayListHud.Entry("names", "Name Tags", "名称标签",
+                settings.flag("names", false)));
+        entries.add(new ArrayListHud.Entry("esp", "ESP", "可见框",
+                settings.flag("worldEsp", false)));
+        entries.add(new ArrayListHud.Entry("traj", "Trajectories", "投掷物预览",
+                settings.flag("worldTraj", false)));
+        entries.add(new ArrayListHud.Entry("ore", "Ore ESP", "可见矿物",
+                settings.flag("worldOre", false)));
+        arrayHud.setEntries(entries);
+        setHudEnabled("target_hud", settings.flag("hudTarget", true));
+        setHudEnabled("array_list", settings.flag("hudArrayList", true));
+        setHudEnabled("keystrokes", settings.flag("hudKeystrokes", true));
+        setHudEnabled("inventory_hud", settings.flag("hudInventory", true));
+    }
+
+    private void setHudEnabled(String id, boolean enabled) {
+        HudLayout.Item item = layout.item(id);
+        if (item != null && item.enabled != enabled) {
+            item.enabled = enabled;
+        }
+    }
+
     private void updateTarget(Object player) throws ReflectiveOperationException {
-        if ("none".equals(fixtureTarget)) {
+        if ("none".equals(fixtureTarget) && settings == null) {
             targetHud.setTarget(null);
             return;
         }
@@ -461,7 +512,7 @@ public final class HudOverlay {
                 System.out.println("[Nocturne] hud editor saved");
             }
         }
-        if (pressed(Keyboard.KEY_F10) && single) {
+        if (settings == null && pressed(Keyboard.KEY_F10) && single) {
             if ("A".equals(fixtureTarget)) {
                 fixtureTarget = "B";
             } else if ("B".equals(fixtureTarget)) {

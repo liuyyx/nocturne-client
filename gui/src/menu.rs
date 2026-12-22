@@ -26,7 +26,7 @@ const CATEGORIES: [Category; 4] = [
     Category {
         en: "Modules",
         zh: "模块",
-        groups: &["HUD", "World"],
+        groups: &["HUD", "World", "Combat", "Movement", "Player"],
     },
     Category {
         en: "Input",
@@ -913,8 +913,8 @@ fn paint_footer(ui: &mut Ui, store: &Store, state: &mut UiState, palette: Palett
             _ => "Right Shift".into(),
         };
         let hint = match lang {
-            Lang::En => format!("F6 module   ·   {overlay_key} overlay"),
-            Lang::Zh => format!("F6 模块   ·   {overlay_key} 覆盖"),
+            Lang::En => format!("{overlay_key} overlay"),
+            Lang::Zh => format!("{overlay_key} 覆盖"),
         };
         painter.text(
             egui::pos2(search_rect.right() + 18.0, center_y),
@@ -1197,25 +1197,7 @@ fn dropdown_header(
         state.ui_dirty = true;
         ui.ctx().request_repaint();
     }
-    let module_text = format!(
-        "F6  {}",
-        if state.module_on {
-            store.lang().pick("Module ON", "模块开")
-        } else {
-            store.lang().pick("Module OFF", "模块关")
-        }
-    );
-    painter.text(
-        egui::pos2(header.right() - 20.0, center_y),
-        Align2::RIGHT_CENTER,
-        module_text,
-        FontId::proportional(10.5),
-        if state.module_on {
-            palette.accent
-        } else {
-            palette.text_dim
-        },
-    );
+    let _ = header;
 }
 
 fn dropdown_button(

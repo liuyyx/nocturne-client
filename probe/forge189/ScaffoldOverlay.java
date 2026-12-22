@@ -19,6 +19,8 @@ final class ScaffoldOverlay {
     private final Field worldField;
     private final Field playerField;
     private final Field screenField;
+    private final Settings settings;
+    private final Method local;
     private final Field controllerField;
     private final Field inventoryField;
     private final Field mainInventoryField;
@@ -49,12 +51,15 @@ final class ScaffoldOverlay {
     private Object lastWorld;
     private int previousSlot = -1;
 
-    ScaffoldOverlay(Object game, Field worldField, Field playerField, Field screenField)
+    ScaffoldOverlay(Object game, Field worldField, Field playerField, Field screenField,
+                    Settings settings, Method local)
             throws ReflectiveOperationException {
         this.game = game;
         this.worldField = worldField;
         this.playerField = playerField;
         this.screenField = screenField;
+        this.settings = settings;
+        this.local = local;
         Class<?> mc = game.getClass();
         controllerField = mc.getField("field_71442_b");
         Class<?> playerClass = Class.forName("net.minecraft.entity.player.EntityPlayer");
@@ -91,6 +96,15 @@ final class ScaffoldOverlay {
                 blockPos, facing, vec3);
         model = new Scaffold(configure());
         debug = "1".equals(System.getenv("NOCTURNE_SCAFFOLD_DEBUG"));
+        enabled = settings == null ? true : settings.flag("scaffold", false);
+        syncConfig();
+    }
+
+    private void syncConfig() {
+        if (settings == null) {
+            return;
+        }
+        model.config().placeDelayTicks = settings.number("scaffoldDelay", model.config().placeDelayTicks);
     }
 
     private static Scaffold.Config configure() {
@@ -130,15 +144,32 @@ final class ScaffoldOverlay {
         }
         Object level = worldField.get(game);
         Object player = playerField.get(game);
-        boolean playing = screenField.get(game) == null && level != null && player != null;
-        boolean down = playing && Keyboard.isKeyDown(Keyboard.KEY_J);
-        if (down && !keyHeld) {
-            enabled = !enabled;
-            model.reset();
+        if (level != null && player != null && !(Boolean) local.invoke(game)) {
+            model.cancel();
             restoreSlot(player);
-            System.out.println("[Nocturne] scaffold enabled=" + enabled);
+            transition("unsupported");
+            return;
         }
-        keyHeld = down;
+        boolean playing = screenField.get(game) == null && level != null && player != null;
+        if (settings != null) {
+            boolean next = settings.flag("scaffold", false);
+            if (next != enabled) {
+                enabled = next;
+                model.reset();
+                restoreSlot(player);
+                System.out.println("[Nocturne] scaffold enabled=" + enabled);
+            }
+            syncConfig();
+        } else {
+            boolean down = playing && Keyboard.isKeyDown(Keyboard.KEY_J);
+            if (down && !keyHeld) {
+                enabled = !enabled;
+                model.reset();
+                restoreSlot(player);
+                System.out.println("[Nocturne] scaffold enabled=" + enabled);
+            }
+            keyHeld = down;
+        }
         if (level != lastWorld) {
             lastWorld = level;
             model.reset();

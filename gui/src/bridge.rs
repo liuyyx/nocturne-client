@@ -1,6 +1,6 @@
 use crate::config::write_atomic;
 use std::{
-    collections::VecDeque,
+    collections::{BTreeMap, VecDeque},
     fs,
     io::{self, Read},
     path::{Path, PathBuf},
@@ -77,15 +77,16 @@ pub struct Bridge {
     busy: Option<(String, Instant)>,
     watch: Option<String>,
     last_message: Option<String>,
-    last_names: Option<bool>,
-    last_scale: Option<i64>,
+    last: BTreeMap<String, String>,
     last_hold: String,
     last_key: Option<String>,
+    last_hello: Option<String>,
 }
 
 impl Bridge {
     pub fn from_env() -> Option<Self> {
         std::env::var_os("NOCTURNE_STATE")
+            .or_else(|| std::env::var_os("NOCTURNE_GUI_STATE"))
             .filter(|value| !value.is_empty())
             .map(|value| Self::new(PathBuf::from(value)))
     }
@@ -114,10 +115,10 @@ impl Bridge {
             busy: None,
             watch: None,
             last_message: None,
-            last_names: None,
-            last_scale: None,
+            last: BTreeMap::new(),
             last_hold,
             last_key: None,
+            last_hello: None,
         }
     }
 
@@ -125,15 +126,20 @@ impl Bridge {
         &self.root
     }
 
-    pub fn update(&mut self, names: bool, scale: i64) -> Result<Option<String>, String> {
-        if self.last_names != Some(names) {
-            self.last_names = Some(names);
-            self.queue.push_back(("names".into(), names.to_string()));
+    pub fn update(&mut self, values: &[(String, String)]) -> Result<Option<String>, String> {
+        let hello = read_limited(&self.root.join("hello")).ok();
+        if hello != self.last_hello {
+            self.last_hello = hello;
+            self.last.clear();
+            self.busy = None;
+            self.watch = None;
+            self.last_message = None;
         }
-        if self.last_scale != Some(scale) {
-            self.last_scale = Some(scale);
-            self.queue
-                .push_back(("nameScale".into(), scale.to_string()));
+        for (id, value) in values {
+            if self.last.get(id) != Some(value) {
+                self.last.insert(id.clone(), value.clone());
+                self.queue.push_back((id.clone(), value.clone()));
+            }
         }
         let mut status = None;
         let response = if self.busy.is_some() || self.watch.is_some() {
@@ -149,7 +155,14 @@ impl Bridge {
             status = Some(message.to_string());
         }
         if let Some((request, started)) = self.busy.clone() {
-            if applied_status(&response, &request).is_some() || started.elapsed() >= ACK_TIMEOUT {
+            let applied = applied_status(&response, &request).is_some();
+            if applied || started.elapsed() >= ACK_TIMEOUT {
+                if !applied {
+                    let fields: Vec<&str> = request.split(' ').collect();
+                    if fields.len() == 5 {
+                        self.queue.push_front((fields[2].to_string(), fields[4].to_string()));
+                    }
+                }
                 self.busy = None;
             }
         }
@@ -193,6 +206,13 @@ impl Bridge {
 mod tests {
     use super::*;
 
+    fn values(items: &[(&str, &str)]) -> Vec<(String, String)> {
+        items
+            .iter()
+            .map(|(id, value)| ((*id).to_string(), (*value).to_string()))
+            .collect()
+    }
+
     fn temp_dir(label: &str) -> PathBuf {
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -207,39 +227,47 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let mut bridge = Bridge::new(dir.clone());
         assert_eq!(
-            bridge.update(true, 125).unwrap().as_deref(),
+            bridge.update(&values(&[("names", "true"), ("nameScale", "125")])).unwrap().as_deref(),
             Some("Saved · waiting for game")
         );
         let first = fs::read_to_string(dir.join("request")).unwrap();
         assert!(first.ends_with(" names 1 true"), "{first}");
         assert!(first.starts_with("1 "));
-        assert_eq!(bridge.update(true, 125).unwrap(), None);
+        assert_eq!(
+            bridge.update(&values(&[("names", "true"), ("nameScale", "125")])).unwrap(),
+            None
+        );
         fs::write(dir.join("ack"), format!("{first}\n7")).unwrap();
         assert_eq!(
-            bridge.update(true, 125).unwrap().as_deref(),
+            bridge.update(&values(&[("names", "true"), ("nameScale", "125")])).unwrap().as_deref(),
             Some("Saved · waiting for game")
         );
         let second = fs::read_to_string(dir.join("request")).unwrap();
         assert!(second.ends_with(" nameScale 2 125"), "{second}");
         fs::write(dir.join("ack"), format!("{second}\n8")).unwrap();
         assert_eq!(
-            bridge.update(true, 125).unwrap().as_deref(),
+            bridge.update(&values(&[("names", "true"), ("nameScale", "125")])).unwrap().as_deref(),
             Some("Saved · applied in game")
         );
-        assert_eq!(bridge.update(true, 125).unwrap(), None);
-        bridge.update(false, 150).unwrap();
+        assert_eq!(
+            bridge.update(&values(&[("names", "true"), ("nameScale", "125")])).unwrap(),
+            None
+        );
+        bridge
+            .update(&values(&[("names", "false"), ("nameScale", "150")]))
+            .unwrap();
         let next = fs::read_to_string(dir.join("request")).unwrap();
         assert!(next.ends_with(" names 3 false"), "{next}");
         fs::write(dir.join("ack"), format!("{next}\nnot-ready 9")).unwrap();
         assert_eq!(
-            bridge.update(false, 150).unwrap().as_deref(),
+            bridge.update(&values(&[("names", "false"), ("nameScale", "150")])).unwrap().as_deref(),
             Some("Saved · waiting for game")
         );
         let scale = fs::read_to_string(dir.join("request")).unwrap();
         assert!(scale.ends_with(" nameScale 4 150"), "{scale}");
         fs::write(dir.join("ack"), format!("{scale}\nfailed 10")).unwrap();
         assert_eq!(
-            bridge.update(false, 150).unwrap().as_deref(),
+            bridge.update(&values(&[("names", "false"), ("nameScale", "150")])).unwrap().as_deref(),
             Some("Saved · label drawing failed; disable and enable to retry")
         );
         fs::remove_dir_all(dir).unwrap();
@@ -251,7 +279,7 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let mut bridge = Bridge::new(dir.clone());
         fs::write(dir.join("ack"), "old\n1").unwrap();
-        bridge.update(true, 150).unwrap();
+        bridge.update(&values(&[("names", "true")])).unwrap();
         let request = fs::read_to_string(dir.join("request")).unwrap();
         assert!(
             applied_status(&format!("{request}\n1"), &request).is_some(),

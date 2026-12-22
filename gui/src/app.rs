@@ -30,7 +30,6 @@ pub struct UiState {
     pub recording: Option<&'static str>,
     pub texts: BTreeMap<&'static str, TextDraft>,
     pub color_open: Option<&'static str>,
-    pub module_on: bool,
     pub reset_requested: bool,
     pub anim: Anim,
     pub text_focus: Option<&'static str>,
@@ -54,7 +53,6 @@ impl UiState {
             recording: None,
             texts: BTreeMap::new(),
             color_open: None,
-            module_on: false,
             reset_requested: false,
             anim: Anim::new(0.0, 160.0, true),
             text_focus: None,
@@ -131,11 +129,6 @@ impl App {
     }
 
     fn poll_bridge(&mut self) {
-        let names = matches!(self.store.get("names"), Some(Value::Bool(true)));
-        let scale = match self.store.get("nameScale") {
-            Some(Value::Int(value)) => *value,
-            _ => 100,
-        };
         let key_token = match self.store.get("secondKey") {
             Some(Value::Key(Some(chord))) => chord.key.clone(),
             _ => "RSHIFT".into(),
@@ -151,7 +144,15 @@ impl App {
         if let Err(error) = bridge.publish_key(&key_token) {
             self.host_status = Some(format!("Save or sync failed: {error}"));
         }
-        match bridge.update(names, scale) {
+        let values: Vec<(String, String)> = crate::settings::HOST_SETTINGS
+            .iter()
+            .filter_map(|id| {
+                self.store
+                    .get(id)
+                    .map(|value| ((*id).to_string(), value.config()))
+            })
+            .collect();
+        match bridge.update(&values) {
             Ok(Some(status)) => self.host_status = Some(status),
             Ok(None) => {}
             Err(error) => self.host_status = Some(format!("Save or sync failed: {error}")),
@@ -347,13 +348,7 @@ impl App {
             ctx.request_repaint();
             return;
         }
-        let text_focused = self.state.text_focus.is_some();
-        let toggled = ctx.input(|input| {
-            !text_focused && !self.state.ime_composing && input.key_pressed(egui::Key::F6)
-        });
-        if toggled {
-            self.state.module_on = !self.state.module_on;
-        }
+        let _ = ctx;
     }
 
     fn status_text(&self) -> (String, egui::Color32) {
@@ -382,16 +377,8 @@ impl App {
             None => String::new(),
         };
         let status = match lang {
-            crate::settings::Lang::En => format!(
-                "Saved · revision {} · module {}{ime}{focus}",
-                self.saved_revision,
-                if self.state.module_on { "ON" } else { "OFF" }
-            ),
-            crate::settings::Lang::Zh => format!(
-                "已保存 · 修订 {} · 模块{}{ime}{focus}",
-                self.saved_revision,
-                if self.state.module_on { "开" } else { "关" }
-            ),
+            crate::settings::Lang::En => format!("Saved · revision {}{ime}{focus}", self.saved_revision),
+            crate::settings::Lang::Zh => format!("已保存 · 修订 {}{ime}{focus}", self.saved_revision),
         };
         (status, palette.text_muted)
     }

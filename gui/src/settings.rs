@@ -1,5 +1,30 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+pub const HOST_SETTINGS: &[&str] = &[
+    "names",
+    "nameScale",
+    "worldEsp",
+    "worldTraj",
+    "worldOre",
+    "killAura",
+    "killAuraRange",
+    "killAuraCps",
+    "killAuraPlayers",
+    "killAuraMobs",
+    "killAuraAnimals",
+    "killAuraEsp",
+    "scaffold",
+    "scaffoldDelay",
+    "stealer",
+    "stealerEnderChest",
+    "invManager",
+    "invManagerDelay",
+    "hudTarget",
+    "hudArrayList",
+    "hudKeystrokes",
+    "hudInventory",
+];
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Lang {
     En,
@@ -317,6 +342,23 @@ impl Store {
             }
         }
         out
+    }
+
+    pub fn load_text_compat(&mut self, text: &str) -> Result<(), String> {
+        let mut kept = String::new();
+        for (index, line) in text.lines().enumerate() {
+            if index == 0 || line.trim().is_empty() || line.trim_start().starts_with('#') {
+                kept.push_str(line);
+                kept.push('\n');
+                continue;
+            }
+            let id = line.trim().split(' ').next().unwrap_or("");
+            if self.def(id).is_some() {
+                kept.push_str(line);
+                kept.push('\n');
+            }
+        }
+        self.load_text(&kept)
     }
 
     pub fn load_text(&mut self, text: &str) -> Result<(), String> {
@@ -704,70 +746,40 @@ pub fn demo_defs() -> Vec<SettingDef> {
             Value::Color(0xFF15_1515),
         ),
         item(
-            "fps",
+            "hudTarget",
             "HUD",
             "HUD",
-            "FPS counter",
-            "FPS 计数器",
+            "Target HUD",
+            "目标 HUD",
             Toggle,
             Value::Bool(true),
         ),
         item(
-            "fpsScale",
+            "hudArrayList",
             "HUD",
             "HUD",
-            "FPS scale",
-            "FPS 缩放",
-            Slider {
-                min: 50,
-                max: 150,
-                step: 5,
-                scale: 1,
-                unit: "%",
-            },
-            Value::Int(100),
-        ),
-        item(
-            "hudColor",
-            "HUD",
-            "HUD",
-            "HUD color",
-            "HUD 颜色",
-            Color,
-            Value::Color(0xFFFF_FFFF),
-        ),
-        item(
-            "watermark",
-            "HUD",
-            "HUD",
-            "Watermark",
-            "水印",
+            "ArrayList",
+            "模块列表",
             Toggle,
             Value::Bool(true),
         ),
         item(
-            "armorHud",
+            "hudKeystrokes",
             "HUD",
             "HUD",
-            "Armor HUD",
-            "护甲 HUD",
+            "Keystrokes",
+            "按键显示",
             Toggle,
-            Value::Bool(false),
+            Value::Bool(true),
         ),
         item(
-            "hudOpacity",
+            "hudInventory",
             "HUD",
             "HUD",
-            "HUD opacity",
-            "HUD 不透明度",
-            Slider {
-                min: 0,
-                max: 100,
-                step: 10,
-                scale: 100,
-                unit: "",
-            },
-            Value::Int(80),
+            "Inventory HUD",
+            "背包 HUD",
+            Toggle,
+            Value::Bool(true),
         ),
         item(
             "espDistance",
@@ -785,13 +797,172 @@ pub fn demo_defs() -> Vec<SettingDef> {
             Value::Int(32),
         ),
         item(
-            "worldNames",
+            "worldEsp",
             "World",
             "世界",
-            "Name tags",
-            "名称标签",
+            "Visible boxes",
+            "可见框",
+            Toggle,
+            Value::Bool(true),
+        ),
+        item(
+            "worldTraj",
+            "World",
+            "世界",
+            "Trajectories",
+            "投掷物预览",
+            Toggle,
+            Value::Bool(true),
+        ),
+        item(
+            "worldOre",
+            "World",
+            "世界",
+            "Visible ores",
+            "可见矿物",
+            Toggle,
+            Value::Bool(true),
+        ),
+        item(
+            "killAura",
+            "Combat",
+            "战斗",
+            "Kill Aura",
+            "杀戮光环",
             Toggle,
             Value::Bool(false),
+        ),
+        item(
+            "killAuraRange",
+            "Combat",
+            "战斗",
+            "Aura range",
+            "光环距离",
+            Slider {
+                min: 1,
+                max: 8,
+                step: 1,
+                scale: 1,
+                unit: "m",
+            },
+            Value::Int(4),
+        ),
+        item(
+            "killAuraCps",
+            "Combat",
+            "战斗",
+            "Clicks per second",
+            "每秒点击",
+            Slider {
+                min: 1,
+                max: 20,
+                step: 1,
+                scale: 1,
+                unit: "",
+            },
+            Value::Int(12),
+        ),
+        item(
+            "killAuraPlayers",
+            "Combat",
+            "战斗",
+            "Target players",
+            "目标玩家",
+            Toggle,
+            Value::Bool(true),
+        ),
+        item(
+            "killAuraMobs",
+            "Combat",
+            "战斗",
+            "Target mobs",
+            "目标怪物",
+            Toggle,
+            Value::Bool(true),
+        ),
+        item(
+            "killAuraAnimals",
+            "Combat",
+            "战斗",
+            "Target animals",
+            "目标动物",
+            Toggle,
+            Value::Bool(true),
+        ),
+        item(
+            "killAuraEsp",
+            "Combat",
+            "战斗",
+            "Aura ESP",
+            "光环 ESP",
+            Toggle,
+            Value::Bool(true),
+        ),
+        item(
+            "scaffold",
+            "Movement",
+            "移动",
+            "Scaffold",
+            "自动搭路",
+            Toggle,
+            Value::Bool(false),
+        ),
+        item(
+            "scaffoldDelay",
+            "Movement",
+            "移动",
+            "Scaffold delay",
+            "搭路延迟",
+            Slider {
+                min: 0,
+                max: 10,
+                step: 1,
+                scale: 1,
+                unit: "t",
+            },
+            Value::Int(1),
+        ),
+        item(
+            "stealer",
+            "Player",
+            "玩家",
+            "Chest stealer",
+            "自动取物",
+            Toggle,
+            Value::Bool(false),
+        ),
+        item(
+            "stealerEnderChest",
+            "Player",
+            "玩家",
+            "Include ender chests",
+            "包含末影箱",
+            Toggle,
+            Value::Bool(false),
+        ),
+        item(
+            "invManager",
+            "Player",
+            "玩家",
+            "Inventory manager",
+            "背包整理",
+            Toggle,
+            Value::Bool(false),
+        ),
+        item(
+            "invManagerDelay",
+            "Player",
+            "玩家",
+            "Inventory delay",
+            "整理延迟",
+            Slider {
+                min: 20,
+                max: 500,
+                step: 5,
+                scale: 1,
+                unit: "ms",
+            },
+            Value::Int(95),
         ),
         item(
             "blockEsp",
@@ -918,6 +1089,13 @@ pub fn demo_defs() -> Vec<SettingDef> {
             Value::Bool(true),
         ),
     ]);
+    defs.retain(|def| {
+        HOST_SETTINGS.contains(&def.id)
+            || matches!(
+                def.id,
+                "frameStyle" | "frameParts" | "accent" | "secondKey" | "resetButton"
+            )
+    });
     defs
 }
 
@@ -963,17 +1141,7 @@ mod tests {
         assert!(store.set("nameScale", Value::Int(201)).is_err());
         assert!(store.set("frameStyle", Value::Int(3)).is_err());
         assert!(store.set("frameParts", Value::Multi(0b1000)).is_err());
-        assert!(store.set("serverOnly", Value::Bool(true)).is_err());
-        assert!(
-            store
-                .set("displayName", Value::Text(String::new()))
-                .is_err()
-        );
-        assert!(
-            store
-                .set("displayName", Value::Text("x".repeat(13)))
-                .is_err()
-        );
+        assert!(store.set("killAuraRange", Value::Int(9)).is_err());
         assert_eq!(store.revision(), revision);
         assert_eq!(store.get("nameScale"), Some(&Value::Int(125)));
     }
@@ -982,10 +1150,8 @@ mod tests {
     fn valid_change_bumps_revision_and_round_trips() {
         let mut store = Store::demo(Lang::En);
         store.set("accent", Value::Color(0x11223344)).unwrap();
-        store
-            .set("displayName", Value::Text("夜间 A".into()))
-            .unwrap();
-        store.set("toggleKey", Value::Key(None)).unwrap();
+        store.set("nameScale", Value::Int(150)).unwrap();
+        store.set("secondKey", Value::Key(None)).unwrap();
         let text = store.save_text();
         let mut loaded = Store::demo(Lang::En);
         loaded.load_text(&text).unwrap();
@@ -1003,9 +1169,7 @@ mod tests {
             "nocturne-ui 1\nnames true\nnames false\n",
             "nocturne-ui 1\nunknown true\n",
             "nocturne-ui 1\nnameScale 201\n",
-            "nocturne-ui 1\ndisplayName \"\"\n",
-            "nocturne-ui 1\ndisplayName unquoted\n",
-            "nocturne-ui 1\ntoggleKey Hyper+Q\n",
+            "nocturne-ui 1\nsecondKey Hyper+Q\n",
         ] {
             assert!(store.load_text(text).is_err(), "{text:?}");
         }
@@ -1022,10 +1186,4 @@ mod tests {
         assert_eq!(format_number(-25, 10), "-2.5");
     }
 
-    #[test]
-    fn disabled_setting_reports_reason() {
-        let mut store = Store::demo(Lang::Zh);
-        let error = store.set("serverOnly", Value::Bool(true)).unwrap_err();
-        assert!(error.contains("进入世界"));
-    }
 }

@@ -6,11 +6,43 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 final class Settings {
+    private static final class Spec {
+        final boolean flag;
+        final int min;
+        final int max;
+
+        Spec(boolean flag, int min, int max) {
+            this.flag = flag;
+            this.min = min;
+            this.max = max;
+        }
+    }
+
+    private static final Map<String, Spec> SPECS = new HashMap<String, Spec>();
+
+    static {
+        for (String id : new String[] {
+                "names", "worldEsp", "worldTraj", "worldOre",
+                "killAura", "killAuraPlayers", "killAuraMobs", "killAuraAnimals",
+                "killAuraEsp", "scaffold", "stealer", "stealerEnderChest", "invManager",
+                "hudTarget", "hudArrayList", "hudKeystrokes", "hudInventory"
+        }) {
+            SPECS.put(id, new Spec(true, 0, 0));
+        }
+        SPECS.put("nameScale", new Spec(false, 50, 200));
+        SPECS.put("killAuraRange", new Spec(false, 1, 8));
+        SPECS.put("killAuraCps", new Spec(false, 1, 20));
+        SPECS.put("scaffoldDelay", new Spec(false, 0, 10));
+        SPECS.put("invManagerDelay", new Spec(false, 20, 500));
+    }
+
     enum WorldState {
         NOT_READY("not-ready "),
         UNSUPPORTED("unsupported ");
@@ -43,24 +75,26 @@ final class Settings {
             }
             revision = Long.parseLong(fields[3]);
             id = fields[2];
-            if (id.equals("names")) {
+            Spec spec = SPECS.get(id);
+            if (spec == null) {
+                throw new IllegalArgumentException("Unknown setting ID");
+            }
+            if (spec.flag) {
                 if (!(fields[4].equals("true") || fields[4].equals("false"))) {
-                    throw new IllegalArgumentException("Invalid names value");
+                    throw new IllegalArgumentException("Invalid boolean value for " + id);
                 }
                 flag = Boolean.parseBoolean(fields[4]);
                 number = 0;
-            } else if (id.equals("nameScale")) {
-                if (!fields[4].matches("[0-9]{1,3}")) {
-                    throw new IllegalArgumentException("Invalid nameScale value");
+            } else {
+                if (!fields[4].matches("[0-9]{1,4}")) {
+                    throw new IllegalArgumentException("Invalid integer value for " + id);
                 }
                 int value = Integer.parseInt(fields[4]);
-                if (value < 50 || value > 200) {
-                    throw new IllegalArgumentException("nameScale out of range");
+                if (value < spec.min || value > spec.max) {
+                    throw new IllegalArgumentException(id + " out of range");
                 }
                 flag = false;
                 number = value;
-            } else {
-                throw new IllegalArgumentException("Unknown setting ID");
             }
             this.raw = raw;
         }
@@ -88,6 +122,16 @@ final class Settings {
     }
 
     void start() {
+        try {
+            Files.createDirectories(directory);
+            Path hello = directory.resolve("hello");
+            Path temp = directory.resolve("hello.new");
+            Files.write(temp, Long.toString(System.nanoTime()).getBytes(StandardCharsets.US_ASCII));
+            Files.move(temp, hello, StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException error) {
+            System.err.println("Nocturne: cannot publish hello: " + error);
+        }
         Thread worker = new Thread(this::synchronize, "Nocturne settings");
         worker.setDaemon(true);
         worker.start();
@@ -107,16 +151,28 @@ final class Settings {
     // 每帧把当前意图标记为已消费，返回名字开关的当前值。
     // Mark current intents consumed once per frame; return the names toggle.
     boolean apply(boolean current) {
+        apply();
+        return flag("names", current);
+    }
+
+    void apply() {
         applied.putAll(desired);
-        Intent next = applied.get("names");
-        return next == null ? current : next.flag;
+    }
+
+    boolean flag(String id, boolean fallback) {
+        Intent next = applied.get(id);
+        return next == null ? fallback : next.flag;
+    }
+
+    int number(String id, int fallback) {
+        Intent next = applied.get(id);
+        return next == null ? fallback : next.number;
     }
 
     // 字号百分比由已消费的意图提供，未应用时为默认 100。
     // Font scale comes from the applied intent; 100 until one is applied.
     int nameScale() {
-        Intent scale = applied.get("nameScale");
-        return scale == null ? 100 : scale.number;
+        return number("nameScale", 100);
     }
 
     void receive(String raw) {

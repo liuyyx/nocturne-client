@@ -80,6 +80,7 @@ final class WorldOverlay {
     private final Settings settings;
 
     private final Class<?> stand;
+    private final Class<?> living;
     private final Method cameraView;
     private final Field entities;
     private final Field width;
@@ -218,10 +219,10 @@ final class WorldOverlay {
         espFeature = features.contains("esp");
         trajFeature = features.contains("traj");
         oreFeature = features.contains("ore");
-        namesOn = namesFeature;
-        espOn = espFeature;
-        trajOn = trajFeature;
-        oreOn = oreFeature;
+        namesOn = settings == null ? namesFeature : settings.flag("names", false);
+        espOn = settings == null ? espFeature : settings.flag("worldEsp", false);
+        trajOn = settings == null ? trajFeature : settings.flag("worldTraj", false);
+        oreOn = settings == null ? oreFeature : settings.flag("worldOre", false);
 
         tagColor = NameTagStyle.parseColor(System.getenv("NOCTURNE_TAG_COLOR"));
 
@@ -246,6 +247,7 @@ final class WorldOverlay {
         try {
             Class<?> entity = Class.forName("net.minecraft.entity.Entity");
             stand = Class.forName("net.minecraft.entity.item.EntityArmorStand");
+            living = Class.forName("net.minecraft.entity.EntityLivingBase");
             Class<?> mc = Class.forName("net.minecraft.client.Minecraft");
             cameraView = mc.getMethod("func_175606_aa");
             entities = worldField.getType().getField("field_72996_f");
@@ -569,12 +571,60 @@ final class WorldOverlay {
             return;
         }
         try {
-            Object nameValue = name.invoke(event.entity);
-            if (NameTagStyle.isFixture((String) nameValue)) {
+            if (event.entity == player()) {
+                return;
+            }
+            String nameValue = (String) name.invoke(event.entity);
+            if (living.isInstance(event.entity) || NameTagStyle.isFixture(nameValue)) {
                 event.setCanceled(true);
             }
         } catch (ReflectiveOperationException error) {
             disableRay(error);
+        }
+    }
+
+    private void setNames(boolean next) {
+        if (namesOn != next) {
+            namesOn = next;
+            System.out.println("[Nocturne] world feature names=" + namesOn);
+        }
+    }
+
+    private void setEsp(boolean next) {
+        if (espOn != next) {
+            espOn = next;
+            System.out.println("[Nocturne] world feature esp=" + espOn);
+        }
+    }
+
+    private void setTraj(boolean next) {
+        if (trajOn == next) {
+            return;
+        }
+        trajOn = next;
+        if (!trajOn) {
+            preview.cancel();
+            System.out.println("[Nocturne] world feature traj=false preview cleared");
+        } else {
+            previewNeedsAim = true;
+            previewReadyTick = ticks + 20;
+            System.out.println("[Nocturne] world feature traj=true");
+        }
+    }
+
+    private void setOre(boolean next) {
+        if (oreOn == next) {
+            return;
+        }
+        oreOn = next;
+        if (!oreOn) {
+            visibleOres.clear();
+            lastMarks.clear();
+            lastOreLog = "";
+            System.out.println("[Nocturne] world feature ore=false cleared");
+        } else {
+            oreTicks = 0;
+            System.out.println("[Nocturne] world feature ore=true");
         }
     }
 
@@ -588,41 +638,29 @@ final class WorldOverlay {
             Object world = level();
             Object player = player();
             boolean inWorld = world != null && player != null && (Boolean) local.invoke(game);
-            if (keyTap("z", Keyboard.KEY_Z)) {
-                namesOn = !namesOn;
-                System.out.println("[Nocturne] world feature names=" + namesOn);
-            }
-            if (keyTap("x", Keyboard.KEY_X)) {
-                espOn = !espOn;
-                System.out.println("[Nocturne] world feature esp=" + espOn);
-            }
-            if (keyTap("b", Keyboard.KEY_B)) {
-                trajOn = !trajOn;
-                if (!trajOn) {
-                    preview.cancel();
-                    System.out.println("[Nocturne] world feature traj=false preview cleared");
-                } else {
-                    previewNeedsAim = true;
-                    previewReadyTick = ticks + 20;
-                    System.out.println("[Nocturne] world feature traj=true");
+            if (settings != null) {
+                setNames(settings.flag("names", false));
+                setEsp(settings.flag("worldEsp", false));
+                setTraj(settings.flag("worldTraj", false));
+                setOre(settings.flag("worldOre", false));
+            } else {
+                if (keyTap("z", Keyboard.KEY_Z)) {
+                    setNames(!namesOn);
                 }
-            }
-            if (keyTap("c", Keyboard.KEY_C)) {
-                oreOn = !oreOn;
-                if (!oreOn) {
-                    visibleOres.clear();
-                    lastMarks.clear();
-                    lastOreLog = "";
-                    System.out.println("[Nocturne] world feature ore=false cleared");
-                } else {
+                if (keyTap("x", Keyboard.KEY_X)) {
+                    setEsp(!espOn);
+                }
+                if (keyTap("b", Keyboard.KEY_B)) {
+                    setTraj(!trajOn);
+                }
+                if (keyTap("c", Keyboard.KEY_C)) {
+                    setOre(!oreOn);
+                }
+                if (keyTap("v", Keyboard.KEY_V)) {
+                    oreFilter = nextFilter(oreFilter);
                     oreTicks = 0;
-                    System.out.println("[Nocturne] world feature ore=true");
+                    System.out.println("[Nocturne] ore filter=" + filterName(oreFilter));
                 }
-            }
-            if (keyTap("v", Keyboard.KEY_V)) {
-                oreFilter = nextFilter(oreFilter);
-                oreTicks = 0;
-                System.out.println("[Nocturne] ore filter=" + filterName(oreFilter));
             }
             if (!inWorld) {
                 if (lastLevel != null) {
@@ -667,7 +705,7 @@ final class WorldOverlay {
             double pz = current[2].getDouble(player);
             double eyeY = py + eye;
             if (settings != null) {
-                settings.apply(false);
+                settings.apply();
             }
             if (trajOn && previewConfigured && previewNeedsAim && ticks >= previewReadyTick) {
                 previewNeedsAim = false;
@@ -964,7 +1002,7 @@ final class WorldOverlay {
                 return;
             }
             if (settings != null) {
-                settings.apply(false);
+                settings.apply();
             }
             float t = frame.partialTicks;
             double cx = position(player, 0, t);
@@ -1027,11 +1065,12 @@ final class WorldOverlay {
                               double cx, double cy, double cz, float yawNow, float pitchNow,
                               int fontHeight) throws ReflectiveOperationException {
         for (Object target : (List<?>) entities.get(world)) {
-            if (!stand.isInstance(target)) {
+            if (target == player) {
                 continue;
             }
             String label = (String) name.invoke(target);
-            if (!NameTagStyle.isFixture(label)) {
+            boolean fixture = stand.isInstance(target) && NameTagStyle.isFixture(label);
+            if (!fixture && !living.isInstance(target)) {
                 continue;
             }
             double tx = position(target, 0, t);

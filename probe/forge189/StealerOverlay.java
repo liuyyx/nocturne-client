@@ -19,6 +19,8 @@ public final class StealerOverlay {
     private final Object game;
     private final Field playerField;
     private final Field screenField;
+    private final Settings settings;
+    private final Method local;
     private final Field controllerField;
     private final Field inventoryField;
     private final Field mainInventoryField;
@@ -54,10 +56,13 @@ public final class StealerOverlay {
     private Object lastLower;
     private int lastSize;
 
-    public StealerOverlay(Object game, Field playerField, Field screenField) throws ReflectiveOperationException {
+    public StealerOverlay(Object game, Field playerField, Field screenField, Settings settings, Method local)
+            throws ReflectiveOperationException {
         this.game = game;
         this.playerField = playerField;
         this.screenField = screenField;
+        this.settings = settings;
+        this.local = local;
         Class<?> minecraft = Class.forName("net.minecraft.client.Minecraft");
         this.controllerField = minecraft.getField("field_71442_b");
         Class<?> playerClass = Class.forName("net.minecraft.entity.player.EntityPlayer");
@@ -97,6 +102,15 @@ public final class StealerOverlay {
         this.itemFoodClass = Class.forName("net.minecraft.item.ItemFood");
         this.itemPotionClass = Class.forName("net.minecraft.item.ItemPotion");
         this.itemBlockClass = Class.forName("net.minecraft.item.ItemBlock");
+        this.enabled = settings == null ? true : settings.flag("stealer", false);
+        syncConfig();
+    }
+
+    private void syncConfig() {
+        if (settings == null) {
+            return;
+        }
+        model.config().pickEnderChest = settings.flag("stealerEnderChest", model.config().pickEnderChest);
     }
 
     private static Field field(Class<?> type, String name) throws NoSuchFieldException {
@@ -123,13 +137,28 @@ public final class StealerOverlay {
             return;
         }
         Object screen = screenField.get(game);
-        boolean down = Keyboard.isKeyDown(Keyboard.KEY_L);
-        if (screen == null && down && !keyHeld) {
-            enabled = !enabled;
+        Object currentPlayer = playerField.get(game);
+        if (currentPlayer != null && !(Boolean) local.invoke(game)) {
             model.reset();
-            log("stealer enabled=" + enabled);
+            return;
         }
-        keyHeld = down;
+        if (settings != null) {
+            boolean next = settings.flag("stealer", false);
+            if (next != enabled) {
+                enabled = next;
+                model.reset();
+                log("stealer enabled=" + enabled);
+            }
+            syncConfig();
+        } else {
+            boolean down = Keyboard.isKeyDown(Keyboard.KEY_L);
+            if (screen == null && down && !keyHeld) {
+                enabled = !enabled;
+                model.reset();
+                log("stealer enabled=" + enabled);
+            }
+            keyHeld = down;
+        }
 
         Object player = playerField.get(game);
         Object controller = controllerField.get(game);

@@ -15,6 +15,8 @@ public final class InvManagerOverlay {
     private final Object game;
     private final Field playerField;
     private final Field screenField;
+    private final Settings settings;
+    private final Method local;
     private final Field controllerField;
     private final Field inventoryField;
     private final Field mainInventoryField;
@@ -47,10 +49,13 @@ public final class InvManagerOverlay {
     private boolean enabled = true;
     private boolean keyHeld;
 
-    public InvManagerOverlay(Object game, Field playerField, Field screenField) throws ReflectiveOperationException {
+    public InvManagerOverlay(Object game, Field playerField, Field screenField, Settings settings, Method local)
+            throws ReflectiveOperationException {
         this.game = game;
         this.playerField = playerField;
         this.screenField = screenField;
+        this.settings = settings;
+        this.local = local;
         Class<?> minecraft = Class.forName("net.minecraft.client.Minecraft");
         this.controllerField = minecraft.getField("field_71442_b");
         Class<?> playerClass = Class.forName("net.minecraft.entity.player.EntityPlayer");
@@ -81,6 +86,17 @@ public final class InvManagerOverlay {
         this.itemFoodClass = Class.forName("net.minecraft.item.ItemFood");
         this.itemPotionClass = Class.forName("net.minecraft.item.ItemPotion");
         this.itemBlockClass = Class.forName("net.minecraft.item.ItemBlock");
+        this.enabled = settings == null ? true : settings.flag("invManager", false);
+        syncConfig();
+    }
+
+    private void syncConfig() {
+        if (settings == null) {
+            return;
+        }
+        int delay = settings.number("invManagerDelay", model.config().minDelayMs);
+        model.config().minDelayMs = delay;
+        model.config().maxDelayMs = delay;
     }
 
     private static Field field(Class<?> type, String name) throws NoSuchFieldException {
@@ -107,13 +123,29 @@ public final class InvManagerOverlay {
             return;
         }
         Object screen = screenField.get(game);
-        boolean down = Keyboard.isKeyDown(Keyboard.KEY_M);
-        if (screen == null && down && !keyHeld) {
-            enabled = !enabled;
+        Object currentPlayer = playerField.get(game);
+        if (currentPlayer != null && !(Boolean) local.invoke(game)) {
             plan = null;
-            log("invmanager enabled=" + enabled);
+            wasOpen = false;
+            return;
         }
-        keyHeld = down;
+        if (settings != null) {
+            boolean next = settings.flag("invManager", false);
+            if (next != enabled) {
+                enabled = next;
+                plan = null;
+                log("invmanager enabled=" + enabled);
+            }
+            syncConfig();
+        } else {
+            boolean down = Keyboard.isKeyDown(Keyboard.KEY_M);
+            if (screen == null && down && !keyHeld) {
+                enabled = !enabled;
+                plan = null;
+                log("invmanager enabled=" + enabled);
+            }
+            keyHeld = down;
+        }
 
         Object player = playerField.get(game);
         Object controller = controllerField.get(game);

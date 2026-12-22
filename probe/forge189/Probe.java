@@ -178,33 +178,33 @@ public final class Probe extends Markers {
         id = entity.getMethod("func_110124_au");
         eyeHeight = entity.getMethod("func_70047_e");
         frameLog = new FrameLog();
-        if ("1".equals(System.getenv("NOCTURNE_HUD"))) {
+        if (settings != null || "1".equals(System.getenv("NOCTURNE_HUD"))) {
             hudOverlay = new HudOverlay(game, font.get(game), draw, textWidth, resetColor,
-                player, world, local, screenOpen);
+                player, world, local, screenOpen, settings);
             MinecraftForge.EVENT_BUS.register(hudOverlay);
             System.out.println("[Nocturne] hud enabled");
         }
-        if ("1".equals(System.getenv("NOCTURNE_WORLD"))) {
+        if (settings != null || "1".equals(System.getenv("NOCTURNE_WORLD"))) {
             worldOverlay = new WorldOverlay(game, font.get(game), draw, textWidth,
                 bindTexture, resetColor, world, player, local, screenOpen, settings);
             MinecraftForge.EVENT_BUS.register(worldOverlay);
             System.out.println("[Nocturne] world overlay registered");
         }
-        if ("1".equals(System.getenv("NOCTURNE_KILLAURA"))) {
-            killAuraOverlay = new KillAuraOverlay(game, world, player, screenOpen);
+        if (settings != null || "1".equals(System.getenv("NOCTURNE_KILLAURA"))) {
+            killAuraOverlay = new KillAuraOverlay(game, world, player, screenOpen, settings, local);
             MinecraftForge.EVENT_BUS.register(killAuraOverlay);
             System.out.println("[Nocturne] killaura registered");
         }
-        if ("1".equals(System.getenv("NOCTURNE_SCAFFOLD"))) {
-            MinecraftForge.EVENT_BUS.register(new ScaffoldOverlay(game, world, player, screenOpen));
+        if (settings != null || "1".equals(System.getenv("NOCTURNE_SCAFFOLD"))) {
+            MinecraftForge.EVENT_BUS.register(new ScaffoldOverlay(game, world, player, screenOpen, settings, local));
             System.out.println("[Nocturne] scaffold registered");
         }
-        if ("1".equals(System.getenv("NOCTURNE_STEALER"))) {
-            MinecraftForge.EVENT_BUS.register(new StealerOverlay(game, player, screenOpen));
+        if (settings != null || "1".equals(System.getenv("NOCTURNE_STEALER"))) {
+            MinecraftForge.EVENT_BUS.register(new StealerOverlay(game, player, screenOpen, settings, local));
             System.out.println("[Nocturne] stealer registered");
         }
-        if ("1".equals(System.getenv("NOCTURNE_INVMANAGER"))) {
-            MinecraftForge.EVENT_BUS.register(new InvManagerOverlay(game, player, screenOpen));
+        if (settings != null || "1".equals(System.getenv("NOCTURNE_INVMANAGER"))) {
+            MinecraftForge.EVENT_BUS.register(new InvManagerOverlay(game, player, screenOpen, settings, local));
             System.out.println("[Nocturne] invmanager registered");
         }
         MinecraftForge.EVENT_BUS.register(this);
@@ -230,7 +230,8 @@ public final class Probe extends Markers {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
-        boolean fixtureDown = Keyboard.isKeyDown(Keyboard.KEY_F8);
+        boolean fixtureDown = Keyboard.isKeyDown(Keyboard.KEY_F8)
+                && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
         if (fixtureDown && !fixtureHeld && world.get(game) != null) {
             fixtureCommand.invoke(player.get(game), "/tp @p 0.5 4 0.5 0 0");
             System.out.println("[Nocturne] Fixture reset requested");
@@ -239,6 +240,7 @@ public final class Probe extends Markers {
         if (settings == null) {
             return;
         }
+        settings.apply();
         boolean inWorld = world.get(game) != null;
         boolean singleplayer = inWorld && (Boolean) local.invoke(game);
         if (!singleplayer) {

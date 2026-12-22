@@ -17,7 +17,8 @@ Forge 1.8.9 product integration: GUI settings -> persisted `gui.conf` -> Bridge 
 - HUD keybind component now reads real `overlay-key` + F7/F9; notifications now emit on real module toggles; potion runtime remains hidden.
 - Follow-up compile/unit PASS: GUI 28 tests, probe javac, SettingsTest (`/tmp/gui-test4.log`, `/tmp/javac-probe4.log`, `/tmp/settingstest-run4.log`).
 - Potion HUD runtime PASS via Forge 1.8.9 reflection (`func_76456_a` id, `func_76459_b` duration, `func_76458_c` amplifier, `func_76453_d` name); active Speed effect rendered.
-- Remaining integration work: HUD visual toggle verification, final review/regression.
+- HUD toggles/world real entities/KillAura real damage verified by Test Agent (`/tmp/nocturne-product/`).
+- Remaining integration work: Stealer/InvManager/Scaffold actual-action verification, final review/regression.
 
 ## Next
 

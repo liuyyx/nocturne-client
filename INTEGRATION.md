@@ -25,6 +25,7 @@ Test Agent run 2026-12-22 (no env module flags; only `NOCTURNE_STATE`):
 - Focused runtime recheck PASS: delayed game start (GUI first 5s) applied all 22 host settings; product-mode F8 no teleport; game restart while GUI open re-applied all settings via hello/requeue; `client.sh` smoke started both windows and bridge files. Evidence `/tmp/nocturne-recheck/`, `/tmp/nocturne-client-smoke/`.
 - Bridge hello reset now clears stale queue too (duplicate pre-game requests removed).
 - Potion HUD runtime PASS: `/effect NocturneTest 1 30 1` produced `hud potions active=1` and HUD panel rendered real Speed effect; evidence `/tmp/nocturne-potion2/{game.log,hud-effect.png}`.
+- HUD toggle/world/entity/KillAura verification PASS: all 7 HUD component toggles request/ack applied; visible HUD change verified for target/array/keystrokes; real Pig/Zombie ESP box + named Pig name tag rendered; KillAura enabled through GUI produced real damage events (`health=10.0 -> 9.0 -> 1.0`, 19 damage events). Evidence `/tmp/nocturne-product/`.
 
 ## Guardrails
 

@@ -35,6 +35,7 @@
 - 新增 `probe/benchmark.py`:从 `FrameLog` 的 `nanoTime` 计算帧间隔 P50/P95/P99、最大帧与 >50ms 长帧,支持 `--summarize` 对每状态多轮 P95 取中位数并报最差轮次;`--self-test` 通过。
 - 资源采样:`--pid <pid> --duration <s> --interval <s>` 读取 `/proc/<pid>` 的 RSS/线程/FD/CPU,并查询 `nvidia-smi` GPU 利用率与显存;已用临时进程验证(RSS 2492kB、线程 1、FD 3、GPU 29%/显存 2376MB,仅工具验证)。
 - 对一次 Forge 1.8.9 临时会话帧日志做 60s 预热 + 120s 窗口的**仪器试点**(非正式基准,未固定四状态/三轮/资源采样):7343 帧,P50 15.81ms、P95 20.43ms、P99 24.45ms、max 108.01ms、>50ms 3 帧;输出见 [pilot.json](pilot.json)。该窗口含菜单/加载过程,不用于门槛判定。
+- **HUD+标签框单轮实测**(Forge 1.8.9、1280×800、固定场景、60s 预热 + 120s 采样):7816 帧,P50 14.87ms、P95 19.05ms、P99 20.11ms、max 24.17ms、>50ms 0;资源采样 RSS 1366724–1550292kB、线程 56、FD 183、CPU 峰值 208.18%、GPU 7%/显存 2563MB。见 [hud-r1-frames.json](hud-r1-frames.json)、[hud-r1-resources.json](hud-r1-resources.json)。仅 1 轮,不满足 3 轮中位数要求。
 
 ## 待执行
 

@@ -119,6 +119,14 @@ public final class HudOverlay {
     private final Map<String, Boolean> moduleStates = new HashMap<>();
     private long lastKeyRead;
     private String cachedOverlayKey = "RSHIFT";
+    private Method potionListMethod;
+    private Method effectIdMethod;
+    private Method effectDurationMethod;
+    private Method effectAmplifierMethod;
+    private Method effectNameMethod;
+    private Method translateMethod;
+    private boolean potionReflectionTried;
+    private boolean potionReflectionOk;
     private boolean lastFocused;
     private boolean unicodeApplied;
     private boolean unicodeWarned;
@@ -161,7 +169,6 @@ public final class HudOverlay {
                 && System.getenv("NOCTURNE_HUD_TARGET") == null) {
             scenario = "product";
             fixtureTarget = "player";
-            setHudEnabled("potion_hud", false);
             System.out.println("[Nocturne] hud product mode target=real-player");
             return;
         }
@@ -290,6 +297,7 @@ public final class HudOverlay {
             updateKeystrokes();
         }
         updateModules();
+        updatePotions(player);
         updateTarget(player);
         updateInventory(player);
         targetHud.update(0.05f);
@@ -364,8 +372,102 @@ public final class HudOverlay {
         setHudEnabled("array_list", settings.flag("hudArrayList", true));
         setHudEnabled("keybinds", settings.flag("hudKeybinds", true));
         setHudEnabled("keystrokes", settings.flag("hudKeystrokes", true));
+        setHudEnabled("potion_hud", settings.flag("hudPotions", true));
         setHudEnabled("notifications", settings.flag("hudNotifications", true));
         setHudEnabled("inventory_hud", settings.flag("hudInventory", true));
+    }
+
+    private void updatePotions(Object player) {
+        if (settings == null) {
+            return;
+        }
+        if (!potionReflectionTried) {
+            potionReflectionTried = true;
+            try {
+                for (Method method : player.getClass().getMethods()) {
+                    if (method.getParameterCount() == 0
+                            && (method.getName().equals("func_70651_bq")
+                                || method.getName().equals("getActivePotionEffects"))) {
+                        potionListMethod = method;
+                        break;
+                    }
+                }
+                potionReflectionOk = potionListMethod != null;
+            } catch (Exception error) {
+                potionReflectionOk = false;
+                System.out.println("[Nocturne] hud potions unavailable: " + error);
+            }
+        }
+        if (!potionReflectionOk) {
+            return;
+        }
+        try {
+            Object value = potionListMethod.invoke(player);
+            potions.clear();
+            if (value instanceof java.util.Collection<?>) {
+                for (Object effect : (java.util.Collection<?>) value) {
+                    discoverPotionMethods(effect.getClass());
+                    if (effectIdMethod == null || effectDurationMethod == null
+                            || effectAmplifierMethod == null) {
+                        continue;
+                    }
+                    int id = ((Number) effectIdMethod.invoke(effect)).intValue();
+                    int duration = ((Number) effectDurationMethod.invoke(effect)).intValue();
+                    int amplifier = ((Number) effectAmplifierMethod.invoke(effect)).intValue();
+                    String name = effectNameMethod == null
+                            ? "Potion #" + id : String.valueOf(effectNameMethod.invoke(effect));
+                    if (translateMethod == null) {
+                        try {
+                            translateMethod = Class.forName("net.minecraft.util.StatCollector")
+                                    .getMethod("func_74838_a", String.class);
+                        } catch (ReflectiveOperationException ignored) {
+                        }
+                    }
+                    if (translateMethod != null) {
+                        try {
+                            String translated = (String) translateMethod.invoke(null, name);
+                            if (translated != null && !translated.isEmpty()) {
+                                name = translated;
+                            }
+                        } catch (ReflectiveOperationException ignored) {
+                        }
+                    }
+                    if (duration > 0) {
+                        potions.add(String.valueOf(id), name, amplifier, duration, false);
+                    }
+                }
+            }
+            int active = potions.size();
+            if (active != lastPotionCount) {
+                lastPotionCount = active;
+                System.out.println("[Nocturne] hud potions active=" + active);
+            }
+        } catch (Exception error) {
+            potionReflectionOk = false;
+            System.out.println("[Nocturne] hud potions unavailable: " + error);
+        }
+    }
+
+    private void discoverPotionMethods(Class<?> type) {
+        for (Method method : type.getMethods()) {
+            if (method.getParameterCount() != 0) {
+                continue;
+            }
+            String name = method.getName();
+            if (method.getReturnType() == int.class
+                    && (name.equals("func_76456_a") || name.equals("getPotionID"))) {
+                effectIdMethod = method;
+            } else if (method.getReturnType() == int.class
+                    && (name.equals("func_76459_b") || name.equals("getDuration"))) {
+                effectDurationMethod = method;
+            } else if (method.getReturnType() == int.class
+                    && (name.equals("func_76458_c") || name.equals("getAmplifier"))) {
+                effectAmplifierMethod = method;
+            } else if (method.getReturnType() == String.class
+                    && (name.equals("func_76453_d") || name.equals("getEffectName"))) {
+                effectNameMethod = method;
+            }
+        }
     }
 
     private void addModule(List<ArrayListHud.Entry> entries, String id, String en, String zh,

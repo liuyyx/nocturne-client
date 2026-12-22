@@ -10,7 +10,7 @@
 | Scaffold | yes (toggle/delay) | yes | yes | `ScaffoldOverlay` | real place adapter | ACTIVE (verify in game) |
 | Stealer | yes (toggle/ender chest) | yes | yes | `StealerOverlay` | real chest screen adapter | ACTIVE (verify in game) |
 | InvManager | yes (toggle/delay) | yes | yes | `InvManagerOverlay` | real inventory screen adapter | ACTIVE (verify in game) |
-| HUD | yes (6 component toggles; dead demo controls hidden) | yes | yes | `HudOverlay` | real player/inventory/module list/keystrokes/keybinds (overlay key + F7/F9)/notifications (real module toggles); potion runtime still hidden | ACTIVE |
+| HUD | yes (7 component toggles; dead demo controls hidden) | yes | yes | `HudOverlay` | real player/inventory/module list/keystrokes/keybinds/notifications/active potion effects (Forge 1.8.9 reflection verified) | ACTIVE |
 
 ## Verified product path (Forge 1.8.9)
 
@@ -24,6 +24,7 @@ Test Agent run 2026-12-22 (no env module flags; only `NOCTURNE_STATE`):
 - Follow-up compile/unit: GUI 28 passed; probe javac OK; SettingsTest OK (`/tmp/gui-test2.log`, `/tmp/javac-probe2.log`, `/tmp/settingstest-run2.log`).
 - Focused runtime recheck PASS: delayed game start (GUI first 5s) applied all 22 host settings; product-mode F8 no teleport; game restart while GUI open re-applied all settings via hello/requeue; `client.sh` smoke started both windows and bridge files. Evidence `/tmp/nocturne-recheck/`, `/tmp/nocturne-client-smoke/`.
 - Bridge hello reset now clears stale queue too (duplicate pre-game requests removed).
+- Potion HUD runtime PASS: `/effect NocturneTest 1 30 1` produced `hud potions active=1` and HUD panel rendered real Speed effect; evidence `/tmp/nocturne-potion2/{game.log,hud-effect.png}`.
 
 ## Guardrails
 

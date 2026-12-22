@@ -23,6 +23,7 @@ pub const HOST_SETTINGS: &[&str] = &[
     "hudArrayList",
     "hudKeybinds",
     "hudKeystrokes",
+    "hudPotions",
     "hudNotifications",
     "hudInventory",
 ];
@@ -780,6 +781,15 @@ pub fn demo_defs() -> Vec<SettingDef> {
             "HUD",
             "Keystrokes",
             "按键显示",
+            Toggle,
+            Value::Bool(true),
+        ),
+        item(
+            "hudPotions",
+            "HUD",
+            "HUD",
+            "Potions",
+            "药水效果",
             Toggle,
             Value::Bool(true),
         ),

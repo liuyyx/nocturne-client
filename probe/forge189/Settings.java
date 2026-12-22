@@ -33,7 +33,7 @@ final class Settings {
                 "killAura", "killAuraPlayers", "killAuraMobs", "killAuraAnimals",
                 "killAuraEsp", "scaffold", "stealer", "stealerEnderChest", "invManager",
                 "hudTarget", "hudArrayList", "hudKeybinds", "hudKeystrokes",
-                "hudNotifications", "hudInventory"
+                "hudPotions", "hudNotifications", "hudInventory"
         }) {
             SPECS.put(id, new Spec(true, 0, 0));
         }

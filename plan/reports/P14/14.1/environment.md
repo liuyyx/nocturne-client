@@ -35,9 +35,13 @@
 - 新增 `probe/benchmark.py`:从 `FrameLog` 的 `nanoTime` 计算帧间隔 P50/P95/P99、最大帧与 >50ms 长帧,支持 `--summarize` 对每状态多轮 P95 取中位数并报最差轮次;`--self-test` 通过。
 - 资源采样:`--pid <pid> --duration <s> --interval <s>` 读取 `/proc/<pid>` 的 RSS/线程/FD/CPU,并查询 `nvidia-smi` GPU 利用率与显存;已用临时进程验证(RSS 2492kB、线程 1、FD 3、GPU 29%/显存 2376MB,仅工具验证)。
 - 对一次 Forge 1.8.9 临时会话帧日志做 60s 预热 + 120s 窗口的**仪器试点**(非正式基准,未固定四状态/三轮/资源采样):7343 帧,P50 15.81ms、P95 20.43ms、P99 24.45ms、max 108.01ms、>50ms 3 帧;输出见 [pilot.json](pilot.json)。该窗口含菜单/加载过程,不用于门槛判定。
-- **HUD+标签框单轮实测**(Forge 1.8.9、1280×800、固定场景、60s 预热 + 120s 采样):7816 帧,P50 14.87ms、P95 19.05ms、P99 20.11ms、max 24.17ms、>50ms 0;资源采样 RSS 1366724–1550292kB、线程 56、FD 183、CPU 峰值 208.18%、GPU 7%/显存 2563MB。见 [hud-r1-frames.json](hud-r1-frames.json)、[hud-r1-resources.json](hud-r1-resources.json)。仅 1 轮,不满足 3 轮中位数要求。
+- **HUD+标签框三轮实测**(Forge 1.8.9、1280×800、固定场景、每轮 60s 预热 + 120s 采样):
+  - 第 1 轮:7816 帧,P95 19.05ms、P99 20.11ms、max 24.17ms、>50ms 0;RSS 1.37–1.55GB、线程 56、FD 183、CPU 208.18%、GPU 7%/显存 2563MB。
+  - 第 2 轮:7930 帧,P95 18.79ms、P99 20.19ms、max 24.48ms、>50ms 0;RSS 1.73–1.89GB、线程 56、FD 183、CPU 204.97%、GPU 7%/显存 2575MB。
+  - 第 3 轮:7849 帧,P95 18.74ms、P99 19.90ms、max 23.24ms、>50ms 0;RSS 1.74–1.90GB、线程 56、FD 183、CPU 212.19%、GPU 7%/显存 2575MB。
+  - 三轮 P95 中位数 18.79ms,最差 19.05ms;证据 [hud-r1-frames.json](hud-r1-frames.json)、[hud-r2-frames.json](hud-r2-frames.json)、[hud-r3-frames.json](hud-r3-frames.json)、[hud-r1-resources.json](hud-r1-resources.json)、[hud-r2-resources.json](hud-r2-resources.json)、[hud-r3-resources.json](hud-r3-resources.json)、[hud-summary.json](hud-summary.json)。
 
 ## 待执行
 
 - 为 1.8.9/1.21.11/26.3/1.16.5 四个锚点分别固定场景与相机路线;当前缺 1.16.5。
-- 按四状态(原游戏/全部关闭/HUD+标签框/GUI 展开)执行 60s 预热 + 120s 采样 × 3 轮,并加入 CPU/GPU/RSS/显存采样;正式结果未产生。
+- 剩余状态:原游戏、接入后全部关闭、GUI 展开各执行 60s 预热 + 120s 采样 × 3 轮并记录资源;HUD 状态已完成 3 轮。

@@ -563,4 +563,5 @@ OBS 捕获均未测。
 - 固定计划阈值:关闭全部功能 5%/0.5ms、常用 HUD 10%/1ms、GUI 到首帧 P95 50ms、长稳 60 分钟/GUI100/世界20/重连10、RSS 15%;四种状态各 60s 预热 + 120s 采样 × 3 轮。
 - 新增 `probe/benchmark.py` 帧时间统计脚本并自测通过;Forge 1.8.9 临时会话 60s+120s 仪器试点:7343 帧,P50 15.81ms、P95 20.43ms、P99 24.45ms、max 108.01ms、>50ms 3 帧(含菜单/加载,不作门槛判定),见 [P14/14.1/pilot.json](P14/14.1/pilot.json)。
 - 完成 Forge 1.8.9 HUD+标签框状态单轮 60s+120s 实测:7816 帧,P95 19.05ms、P99 20.11ms、max 24.17ms、>50ms 0;RSS 1.37–1.55GB、线程 56、FD 183、GPU 7%/显存 2563MB;见 [P14/14.1/hud-r1-frames.json](P14/14.1/hud-r1-frames.json)、[hud-r1-resources.json](P14/14.1/hud-r1-resources.json)。
-- 正式四状态 × 3 轮采样、其余状态/锚点(含 1.16.5)仍待补;见 [P14/14.1/environment.md](P14/14.1/environment.md)。
+- HUD+标签框状态完成 3 轮 60s+120s 实测:P95 19.05/18.79/18.74ms,中位数 18.79ms、最差 19.05ms;三轮 RSS 1.37–1.90GB、线程 56、FD 183、GPU 7%/显存 2563–2575MB;见 [P14/14.1/hud-summary.json](P14/14.1/hud-summary.json)。
+- 原游戏/全部关闭/GUI 状态与其余锚点(含 1.16.5)仍待补;见 [P14/14.1/environment.md](P14/14.1/environment.md)。

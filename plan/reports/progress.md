@@ -556,3 +556,9 @@ OBS 捕获均未测。
 - 重跑 Java 回归:HistoryGuards 14、Markers 故障隔离、ReferenceProjection 5、Settings 意图/修订/重启、KillAura 26、Scaffold 31、Stealer 40、InvManager 86、Hud 109、WorldFeatures 89 checks 全部通过。
 - 重跑 Python 6+6 tests 与 Rust GUI 29 tests 全部通过;日志见 [P14/14.4/regression.log](P14/14.4/regression.log)。
 - 游戏内 P02/P00/P08 历史故障同场景复跑、断连/禁用与原版计分板核验未在本轮重做;14.4 记 PARTIAL,P14 整体 ACTIVE。报告见 [P14/14.4/report.md](P14/14.4/report.md)。
+
+## 2026-12-22 · P14.1 基准前置环境与阈值
+
+- 记录 Linux Niri 1280×800、RTX 5060 Laptop GPU/620.85.02、Java 8/Forge 1.8.9 与可用锚点;1.16.5 未接入。
+- 固定计划阈值:关闭全部功能 5%/0.5ms、常用 HUD 10%/1ms、GUI 到首帧 P95 50ms、长稳 60 分钟/GUI100/世界20/重连10、RSS 15%;四种状态各 60s 预热 + 120s 采样 × 3 轮。
+- 采样尚未执行;见 [P14/14.1/environment.md](P14/14.1/environment.md)。

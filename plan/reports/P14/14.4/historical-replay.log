@@ -1,0 +1,184 @@
+== P02 189 normal
+{
+  "frames": 1181,
+  "visible_frames": 929,
+  "motion_frames": 1120,
+  "motion_visible_frames": 870,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 0.6666107608915653,
+  "max_1080": 0.7035958260279891,
+  "motion_p95_1080": 0.6672950566153781,
+  "angular_speed_p95": 398.94950878384054,
+  "angular_speed_max": 481.27039698955315,
+  "fault": null,
+  "worst_draw_frame": 1245,
+  "logged_fps": 25.55555589287927,
+  "pass": true
+}
+== P02 189 previous-camera
+{
+  "frames": 1181,
+  "visible_frames": 931,
+  "motion_frames": 1120,
+  "motion_visible_frames": 872,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 530.2294148464466,
+  "max_1080": 9594.52924628163,
+  "motion_p95_1080": 534.1747484287746,
+  "angular_speed_p95": 398.94950878384054,
+  "angular_speed_max": 481.27039698955315,
+  "fault": "previous-camera",
+  "worst_draw_frame": 1386,
+  "logged_fps": 25.55555589287927,
+  "pass": false
+}
+== P02 189 offset-8
+{
+  "frames": 1181,
+  "visible_frames": 929,
+  "motion_frames": 1120,
+  "motion_visible_frames": 870,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 8.495779286066862,
+  "max_1080": 8.511887672287463,
+  "motion_p95_1080": 8.495779286066862,
+  "angular_speed_p95": 398.94950878384054,
+  "angular_speed_max": 481.27039698955315,
+  "fault": "offset-8",
+  "worst_draw_frame": 1245,
+  "logged_fps": 25.55555589287927,
+  "pass": false
+}
+== P02 12111 normal
+{
+  "frames": 1506,
+  "visible_frames": 1211,
+  "motion_frames": 1277,
+  "motion_visible_frames": 982,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 1.3204762663024403,
+  "max_1080": 1.3985777910963586,
+  "motion_p95_1080": 1.335393139622327,
+  "angular_speed_p95": 398.7910680422391,
+  "angular_speed_max": 15328.85633331265,
+  "fault": null,
+  "worst_draw_frame": 4226,
+  "logged_fps": 31.809029020249504,
+  "pass": true
+}
+== P02 12111 previous-camera
+{
+  "frames": 1506,
+  "visible_frames": 1213,
+  "motion_frames": 1277,
+  "motion_visible_frames": 984,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 414.9136769064254,
+  "max_1080": 14833.808544388055,
+  "motion_p95_1080": 490.35149816866016,
+  "angular_speed_p95": 398.7910680422391,
+  "angular_speed_max": 15328.85633331265,
+  "fault": "previous-camera",
+  "worst_draw_frame": 4636,
+  "logged_fps": 31.809029020249504,
+  "pass": false
+}
+== P02 12111 offset-8
+{
+  "frames": 1506,
+  "visible_frames": 1211,
+  "motion_frames": 1277,
+  "motion_visible_frames": 982,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 16.996620884677586,
+  "max_1080": 17.017920835504672,
+  "motion_p95_1080": 16.998860524109517,
+  "angular_speed_p95": 398.7910680422391,
+  "angular_speed_max": 15328.85633331265,
+  "fault": "offset-8",
+  "worst_draw_frame": 4274,
+  "logged_fps": 31.809029020249504,
+  "pass": false
+}
+== P02 263 normal
+{
+  "frames": 1561,
+  "visible_frames": 1239,
+  "motion_frames": 1370,
+  "motion_visible_frames": 1048,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 1.3254760170533042,
+  "max_1080": 1.3968430554562328,
+  "motion_p95_1080": 1.3270511026625655,
+  "angular_speed_p95": 393.18032274104155,
+  "angular_speed_max": 5220.592774060131,
+  "fault": null,
+  "worst_draw_frame": 3833,
+  "logged_fps": 34.176042906593835,
+  "pass": true
+}
+== P02 263 previous-camera
+{
+  "frames": 1561,
+  "visible_frames": 1242,
+  "motion_frames": 1370,
+  "motion_visible_frames": 1051,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 414.38823349170696,
+  "max_1080": 33413.538700289566,
+  "motion_p95_1080": 441.3302371549732,
+  "angular_speed_p95": 393.18032274104155,
+  "angular_speed_max": 5220.592774060131,
+  "fault": "previous-camera",
+  "worst_draw_frame": 3207,
+  "logged_fps": 34.176042906593835,
+  "pass": false
+}
+== P02 263 offset-8
+{
+  "frames": 1561,
+  "visible_frames": 1235,
+  "motion_frames": 1370,
+  "motion_visible_frames": 1044,
+  "camera_frame_mismatch": 0,
+  "cross_world_id_errors": 0,
+  "occluded_false_positives": 0,
+  "p95_1080": 16.996964876109136,
+  "max_1080": 17.01985552585124,
+  "motion_p95_1080": 16.999823045331997,
+  "angular_speed_p95": 393.18032274104155,
+  "angular_speed_max": 5220.592774060131,
+  "fault": "offset-8",
+  "worst_draw_frame": 3197,
+  "logged_fps": 34.176042906593835,
+  "pass": false
+}
+== P00 stale-frame scorer tests
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.035s
+
+OK
+== P08 import tests
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.006s
+
+OK
+ALL_HISTORICAL_REPLAY_DONE

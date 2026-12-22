@@ -1,6 +1,6 @@
 # P12 · 扩展版本与加载环境（ACTIVE；12.1 完成，12.4 完成，12.2 已真机验证 Fabric 适用 49 版、Forge 适用 54 版；vanilla 阻塞，NeoForge UNKNOWN；12.3 未完成）
 
-本阶段尚未 PASS。12.1 清单与矩阵、12.4 架构退化预检完成；12.2 已真机验证 Fabric 官方适用 49 版（46 份 P12.2 短测 + 1.16.5/1.21.11/26.3 三锚点）与 Forge 适用 54 版（54 份 `*-forge-p00.log`）；vanilla 67 版 × 3 平台共 201 行因无受支持原版入口记 BLOCKED，见 [12.2/vanilla-blocked.log](12.2/vanilla-blocked.log)；NeoForge 201 行保持 UNKNOWN（2026-12-21 重试官方 Maven 元数据仍不可达，见 [12.1/neoforge-retry-2026-12-21.log](12.1/neoforge-retry-2026-12-21.log)）；12.3 ACCEPTANCE C 逐格跑测尚未完成（Fabric 46 个 P12.2 缓存的可选资源已补齐并校验，见 [12.3/resources.log](12.3/resources.log)）。12.1 原始数据、来源快照和生成脚本可复跑。
+本阶段尚未 PASS。12.1 清单与矩阵、12.4 架构退化预检完成；12.2 已真机验证 Fabric 官方适用 49 版（46 份 P12.2 短测 + 1.16.5/1.21.11/26.3 三锚点）与 Forge 适用 54 版（54 份 `*-forge-p00.log`）；vanilla 67 版 × 3 平台共 201 行因无受支持原版入口记 BLOCKED，见 [12.2/vanilla-blocked.log](12.2/vanilla-blocked.log)；NeoForge 201 行保持 UNKNOWN（2026-12-21 重试官方 Maven 元数据仍不可达，见 [12.1/neoforge-retry-2026-12-21.log](12.1/neoforge-retry-2026-12-21.log)）；12.3 ACCEPTANCE C 逐格跑测尚未完成（Fabric 46 个 P12.2 缓存的可选资源已补齐并校验，见 [12.3/resources.log](12.3/resources.log)）。P11 仅 11.2 源资产待确认保持 BLOCKED，11.1/11.3/11.4/11.5 已完成 Forge 1.8.9 两轮离线验收（见 [P11/report.md](../P11/report.md)），P12.3 仍因 11.2 及跨版本功能未接线而不能签字。12.1 原始数据、来源快照和生成脚本可复跑。
 
 ## 12.1 清点（完成）
 
@@ -177,6 +177,6 @@ Forge 1.8.9 真机通过 P12.2 P00 短测（2933 帧、2244 可见帧、1819 运
 
 1. 2026-12-21 重试 NeoForge 官方 Maven 元数据仍连接超时/不可达，见 [12.1/neoforge-retry-2026-12-21.log](12.1/neoforge-retry-2026-12-21.log)；201 个 NeoForge UNKNOWN 保留，不伪造 N/A 或构建号。原版 67 个版本 × 3 平台无受支持宿主入口，按计划阻塞，见 [12.2/vanilla-blocked.log](12.2/vanilla-blocked.log)。
 2. Fabric 官方适用 49 版与 Forge 适用 54 版均已完成 P12.2 P00 短测（Fabric 46 份 `12.2/*-p00.log` + 1.16.5/1.21.11/26.3 三锚点；Forge 54 份 `*-forge-p00.log`）；1.17/1.17.1 的 Java 16 已登记持久缓存 `$HOME/.cache/nocturne-jre16`；46 个 Fabric 缓存的可选资源已补齐并校验（见 [12.3/resources.log](12.3/resources.log)）。
-3. 12.3 未开始逐格验收：P11 仍 BLOCKED，P09/P10 仅 Forge 1.8.9 接线，其余 Fabric/Forge 宿主未接线；准入与阻塞矩阵见 [12.3/README.md](12.3/README.md)。当前 P00/P03/P04 锚点证据不能替代 ACCEPTANCE C 全项验收。
+3. 12.3 未开始逐格验收：P11 仅 11.2 保持 BLOCKED（11.1/11.3/11.4/11.5 已完成 Forge 1.8.9 两轮离线验收），P09/P10/P11 仅 Forge 1.8.9 接线，其余 Fabric/Forge 宿主未接线；准入与阻塞矩阵见 [12.3/README.md](12.3/README.md)。当前 P00/P03/P04 锚点证据不能替代 ACCEPTANCE C 全项验收。
 
 P11 仍为 BLOCKED（见 [P11/report.md](../P11/report.md)）；P12 不因 12.1 清点自动 PASS。

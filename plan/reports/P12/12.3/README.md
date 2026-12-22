@@ -7,13 +7,13 @@
 
 - 首个原生环境：Linux Niri/XWayland 隔离桌面，RTX 5060，窗口化。
 - P12.3 要求在首个可用原生环境对每个适用版本与加载环境执行 ACCEPTANCE C：真实启动、加载世界、逐项测试（P00/P02/P04 与 P08/P09/P10/P11 功能）。
-- 当前阶段依赖 P07–P11；P11 仍 BLOCKED（模型资产来源/授权待用户确认，11.1/11.3/11.4/11.5 未开始验收），不能签 P12.3。
+- 当前阶段依赖 P07–P11；P11 仍 BLOCKED（仅 11.2 模型资产来源/授权待用户确认；11.1、11.3、11.4、11.5 已完成 Forge 1.8.9 两轮离线验收，见 [P11/report.md](../../P11/report.md)），不能签 P12.3。
 
 ## 现有证据覆盖（Linux）
 
 | 组合 | P00 | P02/P04 | P08 | P09 | P10 | P11 | 结论 |
 |---|---|---|---|---|---|---|---|
-| Forge 1.8.9 | PASS（P00 锚点 + P12.2 短测） | PASS（P02/P04 锚点） | PASS（本机范围） | PASS（1.8.9 范围） | PASS（1.8.9 范围） | BLOCKED | **BLOCKED** |
+| Forge 1.8.9 | PASS（P00 锚点 + P12.2 短测） | PASS（P02/P04 锚点） | PASS（本机范围） | PASS（1.8.9 范围） | PASS（1.8.9 范围） | BLOCKED（11.1/11.3/11.4/11.5 PASS；11.2 BLOCKED） | **BLOCKED** |
 | Fabric 1.16.5 | PASS（P03 锚点） | PASS（P03/P04 锚点） | 未接线/未测 | 未接线/未测 | 未接线/未测 | BLOCKED | **BLOCKED** |
 | Fabric 1.21.11 | PASS（P00 锚点） | PASS（P04 锚点） | 未接线/未测 | 未接线/未测 | 未接线/未测 | BLOCKED | **BLOCKED** |
 | Fabric 26.3 | PASS（P00 锚点） | PASS（P04 锚点） | 未接线/未测 | 未接线/未测 | 未接线/未测 | BLOCKED | **BLOCKED** |

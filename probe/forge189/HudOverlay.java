@@ -116,6 +116,9 @@ public final class HudOverlay {
     private int lastPotionCount = -1;
     private int lastInventoryOccupied = -1;
     private int lastInventoryTotal = -1;
+    private final Map<String, Boolean> moduleStates = new HashMap<>();
+    private long lastKeyRead;
+    private String cachedOverlayKey = "RSHIFT";
     private boolean lastFocused;
     private boolean unicodeApplied;
     private boolean unicodeWarned;
@@ -158,9 +161,7 @@ public final class HudOverlay {
                 && System.getenv("NOCTURNE_HUD_TARGET") == null) {
             scenario = "product";
             fixtureTarget = "player";
-            setHudEnabled("keybinds", false);
             setHudEnabled("potion_hud", false);
-            setHudEnabled("notifications", false);
             System.out.println("[Nocturne] hud product mode target=real-player");
             return;
         }
@@ -347,27 +348,55 @@ public final class HudOverlay {
             return;
         }
         List<ArrayListHud.Entry> entries = new ArrayList<>();
-        entries.add(new ArrayListHud.Entry("killaura", "Kill Aura", "杀戮光环",
-                settings.flag("killAura", false)));
-        entries.add(new ArrayListHud.Entry("scaffold", "Scaffold", "自动搭路",
-                settings.flag("scaffold", false)));
-        entries.add(new ArrayListHud.Entry("stealer", "Chest Stealer", "自动取物",
-                settings.flag("stealer", false)));
-        entries.add(new ArrayListHud.Entry("invmanager", "Inventory Manager", "背包整理",
-                settings.flag("invManager", false)));
-        entries.add(new ArrayListHud.Entry("names", "Name Tags", "名称标签",
-                settings.flag("names", false)));
-        entries.add(new ArrayListHud.Entry("esp", "ESP", "可见框",
-                settings.flag("worldEsp", false)));
-        entries.add(new ArrayListHud.Entry("traj", "Trajectories", "投掷物预览",
-                settings.flag("worldTraj", false)));
-        entries.add(new ArrayListHud.Entry("ore", "Ore ESP", "可见矿物",
-                settings.flag("worldOre", false)));
+        addModule(entries, "killaura", "Kill Aura", "杀戮光环", "killAura", false);
+        addModule(entries, "scaffold", "Scaffold", "自动搭路", "scaffold", false);
+        addModule(entries, "stealer", "Chest Stealer", "自动取物", "stealer", false);
+        addModule(entries, "invmanager", "Inventory Manager", "背包整理", "invManager", false);
+        addModule(entries, "names", "Name Tags", "名称标签", "names", false);
+        addModule(entries, "esp", "ESP", "可见框", "worldEsp", false);
+        addModule(entries, "traj", "Trajectories", "投掷物预览", "worldTraj", false);
+        addModule(entries, "ore", "Ore ESP", "可见矿物", "worldOre", false);
         arrayHud.setEntries(entries);
+        keybinds.add("menu", "Menu", overlayKeyLabel());
+        keybinds.add("editor", "HUD editor", "F7");
+        keybinds.add("language", "Language", "F9");
         setHudEnabled("target_hud", settings.flag("hudTarget", true));
         setHudEnabled("array_list", settings.flag("hudArrayList", true));
+        setHudEnabled("keybinds", settings.flag("hudKeybinds", true));
         setHudEnabled("keystrokes", settings.flag("hudKeystrokes", true));
+        setHudEnabled("notifications", settings.flag("hudNotifications", true));
         setHudEnabled("inventory_hud", settings.flag("hudInventory", true));
+    }
+
+    private void addModule(List<ArrayListHud.Entry> entries, String id, String en, String zh,
+                           String setting, boolean fallback) {
+        boolean enabled = settings.flag(setting, fallback);
+        entries.add(new ArrayListHud.Entry(id, en, zh, enabled));
+        Boolean previous = moduleStates.put(id, enabled);
+        if (previous != null && previous != enabled) {
+            notices.push("module-" + id, en + (enabled ? " enabled" : " disabled"),
+                    enabled ? "success" : "info", false, 3.5f);
+        }
+    }
+
+    private String overlayKeyLabel() {
+        long now = System.currentTimeMillis();
+        if (now - lastKeyRead < 1000) {
+            return cachedOverlayKey;
+        }
+        lastKeyRead = now;
+        try {
+            Path key = stateDir.resolve("overlay-key");
+            if (Files.exists(key) && Files.size(key) <= 32) {
+                String value = new String(Files.readAllBytes(key),
+                        java.nio.charset.StandardCharsets.US_ASCII).trim();
+                if (!value.isEmpty()) {
+                    cachedOverlayKey = value;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return cachedOverlayKey;
     }
 
     private void setHudEnabled(String id, boolean enabled) {

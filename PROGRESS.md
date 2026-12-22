@@ -14,7 +14,9 @@ Forge 1.8.9 product integration: GUI settings -> persisted `gui.conf` -> Bridge 
 - Targeted Review Agent follow-up found no P0; fixed bridge timeout/hello resync, F8 fixture gating, HUD target/F10 product mode, config migration, dead GUI control filtering, singleplayer guards.
 - Follow-up compile/unit PASS: GUI 28 tests, probe javac, SettingsTest.
 - Delayed-start/restart/F8/`client.sh` runtime recheck PASS (Test Agent).
-- Remaining integration work: HUD visual toggle verification, dead demo control cleanup completion, final review/regression.
+- HUD keybind component now reads real `overlay-key` + F7/F9; notifications now emit on real module toggles; potion runtime remains hidden.
+- Follow-up compile/unit PASS: GUI 28 tests, probe javac, SettingsTest (`/tmp/gui-test4.log`, `/tmp/javac-probe4.log`, `/tmp/settingstest-run4.log`).
+- Remaining integration work: HUD visual toggle verification, potion HUD runtime, final review/regression.
 
 ## Next
 

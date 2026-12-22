@@ -10,7 +10,7 @@
 | Scaffold | yes (toggle/delay) | yes | yes | `ScaffoldOverlay` | real place adapter | ACTIVE (verify in game) |
 | Stealer | yes (toggle/ender chest) | yes | yes | `StealerOverlay` | real chest screen adapter | ACTIVE (verify in game) |
 | InvManager | yes (toggle/delay) | yes | yes | `InvManagerOverlay` | real inventory screen adapter | ACTIVE (verify in game) |
-| HUD | yes (4 real component toggles; dead demo controls hidden) | yes | yes | `HudOverlay` | real player/inventory/module list/keystrokes; keybind/potion/notification placeholders removed | ACTIVE |
+| HUD | yes (6 component toggles; dead demo controls hidden) | yes | yes | `HudOverlay` | real player/inventory/module list/keystrokes/keybinds (overlay key + F7/F9)/notifications (real module toggles); potion runtime still hidden | ACTIVE |
 
 ## Verified product path (Forge 1.8.9)
 

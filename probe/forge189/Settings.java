@@ -32,7 +32,8 @@ final class Settings {
                 "names", "worldEsp", "worldTraj", "worldOre",
                 "killAura", "killAuraPlayers", "killAuraMobs", "killAuraAnimals",
                 "killAuraEsp", "scaffold", "stealer", "stealerEnderChest", "invManager",
-                "hudTarget", "hudArrayList", "hudKeystrokes", "hudInventory"
+                "hudTarget", "hudArrayList", "hudKeybinds", "hudKeystrokes",
+                "hudNotifications", "hudInventory"
         }) {
             SPECS.put(id, new Spec(true, 0, 0));
         }

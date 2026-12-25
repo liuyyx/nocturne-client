@@ -751,98 +751,106 @@ Nyx 的 common/src/main/resources/assets/nyx/ai 与 eps-plus 的 common/src/main
 
 ## 进度与恢复入口
 
-初始状态为尚未开工。阶段状态与单项状态分别记录。执行者每次切换任务前先更新这里。
+阶段状态与单项状态分别记录。执行者每次切换任务前先更新这里。
 
-- 当前目标为 FOUNDATION_READY。
-- 最近一次通过的代码版本为无。
-- 下一步为 [00.1](#p00)，准备 1.21.11 离线场景与独立参照。
-- 阻塞与恢复记录为空。遇到阻塞写明任务 ID、失败证据、已试方案、解除条件、下次复查时机和转去的独立项。
+- 当前目标为 PROJECT_COMPLETE。
+- 最近一次通过的代码版本为 `d3cd953`（2026-12-25）。
+- 下一步剩余项：P11.2 模型资产确认（BLOCKED）；P12.3 跨版本逐格验收（ACTIVE，未完成）；P13.2/13.3 Windows/macOS 原生验收（BLOCKED，缺原生环境）；P14.1 剩余状态与 14.2/14.3 性能与长稳；P15.1–15.3 最终对账。
+- 阻塞与恢复记录：
+  - P11.2：两份候选模型哈希一致，但训练版本与再分发授权未确认；最小解锁条件为用户确认目标哈希、训练版本及使用/分发授权。证据：[P11/report.md](plan/reports/P11/report.md)。
+  - P12.3：依赖 P11 解除与 P08–P11 跨版本功能接线；最小解锁条件为 P11 解除阻塞（或用户明确允许按现状记录）并逐版本实测。证据：[P12/12.3/README.md](plan/reports/P12/12.3/README.md)。
+  - P12.2 vanilla：67 版×3 平台 201 行无受支持原版宿主入口；最小解锁条件为计划允许宿主入口或用户明确决定。证据：[P12/12.2/vanilla-blocked.log](plan/reports/P12/12.2/vanilla-blocked.log)。
+  - P12.1 NeoForge：官方 Maven 元数据不可达，201 行 UNKNOWN；最小解锁条件为元数据可达并解析校验。证据：[P12/12.1/neoforge-retry-2026-12-21.log](plan/reports/P12/12.1/neoforge-retry-2026-12-21.log)。
+  - P13.2/13.3：缺 Windows/macOS 原生系统；最小解锁条件为提供对应原生环境并按 13.2/13.3 实测。证据：[P13/report.md](plan/reports/P13/report.md)。
+  - P14.1/14.2/14.3：缺其余状态、平台记录与长稳；最小解锁条件为补齐四状态三轮采样、门槛对比与 60 分钟长稳。证据：[P14/report.md](plan/reports/P14/report.md)。
 - 交接后将当前目标更新为 PROJECT_COMPLETE。
 
 ### 阶段索引
 
 |阶段|状态|验收报告与下一项|
 |---|---|---|
-|[P00](#p00)|TODO|—|
-|[P01](#p01)|TODO|—|
-|[P02](#p02)|TODO|—|
-|[P03](#p03)|TODO|—|
-|[P04](#p04)|TODO|—|
-|[P05](#p05)|TODO|—|
-|[P06](#p06)|TODO|—|
-|[P07](#p07)|TODO|—|
-|[P08](#p08)|TODO|—|
-|[P09](#p09)|TODO|—|
-|[P10](#p10)|TODO|—|
-|[P11](#p11)|TODO|—|
-|[P12](#p12)|TODO|—|
-|[P13](#p13)|TODO|—|
-|[P14](#p14)|TODO|—|
-|[P15](#p15)|TODO|—|
+|[P00](#p00)|PASS|[进度与交接记录](plan/reports/progress.md)（00.1–00.4；P00 无独立 report.md）|
+|[P01](#p01)|PASS（本机 Linux）|[进度记录](plan/reports/progress.md)；Windows/macOS 平台能力 UNKNOWN|
+|[P02](#p02)|PASS|[契约](plan/reports/P02/contract.md)、[回归结果](plan/reports/P02/guard-results.log)|
+|[P03](#p03)|PASS|[进度记录](plan/reports/progress.md)；交接包见 [foundation/README.md](plan/reports/foundation/README.md)|
+|[P04](#p04)|PASS|[P04/report.md](plan/reports/P04/report.md)|
+|[P05](#p05)|PASS|[P05/report.md](plan/reports/P05/report.md)|
+|[P06](#p06)|PASS|[P06/report.md](plan/reports/P06/report.md)|
+|[P07](#p07)|PASS（本机范围）|[P07/report.md](plan/reports/P07/report.md)|
+|[P08](#p08)|PASS（本机范围）|[P08/report.md](plan/reports/P08/report.md)|
+|[P09](#p09)|PASS（Forge 1.8.9）|[P09/report.md](plan/reports/P09/report.md)|
+|[P10](#p10)|PASS（Forge 1.8.9）|[P10/report.md](plan/reports/P10/report.md)|
+|[P11](#p11)|BLOCKED|仅 11.2 资产确认阻塞；[P11/report.md](plan/reports/P11/report.md)|
+|[P12](#p12)|ACTIVE|12.1/12.4 完成，12.2 短测，12.3 未完成；[P12/report.md](plan/reports/P12/report.md)|
+|[P13](#p13)|ACTIVE|13.1 Linux 本机 PASS；13.2/13.3 待原生环境；[P13/report.md](plan/reports/P13/report.md)|
+|[P14](#p14)|ACTIVE|14.1 PARTIAL、14.4 PASS；14.2/14.3 TODO；[P14/report.md](plan/reports/P14/report.md)|
+|[P15](#p15)|TODO|依赖 P00–P14 全 PASS|
 
 ### 逐项进度
 
 |ID|结果|状态|产物摘要与证据链接|下一步或恢复条件|
 |---|---|---|---|---|
-|00.1|独立参照场景|TODO|—|—|
-|00.2|同帧最小链路|TODO|—|—|
-|00.3|快转与故障反例|TODO|—|—|
-|00.4|三版六轮|TODO|—|—|
-|01.1|焦点与窗口|TODO|—|—|
-|01.2|断连与状态|TODO|—|—|
-|01.3|平台能力表|TODO|—|—|
-|02.1|契约双端对照|TODO|—|—|
-|02.2|三个历史回归|TODO|—|—|
-|02.3|故障隔离|TODO|—|—|
-|03.1|第四版本验证|TODO|—|—|
-|03.2|空目录演练|TODO|—|—|
-|03.3|交接签字|TODO|—|—|
-|04.1|接手复测|TODO|—|—|
-|04.2|新设置闭环|TODO|—|—|
-|04.3|单项旧配置迁移|TODO|—|—|
-|05.1|输入|TODO|—|—|
-|05.2|控件|TODO|—|—|
-|05.3|文字与动效|TODO|—|—|
-|06.1|默认布局|TODO|—|—|
-|06.2|导航与编辑|TODO|—|—|
-|06.3|预览|TODO|—|—|
-|07.1|拖动与布局|TODO|—|—|
-|07.2|切换状态|TODO|—|—|
-|07.3|搜索动效|TODO|—|—|
-|08.1|四格窗口|TODO|—|—|
-|08.2|旧版导入|TODO|—|—|
-|08.3|写入中断|TODO|—|—|
-|09.1|编辑器|TODO|—|—|
-|09.2|目标面板|TODO|—|—|
-|09.3|模块列表|TODO|—|—|
-|09.4|按键绑定|TODO|—|—|
-|09.5|按键显示|TODO|—|—|
-|09.6|效果列表|TODO|—|—|
-|09.7|通知|TODO|—|—|
-|09.8|背包预览|TODO|—|—|
-|10.1|名称标签|TODO|—|—|
-|10.2|可见框|TODO|—|—|
-|10.3|轨迹|TODO|—|—|
-|10.4|可见矿物|TODO|—|—|
-|11.1|杀戮光环|TODO|—|—|
-|11.2|原有模型|TODO|—|—|
-|11.3|自动搭路|TODO|—|—|
-|11.4|自动取物|TODO|—|—|
-|11.5|背包整理|TODO|—|—|
-|12.1|适用性核验|TODO|—|—|
-|12.2|能力分组|TODO|—|—|
-|12.3|逐格跑测|TODO|—|—|
-|12.4|边界审查|TODO|—|—|
-|13.1|Linux|TODO|—|—|
-|13.2|Windows|TODO|—|—|
-|13.3|macOS|TODO|—|—|
-|13.4|三端对账|TODO|—|—|
-|14.1|性能基准|TODO|—|—|
-|14.2|延迟与开销|TODO|—|—|
-|14.3|长稳|TODO|—|—|
-|14.4|历史回归|TODO|—|—|
-|15.1|干净复现|TODO|—|—|
-|15.2|反向检查|TODO|—|—|
-|15.3|最终结项|TODO|—|—|
+|00.1|独立参照场景|PASS|[1.21.11 Fabric 基线与往返横移](plan/reports/P00/00.1/fabric-12111-r1/report.md)；[进度记录](plan/reports/progress.md) 确认 P00 00.1–00.4 PASS。|已进入 00.2 并完成|
+|00.2|同帧最小链路|PASS|[进度记录](plan/reports/progress.md)（FOUNDATION_READY 节：P00 00.1–00.4 PASS）|—|
+|00.3|快转与故障反例|PASS|[进度记录](plan/reports/progress.md)（三版两轮与反例均通过）|—|
+|00.4|三版六轮|PASS|[进度记录](plan/reports/progress.md)（P00 00.1–00.4 PASS）|—|
+|01.1|焦点与窗口|PASS（本机 Linux）|[进度记录](plan/reports/progress.md)（独立窗口/按住覆盖各 20 次）|其他平台 UNKNOWN|
+|01.2|断连与状态|PASS（本机 Linux）|[进度记录](plan/reports/progress.md)、[P02 断连证据](plan/reports/P02/reconnect/)|其他平台 UNKNOWN|
+|01.3|平台能力表|PASS（本机 Linux）|[进度记录](plan/reports/progress.md)（能力矩阵，Windows/macOS UNKNOWN）|其他平台需真机补测|
+|02.1|契约双端对照|PASS|[契约](plan/reports/P02/contract.md)、[回归结果](plan/reports/P02/guard-results.log)|—|
+|02.2|三个历史回归|PASS|[回归结果](plan/reports/P02/guard-results.log)|—|
+|02.3|故障隔离|PASS|[契约与故障证据](plan/reports/P02/contract.md)、[P02 故障现场](plan/reports/P02/)|—|
+|03.1|第四版本验证|PASS|[进度记录](plan/reports/progress.md)（P03 03.1–03.3 PASS）|—|
+|03.2|空目录演练|PASS|[foundation/README.md](plan/reports/foundation/README.md)、[演练记录](plan/reports/P03/rehearsal/)|—|
+|03.3|交接签字|PASS|[交接包](plan/reports/foundation/README.md)|—|
+|04.1|接手复测|PASS|[P04/report.md](plan/reports/P04/report.md)|—|
+|04.2|新设置闭环|PASS|[P04/report.md](plan/reports/P04/report.md)|—|
+|04.3|单项旧配置迁移|PASS|[P04/report.md](plan/reports/P04/report.md)|—|
+|05.1|输入|PASS|[P05/report.md](plan/reports/P05/report.md)|—|
+|05.2|控件|PASS|[P05/report.md](plan/reports/P05/report.md)|—|
+|05.3|文字与动效|PASS|[P05/report.md](plan/reports/P05/report.md)|—|
+|06.1|默认布局|PASS|[P06/report.md](plan/reports/P06/report.md)|—|
+|06.2|导航与编辑|PASS|[P06/report.md](plan/reports/P06/report.md)|—|
+|06.3|预览|PASS|[P06/report.md](plan/reports/P06/report.md)|—|
+|07.1|拖动与布局|PASS|[P07/report.md](plan/reports/P07/report.md)|—|
+|07.2|切换状态|PASS|[P07/report.md](plan/reports/P07/report.md)|—|
+|07.3|搜索动效|PASS（本机范围）|[P07/report.md](plan/reports/P07/report.md)|Windows/macOS/原生 Wayland 覆盖未测|
+|08.1|四格窗口|PASS（本机范围）|[P08/report.md](plan/reports/P08/report.md)|Windows/macOS、OBS 未测|
+|08.2|旧版导入|PASS|[P08/report.md](plan/reports/P08/report.md)|—|
+|08.3|写入中断|PASS|[P08/report.md](plan/reports/P08/report.md)|—|
+|09.1|编辑器|PASS（Forge 1.8.9）|[P09/report.md](plan/reports/P09/report.md)|其他版本未接线|
+|09.2|目标面板|PASS（Forge 1.8.9）|[P09/report.md](plan/reports/P09/report.md)|其他版本未接线|
+|09.3|模块列表|PASS（Forge 1.8.9）|[P09/report.md](plan/reports/P09/report.md)|其他版本未接线|
+|09.4|按键绑定|PASS（Forge 1.8.9）|[P09/report.md](plan/reports/P09/report.md)|其他版本未接线|
+|09.5|按键显示|PASS（Forge 1.8.9）|[P09/report.md](plan/reports/P09/report.md)|其他版本未接线|
+|09.6|效果列表|PASS（Forge 1.8.9）|[P09/report.md](plan/reports/P09/report.md)|其他版本未接线|
+|09.7|通知|PASS（Forge 1.8.9）|[P09/report.md](plan/reports/P09/report.md)|其他版本未接线|
+|09.8|背包预览|PASS（Forge 1.8.9）|[P09/report.md](plan/reports/P09/report.md)|其他版本未接线|
+|10.1|名称标签|PASS（Forge 1.8.9）|[P10/report.md](plan/reports/P10/report.md)|其他版本未接线|
+|10.2|可见框|PASS（Forge 1.8.9）|[P10/report.md](plan/reports/P10/report.md)|其他版本未接线|
+|10.3|轨迹|PASS（Forge 1.8.9）|[P10/report.md](plan/reports/P10/report.md)|仅 1.8.9 雪球实机；其他版本未接线|
+|10.4|可见矿物|PASS（Forge 1.8.9）|[P10/report.md](plan/reports/P10/report.md)|其他版本未接线|
+|11.1|杀戮光环|PASS（Forge 1.8.9）|[P11/report.md](plan/reports/P11/report.md)、[11.1 报告](plan/reports/P11/11.1/report.md)|其他版本未接线|
+|11.2|原有模型|BLOCKED|[P11/report.md](plan/reports/P11/report.md)（候选哈希一致，训练版本/授权未确认）|用户确认目标哈希、训练版本与分发授权后实现并验证|
+|11.3|自动搭路|PASS（Forge 1.8.9）|[P11/report.md](plan/reports/P11/report.md)、[11.3 报告](plan/reports/P11/11.3/report.md)|扩展能力未移植；其他版本未接线|
+|11.4|自动取物|PASS（Forge 1.8.9）|[P11/report.md](plan/reports/P11/report.md)、[11.4 报告](plan/reports/P11/11.4/report.md)|扩展能力未移植；其他版本未接线|
+|11.5|背包整理|PASS（Forge 1.8.9）|[P11/report.md](plan/reports/P11/report.md)、[11.5 报告](plan/reports/P11/11.5/report.md)|扩展能力未移植；其他版本未接线|
+|12.1|适用性核验|PASS（清点完成）|[P12/report.md](plan/reports/P12/report.md)、[12.1/summary.json](plan/reports/P12/12.1/summary.json)（804 行：applicable 510、n/a 93、UNKNOWN 201、BLOCKED 201）|vanilla/NeoForge 见 12.2/12.1 阻塞|
+|12.2|能力分组|PARTIAL（短测）|[P12/report.md](plan/reports/P12/report.md)（Fabric 49 版、Forge 54 版 P00 短测；vanilla BLOCKED 201 行，NeoForge UNKNOWN 201 行）|补 vanilla 入口/NeoForge 元数据与跨版本功能接入|
+|12.3|逐格跑测|ACTIVE（未完成）|[12.3/README.md](plan/reports/P12/12.3/README.md)|P11 解除并逐版本执行 ACCEPTANCE C|
+|12.4|边界审查|PASS|[P12/report.md](plan/reports/P12/report.md)、[12.4/review.md](plan/reports/P12/12.4/review.md)|—|
+|13.1|Linux|PASS（本机范围）|[P13/report.md](plan/reports/P13/report.md)、[13.1/report.md](plan/reports/P13/13.1/report.md)|虚拟输出仅 1280×800 单模式；分辨率/物理显示器切换未测|
+|13.2|Windows|TODO（BLOCKED）|[P13/report.md](plan/reports/P13/report.md)|需原生 Windows 环境按 13.2 实测|
+|13.3|macOS|TODO（BLOCKED）|[P13/report.md](plan/reports/P13/report.md)|需原生 macOS 环境按 13.3 实测|
+|13.4|三端对账|TODO|[P13/report.md](plan/reports/P13/report.md)|依赖 13.2/13.3 与 P12.3|
+|14.1|性能基准|PARTIAL|[P14/report.md](plan/reports/P14/report.md)、[14.1/environment.md](plan/reports/P14/14.1/environment.md)（all-off 20.186ms、同场景 HUD 17.626ms、GUI 试点 17.072ms；原游戏基线/其他锚点待补）|补齐原游戏基线、其余锚点与 GUI 三轮门槛|
+|14.2|延迟与开销|PARTIAL|[P14/report.md](plan/reports/P14/report.md)（埋点+单测+真机 110 次测量完成；隔离桌面约 5fps 导致 P95 219/204ms 未达 50ms 门槛）|待 60fps 环境复测|
+|14.3|长稳|TODO|[P14/report.md](plan/reports/P14/report.md)|60 分钟循环与资源对比|
+|14.4|历史回归|PASS（本机/既有原始帧范围）|[P14/report.md](plan/reports/P14/report.md)、[14.4/report.md](plan/reports/P14/14.4/report.md)、[regression.log](plan/reports/P14/14.4/regression.log)|游戏内复跑与计分板核验已引用；其他平台待补|
+|15.1|干净复现|TODO|—|需三端候选产物与干净目录复现|
+|15.2|反向检查|PARTIAL|本次 `state-probe` 审计结论（静态反向检查清单已完成）|补齐许可证/分发限制清单|
+|15.3|最终结项|TODO|—|需 P00–P14 全 PASS 并形成最终报告|
+
+> 同步说明：2026-12-25 依据 `plan/reports/progress.md`、各阶段 `report.md`、`plan/reports/foundation/README.md`、`plan/reports/P12/12.1/summary.json`、`plan/reports/P12/12.3/README.md`、`evidence/p14-hud-2026-12-25/summary.md` 与本次 `state-probe` 审计结论同步本表（14.1/14.2/15.2）；未验证项保持 TODO/BLOCKED/UNKNOWN。
 
 [返回总计划](#plan)

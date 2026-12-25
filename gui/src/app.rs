@@ -105,11 +105,9 @@ impl App {
         state.panel_order = layout.order;
         state.transparent = overlay;
         let bridge = Bridge::from_env();
-        let overlay_visible = if overlay {
-            bridge.as_ref().is_some_and(Bridge::hold_open)
-        } else {
-            true
-        };
+        // 覆盖模式初始始终隐藏，等待宿主新的 hold 事件。
+        // Overlay mode always starts hidden and waits for a fresh hold event from the host.
+        let overlay_visible = !overlay;
         Self {
             store,
             config,

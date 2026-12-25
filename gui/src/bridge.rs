@@ -165,12 +165,18 @@ impl Bridge {
         Ok(())
     }
 
-    pub fn hold_open(&self) -> bool {
-        self.last_hold.starts_with("open ")
-    }
-
     pub fn new(root: PathBuf) -> Self {
-        let last_hold = read_limited(&root.join("hold")).unwrap_or_default();
+        // 清理上次退出时残留的打开状态，忽略旧 hold 直到宿主写入新事件。
+        // Clear stale hold from a previous run and ignore it until the host writes a new event.
+        let stale_hold = read_limited(&root.join("hold")).unwrap_or_default();
+        let last_hold = if stale_hold.starts_with("open ") {
+            match write_atomic(&root.join("hold"), b"closed 0") {
+                Ok(()) => "closed 0".to_string(),
+                Err(_) => stale_hold,
+            }
+        } else {
+            stale_hold
+        };
         let session = session_id();
         if let Err(error) = write_atomic(&root.join("runtime"), session.as_bytes()) {
             eprintln!("Nocturne: cannot publish runtime marker: {error}");
@@ -393,6 +399,20 @@ mod tests {
         assert!(second.ends_with(" nameScale 2 125"), "{second}");
         fs::write(dir.join("ack"), format!("{second}\n8")).unwrap();
         assert_eq!(bridge.update(&input).unwrap(), Some(HostStatus::Applied));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn stale_open_hold_is_cleared_and_ignored() {
+        let dir = temp_dir("stale-open-hold");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("hold"), "open 1").unwrap();
+        let mut bridge = Bridge::new(dir.clone());
+        assert_eq!(bridge.hold_event(), None);
+        assert_eq!(fs::read_to_string(dir.join("hold")).unwrap(), "closed 0");
+        fs::write(dir.join("hold"), "open 2").unwrap();
+        assert_eq!(bridge.hold_event(), Some(true));
+        assert_eq!(bridge.hold_event(), None);
         fs::remove_dir_all(dir).unwrap();
     }
 

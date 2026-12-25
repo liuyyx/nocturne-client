@@ -1,5 +1,6 @@
 package nocturne;
 
+import nocturne.world.CameraClip;
 import nocturne.world.Esp2D;
 import nocturne.world.NameTagStyle;
 import nocturne.world.OreCatalog;
@@ -13,8 +14,12 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.Display;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.IdentityHashMap;
@@ -34,8 +39,10 @@ import static org.lwjgl.opengl.GL11.GL_LIGHTING;
 import static org.lwjgl.opengl.GL11.GL_LINE_LOOP;
 import static org.lwjgl.opengl.GL11.GL_LINE_STRIP;
 import static org.lwjgl.opengl.GL11.GL_MODELVIEW;
+import static org.lwjgl.opengl.GL11.GL_MODELVIEW_MATRIX;
 import static org.lwjgl.opengl.GL11.GL_ONE_MINUS_SRC_ALPHA;
 import static org.lwjgl.opengl.GL11.GL_PROJECTION;
+import static org.lwjgl.opengl.GL11.GL_PROJECTION_MATRIX;
 import static org.lwjgl.opengl.GL11.GL_SRC_ALPHA;
 import static org.lwjgl.opengl.GL11.GL_TEXTURE_2D;
 import static org.lwjgl.opengl.GL11.GL_TEXTURE_BINDING_2D;
@@ -47,6 +54,7 @@ import static org.lwjgl.opengl.GL11.glDepthMask;
 import static org.lwjgl.opengl.GL11.glDisable;
 import static org.lwjgl.opengl.GL11.glEnable;
 import static org.lwjgl.opengl.GL11.glEnd;
+import static org.lwjgl.opengl.GL11.glGetFloat;
 import static org.lwjgl.opengl.GL11.glGetInteger;
 import static org.lwjgl.opengl.GL11.glLineWidth;
 import static org.lwjgl.opengl.GL11.glLoadIdentity;
@@ -181,6 +189,29 @@ final class WorldOverlay {
     private Method serverInstance;
     private Method serverWorldFor;
     private final double[] reference = new double[6];
+    private final double[] matrixReference = new double[6];
+    private final ClipRay clipRay = new ClipRay();
+
+    // 产品解析投影同帧对齐诊断（NOCTURNE_WORLD_ALIGN=1）。
+    // Product parsed-projection same-frame alignment diagnostics (NOCTURNE_WORLD_ALIGN=1).
+    // 近裁剪面 0.05 + 安全余量 0.15，避免角点贴近近平面时误差爆炸。
+    // Near plane 0.05 plus 0.15 safety margin, avoiding near-plane amplification.
+    private static final double ALIGN_MIN_FORWARD = 0.2;
+
+    private boolean align;
+    private FileWriter alignWriter;
+    private FloatBuffer alignView;
+    private FloatBuffer alignProjection;
+    private long alignFrame;
+    private double alignEx;
+    private double alignBaseY;
+    private double alignEz;
+    // 1.8.9 orientCamera 第一人称额外 translate(0,0,-0.1)；诊断矩阵输入补偿该偏移以对齐产品眼位相机。
+    // 1.8.9 orientCamera adds translate(0,0,-0.1) in first person; compensate so the
+    // diagnostic matrix input matches the product eye-position camera.
+    private double alignOffsetX;
+    private double alignOffsetY;
+    private double alignOffsetZ;
 
     private static final class Tracked {
         int id;
@@ -199,6 +230,26 @@ final class WorldOverlay {
             this.z = z;
             this.startTick = startTick;
             this.lastTick = startTick;
+        }
+    }
+
+    private final class ClipRay implements CameraClip.Ray {
+        Object world;
+        double ex;
+        double ey;
+        double ez;
+
+        @Override
+        public double hitDistance(double x0, double y0, double z0,
+                                  double x1, double y1, double z1) {
+            RayHit hit = ray(world, x0, y0, z0, x1, y1, z1);
+            if (hit == null) {
+                return Double.NaN;
+            }
+            double dx = hit.x - ex;
+            double dy = hit.y - ey;
+            double dz = hit.z - ez;
+            return Math.sqrt(dx * dx + dy * dy + dz * dz);
         }
     }
 
@@ -230,6 +281,24 @@ final class WorldOverlay {
         this.local = local;
         this.screenOpen = screenOpen;
         this.settings = settings;
+
+        align = "1".equals(System.getenv("NOCTURNE_WORLD_ALIGN"));
+        if (align) {
+            String alignDir = System.getenv("NOCTURNE_STATE");
+            if (alignDir == null || alignDir.trim().isEmpty()) {
+                align = false;
+                System.err.println("[Nocturne] world-align disabled: NOCTURNE_STATE missing");
+            } else {
+                try {
+                    alignView = org.lwjgl.BufferUtils.createFloatBuffer(16);
+                    alignProjection = org.lwjgl.BufferUtils.createFloatBuffer(16);
+                    alignWriter = new FileWriter(new File(alignDir, "world-align.jsonl"), true);
+                } catch (IOException error) {
+                    align = false;
+                    System.err.println("[Nocturne] world-align disabled: " + error);
+                }
+            }
+        }
 
         // 产品模式下禁用模块配置 env，保持默认值；仅回归 harness 读取。
         // In product mode ignore module-config envs and keep defaults; only the regression harness reads them.
@@ -585,28 +654,35 @@ final class WorldOverlay {
     }
 
     private double[] cameraPosition(Object world, int view, double ex, double ey, double ez,
-                                    float yaw, float pitch, float t) {
+                                    float yaw, float pitch, float rayYaw, float rayPitch,
+                                    float t) {
         if (view <= 0) {
             return new double[] {ex, ey, ez};
         }
-        double[] offset = cameraOffset(view, yaw, pitch, thirdPersonDistance(t));
+        double distance = thirdPersonDistance(t);
+        double[] offset = cameraOffset(view, yaw, pitch, distance);
         double ox = offset[0];
         double oy = offset[1];
         double oz = offset[2];
         if (rayAvailable) {
-            RayHit hit = ray(world, ex, ey, ez, ex + ox, ey + oy, ez + oz);
-            if (hit != null) {
-                double dx = hit.x - ex;
-                double dy = hit.y - ey;
-                double dz = hit.z - ez;
-                double hitDistance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                double fullDistance = Math.sqrt(ox * ox + oy * oy + oz * oz);
-                if (fullDistance > 0.0 && hitDistance < fullDistance) {
-                    double ratio = hitDistance / fullDistance;
-                    ox *= ratio;
-                    oy *= ratio;
-                    oz *= ratio;
-                }
+            // vanilla orientCamera 用当前 rotationYaw/Pitch 做碰撞射线，但相机最终按
+            // 插值朝向放置；两者不能混用，否则快速转头时碰撞距离会偏离 GL 相机。
+            // Vanilla casts collision rays with current rotationYaw/Pitch, then places
+            // the camera using interpolated rotation; do not mix the two.
+            double[] rayOffset = cameraOffset(view, rayYaw, rayPitch, distance);
+            clipRay.world = world;
+            clipRay.ex = ex;
+            clipRay.ey = ey;
+            clipRay.ez = ez;
+            double hitDistance = CameraClip.distance(ex, ey, ez,
+                    rayOffset[0], rayOffset[1], rayOffset[2], clipRay);
+            double fullDistance = Math.sqrt(rayOffset[0] * rayOffset[0]
+                    + rayOffset[1] * rayOffset[1] + rayOffset[2] * rayOffset[2]);
+            if (fullDistance > 0.0 && hitDistance < fullDistance) {
+                double ratio = hitDistance / fullDistance;
+                ox *= ratio;
+                oy *= ratio;
+                oz *= ratio;
             }
         }
         return new double[] {ex + ox, ey + oy, ez + oz};
@@ -913,12 +989,15 @@ final class WorldOverlay {
                 tracked.clear();
             }
             Object camera = cameraView.invoke(game);
+            if (camera == null) {
+                camera = player;
+            }
             float yawNow = yaw.getFloat(camera);
             float pitchNow = pitch.getFloat(camera);
-            double py = current[1].getDouble(player);
-            double eye = (Float) eyeHeight.invoke(player);
-            double px = current[0].getDouble(player);
-            double pz = current[2].getDouble(player);
+            double py = current[1].getDouble(camera);
+            double eye = (Float) eyeHeight.invoke(camera);
+            double px = current[0].getDouble(camera);
+            double pz = current[2].getDouble(camera);
             double eyeY = py + eye;
             if (trajOn && previewConfigured && previewNeedsAim && ticks >= previewReadyTick) {
                 previewNeedsAim = false;
@@ -1307,7 +1386,11 @@ final class WorldOverlay {
         try {
             Object world = level();
             Object player = player();
-            if (world == null || player == null || cameraView.invoke(game) != player
+            Object cameraEntity = cameraView.invoke(game);
+            if (cameraEntity == null) {
+                cameraEntity = player;
+            }
+            if (world == null || player == null || cameraEntity == null
                     || !(Boolean) local.invoke(game) || fovMethod == null) {
                 return;
             }
@@ -1321,18 +1404,47 @@ final class WorldOverlay {
             if (w <= 0 || h <= 0) {
                 return;
             }
+            if (align) {
+                alignFrame++;
+                alignView.clear();
+                alignProjection.clear();
+                glGetFloat(GL_MODELVIEW_MATRIX, alignView);
+                glGetFloat(GL_PROJECTION_MATRIX, alignProjection);
+            }
             float t = frame.partialTicks;
-            double ex = position(player, 0, t);
-            double baseY = position(player, 1, t);
-            double ez = position(player, 2, t);
-            double ey = baseY + (Float) eyeHeight.invoke(player);
-            float yawNow = lerpYaw(previousYaw.getFloat(player), yaw.getFloat(player), t);
-            float pitchNow = previousPitch.getFloat(player)
-                    + (pitch.getFloat(player) - previousPitch.getFloat(player)) * t;
+            double ex = position(cameraEntity, 0, t);
+            double baseY = position(cameraEntity, 1, t);
+            double ez = position(cameraEntity, 2, t);
+            double ey = baseY + (Float) eyeHeight.invoke(cameraEntity);
+            if (align) {
+                alignEx = ex;
+                alignBaseY = baseY;
+                alignEz = ez;
+            }
+            float yawNow = lerpYaw(previousYaw.getFloat(cameraEntity),
+                    yaw.getFloat(cameraEntity), t);
+            float pitchNow = previousPitch.getFloat(cameraEntity)
+                    + (pitch.getFloat(cameraEntity) - previousPitch.getFloat(cameraEntity)) * t;
+            // 产品投掷物预览仍使用玩家自身眼位与朝向；相机实体只负责取景。
+            // Product throwable preview still uses the player's eye/rotation; camera entity only frames.
+            double playerX = ex;
+            double playerY = ey;
+            double playerZ = ez;
+            float playerYaw = yawNow;
+            float playerPitch = pitchNow;
+            if (cameraEntity != player) {
+                playerX = position(player, 0, t);
+                playerY = position(player, 1, t) + (Float) eyeHeight.invoke(player);
+                playerZ = position(player, 2, t);
+                playerYaw = lerpYaw(previousYaw.getFloat(player), yaw.getFloat(player), t);
+                playerPitch = previousPitch.getFloat(player)
+                        + (pitch.getFloat(player) - previousPitch.getFloat(player)) * t;
+            }
             int view = thirdPersonView();
-            // 第三人称相机位置与 1.8.9 orientCamera 一致；第一人称保持玩家眼位。
-            // Third-person camera position matches 1.8.9 orientCamera; first-person keeps player eye.
-            double[] camera = cameraPosition(world, view, ex, ey, ez, yawNow, pitchNow, t);
+            // 第三人称相机位置与 1.8.9 orientCamera 一致；第一人称保持相机实体眼位。
+            // Third-person camera position matches 1.8.9 orientCamera; first-person keeps camera entity eye.
+            double[] camera = cameraPosition(world, view, ex, ey, ez, yawNow, pitchNow,
+                    yaw.getFloat(cameraEntity), pitch.getFloat(cameraEntity), t);
             double cx = camera[0];
             double cy = camera[1];
             double cz = camera[2];
@@ -1343,6 +1455,24 @@ final class WorldOverlay {
                 // Front camera sits ahead and looks back at the player, so projection flips 180.
                 viewYaw = yawNow + 180.0F;
                 viewPitch = -pitchNow;
+            }
+            if (align) {
+                alignOffsetX = 0.0;
+                alignOffsetY = 0.0;
+                alignOffsetZ = 0.0;
+                if (view == 0) {
+                    // GL_MODELVIEW 以 render view entity 脚底为输入基准，orientCamera 已减
+                    // eyeHeight；第一人称另有 -0.1 相机后移，产品 bounds 使用眼位相机，
+                    // 故矩阵输入沿视线反向补偿 0.1。
+                    // GL_MODELVIEW is feet-relative (orientCamera subtracts eyeHeight);
+                    // first person adds a -0.1 camera pullback while product bounds uses
+                    // the eye camera, so shift matrix input 0.1 opposite the look vector.
+                    double yr = Math.toRadians(yawNow);
+                    double pr = Math.toRadians(pitchNow);
+                    alignOffsetX = 0.1 * Math.sin(yr) * Math.cos(pr);
+                    alignOffsetY = 0.1 * Math.sin(pr);
+                    alignOffsetZ = -0.1 * Math.cos(yr) * Math.cos(pr);
+                }
             }
             float fov = fovMethod.getParameterCount() == 2
                     ? (Float) fovMethod.invoke(entityRenderer, t, true)
@@ -1366,10 +1496,12 @@ final class WorldOverlay {
                     drawOres(w, h, fov, cx, cy, cz, viewYaw, viewPitch);
                 }
                 if (world != null) {
-                    drawEntities(world, player, t, w, h, fov, cx, cy, cz, viewYaw, viewPitch, fontHeight);
+                    drawEntities(world, cameraEntity, player, t, w, h, fov, cx, cy, cz,
+                            viewYaw, viewPitch, fontHeight);
                 }
                 if (settings != null && trajOn && rayAvailable) {
-                    updateProductPreview(world, player, ex, ey - 0.1, ez, yawNow, pitchNow);
+                    updateProductPreview(world, player, playerX, playerY - 0.1, playerZ,
+                            playerYaw, playerPitch);
                 } else if (settings != null && trajOn && !rayAvailable && preview.active()) {
                     // 射线不可用时取消旧预览，避免继续绘制过期轨迹。
                     // Cancel stale preview when raycast is unavailable so old trajectory is not drawn.
@@ -1403,11 +1535,19 @@ final class WorldOverlay {
         return new NameTagStyle(tagColor, percent).factor();
     }
 
-    private void drawEntities(Object world, Object player, float t, int w, int h, float fov,
-                              double cx, double cy, double cz, float yawNow, float pitchNow,
-                              int fontHeight) throws ReflectiveOperationException {
+    private void drawEntities(Object world, Object cameraEntity, Object player, float t,
+                              int w, int h, float fov, double cx, double cy, double cz,
+                              float yawNow, float pitchNow, int fontHeight)
+            throws ReflectiveOperationException {
+        int alignCount = 0;
+        int alignNulls = 0;
+        int alignNear = 0;
+        int alignOffscreen = 0;
+        double alignMaxBox = 0.0;
+        double alignMaxLabel = 0.0;
+        boolean measure = align && (namesOn || espOn);
         for (Object target : (List<?>) entities.get(world)) {
-            if (target == player) {
+            if (target == player || target == cameraEntity) {
                 continue;
             }
             String label = (String) name.invoke(target);
@@ -1429,6 +1569,36 @@ final class WorldOverlay {
             Esp2D.Visibility visibility = visibility(world, cx, cy, cz, tx, ty, tz, radius, size);
             double[] bounds = ReferenceProjection.bounds(w, h, fov, cx, cy, cz,
                     yawNow, pitchNow, tx, ty, tz, radius, size, fontHeight, reference);
+            if (measure) {
+                double[] matrix = ReferenceProjection.boundsMatrix(w, h, alignProjection, alignView,
+                        tx - alignEx + alignOffsetX, ty - alignBaseY + alignOffsetY,
+                        tz - alignEz + alignOffsetZ, radius, size, fontHeight, matrixReference);
+                if (bounds == null || matrix == null) {
+                    alignNulls++;
+                } else if (!ReferenceProjection.clearOfNearPlane(cx, cy, cz, yawNow, pitchNow,
+                        tx, ty, tz, radius, size, ALIGN_MIN_FORWARD)) {
+                    alignNear++;
+                } else if (!alignOnScreen(bounds, w, h)) {
+                    // 屏幕外近侧角点会把 MathHelper 三角表与 double 三角的微小差异放大到
+                    // 数百像素；只统计完整落在视口内的有效样本。
+                    // Off-screen side corners amplify the tiny MathHelper-table vs double-trig
+                    // difference into hundreds of pixels; only compare fully on-screen samples.
+                    alignOffscreen++;
+                } else {
+                    alignCount++;
+                    double boxError = Math.max(
+                            Math.max(Math.abs(bounds[0] - matrix[0]), Math.abs(bounds[1] - matrix[1])),
+                            Math.max(Math.abs(bounds[2] - matrix[2]), Math.abs(bounds[3] - matrix[3])));
+                    double labelError = Math.max(Math.abs(bounds[4] - matrix[4]),
+                            Math.abs(bounds[5] - matrix[5]));
+                    if (boxError > alignMaxBox) {
+                        alignMaxBox = boxError;
+                    }
+                    if (labelError > alignMaxLabel) {
+                        alignMaxLabel = labelError;
+                    }
+                }
+            }
             if (bounds == null) {
                 continue;
             }
@@ -1448,6 +1618,43 @@ final class WorldOverlay {
                 centered(NameTagStyle.display(label), x, baseline, 0xFF000000 | tagColor,
                         tagFactor(), true);
             }
+        }
+        if (align) {
+            writeAlign(w, h, alignCount, alignMaxBox, alignMaxLabel, alignNulls, alignNear,
+                    alignOffscreen);
+        }
+    }
+
+    private static boolean alignOnScreen(double[] bounds, int w, int h) {
+        return bounds[0] >= 0.0 && bounds[2] <= w
+                && bounds[1] >= 0.0 && bounds[3] <= h
+                && bounds[4] >= 0.0 && bounds[4] <= w
+                && bounds[5] >= 0.0 && bounds[5] <= h;
+    }
+
+    private void writeAlign(int w, int h, int count, double maxBox, double maxLabel, int nulls,
+                            int near, int offscreen) {
+        if (!align || alignWriter == null) {
+            return;
+        }
+        String line = "{\"frame\":" + alignFrame + ",\"view\":" + thirdPersonView()
+                + ",\"w\":" + w + ",\"h\":" + h + ",\"count\":" + count
+                + ",\"max_box\":" + maxBox + ",\"max_label\":" + maxLabel
+                + ",\"nulls\":" + nulls + ",\"near\":" + near
+                + ",\"offscreen\":" + offscreen + "}\n";
+        try {
+            alignWriter.write(line);
+            alignWriter.flush();
+        } catch (IOException error) {
+            align = false;
+            try {
+                alignWriter.close();
+            } catch (IOException ignored) {
+                // 诊断已禁用，关闭失败忽略。
+                // Diagnostics already disabled; ignore close failure.
+            }
+            alignWriter = null;
+            System.err.println("[Nocturne] world-align disabled: " + error);
         }
     }
 

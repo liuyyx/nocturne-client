@@ -24,6 +24,12 @@ public final class KeybindHud {
         }
     }
 
+    // 旧文件/夹具允许带空格的键名；解析时优先匹配这些后缀，其余按最后一个空格切分。
+    // Legacy files/fixtures allow multi-word keys; match these suffixes before splitting at the last space.
+    private static final String[] MULTI_WORD_KEYS = {
+        "Right Shift", "Left Shift", "Right Control", "Left Control", "Right Alt", "Left Alt"
+    };
+
     private final LinkedHashMap<String, Binding> bindings = new LinkedHashMap<>();
 
     public void add(String action, String label, String key) {
@@ -99,12 +105,40 @@ public final class KeybindHud {
             if (line.isEmpty()) {
                 continue;
             }
-            String[] p = line.split(" ", 4);
-            if (p.length != 4 || !"bind".equals(p[0])) {
+            if (!line.startsWith("bind ")) {
                 throw new IOException("Invalid keybind line: " + line);
             }
-            String key = "none".equals(p[3]) ? "" : p[3];
-            out.bindings.put(p[1], new Binding(p[1], p[2], key));
+            int actionEnd = line.indexOf(' ', 5);
+            if (actionEnd <= 5) {
+                throw new IOException("Invalid keybind line: " + line);
+            }
+            String action = line.substring(5, actionEnd);
+            String rest = line.substring(actionEnd + 1);
+            String key;
+            String label;
+            String multiKey = null;
+            for (String candidate : MULTI_WORD_KEYS) {
+                if (rest.endsWith(" " + candidate)) {
+                    multiKey = candidate;
+                    break;
+                }
+            }
+            if (multiKey != null) {
+                key = multiKey;
+                label = rest.substring(0, rest.length() - multiKey.length() - 1);
+            } else {
+                int last = rest.lastIndexOf(' ');
+                if (last < 0) {
+                    throw new IOException("Invalid keybind line: " + line);
+                }
+                label = rest.substring(0, last);
+                key = rest.substring(last + 1);
+            }
+            if (key.isEmpty()) {
+                throw new IOException("Invalid keybind line: " + line);
+            }
+            key = "none".equals(key) ? "" : key;
+            out.bindings.put(action, new Binding(action, label, key));
         }
         return out;
     }

@@ -6,6 +6,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileTime;
+import java.util.List;
 import java.util.UUID;
 
 public class SettingsTest {
@@ -240,15 +242,100 @@ public class SettingsTest {
         assert waitForStatus(stickyState, stickyRequest, "", 3000) != null
                 : "leaveWorld must clear runtime state";
 
+        // 延迟记录: 文件 mtime 为发布时刻，首个呈现帧消费一次，拒绝请求不记录。
+        // Latency: file mtime is publish time, consumed once by the first frame, rejected raw ignored.
+        Path latencyState = Files.createTempDirectory("nocturne-latency-");
+        Settings latency = new Settings(latencyState);
+        latency.start();
+        String latencySession = UUID.randomUUID().toString();
+        String latencyRaw = "1 " + latencySession + " names 1 true";
+        long publishMs = 1_700_000_000_000L;
+        assert latency.apply(true);
+        publishAt(latencyState, latencyRaw, publishMs);
+        assert waitForAck(latencyState, latencyRaw, 3000) != null
+                : "latency request not acknowledged";
+        latency.logLatency(publishMs + 15, latencyState);
+        Path latencyLog = latencyState.resolve("latency.jsonl");
+        String expected = "{\"id\":\"names\",\"revision\":1,\"publishMs\":" + publishMs
+                + ",\"frameMs\":" + (publishMs + 15) + ",\"ms\":15}\n";
+        assert new String(Files.readAllBytes(latencyLog), StandardCharsets.US_ASCII)
+                .equals(expected) : "latency record mismatch";
+        latency.logLatency(publishMs + 25, latencyState);
+        assert Files.readAllLines(latencyLog).size() == 1 : "duplicate latency record";
+        publishAt(latencyState, "not-a-request", publishMs + 100);
+        Thread.sleep(500);
+        latency.logLatency(publishMs + 115, latencyState);
+        assert Files.readAllLines(latencyLog).size() == 1 : "rejected request recorded latency";
+        String staleLatency = "1 " + latencySession + " names 1 false";
+        publishAt(latencyState, staleLatency, publishMs + 200);
+        Thread.sleep(500);
+        latency.logLatency(publishMs + 215, latencyState);
+        assert Files.readAllLines(latencyLog).size() == 1 : "stale request recorded latency";
+        String clearLatency = "1 " + latencySession + " names 2 false";
+        publishAt(latencyState, clearLatency, publishMs + 300);
+        assert waitForAck(latencyState, clearLatency, 3000) != null
+                : "latency clear request not acknowledged";
+        latency.leaveWorld(Settings.WorldState.NOT_READY);
+        latency.logLatency(publishMs + 315, latencyState);
+        assert Files.readAllLines(latencyLog).size() == 1
+                : "leaveWorld must clear pending latency";
+
+        Path menuState = Files.createTempDirectory("nocturne-latency-menu-");
+        Settings menuLatency = new Settings(menuState);
+        menuLatency.start();
+        String menuRaw = "1 " + UUID.randomUUID() + " names 1 true";
+        publishAt(menuState, menuRaw, publishMs);
+        assert waitForAck(menuState, menuRaw, 3000) != null
+                : "menu latency request not acknowledged";
+        menuLatency.logLatency(publishMs + 15, menuState);
+        assert !Files.exists(menuState.resolve("latency.jsonl"))
+                : "menu/non-world request recorded latency";
+
+        Path queueState = Files.createTempDirectory("nocturne-latency-queue-");
+        Settings queueLatency = new Settings(queueState);
+        queueLatency.start();
+        assert queueLatency.apply(true);
+        String queueSession = UUID.randomUUID().toString();
+        String firstRaw = "1 " + queueSession + " names 1 true";
+        String secondRaw = "1 " + queueSession + " names 2 false";
+        long firstMs = 1_700_000_100_000L;
+        long secondMs = firstMs + 40;
+        publishAt(queueState, firstRaw, firstMs);
+        assert waitForAck(queueState, firstRaw, 3000) != null
+                : "queue first request not acknowledged";
+        publishAt(queueState, secondRaw, secondMs);
+        assert waitForAck(queueState, secondRaw, 3000) != null
+                : "queue second request not acknowledged";
+        queueLatency.logLatency(secondMs + 20, queueState);
+        Path queueLog = queueState.resolve("latency.jsonl");
+        List<String> queueLines = Files.readAllLines(queueLog);
+        assert queueLines.size() == 2 : "same-frame queued requests must both be logged";
+        assert queueLines.get(0).contains("\"revision\":1")
+                && queueLines.get(0).contains("\"ms\":60")
+                : "first queued latency mismatch: " + queueLines.get(0);
+        assert queueLines.get(1).contains("\"revision\":2")
+                && queueLines.get(1).contains("\"ms\":20")
+                : "second queued latency mismatch: " + queueLines.get(1);
+        queueLatency.logLatency(secondMs + 30, queueState);
+        assert Files.readAllLines(queueLog).size() == 2 : "queue must be drained";
+
         // 保留临时目录，避免 daemon worker 重建 ack/ack.new 时删除竞态。
         // Keep the temp directory to avoid races with the daemon worker recreating ack files.
         System.out.println(
-                "Shared intent cases, 50 changes, scale cases, duplicates, stale revisions, runtime status, ack and restart: OK");
+                "Shared intent cases, 50 changes, scale cases, duplicates, stale revisions, runtime status, ack, latency and restart: OK");
     }
 
     private static void publish(Path state, String raw) throws IOException {
         Path temp = state.resolve("request.new");
         Files.write(temp, raw.getBytes(StandardCharsets.US_ASCII));
+        Files.move(temp, state.resolve("request"), StandardCopyOption.ATOMIC_MOVE,
+                StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private static void publishAt(Path state, String raw, long mtimeMs) throws IOException {
+        Path temp = state.resolve("request.new");
+        Files.write(temp, raw.getBytes(StandardCharsets.US_ASCII));
+        Files.setLastModifiedTime(temp, FileTime.fromMillis(mtimeMs));
         Files.move(temp, state.resolve("request"), StandardCopyOption.ATOMIC_MOVE,
                 StandardCopyOption.REPLACE_EXISTING);
     }

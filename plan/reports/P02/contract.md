@@ -59,3 +59,9 @@ flowchart LR
 面板重启发新会话的完整意图；[同进程重进](world-exit-12111/)可重用原意图但必须重新确认。[面板断连](reconnect/)期间不清空运行值。面板保存自己最后一次成功发布的请求，不从可被替换的请求文件推断自身意图；同一会话、修订和值出现[不兼容版本](../P01/01.1/input-trace/protocol.png)只提示错误，过期后回到等待。
 
 强模型复审边界：任何协议字段或配置格式、线程归属、世界代次、投影采样时机、故障恢复与订阅所有权变更均退回 P02。只扩展宿主时不得改动 `common.sha256` 列出的内容。版本目录外的 `forge189/Settings.java` 虽沿用初始路径，但不依赖 Forge，属于冻结公共代码。
+
+## 延迟测量与诊断辅助扩展（2026-12-25 架构批准）
+
+- 协议字段、线程归属、世界代次与投影采样时机不变。`Settings` 新增延迟测量仅读取已接受 `request` 的 mtime 作为 `publishMs`，在单人世界内以 FIFO pending 队列暂存，渲染线程在 `frameLog.commit()` 后写入独立 `$NOCTURNE_STATE/latency.jsonl`；非世界/菜单回放不记录，`leaveWorld`/非世界 render 丢弃队列；写失败只记一次并禁用，无 pending 零 I/O。
+- `ReferenceProjection.clearOfNearPlane` 仅为 `NOCTURNE_WORLD_ALIGN` 诊断过滤纯函数（检查 8 个包围盒角点与标签的 forward 安全余量），不改变既有投影公式或产品绘制路径。
+- 其余冻结内容不变。

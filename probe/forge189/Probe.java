@@ -307,6 +307,9 @@ public final class Probe extends Markers {
         Object camera = player.get(game);
         if (level == null || camera == null || view.invoke(game) != camera
                 || !(Boolean) local.invoke(game)) {
+            if (settings != null) {
+                settings.discardLatency();
+            }
             return;
         }
         boolean down = Keyboard.isKeyDown(Keyboard.KEY_N);
@@ -380,6 +383,9 @@ public final class Probe extends Markers {
                 killAuraOverlay.renderEsp(camera, w, h, viewMatrix, projection);
             }
             frameLog.commit();
+            if (settings != null) {
+                settings.logLatency(System.currentTimeMillis());
+            }
         } finally {
             glPopMatrix();
             glMatrixMode(GL_PROJECTION);

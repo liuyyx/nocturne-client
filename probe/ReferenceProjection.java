@@ -69,6 +69,29 @@ final class ReferenceProjection {
         return new double[] {(1 + cx / cw) * viewWidth / 2, (1 - cy / cw) * viewHeight / 2};
     }
 
+    /** 所有包围盒角点与标签是否都在相机前方 minForward 之外。 */
+    /** Whether all bounding-box corners and the label are more than minForward ahead of the camera. */
+    static boolean clearOfNearPlane(double cx, double cy, double cz, float yaw, float pitch,
+            double x, double y, double z, double radius, double size, double minForward) {
+        double yr = Math.toRadians(yaw);
+        double pr = Math.toRadians(pitch);
+        double fx = -Math.sin(yr) * Math.cos(pr);
+        double fy = -Math.sin(pr);
+        double fz = Math.cos(yr) * Math.cos(pr);
+        for (int i = 0; i < 8; i++) {
+            double dx = x + ((i & 1) == 0 ? -radius : radius) - cx;
+            double dy = y + ((i & 2) == 0 ? 0 : size) - cy;
+            double dz = z + ((i & 4) == 0 ? -radius : radius) - cz;
+            if (dx * fx + dy * fy + dz * fz <= minForward) {
+                return false;
+            }
+        }
+        double dx = x - cx;
+        double dy = y + size - cy;
+        double dz = z - cz;
+        return dx * fx + dy * fy + dz * fz > minForward;
+    }
+
     /** out: left, top, right, bottom, labelX, labelTop; null means clipped. */
     static double[] bounds(int width, int height, float fov,
             double cx, double cy, double cz, float yaw, float pitch,

@@ -20,6 +20,7 @@ public final class WorldFeaturesTest {
         nameTags();
         trajectory();
         ores();
+        cameraClip();
         System.out.println("WorldFeaturesTest passed: " + checks + " checks");
     }
 
@@ -130,6 +131,93 @@ public final class WorldFeaturesTest {
                 0, 0, 0, new Planes(4.0, 0, 0));
         check(pearl.ticks > 0 && Math.abs(pearl.y - 4.0) < 1e-9, "ender pearl drops to floor");
         check(Arrays.equals(new int[] {1, 2}, new int[] {1, 2}), "array baseline");
+    }
+
+    private static void cameraClip() {
+        check(CameraClip.OFFSET == 0.1, "vanilla offset safety margin");
+        final double[][] rays = new double[8][6];
+        final int[] count = {0};
+        double distance = CameraClip.distance(1, 2, 3, 0, 4, 0, new CameraClip.Ray() {
+            @Override
+            public double hitDistance(double x0, double y0, double z0,
+                                      double x1, double y1, double z1) {
+                if (count[0] < rays.length) {
+                    rays[count[0]] = new double[] {x0, y0, z0, x1, y1, z1};
+                }
+                count[0]++;
+                return Double.NaN;
+            }
+        });
+        check(count[0] == 8, "vanilla 8 offset samples");
+        check(distance == 4.0, "miss keeps full camera distance");
+        boolean[] seen = new boolean[8];
+        for (int i = 0; i < 8; i++) {
+            double[] ray = rays[i];
+            double dx = CameraClip.offset(i, 0);
+            double dy = CameraClip.offset(i, 1);
+            double dz = CameraClip.offset(i, 2);
+            check(Math.abs(Math.abs(dx) - 0.1) < 1e-9
+                    && Math.abs(Math.abs(dy) - 0.1) < 1e-9
+                    && Math.abs(Math.abs(dz) - 0.1) < 1e-9, "offset magnitude " + i);
+            check(Math.abs(ray[0] - (1.0 + dx)) < 1e-9
+                    && Math.abs(ray[1] - (2.0 + dy)) < 1e-9
+                    && Math.abs(ray[2] - (3.0 + dz)) < 1e-9, "offset start " + i);
+            check(Math.abs(ray[3] - (1.0 + dx + dz)) < 1e-9
+                    && Math.abs(ray[4] - (6.0 + dy)) < 1e-9
+                    && Math.abs(ray[5] - (3.0 + dz)) < 1e-9, "offset end " + i);
+            int bits = (dx > 0 ? 1 : 0) | (dy > 0 ? 2 : 0) | (dz > 0 ? 4 : 0);
+            check(!seen[bits], "unique offset " + i);
+            seen[bits] = true;
+        }
+        final int[] call = {0};
+        double clipped = CameraClip.distance(0, 0, 0, 0, 0, 4, new CameraClip.Ray() {
+            @Override
+            public double hitDistance(double x0, double y0, double z0,
+                                      double x1, double y1, double z1) {
+                int index = call[0]++;
+                if (index == 0) {
+                    return 3.0;
+                }
+                if (index == 1) {
+                    return 1.5;
+                }
+                if (index == 7) {
+                    return 2.0;
+                }
+                return Double.NaN;
+            }
+        });
+        check(clipped == 1.5, "minimum hit distance across samples");
+        check(call[0] == 8, "only 8 vanilla collision rays");
+        final int[] centerCalls = {0};
+        double centerOnly = CameraClip.distance(0, 0, 0, 0, 0, 4, new CameraClip.Ray() {
+            @Override
+            public double hitDistance(double x0, double y0, double z0,
+                                      double x1, double y1, double z1) {
+                centerCalls[0]++;
+                return x0 == 0.0 && y0 == 0.0 && z0 == 0.0 ? 2.0 : Double.NaN;
+            }
+        });
+        check(centerOnly == 4.0 && centerCalls[0] == 8,
+            "center-only hit ignored (vanilla 8 offset rays)");
+        double ignored = CameraClip.distance(0, 0, 0, 0, 0, 4, new CameraClip.Ray() {
+            @Override
+            public double hitDistance(double x0, double y0, double z0,
+                                      double x1, double y1, double z1) {
+                return 5.0;
+            }
+        });
+        check(ignored == 4.0, "hits beyond candidate distance ignored");
+        final int[] zeroCalls = {0};
+        double zero = CameraClip.distance(0, 0, 0, 0, 0, 0, new CameraClip.Ray() {
+            @Override
+            public double hitDistance(double x0, double y0, double z0,
+                                      double x1, double y1, double z1) {
+                zeroCalls[0]++;
+                return 0.0;
+            }
+        });
+        check(zero == 0.0 && zeroCalls[0] == 0, "zero offset casts no rays");
     }
 
     private static void ores() {

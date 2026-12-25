@@ -135,6 +135,23 @@ public final class HudOverlay {
     private boolean unicodeApplied;
     private boolean unicodeWarned;
     private final String[] runtimeTokens = new String[RUNTIME_IDS.length];
+    private boolean keybindsLoaded;
+    private String lastMenuKey;
+    private boolean targetReflectionTried;
+    private boolean targetReflectionOk;
+    private Field mouseOverField;
+    private Field entityHitField;
+    private Class<?> targetEntityClass;
+    private Method targetNameMethod;
+    private Method targetNameFallbackMethod;
+    private Method targetHealthMethod;
+    private Method targetMaxMethod;
+    private boolean targetLogWarned;
+    private Object lastTargetEntity;
+    private String lastTargetId = "";
+    private String lastTargetName = "";
+    private float lastTargetHealth = -1f;
+    private float lastTargetMax = -1f;
 
     public HudOverlay(Object game, Object font, Method drawString, Method textWidth, Method resetColor,
                       Field playerField, Field worldField, Method local, Field screenOpen,
@@ -161,12 +178,58 @@ public final class HudOverlay {
         this.setUnicodeFlag = unicode;
         String dir = System.getenv("NOCTURNE_STATE");
         this.stateDir = Paths.get(dir == null || dir.isEmpty() ? "hud-state" : dir);
+        loadKeybinds();
         String sc = System.getenv("NOCTURNE_HUD_SCENARIO");
         if (sc != null && !sc.isEmpty()) {
             scenario = sc;
         }
         chinese = "zh".equalsIgnoreCase(System.getenv("NOCTURNE_HUD_LANG"));
         setupScenario();
+        if (settings != null) {
+            ensureDefaultKeybinds();
+        }
+    }
+
+    private void loadKeybinds() {
+        Path bindPath = stateDir.resolve("hud-keybinds.conf");
+        if (!Files.exists(bindPath)) {
+            return;
+        }
+        try {
+            KeybindHud loaded = KeybindHud.load(bindPath);
+            for (KeybindHud.Binding old : keybinds.bindings()) {
+                keybinds.unbind(old.action);
+            }
+            for (KeybindHud.Binding b : loaded.bindings()) {
+                keybinds.add(b.action, b.label, b.key);
+            }
+            keybindsLoaded = true;
+        } catch (Exception e) {
+            System.out.println("[Nocturne] hud keybinds load failed: " + e);
+        }
+    }
+
+    private boolean hasBinding(String action) {
+        for (KeybindHud.Binding binding : keybinds.bindings()) {
+            if (action.equals(binding.action)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void ensureDefaultKeybinds() {
+        String menu = overlayKeyLabel();
+        if (!hasBinding("menu")) {
+            keybinds.add("menu", "Menu", menu);
+            lastMenuKey = menu;
+        }
+        if (!hasBinding("editor")) {
+            keybinds.add("editor", "HUD editor", "F7");
+        }
+        if (!hasBinding("language")) {
+            keybinds.add("language", "Language", "F9");
+        }
     }
 
     private void setupScenario() {
@@ -187,26 +250,14 @@ public final class HudOverlay {
             entries.add(new ArrayListHud.Entry("long", "Long Module Name Exceeding", "超长模块名称", true));
         }
         arrayHud.setEntries(entries);
-        keybinds.add("sprint", "Sprint", "R");
-        keybinds.add("array", "ArrayList", "Insert");
-        keybinds.add("menu", "Menu", "Right Shift");
-        if ("boundary".equals(scenario)) {
-            keybinds.rebind("sprint", "V");
-            keybinds.rebind("menu", "V");
-            keybinds.unbind("array");
-        }
-        Path bindPath = stateDir.resolve("hud-keybinds.conf");
-        if (Files.exists(bindPath)) {
-            try {
-                KeybindHud loaded = KeybindHud.load(bindPath);
-                for (KeybindHud.Binding old : keybinds.bindings()) {
-                    keybinds.unbind(old.action);
-                }
-                for (KeybindHud.Binding b : loaded.bindings()) {
-                    keybinds.add(b.action, b.label, b.key);
-                }
-            } catch (Exception e) {
-                System.out.println("[Nocturne] hud keybinds load failed: " + e);
+        if (!keybindsLoaded) {
+            keybinds.add("sprint", "Sprint", "R");
+            keybinds.add("array", "ArrayList", "Insert");
+            keybinds.add("menu", "Menu", "Right Shift");
+            if ("boundary".equals(scenario)) {
+                keybinds.rebind("sprint", "V");
+                keybinds.rebind("menu", "V");
+                keybinds.unbind("array");
             }
         }
         if ("normal".equals(scenario)) {
@@ -268,6 +319,7 @@ public final class HudOverlay {
             keys.setFocused(false);
             if (worldRef != null) {
                 targetHud.setWorld("");
+                resetTargetTracking();
                 inventory.clear();
                 lastInventoryOccupied = -1;
                 lastInventoryTotal = -1;
@@ -282,6 +334,7 @@ public final class HudOverlay {
             worldRef = world;
             hadWorld = true;
             targetHud.setWorld("w" + System.identityHashCode(world));
+            resetTargetTracking();
             inventory.clear();
             lastInventoryOccupied = -1;
             lastInventoryTotal = -1;
@@ -396,9 +449,11 @@ public final class HudOverlay {
         addModule(entries, "traj", "Trajectories", "投掷物预览", "worldTraj", false);
         addModule(entries, "ore", "Ore ESP", "可见矿物", "worldOre", false);
         arrayHud.setEntries(entries);
-        keybinds.add("menu", "Menu", overlayKeyLabel());
-        keybinds.add("editor", "HUD editor", "F7");
-        keybinds.add("language", "Language", "F9");
+        String menuKey = overlayKeyLabel();
+        if (!menuKey.equals(lastMenuKey)) {
+            keybinds.add("menu", "Menu", menuKey);
+            lastMenuKey = menuKey;
+        }
         boolean target = settings.flag("hudTarget", true);
         boolean array = settings.flag("hudArrayList", true);
         boolean binds = settings.flag("hudKeybinds", true);
@@ -566,23 +621,176 @@ public final class HudOverlay {
             targetHud.setTarget(new TargetHud.Target("A", "Aria", "A", 14f, 20f));
             return;
         }
-        // 真实游戏路径：当前玩家名字与血量。
+        if ("product".equals(scenario)) {
+            updateProductTarget(player);
+            return;
+        }
+        updateSelfTarget(player);
+    }
+
+    private void updateProductTarget(Object player) {
+        if (!discoverTargetFields()) {
+            updateSelfTarget(player);
+            return;
+        }
+        Object target = null;
+        try {
+            Object mouseOver = mouseOverField.get(game);
+            if (mouseOver != null) {
+                Object hit = entityHitField.get(mouseOver);
+                if (hit != null && hit != player) {
+                    target = hit;
+                }
+            }
+        } catch (Exception error) {
+            targetReflectionOk = false;
+            if (!targetLogWarned) {
+                targetLogWarned = true;
+                System.out.println("[Nocturne] hud target unavailable: " + error);
+            }
+            updateSelfTarget(player);
+            return;
+        }
+        if (target == null) {
+            clearTarget();
+            return;
+        }
+        if (target.getClass() != targetEntityClass) {
+            resolveTargetMethods(target.getClass());
+        }
+        if (targetHealthMethod == null || targetMaxMethod == null) {
+            clearTarget();
+            return;
+        }
+        try {
+            float health = ((Number) targetHealthMethod.invoke(target)).floatValue();
+            float max = ((Number) targetMaxMethod.invoke(target)).floatValue();
+            Method nameMethod = targetNameMethod != null ? targetNameMethod : targetNameFallbackMethod;
+            String name = nameMethod == null
+                    ? target.getClass().getSimpleName() : String.valueOf(nameMethod.invoke(target));
+            String id = "target-" + System.identityHashCode(target);
+            if (target != lastTargetEntity || !id.equals(lastTargetId)
+                    || !name.equals(lastTargetName) || health != lastTargetHealth
+                    || max != lastTargetMax) {
+                lastTargetEntity = target;
+                lastTargetId = id;
+                lastTargetName = name;
+                lastTargetHealth = health;
+                lastTargetMax = max;
+                targetHud.setTarget(new TargetHud.Target(id, name, name, health, max));
+            }
+        } catch (Exception error) {
+            if (!targetLogWarned) {
+                targetLogWarned = true;
+                System.out.println("[Nocturne] hud target unavailable: " + error);
+            }
+            clearTarget();
+        }
+    }
+
+    private boolean discoverTargetFields() {
+        if (targetReflectionTried) {
+            return targetReflectionOk;
+        }
+        targetReflectionTried = true;
+        try {
+            mouseOverField = findField(game.getClass(), "field_71476_x");
+            if (mouseOverField == null) {
+                throw new NoSuchFieldException("field_71476_x");
+            }
+            Class<?> mop = mouseOverField.getType();
+            if (!mop.getSimpleName().contains("MovingObjectPosition")) {
+                mouseOverField = null;
+                throw new NoSuchFieldException("field_71476_x type " + mop.getName());
+            }
+            mouseOverField.setAccessible(true);
+            entityHitField = findField(mop, "field_72308_g");
+            if (entityHitField == null) {
+                throw new NoSuchFieldException("field_72308_g");
+            }
+            entityHitField.setAccessible(true);
+            targetReflectionOk = true;
+        } catch (Exception error) {
+            targetReflectionOk = false;
+            if (!targetLogWarned) {
+                targetLogWarned = true;
+                System.out.println("[Nocturne] hud target unavailable: " + error);
+            }
+        }
+        return targetReflectionOk;
+    }
+
+    private static Field findField(Class<?> type, String name) {
+        Class<?> cls = type;
+        while (cls != null) {
+            try {
+                return cls.getDeclaredField(name);
+            } catch (NoSuchFieldException ignored) {
+                cls = cls.getSuperclass();
+            }
+        }
+        return null;
+    }
+
+    private void resolveTargetMethods(Class<?> type) {
+        targetEntityClass = type;
+        targetNameMethod = findMethod(type, "func_70005_c_");
+        targetNameFallbackMethod = findMethod(type, "func_95999_t");
+        targetHealthMethod = findMethod(type, "func_110143_aJ");
+        targetMaxMethod = findMethod(type, "func_110138_aP");
+    }
+
+    private static Method findMethod(Class<?> type, String name) {
+        try {
+            return type.getMethod(name);
+        } catch (NoSuchMethodException ignored) {
+            return null;
+        }
+    }
+
+    private void updateSelfTarget(Object player) {
         String name = "Player";
         float health = 20f;
         float max = 20f;
         try {
-            Method getName = player.getClass().getMethod("func_70005_c_");
-            name = String.valueOf(getName.invoke(player));
+            if (player.getClass() != targetEntityClass) {
+                resolveTargetMethods(player.getClass());
+            }
+            Method nameMethod = targetNameMethod != null ? targetNameMethod : targetNameFallbackMethod;
+            if (nameMethod != null) {
+                name = String.valueOf(nameMethod.invoke(player));
+            }
+            if (targetHealthMethod != null && targetMaxMethod != null) {
+                health = ((Number) targetHealthMethod.invoke(player)).floatValue();
+                max = ((Number) targetMaxMethod.invoke(player)).floatValue();
+            }
         } catch (Exception ignored) {
         }
-        try {
-            Method getHealth = player.getClass().getMethod("func_110143_aJ");
-            Method getMax = player.getClass().getMethod("func_110138_aP");
-            health = ((Number) getHealth.invoke(player)).floatValue();
-            max = ((Number) getMax.invoke(player)).floatValue();
-        } catch (Exception ignored) {
+        if (player != lastTargetEntity || !"player".equals(lastTargetId)
+                || !name.equals(lastTargetName) || health != lastTargetHealth
+                || max != lastTargetMax) {
+            lastTargetEntity = player;
+            lastTargetId = "player";
+            lastTargetName = name;
+            lastTargetHealth = health;
+            lastTargetMax = max;
+            targetHud.setTarget(new TargetHud.Target("player", name, name, health, max));
         }
-        targetHud.setTarget(new TargetHud.Target("player", name, name, health, max));
+    }
+
+    private void resetTargetTracking() {
+        lastTargetEntity = null;
+        lastTargetId = "";
+        lastTargetName = "";
+        lastTargetHealth = -1f;
+        lastTargetMax = -1f;
+    }
+
+    private void clearTarget() {
+        resetTargetTracking();
+        if (targetHud.current() != null) {
+            targetHud.setTarget(null);
+        }
     }
 
     private void updateInventory(Object player) {

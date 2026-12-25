@@ -180,6 +180,19 @@ public final class HudTest {
         cleared.save(file);
         KeybindHud emptyReload = KeybindHud.load(file);
         check(emptyReload.bindings().isEmpty(), "empty binding table round-trip");
+        KeybindHud spaced = new KeybindHud();
+        spaced.add("editor", "HUD editor", "F8");
+        spaced.add("menu", "Menu", "Right Shift");
+        spaced.add("attack", "Attack", "G");
+        spaced.save(file);
+        KeybindHud spacedReload = KeybindHud.load(file);
+        check(spacedReload.bindings().size() == 3, "spaced label binding count");
+        check("HUD editor".equals(spacedReload.bindings().get(0).label)
+                && "F8".equals(spacedReload.bindings().get(0).key),
+            "spaced label round-trip");
+        check("Menu".equals(spacedReload.bindings().get(1).label)
+                && "Right Shift".equals(spacedReload.bindings().get(1).key),
+            "multi-word key round-trip");
         Files.deleteIfExists(file);
         Files.deleteIfExists(dir);
     }

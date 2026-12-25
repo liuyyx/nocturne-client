@@ -6,10 +6,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 
@@ -117,7 +119,26 @@ final class Settings {
         }
     }
 
+    // 一次 GUI 发布对应的设置意图与文件 mtime；仅接受新 raw 时创建。
+    // One accepted GUI intent plus request file mtime; allocated only for a new raw.
+    private static final class PendingLatency {
+        final String id;
+        final long revision;
+        final long publishMs;
+
+        PendingLatency(String id, long revision, long publishMs) {
+            this.id = id;
+            this.revision = revision;
+            this.publishMs = publishMs;
+        }
+    }
+
     private final Path directory;
+    private final ConcurrentLinkedQueue<PendingLatency> pendingLatency =
+            new ConcurrentLinkedQueue<PendingLatency>();
+    private final Object latencyLock = new Object();
+    private volatile boolean inWorld;
+    private volatile boolean latencyFailed;
     private final ConcurrentMap<String, Intent> desired = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, Intent> applied = new ConcurrentHashMap<>();
     private volatile Intent request;
@@ -159,6 +180,10 @@ final class Settings {
     // 仅宿主客户端线程更新 applied/runtime,不访问文件系统。
     // Only the host client thread updates applied/runtime, without filesystem work.
     void leaveWorld(WorldState state) {
+        synchronized (latencyLock) {
+            inWorld = false;
+            pendingLatency.clear();
+        }
         applied.clear();
         for (int i = 0; i < RUNTIME_IDS.length; i++) {
             if (runtimeStates.get(i) != null) {
@@ -198,6 +223,7 @@ final class Settings {
     }
 
     void apply() {
+        inWorld = true;
         applied.putAll(desired);
     }
 
@@ -218,12 +244,59 @@ final class Settings {
     }
 
     void receive(String raw) {
-        Intent next = new Intent(raw);
+        receive(new Intent(raw));
+    }
+
+    private boolean receive(Intent next) {
         Intent prior = desired.get(next.id);
         if (prior == null || !next.session.equals(prior.session)
                 || next.revision > prior.revision) {
             desired.put(next.id, next);
             request = next;
+            return true;
+        }
+        return false;
+    }
+
+    // 非世界/菜单期间丢弃待记录延迟，不把回放请求带到首个世界帧。
+    // Drop pending latency outside a world so menu/replay requests never leak into the first world frame.
+    void discardLatency() {
+        synchronized (latencyLock) {
+            pendingLatency.clear();
+        }
+    }
+
+    // GUI 设置发布到首个呈现帧的延迟；同帧多条请求按队列全部写出，无 pending 时零 I/O。
+    // GUI publish to first presented frame latency; all queued requests from the same frame
+    // are written, zero I/O without pending records, and a write failure logs once and disables.
+    void logLatency(long frameMs) {
+        logLatency(frameMs, directory);
+    }
+
+    void logLatency(long frameMs, Path directory) {
+        if (latencyFailed || pendingLatency.isEmpty()) {
+            return;
+        }
+        PendingLatency pending;
+        while ((pending = pendingLatency.poll()) != null) {
+            if (latencyFailed) {
+                pendingLatency.clear();
+                return;
+            }
+            long ms = frameMs - pending.publishMs;
+            String line = "{\"id\":\"" + pending.id + "\",\"revision\":" + pending.revision
+                    + ",\"publishMs\":" + pending.publishMs + ",\"frameMs\":" + frameMs
+                    + ",\"ms\":" + ms + "}\n";
+            try {
+                Files.write(directory.resolve("latency.jsonl"),
+                        line.getBytes(StandardCharsets.US_ASCII),
+                        StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            } catch (IOException error) {
+                latencyFailed = true;
+                pendingLatency.clear();
+                System.err.println("Nocturne: cannot write latency: " + error);
+                return;
+            }
         }
     }
 
@@ -234,6 +307,7 @@ final class Settings {
         Path marker = directory.resolve("runtime");
         Path temp = directory.resolve("ack.new");
         String sent = null;
+        String lastRaw = null;
         long nextSync = 0;
         while (!Thread.currentThread().isInterrupted()) {
             try {
@@ -261,6 +335,7 @@ final class Settings {
                 if (!Files.exists(path)) {
                     continue;
                 }
+                String raw;
                 try (InputStream stream = Files.newInputStream(path)) {
                     int count = 0;
                     int n;
@@ -271,7 +346,19 @@ final class Settings {
                     if (count == buffer.length) {
                         throw new IOException("Request exceeds 256 bytes");
                     }
-                    receive(new String(buffer, 0, count, StandardCharsets.US_ASCII));
+                    raw = new String(buffer, 0, count, StandardCharsets.US_ASCII);
+                }
+                if (!raw.equals(lastRaw)) {
+                    long publishMs = Files.getLastModifiedTime(path).toMillis();
+                    Intent next = new Intent(raw);
+                    lastRaw = raw;
+                    if (receive(next)) {
+                        synchronized (latencyLock) {
+                            if (inWorld) {
+                                pendingLatency.add(new PendingLatency(next.id, next.revision, publishMs));
+                            }
+                        }
+                    }
                 }
                 Intent requestIntent = request;
                 if (requestIntent != null) {

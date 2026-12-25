@@ -54,6 +54,32 @@ def frame_stats(rows, warmup_s=0.0, sample_s=0.0):
     }
 
 
+def latency_summary(values):
+    if not values:
+        return {"count": 0, "p50_ms": None, "p95_ms": None, "max_ms": None, "pass": False}
+    p95 = percentile(values, 0.95)
+    return {
+        "count": len(values),
+        "p50_ms": percentile(values, 0.50),
+        "p95_ms": p95,
+        "max_ms": max(values),
+        "pass": len(values) >= 100 and p95 <= 50.0,
+    }
+
+
+def latency_stats(path):
+    values = []
+    with open(path, encoding="utf8") as stream:
+        for line in stream:
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(row, dict) and isinstance(row.get("ms"), (int, float)):
+                values.append(row["ms"])
+    return latency_summary(values)
+
+
 def self_test():
     rows = [{"nanoTime": int(i * 16_000_000)} for i in range(6)]
     result = frame_stats(rows, 0, 0.1)
@@ -65,6 +91,13 @@ def self_test():
     assert worst_round_p95([10.0, 30.0, 20.0]) == 30.0
     assert summarize_states({"off": [{"p95_ms": 10.0}, {"p95_ms": 30.0}, {"p95_ms": 20.0}]})[
         "off"] == {"p95_median_ms": 20.0, "p95_worst_ms": 30.0, "rounds": 3}
+    latency = latency_summary([10.0] * 95 + [100.0] * 5)
+    assert latency == {
+        "count": 100, "p50_ms": 10.0, "p95_ms": 10.0, "max_ms": 100.0, "pass": True}
+    assert latency_summary([10.0] * 99)["pass"] is False
+    assert percentile(list(range(1, 101)), 0.95) == 95
+    assert latency_summary([60.0] * 100)["pass"] is False
+    assert latency_summary([])["pass"] is False
     print("benchmark self-test OK")
 
 
@@ -160,6 +193,7 @@ def main():
     parser.add_argument("--duration", type=float, default=0.0)
     parser.add_argument("--interval", type=float, default=1.0)
     parser.add_argument("--summarize")
+    parser.add_argument("--latency")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -175,6 +209,9 @@ def main():
     if args.summarize:
         with open(args.summarize, encoding="utf8") as stream:
             print(json.dumps(summarize_states(json.load(stream)), indent=2))
+        return
+    if args.latency:
+        print(json.dumps(latency_stats(args.latency), indent=2))
         return
     if not args.frames:
         parser.error("frames path required")

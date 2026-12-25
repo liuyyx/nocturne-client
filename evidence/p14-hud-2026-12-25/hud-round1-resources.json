@@ -1,0 +1,13 @@
+{
+  "samples": 24,
+  "rss_kb_min": 1352712,
+  "rss_kb_max": 1442208,
+  "threads_max": 54,
+  "fds_max": 181,
+  "cpu_percent_max": 199.98218290732316,
+  "gpu": {
+    "gpu_util_percent": 11.0,
+    "vram_used_mb": 472.0,
+    "vram_total_mb": 8151.0
+  }
+}

@@ -1,0 +1,325 @@
+[21:37:07] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[21:37:07] [main/INFO]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[21:37:07] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[21:37:07] [main/INFO]: Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[21:37:07] [main/INFO]: Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.3.9-1-cachyos, installed at /usr/lib/jvm/java-8-openjdk/jre
+[21:37:07] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[21:37:07] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[21:37:07] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[21:37:07] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[21:37:07] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[21:37:07] [main/INFO]: Found valid fingerprint for Minecraft. Certificate fingerprint cd99959656f753dc28d863b46769f7f8fbaefcfc
+[21:37:07] [main/ERROR]: FML appears to be missing any signature data. This is not a good thing
+[21:37:07] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[21:37:07] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[21:37:07] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[21:37:07] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[21:37:07] [main/INFO]: Launching wrapped minecraft {net.minecraft.client.main.Main}
+[21:37:08] [Client thread/INFO]: Setting user: NocturneTest
+[21:37:08] [Client thread/INFO]: LWJGL Version: 2.9.4
+[21:37:09] [Client thread/INFO]: [net.minecraftforge.fml.client.SplashProgress:start:246]: ---- Minecraft Crash Report ----
+// I blame Dinnerbone.
+
+Time: 26-12-25 下午9:37
+Description: Loading screen debug info
+
+This is just a prompt for computer specs to be printed. THIS IS NOT A ERROR
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.8.9
+	Operating System: Linux (amd64) version 7.3.9-1-cachyos
+	Java Version: 1.8.0_514, Arch Linux
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Arch Linux
+	Memory: 479367568 bytes (457 MB) / 818937856 bytes (781 MB) up to 1908932608 bytes (1820 MB)
+	JVM Flags: 1 total; -Xmx2G
+	IntCache: cache: 0, tcache: 0, allocated: 0, tallocated: 0
+	FML: 
+	Loaded coremods (and transformers): 
+	GL info: ' Vendor: 'Mesa' Version: '4.6 (Compatibility Profile) Mesa 26.3.3-arch3.1' Renderer: 'llvmpipe (LLVM 23.1.7, 256 bits)'
+[21:37:09] [Client thread/INFO]: MinecraftForge v11.15.1.2318 Initialized
+[21:37:09] [Client thread/INFO]: Replaced 229 ore recipies
+[21:37:09] [Client thread/INFO]: Found 0 mods from the command line. Injecting into mod discoverer
+[21:37:09] [Client thread/INFO]: Searching /tmp/nocturne-prod/game/mods for mods
+[21:37:09] [Client thread/INFO]: Mod nocturneprobe is missing the required element 'name'. Substituting nocturneprobe
+[21:37:09] [Client thread/INFO]: Forge Mod Loader has identified 4 mods to load
+[21:37:09] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at CLIENT
+[21:37:09] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at SERVER
+[21:37:09] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[21:37:09] [Client thread/INFO]: Processing ObjectHolder annotations
+[21:37:09] [Client thread/INFO]: Found 384 ObjectHolder annotations
+[21:37:09] [Client thread/INFO]: Identifying ItemStackHolder annotations
+[21:37:09] [Client thread/INFO]: Found 0 ItemStackHolder annotations
+[21:37:09] [Client thread/INFO]: Configured a dormant chunk cache size of 0
+[21:37:09] [Client thread/INFO]: Applying holder lookups
+[21:37:09] [Forge Version Check/INFO]: [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[21:37:09] [Client thread/INFO]: Holder lookups applied
+[21:37:09] [Client thread/INFO]: Injecting itemstacks
+[21:37:09] [Client thread/INFO]: Itemstack injection complete
+[21:37:10] [Client thread/INFO]: [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[21:37:10] [Client thread/ERROR]: Couldn't initialize twitch stream
+[21:37:10] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[21:37:10] [Thread-8/INFO]: Initializing LWJGL OpenAL
+[21:37:10] [Thread-8/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[21:37:10] [Thread-8/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[21:37:10] [Thread-8/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[21:37:10] [Thread-8/WARN]: ERROR MESSAGE:
+[21:37:10] [Thread-8/INFO]: Could not locate OpenAL library.
+[21:37:10] [Thread-8/WARN]: STACK TRACE:
+[21:37:10] [Thread-8/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[21:37:10] [Thread-8/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[21:37:10] [Thread-8/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[21:37:10] [Thread-8/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[21:37:10] [Thread-8/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[21:37:10] [Thread-8/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[21:37:10] [Thread-8/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[21:37:10] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[21:37:10] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[21:37:10] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[21:37:10] [Client thread/INFO]: Max texture size: 16384
+[21:37:10] [Client thread/INFO]: Created: 16x16 textures-atlas
+[21:37:10] [Thread-10/INFO]: Switching to No Sound
+[21:37:10] [Thread-10/INFO]: (Silent Mode)
+[21:37:11] [Client thread/INFO]: [nocturne.Probe:init:142]: [Nocturne] originalHitBoxes=true
+[21:37:11] [Client thread/INFO]: [nocturne.HudOverlay:setupScenario:240]: [Nocturne] hud product mode target=real-player
+[21:37:11] [Client thread/INFO]: [nocturne.Probe:init:186]: [Nocturne] hud enabled
+[21:37:11] [Client thread/INFO]: [nocturne.Probe:init:192]: [Nocturne] world overlay registered
+[21:37:11] [Client thread/INFO]: [nocturne.Probe:init:197]: [Nocturne] killaura registered
+[21:37:11] [Sound Library Loader/INFO]: Sound engine started
+[21:37:11] [Client thread/INFO]: [nocturne.Probe:init:201]: [Nocturne] scaffold registered
+[21:37:11] [Client thread/INFO]: [nocturne.Probe:init:205]: [Nocturne] stealer registered
+[21:37:11] [Client thread/INFO]: [nocturne.Probe:init:209]: [Nocturne] invmanager registered
+[21:37:11] [Client thread/INFO]: Injecting itemstacks
+[21:37:11] [Client thread/INFO]: Itemstack injection complete
+[21:37:11] [Client thread/INFO]: Forge Mod Loader has successfully loaded 4 mods
+[21:37:11] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[21:37:11] [Client thread/INFO]: SoundSystem shutting down...
+[21:37:11] [Client thread/WARN]: Author: Paul Lamb, www.paulscode.com
+[21:37:11] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[21:37:11] [Thread-13/INFO]: Initializing LWJGL OpenAL
+[21:37:11] [Thread-13/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[21:37:11] [Thread-13/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[21:37:11] [Thread-13/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[21:37:11] [Thread-13/WARN]: ERROR MESSAGE:
+[21:37:11] [Thread-13/INFO]: Could not locate OpenAL library.
+[21:37:11] [Thread-13/WARN]: STACK TRACE:
+[21:37:11] [Thread-13/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[21:37:11] [Thread-13/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[21:37:11] [Thread-13/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[21:37:11] [Thread-13/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[21:37:11] [Thread-13/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[21:37:11] [Thread-13/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[21:37:11] [Thread-13/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[21:37:11] [Client thread/INFO]: Max texture size: 16384
+[21:37:12] [Client thread/INFO]: Created: 512x512 textures-atlas
+[21:37:12] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[21:37:12] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[21:37:12] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[21:37:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:281]: [Nocturne] killaura state=disabled
+[21:37:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[21:37:12] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 8976227564205 focus=true shift=false overlay=false grabbed=false eligible=false clicks=0
+[21:37:12] [Thread-15/INFO]: Switching to No Sound
+[21:37:12] [Thread-15/INFO]: (Silent Mode)
+[21:37:12] [Sound Library Loader/INFO]: Sound engine started
+[21:37:56] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[21:37:56] [Server thread/INFO]: Generating keypair
+[21:37:56] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[21:37:56] [Server thread/INFO]: Applying holder lookups
+[21:37:56] [Server thread/INFO]: Holder lookups applied
+[21:37:56] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@34f85cf4)
+[21:37:56] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@34f85cf4)
+[21:37:56] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@34f85cf4)
+[21:37:56] [Server thread/INFO]: Preparing start region for level 0
+[21:37:56] [Server thread/INFO]: Changing view distance to 12, from 10
+[21:38:00] [Netty Local Client IO #0/INFO]: Server protocol version 2
+[21:38:00] [Netty Server IO #1/INFO]: Client protocol version 2
+[21:38:00] [Netty Server IO #1/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[21:38:00] [Netty Local Client IO #0/INFO]: [Netty Local Client IO #0] Client side modded connection established
+[21:38:00] [Server thread/INFO]: [Server thread] Server side modded connection established
+[21:38:00] [Server thread/INFO]: NocturneTest[local:E:2c7ce632] logged in with entity id 387 at (-30.495871784712214, 67.0, 298.06351541730515)
+[21:38:00] [Server thread/INFO]: NocturneTest joined the game
+[21:38:00] [Client thread/INFO]: [nocturne.HudOverlay:render:1024]: [Nocturne] hud layout loaded /tmp/nocturne-prod/state/hud.conf
+[21:38:00] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:343]: [Nocturne] killaura world changed
+[21:38:00] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:184]: [Nocturne] scaffold enabled=true
+[21:38:00] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:201]: [Nocturne] scaffold world changed
+[21:38:00] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[21:38:00] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[21:38:00] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[21:38:00] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=true
+[21:38:00] [Client thread/INFO]: [nocturne.HudOverlay:updatePotions:541]: [Nocturne] hud potions active=0
+[21:38:00] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:830]: [Nocturne] hud inventory bound
+[21:38:00] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:861]: [Nocturne] hud inventory occupied=3 total=22
+[21:38:00] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:38:00] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:826]: [Nocturne] world feature esp=true
+[21:38:00] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:847]: [Nocturne] world feature traj=true
+[21:38:00] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:875]: [Nocturne] world feature ore=true
+[21:38:00] [Client thread/INFO]: [nocturne.WorldOverlay:tick:951]: [Nocturne] world enabled features=names,esp,traj,ore scale=125 color=22ffdd
+[21:38:00] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9024806701979 focus=true shift=false overlay=false grabbed=true eligible=true clicks=0
+[21:38:00] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1197]: [Nocturne] ores filter=all marks=0
+[21:38:00] [Client thread/INFO]: [nocturne.WorldOverlay:updateProductPreview:1086]: [Nocturne] traj preview kind=SNOWBALL axis=Z ticks=5 x=-25.7094 y=68.1002 z=290.9000
+[21:38:29] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9053271870658 focus=true shift=true overlay=true grabbed=false eligible=true clicks=0
+[21:38:29] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[21:38:29] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=false
+[21:38:29] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9053444114468 focus=false shift=false overlay=true grabbed=false eligible=true clicks=0
+[21:38:29] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[21:38:29] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=true
+[21:38:29] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9053501703937 focus=true shift=false overlay=false grabbed=true eligible=true clicks=0
+[21:38:36] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9060053816632 focus=true shift=true overlay=true grabbed=false eligible=true clicks=0
+[21:38:36] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[21:38:36] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=false
+[21:38:36] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9060220380171 focus=false shift=false overlay=true grabbed=false eligible=true clicks=0
+[21:39:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[21:39:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=true
+[21:39:05] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9089770976632 focus=true shift=false overlay=false grabbed=true eligible=true clicks=0
+[21:39:37] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9121509673526 focus=true shift=true overlay=true grabbed=false eligible=true clicks=0
+[21:39:37] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[21:39:37] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=false
+[21:39:37] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9121679084901 focus=false shift=false overlay=true grabbed=false eligible=true clicks=0
+[21:39:59] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[21:39:59] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=true
+[21:39:59] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9143166956468 focus=true shift=false overlay=false grabbed=true eligible=true clicks=0
+[21:39:59] [Client thread/INFO]: [nocturne.Probe:mouse:225]: [Nocturne] press 0 total=1
+[21:40:06] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9150455172637 focus=true shift=true overlay=true grabbed=false eligible=true clicks=1
+[21:40:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[21:40:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=false
+[21:40:06] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9150600749788 focus=false shift=false overlay=true grabbed=false eligible=true clicks=1
+[21:41:11] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:13] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:13] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:13] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:13] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:13] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:14] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:14] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:14] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:14] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:15] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:15] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:15] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:15] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:15] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:16] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:16] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:16] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:16] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:16] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:17] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:17] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:17] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:17] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:17] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:18] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:18] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:18] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:18] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:18] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:19] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:19] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:19] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:19] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:19] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:20] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:20] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:20] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:20] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:21] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:21] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:21] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:21] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:21] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:22] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:22] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:22] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:22] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:22] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:23] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:23] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:23] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:23] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:24] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:24] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:24] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:24] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:24] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:25] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:25] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:25] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:25] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:25] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:26] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:26] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:26] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:26] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:27] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:27] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:27] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:27] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:27] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:28] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:28] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:28] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:28] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:28] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:29] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:29] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:29] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:29] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:29] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:30] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:30] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:30] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:30] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:30] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:31] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:31] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:31] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:31] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:31] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:32] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:32] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:32] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:32] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:33] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:33] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:33] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:33] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:33] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:34] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:34] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:34] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=false
+[21:41:34] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:819]: [Nocturne] world feature names=true
+[21:41:36] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[21:41:36] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=true
+[21:41:36] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9240509563019 focus=true shift=false overlay=false grabbed=true eligible=true clicks=1
+[21:41:38] [Client thread/INFO]: [nocturne.HudOverlay:tick:364]: [Nocturne] hud notices active=0 pending=0
+[21:41:38] [Client thread/INFO]: [nocturne.HudOverlay:tick:367]: [Nocturne] hud notices cleared
+[21:41:49] [Server thread/INFO]: NocturneTest was slain by Zombie
+[21:41:49] [Client thread/INFO]: [CHAT] NocturneTest was slain by Zombie
+[21:41:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=false
+[21:41:49] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9253403450843 focus=true shift=false overlay=false grabbed=false eligible=false clicks=1
+[21:41:49] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[21:41:49] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:861]: [Nocturne] hud inventory occupied=0 total=0
+[21:41:49] [Client thread/INFO]: [nocturne.WorldOverlay:updateProductPreview:1100]: [Nocturne] traj preview cleared (no throwable held)
+[21:41:59] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[21:41:59] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=true
+[21:41:59] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9263470443794 focus=true shift=false overlay=false grabbed=true eligible=true clicks=1
+[21:42:08] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9272634036050 focus=true shift=true overlay=true grabbed=false eligible=true clicks=1
+[21:42:08] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[21:42:08] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=false
+[21:42:08] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9272779509328 focus=false shift=false overlay=true grabbed=false eligible=true clicks=1
+[21:42:09] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[21:42:09] [Client thread/INFO]: [nocturne.HudOverlay:tick:351]: [Nocturne] hud keystrokes focused=true
+[21:42:09] [Client thread/INFO]: [nocturne.Probe:tick:297]: [Nocturne] input 9273656067826 focus=true shift=false overlay=false grabbed=true eligible=true clicks=1

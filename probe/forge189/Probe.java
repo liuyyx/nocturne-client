@@ -5,6 +5,7 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.BufferUtils;
@@ -225,6 +226,22 @@ public final class Probe extends Markers {
         }
     }
 
+    // 在 tick START 最早阶段消费/清理设置，供本 tick 所有 overlay 读取一致状态。
+    // Consume/clear settings at tick START before overlays read consistent state this tick.
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void settingsTick(TickEvent.ClientTickEvent event) throws ReflectiveOperationException {
+        if (event.phase != TickEvent.Phase.START || settings == null) {
+            return;
+        }
+        boolean inWorld = world.get(game) != null;
+        boolean singleplayer = inWorld && (Boolean) local.invoke(game);
+        if (!singleplayer) {
+            settings.leaveWorld(inWorld ? Settings.WorldState.UNSUPPORTED : Settings.WorldState.NOT_READY);
+        } else {
+            settings.apply();
+        }
+    }
+
     @SubscribeEvent
     public void tick(TickEvent.ClientTickEvent event) throws ReflectiveOperationException {
         if (event.phase != TickEvent.Phase.END) {
@@ -240,12 +257,8 @@ public final class Probe extends Markers {
         if (settings == null) {
             return;
         }
-        settings.apply();
         boolean inWorld = world.get(game) != null;
         boolean singleplayer = inWorld && (Boolean) local.invoke(game);
-        if (!singleplayer) {
-            settings.leaveWorld(inWorld ? Settings.WorldState.UNSUPPORTED : Settings.WorldState.NOT_READY);
-        }
         if (settings != null) {
             String requested = settings.overlayKey();
             if (!requested.equals(overlayKey)) {
@@ -329,8 +342,7 @@ public final class Probe extends Markers {
             double baseY = position(camera, 1, t);
             double cz = position(camera, 2, t);
             double cy = baseY + (Float) eyeHeight.invoke(camera);
-            float y = previousYaw.getFloat(camera)
-                    + (yaw.getFloat(camera) - previousYaw.getFloat(camera)) * t;
+            float y = lerpYaw(previousYaw.getFloat(camera), yaw.getFloat(camera), t);
             float p = previousPitch.getFloat(camera)
                     + (pitch.getFloat(camera) - previousPitch.getFloat(camera)) * t;
             if (level != previousWorld) {
@@ -401,6 +413,18 @@ public final class Probe extends Markers {
         glVertex2i(x + w, y + h);
         glVertex2i(x, y + h);
         glEnd();
+    }
+
+    // 跨 ±180 的 yaw 插值，避免 179 -> -179 时经过 0。
+    // Yaw interpolation across ±180 so 179 -> -179 does not pass through 0.
+    private static float lerpYaw(float prev, float cur, float t) {
+        float delta = cur - prev;
+        if (delta > 180.0f) {
+            delta -= 360.0f;
+        } else if (delta < -180.0f) {
+            delta += 360.0f;
+        }
+        return prev + delta * t;
     }
 
     private static int overlayKeyCode(String token) {

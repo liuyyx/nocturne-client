@@ -1,12 +1,15 @@
 package nocturne;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 public class SettingsTest {
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException, InterruptedException {
         for (String file : new String[] {"probe/intent-cases.tsv", "probe/intent-cases-scale.tsv"}) {
             for (String line : Files.readAllLines(Paths.get(file))) {
                 String[] fields = line.split("\t", 2);
@@ -89,7 +92,52 @@ public class SettingsTest {
         restartedScale.receive(scalePrefix + "2 200");
         assert restartedScale.apply(true);
         assert restartedScale.nameScale() == 200;
+
+        // 被拒绝的倒退修订不得把 ack 指向陈旧请求。
+        // Rejected stale revisions must not point ack at an old request.
+        Path state = Files.createTempDirectory("nocturne-settings-");
+        Settings live = new Settings(state);
+        live.start();
+        String ackPrefix = "1 " + UUID.randomUUID() + " names ";
+        String current = ackPrefix + "2 false";
+        publish(state, current);
+        String ack = waitForAck(state, current, 3000);
+        assert ack != null && ack.startsWith(current + "\n") : "current request not acknowledged";
+        String stale = ackPrefix + "1 true";
+        publish(state, stale);
+        Thread.sleep(500);
+        String after = new String(Files.readAllBytes(state.resolve("ack")), StandardCharsets.US_ASCII);
+        assert after.startsWith(current + "\n") : "stale revision replaced ack: " + after;
+        // 保留临时目录，避免 daemon worker 重建 ack/ack.new 时删除竞态。
+        // Keep the temp directory to avoid races with the daemon worker recreating ack files.
         System.out.println(
-                "Shared intent cases, 50 changes, scale cases, duplicates, stale revisions and restart: OK");
+                "Shared intent cases, 50 changes, scale cases, duplicates, stale revisions, ack and restart: OK");
+    }
+
+    private static void publish(Path state, String raw) throws IOException {
+        Path temp = state.resolve("request.new");
+        Files.write(temp, raw.getBytes(StandardCharsets.US_ASCII));
+        Files.move(temp, state.resolve("request"), StandardCopyOption.ATOMIC_MOVE,
+                StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private static String waitForAck(Path state, String request, long timeoutMs) throws IOException {
+        long deadline = System.nanoTime() + timeoutMs * 1_000_000L;
+        while (System.nanoTime() < deadline) {
+            Path ack = state.resolve("ack");
+            if (Files.exists(ack)) {
+                String text = new String(Files.readAllBytes(ack), StandardCharsets.US_ASCII);
+                if (text.startsWith(request + "\n")) {
+                    return text;
+                }
+            }
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        }
+        return null;
     }
 }

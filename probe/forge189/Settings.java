@@ -182,8 +182,8 @@ final class Settings {
         if (prior == null || !next.session.equals(prior.session)
                 || next.revision > prior.revision) {
             desired.put(next.id, next);
+            request = next;
         }
-        request = next;
     }
 
     private void synchronize() {

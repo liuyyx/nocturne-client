@@ -133,7 +133,9 @@ final class KillAuraOverlay {
         Class<?> controller = Class.forName("net.minecraft.client.multiplayer.PlayerControllerMP");
         attack = controller.getMethod("func_78764_a", playerClass, entity);
         entityId = entity.getMethod("func_145782_y");
-        model = new KillAura(configure());
+        // settings 存在时禁用 legacy env 配置，由 syncConfig 应用 GUI 值。
+        // With settings, skip legacy env config; syncConfig applies GUI values.
+        model = new KillAura(settings == null ? configure() : new KillAura.Config());
         debug = envBool("NOCTURNE_KA_DEBUG", false);
         enabled = settings == null ? true : settings.flag("killAura", false);
         syncConfig();

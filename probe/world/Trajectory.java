@@ -102,8 +102,13 @@ public final class Trajectory {
 
         public void aim(Kind kind, double x, double y, double z,
                         double mx, double my, double mz, Collision collision) {
+            aim(kind, x, y, z, mx, my, mz, collision, 400);
+        }
+
+        public void aim(Kind kind, double x, double y, double z,
+                        double mx, double my, double mz, Collision collision, int maxTicks) {
             this.kind = kind;
-            this.result = simulate(kind, x, y, z, mx, my, mz, collision);
+            this.result = simulate(kind, x, y, z, mx, my, mz, collision, maxTicks);
             this.active = true;
         }
 

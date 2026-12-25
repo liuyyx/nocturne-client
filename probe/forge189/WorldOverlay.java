@@ -94,6 +94,7 @@ final class WorldOverlay {
     private final Method eyeHeight;
     private final Field[] motion = new Field[3];
     private final Method name;
+    private final Method entityName;
     private final Method id;
     private final Object entityRenderer;
     private final Method fovMethod;
@@ -137,11 +138,33 @@ final class WorldOverlay {
 
     private final Trajectory.Preview preview = new Trajectory.Preview();
     private final boolean previewConfigured;
-    private final Trajectory.Kind previewKind;
+    private Trajectory.Kind previewKind;
     private final double[] previewPos;
     private final double[] previewMotion;
     private boolean previewNeedsAim;
     private long previewReadyTick;
+
+    // 产品模式手持投掷物反射与轨迹日志去重。
+    // Product-mode held throwable reflection and trajectory log dedupe.
+    private Field playerInventory;
+    private Field inventoryCurrent;
+    private Field inventoryMain;
+    private Method itemOfStack;
+    private Class<?> bowItem;
+    private Class<?> snowballItem;
+    private Class<?> eggItem;
+    private Class<?> enderPearlItem;
+    private boolean productTrajAvailable;
+    private Trajectory.Kind productLoggedKind;
+    private boolean productClearedLogged;
+    private Trajectory.Kind productAimKind;
+    private double productAimX;
+    private double productAimY;
+    private double productAimZ;
+    private float productAimYaw;
+    private float productAimPitch;
+    private Object collisionWorld;
+    private Trajectory.Collision cachedCollision;
 
     private final Map<Object, Tracked> tracked = new IdentityHashMap<>();
     private int trackedSeq;
@@ -203,7 +226,9 @@ final class WorldOverlay {
         this.screenOpen = screenOpen;
         this.settings = settings;
 
-        String featureEnv = System.getenv("NOCTURNE_WORLD_FEATURES");
+        // 产品模式下禁用模块配置 env，保持默认值；仅回归 harness 读取。
+        // In product mode ignore module-config envs and keep defaults; only the regression harness reads them.
+        String featureEnv = settings == null ? System.getenv("NOCTURNE_WORLD_FEATURES") : null;
         Set<String> features = new HashSet<>();
         if (featureEnv == null || featureEnv.trim().isEmpty()) {
             features.add("names");
@@ -224,15 +249,17 @@ final class WorldOverlay {
         trajOn = settings == null ? trajFeature : settings.flag("worldTraj", false);
         oreOn = settings == null ? oreFeature : settings.flag("worldOre", false);
 
-        tagColor = NameTagStyle.parseColor(System.getenv("NOCTURNE_TAG_COLOR"));
+        tagColor = settings == null
+                ? NameTagStyle.parseColor(System.getenv("NOCTURNE_TAG_COLOR"))
+                : NameTagStyle.DEFAULT_COLOR;
 
-        previewKind = parseKind(System.getenv("NOCTURNE_TRAJ_KIND"));
-        previewPos = parseTriple(System.getenv("NOCTURNE_TRAJ_POS"));
-        previewMotion = parseTriple(System.getenv("NOCTURNE_TRAJ_MOTION"));
+        previewKind = settings == null ? parseKind(System.getenv("NOCTURNE_TRAJ_KIND")) : null;
+        previewPos = settings == null ? parseTriple(System.getenv("NOCTURNE_TRAJ_POS")) : null;
+        previewMotion = settings == null ? parseTriple(System.getenv("NOCTURNE_TRAJ_MOTION")) : null;
         previewConfigured = previewKind != null && previewPos != null && previewMotion != null;
         previewNeedsAim = true;
 
-        String filterEnv = System.getenv("NOCTURNE_ORE_FILTER");
+        String filterEnv = settings == null ? System.getenv("NOCTURNE_ORE_FILTER") : null;
         if (filterEnv != null && !filterEnv.trim().isEmpty()) {
             oreFilter = EnumSet.noneOf(OreCatalog.Ore.class);
             for (String item : filterEnv.split(",")) {
@@ -252,6 +279,11 @@ final class WorldOverlay {
             cameraView = mc.getMethod("func_175606_aa");
             entities = worldField.getType().getField("field_72996_f");
             name = entity.getMethod("func_95999_t");
+            Method foundEntityName = firstMethod(entity, "func_70005_c_");
+            if (foundEntityName == null) {
+                foundEntityName = firstMethod(entity, "getName");
+            }
+            entityName = foundEntityName;
             width = entity.getField("field_70130_N");
             height = entity.getField("field_70131_O");
             String[] last = {"field_70142_S", "field_70137_T", "field_70136_U"};
@@ -361,6 +393,36 @@ final class WorldOverlay {
             }
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("World overlay reflection unavailable", error);
+        }
+        try {
+            Class<?> playerType = Class.forName("net.minecraft.entity.player.EntityPlayer");
+            Field inv = playerType.getField("field_71071_by");
+            Class<?> invType = inv.getType();
+            Field slot = invType.getField("field_70461_c");
+            Field main = invType.getField("field_70462_a");
+            Method item = Class.forName("net.minecraft.item.ItemStack").getMethod("func_77973_b");
+            bowItem = optionalClass("net.minecraft.item.ItemBow");
+            snowballItem = optionalClass("net.minecraft.item.ItemSnowball");
+            eggItem = optionalClass("net.minecraft.item.ItemEgg");
+            enderPearlItem = optionalClass("net.minecraft.item.ItemEnderPearl");
+            playerInventory = inv;
+            inventoryCurrent = slot;
+            inventoryMain = main;
+            itemOfStack = item;
+            productTrajAvailable = true;
+        } catch (ReflectiveOperationException error) {
+            // 反射缺失只禁用产品轨迹，不影响 WorldOverlay 构造。
+            // Missing reflection only disables product trajectory, never WorldOverlay construction.
+            System.err.println("[Nocturne] product trajectory unavailable: " + error);
+            productTrajAvailable = false;
+        }
+    }
+
+    private static Class<?> optionalClass(String name) {
+        try {
+            return Class.forName(name);
+        } catch (ClassNotFoundException ignored) {
+            return null;
         }
     }
 
@@ -584,6 +646,11 @@ final class WorldOverlay {
     }
 
     private void setNames(boolean next) {
+        // 关闭再开启 names 时清除失败状态，与 Markers.setNames 一致。
+        // Clear label failure on names off->on, matching Markers.setNames.
+        if (!namesOn && next && settings != null) {
+            settings.labelFailed(false);
+        }
         if (namesOn != next) {
             namesOn = next;
             System.out.println("[Nocturne] world feature names=" + namesOn);
@@ -604,6 +671,12 @@ final class WorldOverlay {
         trajOn = next;
         if (!trajOn) {
             preview.cancel();
+            if (settings != null) {
+                previewKind = null;
+                productLoggedKind = null;
+                productClearedLogged = false;
+                productAimKind = null;
+            }
             System.out.println("[Nocturne] world feature traj=false preview cleared");
         } else {
             previewNeedsAim = true;
@@ -667,6 +740,12 @@ final class WorldOverlay {
                     System.out.println("[Nocturne] world left; cleared world features");
                     lastLevel = null;
                     preview.cancel();
+                    if (settings != null) {
+                        previewKind = null;
+                        productLoggedKind = null;
+                        productClearedLogged = false;
+                        productAimKind = null;
+                    }
                     previewNeedsAim = true;
                     previewReadyTick = ticks + 20;
                     visibleOres.clear();
@@ -688,6 +767,11 @@ final class WorldOverlay {
                 } else {
                     System.out.println("[Nocturne] world entered; marks reset");
                 }
+                preview.cancel();
+                previewKind = null;
+                productLoggedKind = null;
+                productClearedLogged = false;
+                productAimKind = null;
                 previewNeedsAim = true;
                 previewReadyTick = ticks + 20;
                 oreTicks = 0;
@@ -704,9 +788,6 @@ final class WorldOverlay {
             double px = current[0].getDouble(player);
             double pz = current[2].getDouble(player);
             double eyeY = py + eye;
-            if (settings != null) {
-                settings.apply();
-            }
             if (trajOn && previewConfigured && previewNeedsAim && ticks >= previewReadyTick) {
                 previewNeedsAim = false;
                 if (!rayAvailable) {
@@ -737,6 +818,108 @@ final class WorldOverlay {
                 System.err.println("[Nocturne] world tick unavailable: " + error);
             }
         }
+    }
+
+    private Trajectory.Kind heldThrowable(Object player) {
+        if (!productTrajAvailable || player == null) {
+            return null;
+        }
+        try {
+            Object inventory = playerInventory.get(player);
+            int slot = inventoryCurrent.getInt(inventory);
+            Object[] stacks = (Object[]) inventoryMain.get(inventory);
+            if (slot < 0 || slot >= stacks.length || stacks[slot] == null) {
+                return null;
+            }
+            Object item = itemOfStack.invoke(stacks[slot]);
+            if (item == null) {
+                return null;
+            }
+            if (bowItem != null && bowItem.isInstance(item)) {
+                return Trajectory.Kind.ARROW;
+            }
+            if (snowballItem != null && snowballItem.isInstance(item)) {
+                return Trajectory.Kind.SNOWBALL;
+            }
+            if (eggItem != null && eggItem.isInstance(item)) {
+                return Trajectory.Kind.EGG;
+            }
+            if (enderPearlItem != null && enderPearlItem.isInstance(item)) {
+                return Trajectory.Kind.ENDER_PEARL;
+            }
+            return null;
+        } catch (ReflectiveOperationException | ClassCastException error) {
+            System.err.println("[Nocturne] product trajectory read failed: " + error);
+            productTrajAvailable = false;
+            return null;
+        }
+    }
+
+    private void updateProductPreview(Object world, Object player, double x, double y, double z,
+                                      float yawNow, float pitchNow) {
+        Trajectory.Kind held = heldThrowable(player);
+        if (held != null) {
+            previewKind = held;
+            boolean changed = held != productAimKind
+                    || Math.abs(x - productAimX) > 1e-4
+                    || Math.abs(y - productAimY) > 1e-4
+                    || Math.abs(z - productAimZ) > 1e-4
+                    || Math.abs(yawNow - productAimYaw) > 0.01f
+                    || Math.abs(pitchNow - productAimPitch) > 0.01f;
+            if (changed) {
+                // 1.8.9 投掷初速度：箭 3.0，其余 1.5。
+                // 1.8.9 throw speed: arrow 3.0, others 1.5.
+                double speed = held == Trajectory.Kind.ARROW ? 3.0 : 1.5;
+                double yawRad = Math.toRadians(yawNow);
+                double pitchRad = Math.toRadians(pitchNow);
+                double mx = -Math.sin(yawRad) * Math.cos(pitchRad) * speed;
+                double my = -Math.sin(pitchRad) * speed;
+                double mz = Math.cos(yawRad) * Math.cos(pitchRad) * speed;
+                // 产品路径 160 步，夹具仍用 400 步默认值。
+                // Product path uses 160 steps; fixture keeps the 400-step default.
+                preview.aim(held, x, y, z, mx, my, mz, collisionFor(world), 160);
+                productAimKind = held;
+                productAimX = x;
+                productAimY = y;
+                productAimZ = z;
+                productAimYaw = yawNow;
+                productAimPitch = pitchNow;
+            }
+            previewNeedsAim = false;
+            productClearedLogged = false;
+            if (held != productLoggedKind) {
+                productLoggedKind = held;
+                Trajectory.Result r = preview.result();
+                if (r != null) {
+                    System.out.println("[Nocturne] traj preview kind=" + held
+                            + " axis=" + r.axis + " ticks=" + r.ticks
+                            + " x=" + fmt(r.x) + " y=" + fmt(r.y) + " z=" + fmt(r.z));
+                }
+            }
+            return;
+        }
+        previewKind = null;
+        productLoggedKind = null;
+        productAimKind = null;
+        if (preview.active()) {
+            preview.cancel();
+            if (!productClearedLogged) {
+                productClearedLogged = true;
+                System.out.println("[Nocturne] traj preview cleared (no throwable held)");
+            }
+        }
+    }
+
+    // 跨 ±180 的 yaw 插值，避免 179 -> -179 时经过 0。
+    // Yaw interpolation across ±180 so 179 -> -179 does not pass through 0.
+    private static float lerpYaw(float prev, float cur, float t) {
+        float delta = cur - prev;
+        if (delta > 180.0f) {
+            delta -= 360.0f;
+        } else if (delta < -180.0f) {
+            delta += 360.0f;
+        }
+        return prev + delta * t;
     }
 
     private static String fmt(double value) {
@@ -780,7 +963,7 @@ final class WorldOverlay {
         final double ey = eyeY;
         final double ez = eyeZ;
         int radius = 8;
-        String envRadius = System.getenv("NOCTURNE_ORE_RADIUS");
+        String envRadius = settings == null ? System.getenv("NOCTURNE_ORE_RADIUS") : null;
         if (envRadius != null) {
             try {
                 radius = Math.max(2, Math.min(12, Integer.parseInt(envRadius.trim())));
@@ -824,7 +1007,11 @@ final class WorldOverlay {
     }
 
     private Trajectory.Collision collisionFor(final Object world) {
-        return new Trajectory.Collision() {
+        if (world == collisionWorld && cachedCollision != null) {
+            return cachedCollision;
+        }
+        collisionWorld = world;
+        cachedCollision = new Trajectory.Collision() {
             @Override
             public Trajectory.Hit cast(double x0, double y0, double z0,
                                        double x1, double y1, double z1) {
@@ -852,6 +1039,7 @@ final class WorldOverlay {
                 return new Trajectory.Hit(hit.x, hit.y, hit.z, axis);
             }
         };
+        return cachedCollision;
     }
 
     private static String projectileKind(Object entity) {
@@ -1001,16 +1189,12 @@ final class WorldOverlay {
             if (w <= 0 || h <= 0) {
                 return;
             }
-            if (settings != null) {
-                settings.apply();
-            }
             float t = frame.partialTicks;
             double cx = position(player, 0, t);
             double baseY = position(player, 1, t);
             double cz = position(player, 2, t);
             double cy = baseY + (Float) eyeHeight.invoke(player);
-            float yawNow = previousYaw.getFloat(player)
-                    + (yaw.getFloat(player) - previousYaw.getFloat(player)) * t;
+            float yawNow = lerpYaw(previousYaw.getFloat(player), yaw.getFloat(player), t);
             float pitchNow = previousPitch.getFloat(player)
                     + (pitch.getFloat(player) - previousPitch.getFloat(player)) * t;
             float fov = fovMethod.getParameterCount() == 2
@@ -1036,6 +1220,17 @@ final class WorldOverlay {
                 }
                 if (world != null) {
                     drawEntities(world, player, t, w, h, fov, cx, cy, cz, yawNow, pitchNow, fontHeight);
+                }
+                if (settings != null && trajOn && rayAvailable) {
+                    updateProductPreview(world, player, cx, cy - 0.1, cz, yawNow, pitchNow);
+                } else if (settings != null && trajOn && !rayAvailable && preview.active()) {
+                    // 射线不可用时取消旧预览，避免继续绘制过期轨迹。
+                    // Cancel stale preview when raycast is unavailable so old trajectory is not drawn.
+                    preview.cancel();
+                    previewKind = null;
+                    productLoggedKind = null;
+                    productClearedLogged = false;
+                    productAimKind = null;
                 }
                 if (trajOn && preview.active() && preview.result() != null) {
                     drawPreview(w, h, fov, cx, cy, cz, yawNow, pitchNow, fontHeight);
@@ -1069,6 +1264,12 @@ final class WorldOverlay {
                 continue;
             }
             String label = (String) name.invoke(target);
+            if ((label == null || label.isEmpty()) && entityName != null) {
+                label = (String) entityName.invoke(target);
+            }
+            if (label == null || label.isEmpty()) {
+                label = "Entity";
+            }
             boolean fixture = stand.isInstance(target) && NameTagStyle.isFixture(label);
             if (!fixture && !living.isInstance(target)) {
                 continue;
@@ -1084,18 +1285,21 @@ final class WorldOverlay {
             if (bounds == null) {
                 continue;
             }
+            // 裁剪失败时框与标签都不绘制。
+            // Draw neither box nor label when clipping fails.
+            int[] clip = Esp2D.clip(bounds[0], bounds[1], bounds[2], bounds[3], w, h);
+            if (clip == null) {
+                continue;
+            }
             if (espOn && Esp2D.renderable(visibility, true)) {
-                int[] box = Esp2D.clip(bounds[0], bounds[1], bounds[2], bounds[3], w, h);
-                if (box != null) {
-                    outline(box[0], box[1], box[2] - box[0], box[3] - box[1],
-                            tagColor, ESP_ALPHA, 1);
-                }
+                outline(clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1],
+                        tagColor, ESP_ALPHA, 1);
             }
             if (namesOn && visibility == Esp2D.Visibility.VISIBLE) {
                 int x = (int) Math.round(bounds[4]);
                 int baseline = (int) Math.round(bounds[5] + fontHeight);
                 centered(NameTagStyle.display(label), x, baseline, 0xFF000000 | tagColor,
-                        tagFactor());
+                        tagFactor(), true);
             }
         }
     }
@@ -1118,7 +1322,7 @@ final class WorldOverlay {
             }
             outline(box[0], box[1], box[2] - box[0], box[3] - box[1], ORE_COLOR, 230, 1);
             centered(mark.ore.label, (box[0] + box[2]) / 2, box[1] - 2,
-                    0xFFFFE0A0, 0.5f);
+                    0xFFFFE0A0, 0.5f, false);
         }
     }
 
@@ -1183,7 +1387,8 @@ final class WorldOverlay {
         glEnd();
     }
 
-    private void centered(String text, int x, int y, int color, float factor) {
+    private void centered(String text, int x, int y, int color, float factor,
+                          boolean reportFailure) {
         glEnable(GL_TEXTURE_2D);
         glDisable(GL_BLEND);
         glPushMatrix();
@@ -1193,6 +1398,11 @@ final class WorldOverlay {
             int width = (Integer) textWidth.invoke(font, text);
             draw.invoke(font, text, -width / 2, 0, color);
         } catch (ReflectiveOperationException error) {
+            // 标签绘制失败上报给设置层，关闭再开启 names 时重置。
+            // Report label draw failure; reset when names toggles off and on.
+            if (reportFailure && settings != null) {
+                settings.labelFailed(true);
+            }
             disableRay(error);
         } finally {
             glPopMatrix();

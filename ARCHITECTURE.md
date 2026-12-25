@@ -5,7 +5,7 @@
 1. `gui/` (Rust/egui) — formal external GUI.
    - `settings.rs::Store` owns all GUI setting definitions and values; `ConfigFile` persists `gui.conf` atomically.
    - `bridge.rs::Bridge` publishes changed host settings to `NOCTURNE_STATE/request` as `1 <session> <id> <revision> <value>` and reads `ack`.
-   - `app.rs::poll_bridge` publishes only `HOST_SETTINGS` (currently names/nameScale/world toggles/combat/movement/player module settings).
+   - `app.rs::poll_bridge` publishes all 25 `HOST_SETTINGS`: names/nameScale, world toggles, combat/movement/player module settings, and the 7 HUD toggles (`hudTarget`, `hudArrayList`, `hudKeybinds`, `hudKeystrokes`, `hudPotions`, `hudNotifications`, `hudInventory`).
 2. Java game host (`probe/forge189/` compiled by `run.sh --markers`) — Forge 1.8.9 client mod `Probe`.
    - `Settings.java` owns worker file sync and applied/desired intent maps; only client thread calls `apply()`.
    - `Probe` registers `HudOverlay`, `WorldOverlay`, `KillAuraOverlay`, `ScaffoldOverlay`, `StealerOverlay`, `InvManagerOverlay` when `NOCTURNE_STATE` is set (legacy env flags retained for tests).
@@ -21,7 +21,9 @@
 
 ## Current gaps
 
-- HUD product mode now uses real player target, real inventory, real module list, and GUI component toggles for target/array/keystrokes/inventory; keybind/potion/notification placeholders were removed from GUI until runtime data exists.
-- WorldOverlay renders real `EntityLivingBase` players/mobs plus fixture regression entities.
-- `client.sh` is the product entrypoint (shared `NOCTURNE_STATE`/`NOCTURNE_GUI_STATE`, builds GUI if missing).
-- Compatibility beyond Forge 1.8.9 remains paused until this product path is verified.
+- Module paused/running/failure state is not separately reported by the protocol; ack `applied` only means the setting intent was consumed by a client frame.
+- `WorldOverlay` product-mode trajectory predicts the held throwable from real yaw/pitch; real-device evidence is pending Test Agent re-test.
+- World overlays project from the first-person player camera; third-person camera offset is not applied yet (follow-up).
+- P00 same-frame measurement currently covers the fixture/matrix path; the product parsed-projection path needs a separate P00 re-test.
+- Formal launch still uses the temporary probe instance.
+- Compatibility remains at Forge 1.8.9.

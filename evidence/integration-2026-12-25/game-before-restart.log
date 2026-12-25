@@ -1,0 +1,694 @@
+Test instance: /tmp/tmp.Sj1L3aqxsK
+[19:18:14] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[19:18:14] [main/INFO]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[19:18:14] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[19:18:14] [main/INFO]: Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[19:18:14] [main/INFO]: Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.3.9-1-cachyos, installed at /usr/lib/jvm/java-8-openjdk/jre
+[19:18:14] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[19:18:14] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[19:18:14] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[19:18:14] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[19:18:14] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[19:18:15] [main/INFO]: Found valid fingerprint for Minecraft. Certificate fingerprint cd99959656f753dc28d863b46769f7f8fbaefcfc
+[19:18:15] [main/ERROR]: FML appears to be missing any signature data. This is not a good thing
+[19:18:15] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[19:18:15] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[19:18:15] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[19:18:15] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[19:18:15] [main/INFO]: Launching wrapped minecraft {net.minecraft.client.main.Main}
+[19:18:16] [Client thread/INFO]: Setting user: NocturneTest
+[19:18:16] [Client thread/INFO]: LWJGL Version: 2.9.4
+[19:18:17] [Client thread/INFO]: Could not load splash.properties, will create a default one
+[19:18:17] [Client thread/INFO]: [net.minecraftforge.fml.client.SplashProgress:start:246]: ---- Minecraft Crash Report ----
+// I feel sad now :(
+
+Time: 26-12-25 下午7:18
+Description: Loading screen debug info
+
+This is just a prompt for computer specs to be printed. THIS IS NOT A ERROR
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.8.9
+	Operating System: Linux (amd64) version 7.3.9-1-cachyos
+	Java Version: 1.8.0_514, Arch Linux
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Arch Linux
+	Memory: 481352272 bytes (459 MB) / 813170688 bytes (775 MB) up to 1908932608 bytes (1820 MB)
+	JVM Flags: 1 total; -Xmx2G
+	IntCache: cache: 0, tcache: 0, allocated: 0, tallocated: 0
+	FML: 
+	Loaded coremods (and transformers): 
+	GL info: ' Vendor: 'Mesa' Version: '4.6 (Compatibility Profile) Mesa 26.3.2-arch3.2' Renderer: 'llvmpipe (LLVM 23.1.7, 256 bits)'
+[19:18:17] [Client thread/INFO]: MinecraftForge v11.15.1.2318 Initialized
+[19:18:17] [Client thread/INFO]: Replaced 229 ore recipies
+[19:18:17] [Client thread/INFO]: Found 0 mods from the command line. Injecting into mod discoverer
+[19:18:17] [Client thread/INFO]: Searching /tmp/tmp.Sj1L3aqxsK/mods for mods
+[19:18:17] [Client thread/INFO]: Mod nocturneprobe is missing the required element 'name'. Substituting nocturneprobe
+[19:18:17] [Client thread/INFO]: Forge Mod Loader has identified 4 mods to load
+[19:18:17] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at CLIENT
+[19:18:17] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at SERVER
+[19:18:17] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[19:18:17] [Client thread/INFO]: Processing ObjectHolder annotations
+[19:18:17] [Client thread/INFO]: Found 384 ObjectHolder annotations
+[19:18:17] [Client thread/INFO]: Identifying ItemStackHolder annotations
+[19:18:17] [Client thread/INFO]: Found 0 ItemStackHolder annotations
+[19:18:17] [Client thread/INFO]: Configured a dormant chunk cache size of 0
+[19:18:17] [Client thread/INFO]: Applying holder lookups
+[19:18:17] [Forge Version Check/INFO]: [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[19:18:17] [Client thread/INFO]: Holder lookups applied
+[19:18:17] [Client thread/INFO]: Injecting itemstacks
+[19:18:17] [Client thread/INFO]: Itemstack injection complete
+[19:18:17] [Client thread/INFO]: [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[19:18:17] [Client thread/ERROR]: Couldn't initialize twitch stream
+[19:18:18] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[19:18:18] [Thread-7/INFO]: Initializing LWJGL OpenAL
+[19:18:18] [Thread-7/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[19:18:18] [Thread-7/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[19:18:18] [Thread-7/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[19:18:18] [Thread-7/WARN]: ERROR MESSAGE:
+[19:18:18] [Thread-7/INFO]: Could not locate OpenAL library.
+[19:18:18] [Thread-7/WARN]: STACK TRACE:
+[19:18:18] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[19:18:18] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[19:18:18] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[19:18:18] [Thread-7/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[19:18:18] [Thread-7/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[19:18:18] [Thread-7/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[19:18:18] [Thread-7/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[19:18:18] [Client thread/INFO]: Max texture size: 16384
+[19:18:18] [Client thread/INFO]: Created: 16x16 textures-atlas
+[19:18:18] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[19:18:18] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[19:18:18] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[19:18:19] [Client thread/INFO]: [nocturne.Probe:init:141]: [Nocturne] originalHitBoxes=true
+[19:18:19] [Thread-9/INFO]: Switching to No Sound
+[19:18:19] [Thread-9/INFO]: (Silent Mode)
+[19:18:19] [Client thread/INFO]: [nocturne.HudOverlay:setupScenario:172]: [Nocturne] hud product mode target=real-player
+[19:18:19] [Client thread/INFO]: [nocturne.Probe:init:185]: [Nocturne] hud enabled
+[19:18:19] [Client thread/INFO]: [nocturne.Probe:init:191]: [Nocturne] world overlay registered
+[19:18:19] [Client thread/INFO]: [nocturne.Probe:init:196]: [Nocturne] killaura registered
+[19:18:19] [Client thread/INFO]: [nocturne.Probe:init:200]: [Nocturne] scaffold registered
+[19:18:19] [Client thread/INFO]: [nocturne.Probe:init:204]: [Nocturne] stealer registered
+[19:18:19] [Client thread/INFO]: [nocturne.Probe:init:208]: [Nocturne] invmanager registered
+[19:18:19] [Client thread/INFO]: Injecting itemstacks
+[19:18:19] [Client thread/INFO]: Itemstack injection complete
+[19:18:19] [Client thread/INFO]: Forge Mod Loader has successfully loaded 4 mods
+[19:18:19] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[19:18:19] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[19:18:19] [Sound Library Loader/INFO]: Sound engine started
+[19:18:19] [Thread-12/INFO]: Initializing LWJGL OpenAL
+[19:18:19] [Thread-12/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[19:18:19] [Thread-12/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[19:18:19] [Thread-12/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[19:18:19] [Thread-12/WARN]: ERROR MESSAGE:
+[19:18:19] [Thread-12/INFO]: Could not locate OpenAL library.
+[19:18:19] [Thread-12/WARN]: STACK TRACE:
+[19:18:19] [Thread-12/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[19:18:19] [Thread-12/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[19:18:19] [Thread-12/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[19:18:19] [Thread-12/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[19:18:19] [Thread-12/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[19:18:19] [Thread-12/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[19:18:19] [Thread-12/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[19:18:19] [Client thread/INFO]: Max texture size: 16384
+[19:18:19] [Client thread/INFO]: Created: 512x512 textures-atlas
+[19:18:19] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[19:18:19] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[19:18:19] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[19:18:19] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:257]: [Nocturne] killaura state=disabled
+[19:18:19] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:126]: [Nocturne] scaffold state=disabled
+[19:18:20] [Thread-14/INFO]: Switching to No Sound
+[19:18:20] [Thread-14/INFO]: (Silent Mode)
+[19:18:20] [Sound Library Loader/INFO]: Sound engine started
+[19:21:28] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[19:21:28] [Server thread/INFO]: Generating keypair
+[19:21:28] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5a196f67)
+[19:21:28] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5a196f67)
+[19:21:28] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5a196f67)
+[19:21:28] [Server thread/INFO]: Preparing start region for level 0
+[19:21:28] [Server thread/INFO]: Changing view distance to 12, from 10
+[19:21:29] [Netty Local Client IO #0/INFO]: Server protocol version 2
+[19:21:29] [Netty Server IO #1/INFO]: Client protocol version 2
+[19:21:29] [Netty Server IO #1/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[19:21:29] [Netty Local Client IO #0/INFO]: [Netty Local Client IO #0] Client side modded connection established
+[19:21:29] [Server thread/INFO]: [Server thread] Server side modded connection established
+[19:21:29] [Server thread/INFO]: NocturneTest[local:E:51599fcb] logged in with entity id 485 at (-26.862395413639955, 68.0, 281.97213959913404)
+[19:21:29] [Server thread/INFO]: NocturneTest joined the game
+[19:21:30] [Client thread/INFO]: [nocturne.HudOverlay:render:780]: [Nocturne] hud layout loaded defaults
+[19:21:30] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:316]: [Nocturne] killaura world changed
+[19:21:30] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:177]: [Nocturne] scaffold world changed
+[19:21:30] [Client thread/INFO]: [nocturne.HudOverlay:updatePotions:443]: [Nocturne] hud potions active=0
+[19:21:30] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:586]: [Nocturne] hud inventory bound
+[19:21:30] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=0 total=0
+[19:21:30] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:595]: [Nocturne] world feature names=true
+[19:21:30] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:602]: [Nocturne] world feature esp=true
+[19:21:30] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:617]: [Nocturne] world feature traj=true
+[19:21:30] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:633]: [Nocturne] world feature ore=true
+[19:21:30] [Client thread/INFO]: [nocturne.WorldOverlay:tick:689]: [Nocturne] world enabled features=names,esp,traj,ore scale=125 color=22ffdd
+[19:21:30] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:828]: [Nocturne] ores filter=all marks=0
+[19:21:31] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:21:31] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=2 total=2
+[19:22:13] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:22:14] [Server thread/INFO]: Saving and pausing game...
+[19:22:14] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:22:14] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:22:14] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:23:32] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:23:32] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:23:33] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:23:33] [Server thread/INFO]: [NocturneTest: Set own game mode to Survival Mode]
+[19:23:33] [Client thread/INFO]: [CHAT] Your game mode has been updated
+[19:23:47] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:23:48] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:23:48] [Client thread/INFO]: [CHAT] 'falst' is not true or false
+[19:23:48] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:23:48] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:23:48] [Client thread/INFO]: [CHAT] 'falzt' is not true or false
+[19:23:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:23:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:23:49] [Client thread/INFO]: [CHAT] '60oo' is not a valid number
+[19:23:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:23:50] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:23:50] [Client thread/INFO]: [CHAT] Cannot place blocks outside of the world
+[19:23:50] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:23:50] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:23:50] [Client thread/INFO]: [CHAT] 'u' is not a valid number
+[19:23:51] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:23:51] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:23:51] [Client thread/INFO]: [CHAT] That player cannot be found
+[19:23:51] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:23:52] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:23:52] [Client thread/INFO]: [CHAT] 'l' is not a valid number
+[19:24:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:24:18] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:24:19] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:24:38] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:24:38] [Server thread/INFO]: [NocturneTest: Set the time to 6000]
+[19:24:38] [Client thread/INFO]: [CHAT] Set the time to 6000
+[19:24:48] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:24:58] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:24:58] [Client thread/INFO]: [CHAT] 'falst' is not true or false
+[19:25:18] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:25:18] [Server thread/INFO]: Saving and pausing game...
+[19:25:18] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:25:18] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:25:18] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:25:41] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:25:41] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:25:53] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:25:53] [Client thread/INFO]: [CHAT] 'falst' is not true or false
+[19:26:08] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:26:23] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:26:23] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:26:37] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:26:37] [Server thread/INFO]: [NocturneTest: Game rule has been updated]
+[19:26:37] [Client thread/INFO]: [CHAT] Game rule has been updated
+[19:26:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:26:52] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:26:52] [Server thread/INFO]: [NocturneTest: Game rule has been updated]
+[19:26:52] [Client thread/INFO]: [CHAT] Game rule has been updated
+[19:26:53] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:26:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:26:57] [Client thread/INFO]: [CHAT] Cannot place blocks outside of the world
+[19:26:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:27:00] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:27:00] [Client thread/INFO]: [CHAT] The entity UUID provided is in an invalid format
+[19:27:01] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:27:03] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:27:03] [Client thread/INFO]: [CHAT] That player cannot be found
+[19:27:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:27:07] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:27:07] [Client thread/INFO]: [CHAT] That player cannot be found
+[19:27:19] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:27:33] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:27:33] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 300.5, 130.0, 300.5]
+[19:27:33] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 300.5, 130.0, 300.5
+[19:27:37] [Server thread/WARN]: Can't keep up! Did the system time change, or is the server overloaded? Running 3889ms behind, skipping 77 tick(s)
+[19:27:39] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:27:43] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:27:43] [Server thread/INFO]: [NocturneTest: 84 blocks filled]
+[19:27:43] [Client thread/INFO]: [CHAT] 84 blocks filled
+[19:27:48] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:27:52] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:27:52] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 300.5, 130.0, 300.5]
+[19:27:52] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 300.5, 130.0, 300.5
+[19:27:53] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:27:55] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:27:55] [Server thread/INFO]: [NocturneTest: Cleared the inventory of NocturneTest, removing 2 items]
+[19:27:55] [Client thread/INFO]: [CHAT] Cleared the inventory of NocturneTest, removing 2 items
+[19:27:55] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=0 total=0
+[19:27:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:28:00] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:28:00] [Client thread/INFO]: [CHAT] There is no such item with name minecraft:minecraft;stone
+[19:28:13] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:28:41] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:28:42] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:28:45] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:28:45] [Server thread/INFO]: [NocturneTest: Given [Stone] * 3 to NocturneTest]
+[19:28:45] [Client thread/INFO]: [CHAT] Given [Stone] * 3 to NocturneTest
+[19:28:45] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=1 total=3
+[19:28:46] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:28:51] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:28:51] [Server thread/INFO]: [NocturneTest: Replaced slot 18 with 16 * [Apple]]
+[19:28:52] [Client thread/INFO]: [CHAT] Replaced slot 18 with 16 * [Apple]
+[19:28:52] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=2 total=19
+[19:28:59] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:29:03] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:29:03] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:29:03] [Client thread/INFO]: [CHAT] Block placed
+[19:29:03] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:29:09] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:29:09] [Server thread/INFO]: [NocturneTest: Replaced slot 0 with 1 * [Bow]]
+[19:29:09] [Client thread/INFO]: [CHAT] Replaced slot 0 with 1 * [Bow]
+[19:29:16] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:29:16] [Server thread/INFO]: Saving and pausing game...
+[19:29:16] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:29:16] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:29:16] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:29:24] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:160]: [Nocturne] scaffold enabled=true
+[19:29:24] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:126]: [Nocturne] scaffold state=paused:screen
+[19:29:28] [Client thread/INFO]: [nocturne.HudOverlay:tick:307]: [Nocturne] hud notices active=0 pending=0
+[19:29:28] [Client thread/INFO]: [nocturne.HudOverlay:tick:310]: [Nocturne] hud notices cleared
+[19:29:29] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:29:30] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:126]: [Nocturne] scaffold state=active
+[19:29:30] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:282]: [Nocturne] scaffold place x=300 y=129 z=301 slot=0 before=3 after=2 ok=true placed=1
+[19:29:30] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=2 total=18
+[19:29:46] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:126]: [Nocturne] scaffold state=paused:inactive
+[19:29:46] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:29:47] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:126]: [Nocturne] scaffold state=paused:screen
+[19:29:47] [Server thread/INFO]: Saving and pausing game...
+[19:29:47] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:29:47] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:29:47] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:29:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:160]: [Nocturne] scaffold enabled=false
+[19:29:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:126]: [Nocturne] scaffold state=disabled
+[19:29:59] [Client thread/INFO]: [nocturne.HudOverlay:tick:307]: [Nocturne] hud notices active=0 pending=0
+[19:29:59] [Client thread/INFO]: [nocturne.HudOverlay:tick:310]: [Nocturne] hud notices cleared
+[19:30:02] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:30:03] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:30:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:30:06] [Server thread/INFO]: [NocturneTest: Successfully found the block at 300,129,301.]
+[19:30:06] [Client thread/INFO]: [CHAT] Successfully found the block at 300,129,301.
+[19:30:07] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:30:11] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:30:11] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 300.5, 130.0, 301.5]
+[19:30:11] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 300.5, 130.0, 301.5
+[19:30:31] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:30:36] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:30:36] [Server thread/INFO]: [NocturneTest: Replaced slot 1 with 1 * [Stick]]
+[19:30:36] [Client thread/INFO]: [CHAT] Replaced slot 1 with 1 * [Stick]
+[19:30:37] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:30:43] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:30:43] [Server thread/INFO]: [NocturneTest: Replaced slot 2 with 16 * [Apple]]
+[19:30:43] [Client thread/INFO]: [CHAT] Replaced slot 2 with 16 * [Apple]
+[19:30:43] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:30:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:30:49] [Server thread/INFO]: [NocturneTest: Replaced slot 3 with 16 * [Stone]]
+[19:30:49] [Client thread/INFO]: [CHAT] Replaced slot 3 with 16 * [Stone]
+[19:30:50] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:30:53] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:30:53] [Server thread/INFO]: [NocturneTest: Cleared the inventory of NocturneTest, removing 18 items]
+[19:30:53] [Client thread/INFO]: [CHAT] Cleared the inventory of NocturneTest, removing 18 items
+[19:30:53] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=0 total=0
+[19:30:53] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:30:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:30:57] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 300.5, 130.0, 298.5]
+[19:30:57] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 300.5, 130.0, 298.5
+[19:31:09] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:31:22] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:31:22] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:31:23] [Server thread/INFO]: Saving and pausing game...
+[19:31:23] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:31:23] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:31:23] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:31:34] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer enabled=true
+[19:31:37] [Client thread/INFO]: [nocturne.HudOverlay:tick:307]: [Nocturne] hud notices active=0 pending=0
+[19:31:37] [Client thread/INFO]: [nocturne.HudOverlay:tick:310]: [Nocturne] hud notices cleared
+[19:31:41] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:31:42] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=34 invCount=0
+[19:31:42] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer chest slot=0 item=bow count=1
+[19:31:42] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer chest slot=1 item=stick count=1
+[19:31:42] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer chest slot=2 item=apple count=16
+[19:31:42] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer chest slot=3 item=stone count=16
+[19:31:42] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:31:43] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer take slot=0 item=bow count=1 window=2
+[19:31:43] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=1 total=1
+[19:31:43] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer take slot=2 item=apple count=16 window=2
+[19:31:43] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=2 total=17
+[19:31:43] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer take slot=3 item=stone count=16 window=2
+[19:31:43] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=3 total=33
+[19:31:43] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer close reason=no_eligible chestCount=1 invCount=33
+[19:31:43] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer chest-after slot=1 item=stick count=1
+[19:31:43] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:31:51] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:31:52] [Server thread/INFO]: Saving and pausing game...
+[19:31:52] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:31:52] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:31:52] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:31:58] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer enabled=false
+[19:32:01] [Client thread/INFO]: [nocturne.HudOverlay:tick:307]: [Nocturne] hud notices active=0 pending=0
+[19:32:01] [Client thread/INFO]: [nocturne.HudOverlay:tick:310]: [Nocturne] hud notices cleared
+[19:32:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:32:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:32:10] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:32:10] [Server thread/INFO]: [NocturneTest: Replaced slot 2 with 16 * [Apple]]
+[19:32:10] [Client thread/INFO]: [CHAT] Replaced slot 2 with 16 * [Apple]
+[19:32:11] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:32:15] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:32:15] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 300.5, 130.0, 298.5]
+[19:32:15] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 300.5, 130.0, 298.5
+[19:32:16] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:32:31] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:32:31] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:32:34] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:32:34] [Server thread/INFO]: [NocturneTest: Cleared the inventory of NocturneTest, removing 33 items]
+[19:32:34] [Client thread/INFO]: [CHAT] Cleared the inventory of NocturneTest, removing 33 items
+[19:32:34] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=0 total=0
+[19:32:34] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:32:40] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:32:40] [Client thread/INFO]: [CHAT] There is no such item with name minecraft:diamond-sword
+[19:32:41] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:32:46] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:32:46] [Client thread/INFO]: [CHAT] There is no such item with name minecraft:diamond-pickaxe
+[19:32:47] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:32:53] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:32:53] [Client thread/INFO]: [CHAT] There is no such item with name minecraft:diamond-axe
+[19:32:53] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:32:59] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:32:59] [Client thread/INFO]: [CHAT] There is no such item with name minecraft:diamond-shovel
+[19:33:00] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:33:04] [Server thread/INFO]: [nocturne.WorldOverlay:serverTick:969]: [Nocturne] straj start id=1 kind=ARROW x=225.5303 y=63.3136 z=281.5618
+[19:33:04] [Server thread/INFO]: [nocturne.WorldOverlay:serverTick:983]: [Nocturne] straj end id=1 kind=ARROW x=225.5303 y=63.3136 z=281.5618 ticks=0
+[19:33:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:33:05] [Client thread/INFO]: [CHAT] There is no such item with name minecraft:diamond-hoe
+[19:33:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:33:11] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:33:11] [Server thread/INFO]: [NocturneTest: Replaced slot 14 with 16 * [Torch]]
+[19:33:11] [Client thread/INFO]: [CHAT] Replaced slot 14 with 16 * [Torch]
+[19:33:11] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=1 total=16
+[19:33:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:33:17] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:33:17] [Server thread/INFO]: [NocturneTest: Replaced slot 15 with 16 * [Apple]]
+[19:33:17] [Client thread/INFO]: [CHAT] Replaced slot 15 with 16 * [Apple]
+[19:33:17] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=2 total=32
+[19:33:17] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:33:23] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:33:23] [Server thread/INFO]: [NocturneTest: Replaced slot 16 with 16 * [Stone]]
+[19:33:23] [Client thread/INFO]: [CHAT] Replaced slot 16 with 16 * [Stone]
+[19:33:23] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=3 total=48
+[19:33:23] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:33:28] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:33:28] [Server thread/INFO]: [NocturneTest: Replaced slot 17 with 1 * [Bow]]
+[19:33:28] [Client thread/INFO]: [CHAT] Replaced slot 17 with 1 * [Bow]
+[19:33:28] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=4 total=49
+[19:33:34] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:33:39] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:33:40] [Server thread/INFO]: [NocturneTest: Replaced slot 18 with 16 * [Stone]]
+[19:33:40] [Client thread/INFO]: [CHAT] Replaced slot 18 with 16 * [Stone]
+[19:33:40] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=5 total=65
+[19:33:40] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:33:45] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:33:45] [Server thread/INFO]: [NocturneTest: Replaced slot 19 with 1 * [Bow]]
+[19:33:45] [Client thread/INFO]: [CHAT] Replaced slot 19 with 1 * [Bow]
+[19:33:45] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=6 total=66
+[19:33:46] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:33:51] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:33:51] [Server thread/INFO]: [NocturneTest: Replaced slot 20 with 16 * [Apple]]
+[19:33:51] [Client thread/INFO]: [CHAT] Replaced slot 20 with 16 * [Apple]
+[19:33:51] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=7 total=82
+[19:33:52] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:33:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:33:57] [Server thread/INFO]: [NocturneTest: Replaced slot 21 with 16 * [Arrow]]
+[19:33:57] [Client thread/INFO]: [CHAT] Replaced slot 21 with 16 * [Arrow]
+[19:33:57] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=8 total=98
+[19:33:58] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:34:03] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:34:03] [Server thread/INFO]: [NocturneTest: Replaced slot 22 with 16 * [Stick]]
+[19:34:03] [Client thread/INFO]: [CHAT] Replaced slot 22 with 16 * [Stick]
+[19:34:03] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=9 total=114
+[19:34:03] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:34:09] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:34:09] [Server thread/INFO]: [NocturneTest: Replaced slot 23 with 32 * [Stone]]
+[19:34:09] [Client thread/INFO]: [CHAT] Replaced slot 23 with 32 * [Stone]
+[19:34:09] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=10 total=146
+[19:34:09] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:34:15] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:34:15] [Server thread/INFO]: [NocturneTest: Replaced slot 24 with 8 * [Apple]]
+[19:34:15] [Client thread/INFO]: [CHAT] Replaced slot 24 with 8 * [Apple]
+[19:34:15] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=11 total=154
+[19:34:15] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:34:20] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:34:20] [Server thread/INFO]: [NocturneTest: Replaced slot 25 with 1 * [Bow]]
+[19:34:20] [Client thread/INFO]: [CHAT] Replaced slot 25 with 1 * [Bow]
+[19:34:20] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=12 total=155
+[19:34:21] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:34:26] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:34:26] [Server thread/INFO]: [NocturneTest: Replaced slot 26 with 16 * [Arrow]]
+[19:34:26] [Client thread/INFO]: [CHAT] Replaced slot 26 with 16 * [Arrow]
+[19:34:26] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=13 total=171
+[19:34:34] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:34:34] [Server thread/INFO]: Saving and pausing game...
+[19:34:34] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:34:34] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:34:34] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:34:47] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager enabled=true
+[19:34:50] [Client thread/INFO]: [nocturne.HudOverlay:tick:307]: [Nocturne] hud notices active=0 pending=0
+[19:34:50] [Client thread/INFO]: [nocturne.HudOverlay:tick:310]: [Nocturne] hud notices cleared
+[19:34:53] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:34:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager menu open invCount=171
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=14 item=torch:0 count=16
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=15 item=apple:0 count=16
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=16 item=stone:0 count=16
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=17 item=bow:0 count=1
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=18 item=stone:0 count=16
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=19 item=bow:0 count=1
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=20 item=apple:0 count=16
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=21 item=arrow:0 count=16
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=22 item=stick:0 count=16
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=23 item=stone:0 count=32
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=24 item=apple:0 count=8
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=25 item=bow:0 count=1
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=26 item=arrow:0 count=16
+[19:34:54] [Server thread/INFO]: NocturneTest has just earned the achievement [Taking Inventory]
+[19:34:54] [Client thread/INFO]: [CHAT] NocturneTest has just earned the achievement [Taking Inventory]
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager plan moves=12 clicks=24 invCount=171
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=1/12 clicks=2 slots=20,15
+[19:34:54] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=12 total=171
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=2/12 clicks=2 slots=24,15
+[19:34:54] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=11 total=171
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=3/12 clicks=2 slots=18,16
+[19:34:54] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=10 total=171
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=4/12 clicks=2 slots=23,16
+[19:34:54] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=9 total=171
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=5/12 clicks=2 slots=26,21
+[19:34:54] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=8 total=171
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=6/12 clicks=2 slots=17,9
+[19:34:54] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=7/12 clicks=2 slots=19,10
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=8/12 clicks=2 slots=25,11
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=9/12 clicks=2 slots=15,12
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=10/12 clicks=2 slots=16,13
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=11/12 clicks=2 slots=21,15
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=12/12 clicks=2 slots=22,16
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager sorted moves=12 clicks=24 invCount=171
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager clean invCount=171
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=9 item=bow:0 count=1
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=10 item=bow:0 count=1
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=11 item=bow:0 count=1
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=12 item=apple:0 count=40
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=13 item=stone:0 count=64
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=14 item=torch:0 count=16
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=15 item=arrow:0 count=32
+[19:34:55] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=16 item=stick:0 count=16
+[19:35:42] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:35:42] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager stop reason=screen_closed moves=12
+[19:35:43] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:35:45] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:35:45] [Server thread/INFO]: [NocturneTest: Cleared the inventory of NocturneTest, removing 171 items]
+[19:35:45] [Client thread/INFO]: [CHAT] Cleared the inventory of NocturneTest, removing 171 items
+[19:35:45] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=0 total=0
+[19:35:46] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:35:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:35:49] [Server thread/INFO]: [NocturneTest: Given [Stone] * 16 to NocturneTest]
+[19:35:49] [Client thread/INFO]: [CHAT] Given [Stone] * 16 to NocturneTest
+[19:35:49] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=1 total=16
+[19:35:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:35:52] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:35:53] [Server thread/INFO]: [NocturneTest: Given [Apple] * 16 to NocturneTest]
+[19:35:53] [Client thread/INFO]: [CHAT] Given [Apple] * 16 to NocturneTest
+[19:35:53] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=2 total=32
+[19:35:53] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:35:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:35:56] [Server thread/INFO]: [NocturneTest: Given [Torch] * 16 to NocturneTest]
+[19:35:56] [Client thread/INFO]: [CHAT] Given [Torch] * 16 to NocturneTest
+[19:35:56] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=3 total=48
+[19:35:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:00] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:00] [Server thread/INFO]: [NocturneTest: Given [Bow] * 1 to NocturneTest]
+[19:36:00] [Client thread/INFO]: [CHAT] Given [Bow] * 1 to NocturneTest
+[19:36:00] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=4 total=49
+[19:36:00] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:03] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:03] [Server thread/INFO]: [NocturneTest: Given [Arrow] * 16 to NocturneTest]
+[19:36:03] [Client thread/INFO]: [CHAT] Given [Arrow] * 16 to NocturneTest
+[19:36:03] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=5 total=65
+[19:36:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:07] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:07] [Server thread/INFO]: [NocturneTest: Given [Stick] * 16 to NocturneTest]
+[19:36:07] [Client thread/INFO]: [CHAT] Given [Stick] * 16 to NocturneTest
+[19:36:07] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=6 total=81
+[19:36:07] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:10] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:10] [Server thread/INFO]: [NocturneTest: Given [Bread] * 16 to NocturneTest]
+[19:36:10] [Client thread/INFO]: [CHAT] Given [Bread] * 16 to NocturneTest
+[19:36:10] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=7 total=97
+[19:36:11] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:14] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:14] [Server thread/INFO]: [NocturneTest: Given [Coal] * 16 to NocturneTest]
+[19:36:14] [Client thread/INFO]: [CHAT] Given [Coal] * 16 to NocturneTest
+[19:36:14] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=8 total=113
+[19:36:15] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:17] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:17] [Server thread/INFO]: [NocturneTest: Given [Book] * 1 to NocturneTest]
+[19:36:17] [Client thread/INFO]: [CHAT] Given [Book] * 1 to NocturneTest
+[19:36:17] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=9 total=114
+[19:36:23] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:28] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:28] [Server thread/INFO]: [NocturneTest: Replaced slot 9 with 16 * [Stone]]
+[19:36:28] [Client thread/INFO]: [CHAT] Replaced slot 9 with 16 * [Stone]
+[19:36:28] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=10 total=130
+[19:36:29] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:34] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:34] [Server thread/INFO]: [NocturneTest: Replaced slot 10 with 1 * [Bow]]
+[19:36:34] [Client thread/INFO]: [CHAT] Replaced slot 10 with 1 * [Bow]
+[19:36:34] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=11 total=131
+[19:36:35] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:40] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:40] [Server thread/INFO]: [NocturneTest: Replaced slot 11 with 16 * [Apple]]
+[19:36:40] [Client thread/INFO]: [CHAT] Replaced slot 11 with 16 * [Apple]
+[19:36:40] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=12 total=147
+[19:36:40] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:46] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:46] [Server thread/INFO]: [NocturneTest: Replaced slot 12 with 16 * [Arrow]]
+[19:36:46] [Client thread/INFO]: [CHAT] Replaced slot 12 with 16 * [Arrow]
+[19:36:46] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=13 total=163
+[19:36:46] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:51] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:51] [Server thread/INFO]: [NocturneTest: Replaced slot 13 with 16 * [Stick]]
+[19:36:51] [Client thread/INFO]: [CHAT] Replaced slot 13 with 16 * [Stick]
+[19:36:51] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=14 total=179
+[19:36:52] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:36:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:36:57] [Server thread/INFO]: [NocturneTest: Replaced slot 14 with 32 * [Stone]]
+[19:36:57] [Client thread/INFO]: [CHAT] Replaced slot 14 with 32 * [Stone]
+[19:36:57] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=15 total=211
+[19:36:58] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:37:03] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:37:03] [Server thread/INFO]: [NocturneTest: Replaced slot 15 with 8 * [Apple]]
+[19:37:03] [Client thread/INFO]: [CHAT] Replaced slot 15 with 8 * [Apple]
+[19:37:03] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=16 total=219
+[19:37:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:37:09] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:37:09] [Server thread/INFO]: [NocturneTest: Replaced slot 16 with 1 * [Bow]]
+[19:37:09] [Client thread/INFO]: [CHAT] Replaced slot 16 with 1 * [Bow]
+[19:37:09] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=17 total=220
+[19:37:09] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:37:14] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:37:14] [Server thread/INFO]: [NocturneTest: Replaced slot 17 with 16 * [Arrow]]
+[19:37:14] [Client thread/INFO]: [CHAT] Replaced slot 17 with 16 * [Arrow]
+[19:37:14] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=18 total=236
+[19:37:20] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager menu open invCount=236
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=0 item=stone:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=1 item=apple:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=2 item=torch:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=3 item=bow:0 count=1
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=4 item=arrow:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=5 item=stick:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=6 item=bread:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=7 item=coal:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=8 item=book:0 count=1
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=9 item=stone:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=10 item=bow:0 count=1
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=11 item=apple:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=12 item=arrow:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=13 item=stick:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=14 item=stone:0 count=32
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=15 item=apple:0 count=8
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=16 item=bow:0 count=1
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager before slot=17 item=arrow:0 count=16
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager plan moves=8 clicks=20 invCount=236
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=1/8 clicks=2 slots=14,9
+[19:37:20] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=17 total=236
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=2/8 clicks=2 slots=15,11
+[19:37:20] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=16 total=236
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=3/8 clicks=2 slots=17,12
+[19:37:20] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=15 total=236
+[19:37:20] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=4/8 clicks=3 slots=10,9,10
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=5/8 clicks=3 slots=16,10,16
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=6/8 clicks=3 slots=16,12,16
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=7/8 clicks=3 slots=16,13,16
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager move index=8/8 clicks=2 slots=16,14
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager sorted moves=8 clicks=20 invCount=236
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager clean invCount=236
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=0 item=stone:0 count=16
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=1 item=apple:0 count=16
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=2 item=torch:0 count=16
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=3 item=bow:0 count=1
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=4 item=arrow:0 count=16
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=5 item=stick:0 count=16
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=6 item=bread:0 count=16
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=7 item=coal:0 count=16
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=8 item=book:0 count=1
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=9 item=bow:0 count=1
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=10 item=bow:0 count=1
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=11 item=apple:0 count=24
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=12 item=stone:0 count=48
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=13 item=arrow:0 count=32
+[19:37:21] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager after slot=14 item=stick:0 count=16
+[19:37:43] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:37:43] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager stop reason=screen_closed moves=8
+[19:37:44] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:37:45] [Server thread/INFO]: Saving and pausing game...
+[19:37:45] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:37:45] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:37:45] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:37:45] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager enabled=false
+[19:37:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:307]: [Nocturne] hud notices active=0 pending=0
+[19:37:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:310]: [Nocturne] hud notices cleared
+[19:37:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:37:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:38:00] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:38:00] [Server thread/INFO]: [NocturneTest: Replaced slot 9 with 16 * [Stick]]
+[19:38:00] [Client thread/INFO]: [CHAT] Replaced slot 9 with 16 * [Stick]
+[19:38:00] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=15 total=251
+[19:38:00] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:38:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:38:05] [Server thread/INFO]: [NocturneTest: Replaced slot 14 with 1 * [Bow]]
+[19:38:05] [Client thread/INFO]: [CHAT] Replaced slot 14 with 1 * [Bow]
+[19:38:05] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:617]: [Nocturne] hud inventory occupied=15 total=236
+[19:38:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:38:22] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=true
+[19:38:22] [Client thread/INFO]: [nocturne.HudOverlay:tick:294]: [Nocturne] hud keystrokes focused=false
+[19:38:23] [Server thread/INFO]: Saving and pausing game...
+[19:38:23] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:38:23] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:38:23] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:38:23] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:117]: [Nocturne] invmanager enabled=true
+[19:38:27] [Client thread/INFO]: [nocturne.HudOverlay:tick:307]: [Nocturne] hud notices active=0 pending=0
+[19:38:27] [Client thread/INFO]: [nocturne.HudOverlay:tick:310]: [Nocturne] hud notices cleared
+[19:38:32] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:160]: [Nocturne] scaffold enabled=true
+[19:38:32] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:126]: [Nocturne] scaffold state=paused:screen
+[19:38:36] [Client thread/INFO]: [nocturne.HudOverlay:tick:307]: [Nocturne] hud notices active=0 pending=0
+[19:38:36] [Client thread/INFO]: [nocturne.HudOverlay:tick:310]: [Nocturne] hud notices cleared
+[19:38:39] [Client thread/INFO]: [nocturne.StealerOverlay:log:131]: [Nocturne] stealer enabled=true
+[19:38:43] [Client thread/INFO]: [nocturne.HudOverlay:tick:307]: [Nocturne] hud notices active=0 pending=0
+[19:38:43] [Client thread/INFO]: [nocturne.HudOverlay:tick:310]: [Nocturne] hud notices cleared

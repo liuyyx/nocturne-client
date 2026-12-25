@@ -2,6 +2,8 @@
 **/build/
 __pycache__/
 probe/panel/target/
+gui/target/
+state/
 plan/reports/**/screenshots/
 plan/reports/**/frames/
 plan/reports/**/*frames*.jsonl

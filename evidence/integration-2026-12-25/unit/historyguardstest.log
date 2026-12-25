@@ -1,0 +1,16 @@
+$ /usr/lib/jvm/java-8-openjdk/bin/java -ea -cp /tmp/nocturne-dev-check/test-classes:/tmp/nocturne-dev-check/classes:. probe.config.HistoryGuardsTest
+PASS legacy future config is overwritten
+PASS future config survives startup, set, two closes and restart
+PASS future config can only saveAs a new path
+PASS current config saves atomically and rotates backup
+PASS unknown current field is explicit and non-mutating
+PASS missing current fields are explicit and non-mutating
+PASS invalid values and unknown set keys are rejected
+PASS update failure is isolated until explicit recovery
+PASS legacy lifecycle repeats start and updates after stop
+PASS enable, leave, pause-disable, enter and re-enable
+PASS pause and resume form separate activation periods
+PASS start failure is sticky until explicit recover
+PASS world transitions never duplicate start or retain updates
+PASS camera view shapes agree without relying on ordinals
+HistoryGuardsTest: 14 tests passed

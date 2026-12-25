@@ -94,7 +94,9 @@ final class ScaffoldOverlay {
         Class<?> worldClient = Class.forName("net.minecraft.client.multiplayer.WorldClient");
         place = controller.getMethod("func_178890_a", playerSp, worldClient, stackClass,
                 blockPos, facing, vec3);
-        model = new Scaffold(configure());
+        // settings 存在时禁用 legacy env 配置，由 syncConfig 应用 GUI 值。
+        // With settings, skip legacy env config; syncConfig applies GUI values.
+        model = new Scaffold(settings == null ? configure() : new Scaffold.Config());
         debug = "1".equals(System.getenv("NOCTURNE_SCAFFOLD_DEBUG"));
         enabled = settings == null ? true : settings.flag("scaffold", false);
         syncConfig();

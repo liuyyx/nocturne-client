@@ -172,12 +172,15 @@ impl Bridge {
         {
             let next = self.revision + 1;
             let body = format!("1 {} {id} {next} {value}", self.session);
-            write_atomic(&self.root.join("request"), body.as_bytes()).map_err(|error| {
-                format!(
+            if let Err(error) = write_atomic(&self.root.join("request"), body.as_bytes()) {
+                // 写失败时把意图放回队首，保留 last 以免重复入队。
+                // Put the intent back on failure; keep last so it is not queued twice.
+                self.queue.push_front((id, value));
+                return Err(format!(
                     "Cannot publish {}: {error}",
                     self.root.join("request").display()
-                )
-            })?;
+                ));
+            }
             self.revision = next;
             self.busy = Some((body.clone(), Instant::now()));
             self.watch = Some(body);
@@ -270,6 +273,41 @@ mod tests {
         assert_eq!(
             bridge.update(&values(&[("names", "false"), ("nameScale", "150")])).unwrap().as_deref(),
             Some("Saved · label drawing failed; disable and enable to retry")
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn failed_publish_keeps_request_queued() {
+        let dir = temp_dir("retry");
+        fs::create_dir_all(dir.join("request")).unwrap();
+        let mut bridge = Bridge::new(dir.clone());
+        let input = values(&[("names", "true"), ("nameScale", "125")]);
+        let error = bridge.update(&input).unwrap_err();
+        assert!(error.contains("Cannot publish"), "{error}");
+        assert_eq!(bridge.revision, 0);
+        assert_eq!(bridge.queue.len(), 2);
+        assert_eq!(bridge.last.get("names").map(String::as_str), Some("true"));
+        fs::remove_dir(dir.join("request")).unwrap();
+        assert_eq!(
+            bridge.update(&input).unwrap().as_deref(),
+            Some("Saved · waiting for game")
+        );
+        let first = fs::read_to_string(dir.join("request")).unwrap();
+        assert!(first.ends_with(" names 1 true"), "{first}");
+        assert_eq!(bridge.revision, 1);
+        assert_eq!(bridge.update(&input).unwrap(), None);
+        fs::write(dir.join("ack"), format!("{first}\n7")).unwrap();
+        assert_eq!(
+            bridge.update(&input).unwrap().as_deref(),
+            Some("Saved · waiting for game")
+        );
+        let second = fs::read_to_string(dir.join("request")).unwrap();
+        assert!(second.ends_with(" nameScale 2 125"), "{second}");
+        fs::write(dir.join("ack"), format!("{second}\n8")).unwrap();
+        assert_eq!(
+            bridge.update(&input).unwrap().as_deref(),
+            Some("Saved · applied in game")
         );
         fs::remove_dir_all(dir).unwrap();
     }

@@ -1,0 +1,2 @@
+$ /usr/lib/jvm/java-8-openjdk/bin/java -ea -cp /tmp/nocturne-dev-check/test-classes:/tmp/nocturne-dev-check/classes:. nocturne.world.WorldFeaturesTest
+WorldFeaturesTest passed: 89 checks

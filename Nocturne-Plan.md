@@ -784,7 +784,7 @@ Nyx 的 common/src/main/resources/assets/nyx/ai 与 eps-plus 的 common/src/main
 |[P12](#p12)|ACTIVE|12.1/12.4 完成，12.2 短测，12.3 未完成；[P12/report.md](plan/reports/P12/report.md)|
 |[P13](#p13)|ACTIVE|13.1 Linux 本机 PASS；13.2/13.3 待原生环境；[P13/report.md](plan/reports/P13/report.md)|
 |[P14](#p14)|ACTIVE|14.1 PARTIAL、14.4 PASS；14.2/14.3 TODO；[P14/report.md](plan/reports/P14/report.md)|
-|[P15](#p15)|TODO|依赖 P00–P14 全 PASS|
+|[P15](#p15)|ACTIVE|依赖未满足；[P15/report.md](plan/reports/P15/report.md)（15.1 PARTIAL、15.2 PARTIAL、15.3 BLOCKED）|
 
 ### 逐项进度
 
@@ -843,14 +843,14 @@ Nyx 的 common/src/main/resources/assets/nyx/ai 与 eps-plus 的 common/src/main
 |13.2|Windows|TODO（BLOCKED）|[P13/report.md](plan/reports/P13/report.md)|需原生 Windows 环境按 13.2 实测|
 |13.3|macOS|TODO（BLOCKED）|[P13/report.md](plan/reports/P13/report.md)|需原生 macOS 环境按 13.3 实测|
 |13.4|三端对账|TODO|[P13/report.md](plan/reports/P13/report.md)|依赖 13.2/13.3 与 P12.3|
-|14.1|性能基准|PARTIAL|[P14/report.md](plan/reports/P14/report.md)、[14.1/environment.md](plan/reports/P14/14.1/environment.md)（all-off 20.186ms、同场景 HUD 17.626ms、GUI 试点 17.072ms；原游戏基线/其他锚点待补）|补齐原游戏基线、其余锚点与 GUI 三轮门槛|
+|14.1|性能基准|PARTIAL|[P14/report.md](plan/reports/P14/report.md)、[14.1/environment.md](plan/reports/P14/14.1/environment.md)（all-off 20.186ms、同场景 HUD 17.626ms、GUI 17.072ms/最差 18.519ms；原游戏基线工具缺口、其他锚点待补）|补齐原游戏基线（MangoHud/PresentMon 或最小外部帧采样）与其余锚点|
 |14.2|延迟与开销|PARTIAL|[P14/report.md](plan/reports/P14/report.md)（埋点+单测+真机 110 次测量完成；隔离桌面约 5fps 导致 P95 219/204ms 未达 50ms 门槛）|待 60fps 环境复测|
 |14.3|长稳|TODO|[P14/report.md](plan/reports/P14/report.md)|60 分钟循环与资源对比|
 |14.4|历史回归|PASS（本机/既有原始帧范围）|[P14/report.md](plan/reports/P14/report.md)、[14.4/report.md](plan/reports/P14/14.4/report.md)、[regression.log](plan/reports/P14/14.4/regression.log)|游戏内复跑与计分板核验已引用；其他平台待补|
-|15.1|干净复现|TODO|—|需三端候选产物与干净目录复现|
-|15.2|反向检查|PARTIAL|本次 `state-probe` 审计结论（静态反向检查清单已完成）|补齐许可证/分发限制清单|
-|15.3|最终结项|TODO|—|需 P00–P14 全 PASS 并形成最终报告|
+|15.1|干净复现|PARTIAL|[P15/report.md](plan/reports/P15/report.md)（Linux Forge 1.8.9 单端证据已整理；缺三端候选产物、旧配置升级/回退、首次无存档引导、其他锚点）|补齐三端候选产物与干净复现流程|
+|15.2|反向检查|PARTIAL|[P15/report.md](plan/reports/P15/report.md)（`state-probe` 静态审计：落点/占位/迁移/许可证检查已记录；缺 23 项 ID 反查表与许可证/分发限制清单）|补齐许可证/分发限制清单与 23 项 ID 反查表|
+|15.3|最终结项|TODO（BLOCKED）|[P15/report.md](plan/reports/P15/report.md)（P00–P14 未全 PASS；当前不得报告 `PROJECT_COMPLETE`）|需 P00–P14 全 PASS 并完成 P15.1/P15.2 后结项|
 
-> 同步说明：2026-12-25 依据 `plan/reports/progress.md`、各阶段 `report.md`、`plan/reports/foundation/README.md`、`plan/reports/P12/12.1/summary.json`、`plan/reports/P12/12.3/README.md`、`evidence/p14-hud-2026-12-25/summary.md` 与本次 `state-probe` 审计结论同步本表（14.1/14.2/15.2）；未验证项保持 TODO/BLOCKED/UNKNOWN。
+> 同步说明：2026-12-25 依据 `plan/reports/progress.md`、各阶段 `report.md`、`plan/reports/foundation/README.md`、`plan/reports/P12/12.1/summary.json`、`plan/reports/P12/12.3/README.md`、`plan/reports/P15/report.md`、`evidence/p14-hud-2026-12-25/summary.md`、`evidence/p14-gui-2026-12-25/summary.md` 与本次 `state-probe` 审计结论同步本表（14.1/14.2/15.1/15.2/15.3）；未验证项保持 TODO/BLOCKED/UNKNOWN。
 
 [返回总计划](#plan)

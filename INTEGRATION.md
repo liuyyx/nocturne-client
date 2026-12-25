@@ -42,9 +42,10 @@ Test Agent run 2026-12-22 (no env module flags; only `NOCTURNE_STATE`):
 
 ## P14 baseline and overlay verification (2026-12-25)
 
-- P14.1 all-off Forge 1.8.9 3 rounds (fixed scene/camera, hardware GL, 60s warmup + 120s sample): P95 median 20.186ms, worst 20.566ms; common HUD+labels/boxes same-scene 3 rounds: P95 median 17.626ms, worst 19.346ms, delta vs all-off -2.560ms/-12.7%; GUI expanded 1-round pilot P95 17.072ms; original game baseline missing external frame sampling, other anchors and GUI 3-round gate pending; P14.1 PARTIAL. Evidence `evidence/p14-alloff-2026-12-25/`、`evidence/p14-hud-2026-12-25/`.
+- P14.1 all-off Forge 1.8.9 3 rounds (fixed scene/camera, hardware GL, 60s warmup + 120s sample): P95 median 20.186ms, worst 20.566ms; common HUD+labels/boxes same-scene 3 rounds: P95 median 17.626ms, worst 19.346ms, delta vs all-off -2.560ms/-12.7%; GUI expanded 3 rounds (round1 reuses same-scene pilot; P95 median 17.072ms, worst 18.519ms); original game baseline lacks precise frame timing (mangohud/vkcapture/vkbasalt/apitrace/fpsmon/dstat/perf unavailable; only nvtop GPU utilization; unlock via MangoHud/PresentMon or minimal external frame sampling), other anchors pending; P14.1 PARTIAL. Evidence `evidence/p14-alloff-2026-12-25/`、`evidence/p14-hud-2026-12-25/`、`evidence/p14-gui-2026-12-25/`.
 - Overlay window real-device PASS 2026-12-25: initial hidden, hold RSHIFT show, release/Esc/focus-loss hide, mouse capture restored, Fatality/Dropdown usable; historical Dropdown Overlay key label showed Unbound while RSHIFT worked, fixed 2026-12-25 (default None displays Right Shift and publishes RSHIFT). Evidence `evidence/overlay-latency-2026-12-25/1-overlay-summary.md`.
 - HUD A/B/C/D real-device 2026-12-25: B Target HUD PASS, C custom keybind/editor save/restart PASS (deviation F7 hardcoded), D regression PASS; A4 world-align PASS (1437 frames, view0 max_box 0.0007px, view1 0.0167px, view2 0.0008px, overall max_box ≤0.0168px, max_label ≤0.0140px, near/offscreen/nulls active, logs 0 exceptions). Evidence `evidence/hud-align-2026-12-25/`.
+- P15 final reconciliation: [plan/reports/P15/report.md](plan/reports/P15/report.md) (15.1 PARTIAL, 15.2 PARTIAL, 15.3 BLOCKED; must not report PROJECT_COMPLETE).
 
 ## Guardrails
 

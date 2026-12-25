@@ -908,10 +908,7 @@ fn paint_footer(ui: &mut Ui, store: &Store, state: &mut UiState, palette: Palett
         }
     }
     if footer.width() >= 900.0 {
-        let overlay_key = match store.get("secondKey") {
-            Some(Value::Key(Some(chord))) => chord.name(),
-            _ => "Right Shift".into(),
-        };
+        let overlay_key = crate::settings::overlay_key_label(store);
         let hint = match lang {
             Lang::En => format!("{overlay_key} overlay"),
             Lang::Zh => format!("{overlay_key} 覆盖"),

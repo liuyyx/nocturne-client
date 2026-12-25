@@ -129,10 +129,7 @@ impl App {
     }
 
     fn poll_bridge(&mut self) {
-        let key_token = match self.store.get("secondKey") {
-            Some(Value::Key(Some(chord))) => chord.key.clone(),
-            _ => "RSHIFT".into(),
-        };
+        let key_token = crate::settings::overlay_key_token(&self.store);
         if self.overlay
             && let Some(keys) = &mut self.keys
         {

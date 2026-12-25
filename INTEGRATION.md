@@ -43,7 +43,7 @@ Test Agent run 2026-12-22 (no env module flags; only `NOCTURNE_STATE`):
 ## P14 baseline and overlay verification (2026-12-25)
 
 - P14.1 all-off Forge 1.8.9 3 rounds (fixed scene/camera, hardware GL, 60s warmup + 120s sample): P95 median 20.186ms, worst 20.566ms; common HUD+labels/boxes same-scene 3 rounds: P95 median 17.626ms, worst 19.346ms, delta vs all-off -2.560ms/-12.7%; GUI expanded 1-round pilot P95 17.072ms; original game baseline missing external frame sampling, other anchors and GUI 3-round gate pending; P14.1 PARTIAL. Evidence `evidence/p14-alloff-2026-12-25/`、`evidence/p14-hud-2026-12-25/`.
-- Overlay window real-device PASS 2026-12-25: initial hidden, hold RSHIFT show, release/Esc/focus-loss hide, mouse capture restored, Fatality/Dropdown usable; deviation Dropdown Overlay key label shows Unbound while RSHIFT works. Evidence `evidence/overlay-latency-2026-12-25/1-overlay-summary.md`.
+- Overlay window real-device PASS 2026-12-25: initial hidden, hold RSHIFT show, release/Esc/focus-loss hide, mouse capture restored, Fatality/Dropdown usable; historical Dropdown Overlay key label showed Unbound while RSHIFT worked, fixed 2026-12-25 (default None displays Right Shift and publishes RSHIFT). Evidence `evidence/overlay-latency-2026-12-25/1-overlay-summary.md`.
 - HUD A/B/C/D real-device 2026-12-25: B Target HUD PASS, C custom keybind/editor save/restart PASS (deviation F7 hardcoded), D regression PASS; A4 world-align PASS (1437 frames, view0 max_box 0.0007px, view1 0.0167px, view2 0.0008px, overall max_box ≤0.0168px, max_label ≤0.0140px, near/offscreen/nulls active, logs 0 exceptions). Evidence `evidence/hud-align-2026-12-25/`.
 
 ## Guardrails

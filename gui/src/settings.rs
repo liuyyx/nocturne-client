@@ -1,5 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+pub const DEFAULT_OVERLAY_KEY_TOKEN: &str = "RSHIFT";
+pub const DEFAULT_OVERLAY_KEY_LABEL: &str = "Right Shift";
+
 pub const HOST_SETTINGS: &[&str] = &[
     "names",
     "nameScale",
@@ -282,6 +285,9 @@ impl Store {
             }
             (Kind::Color, Value::Color(color)) => format!("#{color:08X}"),
             (Kind::Key, Value::Key(Some(chord))) => chord.name(),
+            (Kind::Key, Value::Key(None)) if def.id == "secondKey" => {
+                DEFAULT_OVERLAY_KEY_LABEL.to_string()
+            }
             (Kind::Key, Value::Key(None)) => self.lang.pick("Unbound", "未绑定").to_string(),
             (Kind::Text { .. }, Value::Text(text)) => text.clone(),
             (Kind::Button, Value::Int(presses)) => format!("{presses}"),
@@ -548,6 +554,20 @@ pub fn format_number(value: i64, scale: i64) -> String {
     let fraction = value % scale;
     let width = scale.ilog10() as usize;
     format!("{sign}{whole}.{fraction:0width$}")
+}
+
+pub fn overlay_key_label(store: &Store) -> String {
+    match store.get("secondKey") {
+        Some(Value::Key(Some(chord))) => chord.name(),
+        _ => DEFAULT_OVERLAY_KEY_LABEL.to_string(),
+    }
+}
+
+pub fn overlay_key_token(store: &Store) -> String {
+    match store.get("secondKey") {
+        Some(Value::Key(Some(chord))) => chord.key.clone(),
+        _ => DEFAULT_OVERLAY_KEY_TOKEN.to_string(),
+    }
 }
 
 pub fn demo_defs() -> Vec<SettingDef> {
@@ -1204,6 +1224,32 @@ mod tests {
             assert!(store.load_text(text).is_err(), "{text:?}");
         }
         assert_eq!(store.get("names"), Some(&Value::Bool(true)));
+    }
+
+    #[test]
+    fn overlay_key_default_matches_effective_fallback() {
+        let store = Store::demo(Lang::En);
+        let def = store.def("secondKey").unwrap();
+        assert_eq!(store.get("secondKey"), Some(&Value::Key(None)));
+        assert_eq!(store.value_label(def), DEFAULT_OVERLAY_KEY_LABEL);
+        assert_eq!(overlay_key_label(&store), DEFAULT_OVERLAY_KEY_LABEL);
+        assert_eq!(overlay_key_token(&store), DEFAULT_OVERLAY_KEY_TOKEN);
+        let zh = Store::demo(Lang::Zh);
+        assert_eq!(
+            zh.value_label(zh.def("secondKey").unwrap()),
+            DEFAULT_OVERLAY_KEY_LABEL
+        );
+
+        let mut legacy = Store::demo(Lang::En);
+        legacy
+            .load_text("nocturne-ui 1\nnames true\nsecondKey none\n")
+            .unwrap();
+        assert_eq!(legacy.get("secondKey"), Some(&Value::Key(None)));
+        assert_eq!(
+            legacy.value_label(legacy.def("secondKey").unwrap()),
+            DEFAULT_OVERLAY_KEY_LABEL
+        );
+        assert_eq!(overlay_key_token(&legacy), DEFAULT_OVERLAY_KEY_TOKEN);
     }
 
     #[test]

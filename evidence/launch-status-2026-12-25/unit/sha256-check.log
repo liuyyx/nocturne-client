@@ -1,0 +1,17 @@
+probe/Markers.java: OK
+probe/FrameLog.java: OK
+probe/ReferenceProjection.java: OK
+probe/config/CameraView.java: OK
+probe/config/FutureConfigGuard.java: OK
+probe/config/HistoryGuardsTest.java: OK
+probe/config/Lifecycle.java: OK
+probe/forge189/Settings.java: OK
+probe/intent-cases.tsv: OK
+probe/intent-cases-scale.tsv: OK
+probe/panel/Cargo.toml: OK
+probe/panel/Cargo.lock: OK
+probe/panel/src/main.rs: OK
+probe/score_frame_log.py: OK
+plan/reports/P02/contract.md: OK
+probe/migration/legacy-v1.json: OK
+probe/migration/import_v1.py: OK

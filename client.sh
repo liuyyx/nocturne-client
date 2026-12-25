@@ -2,15 +2,45 @@
 # Nocturne client entrypoint (Forge 1.8.9, Linux/XWayland).
 set -euo pipefail
 root=$(cd "$(dirname "$0")" && pwd)
-state=${NOCTURNE_STATE:-${NOCTURNE_GUI_STATE:-$root/state}}
-mkdir -p "$state"
+state=${NOCTURNE_STATE:-${NOCTURNE_GUI_STATE:-$HOME/.nocturne/state}}
+game=${NOCTURNE_GAME_DIR:-$HOME/.nocturne/game}
+mkdir -p "$state" "$game"
+state=$(cd "$state" && pwd)
+game=$(cd "$game" && pwd)
 export NOCTURNE_STATE="$state"
 export NOCTURNE_GUI_STATE="$state"
+export NOCTURNE_GAME_DIR="$game"
+if [[ ${1:-} == --import-save ]]; then
+    src=${2:-}
+    if [[ -z $src ]]; then
+        echo "Usage: $0 --import-save <save-dir>" >&2
+        exit 1
+    fi
+    if [[ ! -d $src ]]; then
+        echo "Save directory not found: $src" >&2
+        exit 1
+    fi
+    name=$(basename "${src%/}")
+    target="$game/saves/$name"
+    if [[ -e $target ]]; then
+        echo "Save already exists: $target" >&2
+        exit 1
+    fi
+    mkdir -p "$game/saves"
+    cp -R "$src" "$target"
+    echo "Imported save: $target"
+    exit 0
+fi
 gui="$root/gui/target/debug/nocturne-gui"
-if [[ ! -x $gui ]]; then
+if [[ ! -x $gui ]] \
+        || [[ -n $(find "$root/gui/src" "$root/gui/Cargo.toml" "$root/gui/Cargo.lock" \
+            -type f -newer "$gui" -print -quit 2>/dev/null) ]]; then
     cargo build --manifest-path "$root/gui/Cargo.toml"
 fi
+echo "State: $state"
+echo "Game: $game"
+echo "Stop: Ctrl-C (closes GUI and game)"
 "$gui" >"$state/gui.log" 2>&1 &
 gui_pid=$!
 trap 'kill "$gui_pid" 2>/dev/null || true' EXIT
-"$root/probe/forge189/run.sh" --markers "$@"
+"$root/probe/forge189/run.sh" --product "$@"

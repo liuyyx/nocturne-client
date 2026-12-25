@@ -1,0 +1,5 @@
+started 2026-12-25 20:24:30 CST
+$ /usr/lib/jvm/java-8-openjdk/bin/java -ea -cp /tmp/nocturne-camera-check/test-classes:/tmp/nocturne-camera-check/classes:. nocturne.world.WorldFeaturesTest
+WorldFeaturesTest passed: 89 checks
+exit=0
+finished 2026-12-25 20:24:30 CST

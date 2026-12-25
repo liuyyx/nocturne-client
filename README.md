@@ -1,0 +1,68 @@
+# Nocturne Client
+
+Nocturne 是 Forge 1.8.9 的 Linux 客户端，由 Rust GUI 与 Java 游戏模组组成。正式入口为仓库根目录的 `./client.sh`。
+
+## 依赖
+
+- Linux（当前仅支持 Forge 1.8.9，需要可用的 X11/XWayland 桌面）。
+- 离线 Forge 1.8.9 实例：默认位于 `~/.minecraft/versions/1.8.9-Forge`，可用 `MC_ROOT` 指向其他 `.minecraft` 目录。
+- Java 8：默认 `/usr/lib/jvm/java-8-openjdk`，可用 `JAVA8_HOME` 覆盖。
+- `jq`、`cargo`（首次构建 GUI 时需要）。
+- 图形启动默认使用 `prime-run`；无 NVIDIA 或需要软件渲染时设置 `NOCTURNE_SOFTWARE_GL=1`。
+
+## 首次启动
+
+```bash
+cd /path/to/nocturne-client
+./client.sh
+```
+
+首次运行或 GUI 源码/清单更新后会构建 GUI（二进制不存在或 `gui/src`、`gui/Cargo.toml`、`gui/Cargo.lock` 比二进制新）、编译并缓存 `nocturne-probe.jar`，然后打开 GUI 与游戏窗口。启动前会打印 state/game 路径；停止方式为在终端按 Ctrl-C（会同时关闭 GUI 和游戏）。
+
+## 导入自己的存档
+
+```bash
+./client.sh --import-save /path/to/my-save
+```
+
+存档目录会复制到 `$game/saves/<目录名>`；若目标已存在则报错退出，不覆盖。导入完成后命令退出，不启动游戏。之后正常执行 `./client.sh`，在游戏单人世界列表中选择该存档。
+
+## 状态与存档位置
+
+默认目录：
+
+- 状态目录（GUI 配置、IPC、日志）：`~/.nocturne/state`
+  - `gui.conf`：GUI 设置持久化文件。
+  - `request` / `ack` / `hello` / `hold` / `overlay-key`：GUI 与游戏之间的 IPC 文件。
+  - `gui.log`、`game.log`：GUI 与游戏日志。
+- 游戏目录：`~/.nocturne/game`
+  - `saves/`：持久存档。
+  - `mods/nocturne-probe.jar`：缓存的 probe 模组，源码变更或 `--rebuild` 时自动重编译并原子替换。
+
+设置与存档跨重启保留：关闭后再次执行 `./client.sh` 会继续使用同一 state/game 目录；GUI 从 `gui.conf` 恢复设置并通过 IPC 重放到游戏。
+
+## 环境变量
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `NOCTURNE_STATE` | `~/.nocturne/state` | 状态与 IPC 目录（优先于 `NOCTURNE_GUI_STATE`） |
+| `NOCTURNE_GUI_STATE` | 同 `NOCTURNE_STATE` | 兼容的 GUI 状态目录别名 |
+| `NOCTURNE_GAME_DIR` | `~/.nocturne/game` | 持久游戏目录（存档、mods、选项） |
+| `MC_ROOT` | `~/.minecraft` | 离线 Minecraft/Forge 实例根目录 |
+| `JAVA8_HOME` | `/usr/lib/jvm/java-8-openjdk` | Java 8 安装目录 |
+| `PROBE_WIDTH` / `PROBE_HEIGHT` | `960` / `600` | 游戏窗口尺寸 |
+| `NOCTURNE_SOFTWARE_GL` | `0` | 设为 `1` 时使用 `LIBGL_ALWAYS_SOFTWARE=1` 而非 `prime-run` |
+
+## 支持范围
+
+- 当前仅支持 Linux 上的 Forge 1.8.9。
+- 模块动作仅在单人世界生效；多人世界会暂停/清理模块状态。
+
+## 停止
+
+在运行 `./client.sh` 的终端按 Ctrl-C。GUI 会在退出时被关闭；存档与 `gui.conf` 保留在 state/game 目录中。
+
+## 与测试入口的区别
+
+- `./client.sh`：正式产品入口，使用持久 `~/.nocturne/game` 与 `~/.nocturne/state`，缓存 probe jar，日志写入 `$NOCTURNE_STATE/game.log`。
+- `probe/forge189/run.sh --markers`：回归测试入口，每次创建临时 gameDir、现编译 `probe.jar`，支持 `TEST_SAVE` / `TEST_SAVE2` 等测试环境变量；`--product` 才是持久化产品模式。

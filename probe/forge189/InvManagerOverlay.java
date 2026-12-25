@@ -48,6 +48,7 @@ public final class InvManagerOverlay {
     private boolean cleanLogged;
     private boolean enabled = true;
     private boolean keyHeld;
+    private String runtimeState;
 
     public InvManagerOverlay(Object game, Field playerField, Field screenField, Settings settings, Method local)
             throws ReflectiveOperationException {
@@ -117,6 +118,17 @@ public final class InvManagerOverlay {
         System.out.println("[Nocturne] " + message);
     }
 
+    private void reportRuntime(String token) {
+        if (settings == null) {
+            return;
+        }
+        if (token == null ? runtimeState == null : token.equals(runtimeState)) {
+            return;
+        }
+        runtimeState = token;
+        settings.runtime("invManager", token);
+    }
+
     @SubscribeEvent
     public void tick(TickEvent.ClientTickEvent event) throws ReflectiveOperationException {
         if (event.phase != TickEvent.Phase.START) {
@@ -124,9 +136,11 @@ public final class InvManagerOverlay {
         }
         Object screen = screenField.get(game);
         Object currentPlayer = playerField.get(game);
-        if (currentPlayer != null && !(Boolean) local.invoke(game)) {
+        boolean single = currentPlayer != null && (Boolean) local.invoke(game);
+        if (currentPlayer != null && !single) {
             plan = null;
             wasOpen = false;
+            reportRuntime(null);
             return;
         }
         if (settings != null) {
@@ -145,6 +159,11 @@ public final class InvManagerOverlay {
                 log("invmanager enabled=" + enabled);
             }
             keyHeld = down;
+        }
+        if (!enabled || !single) {
+            reportRuntime(null);
+        } else {
+            reportRuntime("idle");
         }
 
         Object player = playerField.get(game);
@@ -167,6 +186,7 @@ public final class InvManagerOverlay {
             }
             return;
         }
+        reportRuntime("active");
 
         long now = System.currentTimeMillis();
         if (screen != lastScreen) {

@@ -52,6 +52,7 @@ public final class StealerOverlay {
     private boolean enabled = true;
     private boolean keyHeld;
     private boolean wasOpen;
+    private String runtimeState;
     private int lastMenuKey = -1;
     private Object lastLower;
     private int lastSize;
@@ -131,6 +132,17 @@ public final class StealerOverlay {
         System.out.println("[Nocturne] " + message);
     }
 
+    private void reportRuntime(String token) {
+        if (settings == null) {
+            return;
+        }
+        if (token == null ? runtimeState == null : token.equals(runtimeState)) {
+            return;
+        }
+        runtimeState = token;
+        settings.runtime("stealer", token);
+    }
+
     @SubscribeEvent
     public void tick(TickEvent.ClientTickEvent event) throws ReflectiveOperationException {
         if (event.phase != TickEvent.Phase.START) {
@@ -138,8 +150,10 @@ public final class StealerOverlay {
         }
         Object screen = screenField.get(game);
         Object currentPlayer = playerField.get(game);
-        if (currentPlayer != null && !(Boolean) local.invoke(game)) {
+        boolean single = currentPlayer != null && (Boolean) local.invoke(game);
+        if (currentPlayer != null && !single) {
             model.reset();
+            reportRuntime(null);
             return;
         }
         if (settings != null) {
@@ -158,6 +172,11 @@ public final class StealerOverlay {
                 log("stealer enabled=" + enabled);
             }
             keyHeld = down;
+        }
+        if (!enabled || !single) {
+            reportRuntime(null);
+        } else {
+            reportRuntime("idle");
         }
 
         Object player = playerField.get(game);
@@ -190,6 +209,7 @@ public final class StealerOverlay {
             model.reset();
             return;
         }
+        reportRuntime("active");
 
         int menuKey = System.identityHashCode(lower);
         if (menuKey != lastMenuKey) {

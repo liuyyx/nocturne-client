@@ -1215,5 +1215,4 @@ mod tests {
         assert_eq!(format_number(1, 10), "0.1");
         assert_eq!(format_number(-25, 10), "-2.5");
     }
-
 }

@@ -1,4 +1,4 @@
-use crate::config::write_atomic;
+use crate::{config::write_atomic, settings::Lang};
 use std::{
     collections::{BTreeMap, VecDeque},
     fs,
@@ -21,22 +21,86 @@ fn read_limited(path: &Path) -> io::Result<String> {
     Ok(text)
 }
 
-fn applied_status(response: &str, request: &str) -> Option<&'static str> {
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum HostStatus {
+    Applied,
+    WaitingForGame,
+    NotReady,
+    Unsupported,
+    Failed,
+    Active,
+    Idle,
+    PausedScreen,
+    PausedInactive,
+    PausedWorld,
+    NoMaterial,
+}
+
+impl HostStatus {
+    pub fn label(self, lang: Lang) -> &'static str {
+        match (self, lang) {
+            (HostStatus::Applied, Lang::En) => "Saved · applied in game",
+            (HostStatus::Applied, Lang::Zh) => "已保存 · 游戏已应用",
+            (HostStatus::WaitingForGame, Lang::En) => "Saved · waiting for game",
+            (HostStatus::WaitingForGame, Lang::Zh) => "已保存 · 等待游戏响应",
+            (HostStatus::NotReady, Lang::En) => "Saved · waiting for a playable world",
+            (HostStatus::NotReady, Lang::Zh) => "已保存 · 等待可玩世界",
+            (HostStatus::Unsupported, Lang::En) => {
+                "Saved · only single-player worlds are supported"
+            }
+            (HostStatus::Unsupported, Lang::Zh) => "已保存 · 仅支持单人世界",
+            (HostStatus::Failed, Lang::En) => {
+                "Saved · label drawing failed; disable and enable to retry"
+            }
+            (HostStatus::Failed, Lang::Zh) => "已保存 · 标签绘制失败，关闭再开启重试",
+            (HostStatus::Active, Lang::En) => "Saved · running in game",
+            (HostStatus::Active, Lang::Zh) => "已保存 · 游戏中运行",
+            (HostStatus::Idle, Lang::En) => "Saved · waiting for trigger",
+            (HostStatus::Idle, Lang::Zh) => "已保存 · 等待触发",
+            (HostStatus::PausedScreen, Lang::En) => "Saved · paused (screen open)",
+            (HostStatus::PausedScreen, Lang::Zh) => "已保存 · 界面打开，已暂停",
+            (HostStatus::PausedInactive, Lang::En) => "Saved · paused (window inactive)",
+            (HostStatus::PausedInactive, Lang::Zh) => "已保存 · 窗口失焦，已暂停",
+            (HostStatus::PausedWorld, Lang::En) => "Saved · paused (game state)",
+            (HostStatus::PausedWorld, Lang::Zh) => "已保存 · 游戏状态暂停",
+            (HostStatus::NoMaterial, Lang::En) => "Saved · no usable blocks in hotbar",
+            (HostStatus::NoMaterial, Lang::Zh) => "已保存 · 快捷栏无可用方块",
+        }
+    }
+}
+
+fn ack_valid(response: &str, request: &str) -> bool {
+    let Some((intent, heartbeat)) = response.split_once('\n') else {
+        return false;
+    };
+    if intent != request {
+        return false;
+    }
+    match heartbeat.split_once(' ') {
+        Some((_, tick)) => tick.parse::<i64>().is_ok(),
+        None => heartbeat.parse::<i64>().is_ok(),
+    }
+}
+
+fn applied_status(response: &str, request: &str) -> Option<HostStatus> {
     let (intent, heartbeat) = response.split_once('\n')?;
     if intent != request {
         return None;
     }
     let Some((kind, tick)) = heartbeat.split_once(' ') else {
-        return heartbeat
-            .parse::<i64>()
-            .ok()
-            .map(|_| "Saved · applied in game");
+        return heartbeat.parse::<i64>().ok().map(|_| HostStatus::Applied);
     };
     tick.parse::<i64>().ok()?;
     match kind {
-        "failed" => Some("Saved · label drawing failed; disable and enable to retry"),
-        "not-ready" => Some("Saved · waiting for a playable world"),
-        "unsupported" => Some("Saved · only single-player worlds are supported"),
+        "failed" => Some(HostStatus::Failed),
+        "not-ready" => Some(HostStatus::NotReady),
+        "unsupported" => Some(HostStatus::Unsupported),
+        "active" => Some(HostStatus::Active),
+        "idle" => Some(HostStatus::Idle),
+        "paused-screen" => Some(HostStatus::PausedScreen),
+        "paused-inactive" => Some(HostStatus::PausedInactive),
+        "paused-world" => Some(HostStatus::PausedWorld),
+        "no-material" => Some(HostStatus::NoMaterial),
         _ => None,
     }
 }
@@ -76,7 +140,7 @@ pub struct Bridge {
     queue: VecDeque<(String, String)>,
     busy: Option<(String, Instant)>,
     watch: Option<String>,
-    last_message: Option<String>,
+    last_message: Option<HostStatus>,
     last: BTreeMap<String, String>,
     last_hold: String,
     last_key: Option<String>,
@@ -107,9 +171,13 @@ impl Bridge {
 
     pub fn new(root: PathBuf) -> Self {
         let last_hold = read_limited(&root.join("hold")).unwrap_or_default();
+        let session = session_id();
+        if let Err(error) = write_atomic(&root.join("runtime"), session.as_bytes()) {
+            eprintln!("Nocturne: cannot publish runtime marker: {error}");
+        }
         Self {
             root,
-            session: session_id(),
+            session,
             revision: 0,
             queue: VecDeque::new(),
             busy: None,
@@ -126,7 +194,11 @@ impl Bridge {
         &self.root
     }
 
-    pub fn update(&mut self, values: &[(String, String)]) -> Result<Option<String>, String> {
+    pub fn session(&self) -> &str {
+        &self.session
+    }
+
+    pub fn update(&mut self, values: &[(String, String)]) -> Result<Option<HostStatus>, String> {
         let hello = read_limited(&self.root.join("hello")).ok();
         if hello != self.last_hello {
             self.last_hello = hello;
@@ -150,18 +222,19 @@ impl Bridge {
         };
         if let Some(request) = &self.watch
             && let Some(message) = applied_status(&response, request)
-            && self.last_message.as_deref() != Some(message)
+            && self.last_message != Some(message)
         {
-            self.last_message = Some(message.to_string());
-            status = Some(message.to_string());
+            self.last_message = Some(message);
+            status = Some(message);
         }
         if let Some((request, started)) = self.busy.clone() {
-            let applied = applied_status(&response, &request).is_some();
+            let applied = ack_valid(&response, &request);
             if applied || started.elapsed() >= ACK_TIMEOUT {
                 if !applied {
                     let fields: Vec<&str> = request.split(' ').collect();
                     if fields.len() == 5 {
-                        self.queue.push_front((fields[2].to_string(), fields[4].to_string()));
+                        self.queue
+                            .push_front((fields[2].to_string(), fields[4].to_string()));
                     }
                 }
                 self.busy = None;
@@ -185,7 +258,7 @@ impl Bridge {
             self.busy = Some((body.clone(), Instant::now()));
             self.watch = Some(body);
             self.last_message = None;
-            status = Some("Saved · waiting for game".into());
+            status = Some(HostStatus::WaitingForGame);
         }
         Ok(status)
     }
@@ -231,30 +304,40 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let mut bridge = Bridge::new(dir.clone());
         assert_eq!(
-            bridge.update(&values(&[("names", "true"), ("nameScale", "125")])).unwrap().as_deref(),
-            Some("Saved · waiting for game")
+            bridge
+                .update(&values(&[("names", "true"), ("nameScale", "125")]))
+                .unwrap(),
+            Some(HostStatus::WaitingForGame)
         );
         let first = fs::read_to_string(dir.join("request")).unwrap();
         assert!(first.ends_with(" names 1 true"), "{first}");
         assert!(first.starts_with("1 "));
         assert_eq!(
-            bridge.update(&values(&[("names", "true"), ("nameScale", "125")])).unwrap(),
+            bridge
+                .update(&values(&[("names", "true"), ("nameScale", "125")]))
+                .unwrap(),
             None
         );
         fs::write(dir.join("ack"), format!("{first}\n7")).unwrap();
         assert_eq!(
-            bridge.update(&values(&[("names", "true"), ("nameScale", "125")])).unwrap().as_deref(),
-            Some("Saved · waiting for game")
+            bridge
+                .update(&values(&[("names", "true"), ("nameScale", "125")]))
+                .unwrap(),
+            Some(HostStatus::WaitingForGame)
         );
         let second = fs::read_to_string(dir.join("request")).unwrap();
         assert!(second.ends_with(" nameScale 2 125"), "{second}");
         fs::write(dir.join("ack"), format!("{second}\n8")).unwrap();
         assert_eq!(
-            bridge.update(&values(&[("names", "true"), ("nameScale", "125")])).unwrap().as_deref(),
-            Some("Saved · applied in game")
+            bridge
+                .update(&values(&[("names", "true"), ("nameScale", "125")]))
+                .unwrap(),
+            Some(HostStatus::Applied)
         );
         assert_eq!(
-            bridge.update(&values(&[("names", "true"), ("nameScale", "125")])).unwrap(),
+            bridge
+                .update(&values(&[("names", "true"), ("nameScale", "125")]))
+                .unwrap(),
             None
         );
         bridge
@@ -264,15 +347,19 @@ mod tests {
         assert!(next.ends_with(" names 3 false"), "{next}");
         fs::write(dir.join("ack"), format!("{next}\nnot-ready 9")).unwrap();
         assert_eq!(
-            bridge.update(&values(&[("names", "false"), ("nameScale", "150")])).unwrap().as_deref(),
-            Some("Saved · waiting for game")
+            bridge
+                .update(&values(&[("names", "false"), ("nameScale", "150")]))
+                .unwrap(),
+            Some(HostStatus::WaitingForGame)
         );
         let scale = fs::read_to_string(dir.join("request")).unwrap();
         assert!(scale.ends_with(" nameScale 4 150"), "{scale}");
         fs::write(dir.join("ack"), format!("{scale}\nfailed 10")).unwrap();
         assert_eq!(
-            bridge.update(&values(&[("names", "false"), ("nameScale", "150")])).unwrap().as_deref(),
-            Some("Saved · label drawing failed; disable and enable to retry")
+            bridge
+                .update(&values(&[("names", "false"), ("nameScale", "150")]))
+                .unwrap(),
+            Some(HostStatus::Failed)
         );
         fs::remove_dir_all(dir).unwrap();
     }
@@ -290,8 +377,8 @@ mod tests {
         assert_eq!(bridge.last.get("names").map(String::as_str), Some("true"));
         fs::remove_dir(dir.join("request")).unwrap();
         assert_eq!(
-            bridge.update(&input).unwrap().as_deref(),
-            Some("Saved · waiting for game")
+            bridge.update(&input).unwrap(),
+            Some(HostStatus::WaitingForGame)
         );
         let first = fs::read_to_string(dir.join("request")).unwrap();
         assert!(first.ends_with(" names 1 true"), "{first}");
@@ -299,16 +386,13 @@ mod tests {
         assert_eq!(bridge.update(&input).unwrap(), None);
         fs::write(dir.join("ack"), format!("{first}\n7")).unwrap();
         assert_eq!(
-            bridge.update(&input).unwrap().as_deref(),
-            Some("Saved · waiting for game")
+            bridge.update(&input).unwrap(),
+            Some(HostStatus::WaitingForGame)
         );
         let second = fs::read_to_string(dir.join("request")).unwrap();
         assert!(second.ends_with(" nameScale 2 125"), "{second}");
         fs::write(dir.join("ack"), format!("{second}\n8")).unwrap();
-        assert_eq!(
-            bridge.update(&input).unwrap().as_deref(),
-            Some("Saved · applied in game")
-        );
+        assert_eq!(bridge.update(&input).unwrap(), Some(HostStatus::Applied));
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -332,5 +416,193 @@ mod tests {
         assert_eq!(bridge.hold_event(), Some(false));
         assert_eq!(bridge.hold_event(), None);
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn parses_all_status_tokens_and_rejects_unknown() {
+        let request = "1 00000000-0000-0000-0000-000000000001 names 1 true";
+        for (token, expected) in [
+            ("failed", HostStatus::Failed),
+            ("not-ready", HostStatus::NotReady),
+            ("unsupported", HostStatus::Unsupported),
+            ("active", HostStatus::Active),
+            ("idle", HostStatus::Idle),
+            ("paused-screen", HostStatus::PausedScreen),
+            ("paused-inactive", HostStatus::PausedInactive),
+            ("paused-world", HostStatus::PausedWorld),
+            ("no-material", HostStatus::NoMaterial),
+        ] {
+            let response = format!("{request}\n{token} 42");
+            assert_eq!(
+                applied_status(&response, request),
+                Some(expected),
+                "{token}"
+            );
+        }
+        assert_eq!(
+            applied_status(&format!("{request}\n42"), request),
+            Some(HostStatus::Applied)
+        );
+        assert_eq!(
+            applied_status(&format!("{request}\nfuture 42"), request),
+            None
+        );
+        assert!(ack_valid(&format!("{request}\nfuture 42"), request));
+        assert!(ack_valid(&format!("{request}\n42"), request));
+        assert!(!ack_valid(&format!("{request}\nactive nope"), request));
+        assert!(!ack_valid("other\nfuture 42", request));
+        assert_eq!(
+            applied_status(&format!("{request}\nactive nope"), request),
+            None
+        );
+        assert_eq!(applied_status(&format!("{request}\nactive"), request), None);
+        assert_eq!(applied_status(&format!("other\nactive 42"), request), None);
+    }
+
+    #[test]
+    fn new_status_tokens_clear_busy_without_requeue() {
+        let dir = temp_dir("active-ack");
+        fs::create_dir_all(&dir).unwrap();
+        let mut bridge = Bridge::new(dir.clone());
+        let input = values(&[("names", "true")]);
+        assert_eq!(
+            bridge.update(&input).unwrap(),
+            Some(HostStatus::WaitingForGame)
+        );
+        let request = fs::read_to_string(dir.join("request")).unwrap();
+        fs::write(dir.join("ack"), format!("{request}\nactive 7")).unwrap();
+        assert_eq!(bridge.update(&input).unwrap(), Some(HostStatus::Active));
+        assert!(bridge.busy.is_none());
+        assert!(bridge.queue.is_empty());
+        assert_eq!(bridge.update(&input).unwrap(), None);
+        fs::write(dir.join("ack"), format!("{request}\nactive 8")).unwrap();
+        assert_eq!(bridge.update(&input).unwrap(), None);
+        fs::write(dir.join("ack"), format!("{request}\npaused-screen 9")).unwrap();
+        assert_eq!(
+            bridge.update(&input).unwrap(),
+            Some(HostStatus::PausedScreen)
+        );
+        assert_eq!(fs::read_to_string(dir.join("request")).unwrap(), request);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn unknown_token_ack_clears_busy_without_requeue_or_display() {
+        let dir = temp_dir("unknown-ack");
+        fs::create_dir_all(&dir).unwrap();
+        let mut bridge = Bridge::new(dir.clone());
+        let input = values(&[("names", "true")]);
+        assert_eq!(
+            bridge.update(&input).unwrap(),
+            Some(HostStatus::WaitingForGame)
+        );
+        let request = fs::read_to_string(dir.join("request")).unwrap();
+        assert_eq!(bridge.watch.as_deref(), Some(request.as_str()));
+        fs::write(dir.join("ack"), format!("{request}\nfuture 7")).unwrap();
+        assert_eq!(bridge.update(&input).unwrap(), None);
+        assert!(bridge.busy.is_none());
+        assert!(bridge.queue.is_empty());
+        assert_eq!(bridge.revision, 1);
+        assert_eq!(bridge.watch.as_deref(), Some(request.as_str()));
+        assert_eq!(bridge.last_message, None);
+        assert_eq!(fs::read_to_string(dir.join("request")).unwrap(), request);
+
+        fs::write(dir.join("ack"), format!("{request}\nactive 8")).unwrap();
+        assert_eq!(bridge.update(&input).unwrap(), Some(HostStatus::Active));
+        assert_eq!(bridge.last_message, Some(HostStatus::Active));
+        fs::write(dir.join("ack"), format!("{request}\nfuture 9")).unwrap();
+        assert_eq!(bridge.update(&input).unwrap(), None);
+        assert_eq!(bridge.last_message, Some(HostStatus::Active));
+        assert_eq!(bridge.watch.as_deref(), Some(request.as_str()));
+        fs::write(dir.join("ack"), format!("{request}\npaused-screen 10")).unwrap();
+        assert_eq!(
+            bridge.update(&input).unwrap(),
+            Some(HostStatus::PausedScreen)
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn writes_runtime_marker_and_survives_failure() {
+        let dir = temp_dir("marker");
+        fs::create_dir_all(&dir).unwrap();
+        let bridge = Bridge::new(dir.clone());
+        assert_eq!(
+            fs::read_to_string(dir.join("runtime")).unwrap(),
+            bridge.session()
+        );
+        assert_eq!(bridge.session().len(), 36);
+        fs::remove_dir_all(dir).unwrap();
+
+        let broken = temp_dir("marker-fail");
+        fs::create_dir_all(broken.join("runtime")).unwrap();
+        let bridge = Bridge::new(broken.clone());
+        assert!(!bridge.session().is_empty());
+        assert!(broken.join("runtime").is_dir());
+        fs::remove_dir_all(broken).unwrap();
+    }
+
+    #[test]
+    fn labels_are_localized() {
+        for (status, en, zh) in [
+            (
+                HostStatus::Applied,
+                "Saved · applied in game",
+                "已保存 · 游戏已应用",
+            ),
+            (
+                HostStatus::WaitingForGame,
+                "Saved · waiting for game",
+                "已保存 · 等待游戏响应",
+            ),
+            (
+                HostStatus::NotReady,
+                "Saved · waiting for a playable world",
+                "已保存 · 等待可玩世界",
+            ),
+            (
+                HostStatus::Unsupported,
+                "Saved · only single-player worlds are supported",
+                "已保存 · 仅支持单人世界",
+            ),
+            (
+                HostStatus::Failed,
+                "Saved · label drawing failed; disable and enable to retry",
+                "已保存 · 标签绘制失败，关闭再开启重试",
+            ),
+            (
+                HostStatus::Active,
+                "Saved · running in game",
+                "已保存 · 游戏中运行",
+            ),
+            (
+                HostStatus::Idle,
+                "Saved · waiting for trigger",
+                "已保存 · 等待触发",
+            ),
+            (
+                HostStatus::PausedScreen,
+                "Saved · paused (screen open)",
+                "已保存 · 界面打开，已暂停",
+            ),
+            (
+                HostStatus::PausedInactive,
+                "Saved · paused (window inactive)",
+                "已保存 · 窗口失焦，已暂停",
+            ),
+            (
+                HostStatus::PausedWorld,
+                "Saved · paused (game state)",
+                "已保存 · 游戏状态暂停",
+            ),
+            (
+                HostStatus::NoMaterial,
+                "Saved · no usable blocks in hotbar",
+                "已保存 · 快捷栏无可用方块",
+            ),
+        ] {
+            assert_eq!(status.label(Lang::En), en);
+            assert_eq!(status.label(Lang::Zh), zh);
+        }
     }
 }

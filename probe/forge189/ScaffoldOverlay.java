@@ -122,10 +122,32 @@ final class ScaffoldOverlay {
         return config;
     }
 
+    private static String runtimeToken(String state) {
+        if ("active".equals(state)) {
+            return "active";
+        }
+        if ("idle".equals(state)) {
+            return "idle";
+        }
+        if ("no_material".equals(state)) {
+            return "no-material";
+        }
+        if ("paused:screen".equals(state)) {
+            return "paused-screen";
+        }
+        if ("paused:inactive".equals(state)) {
+            return "paused-inactive";
+        }
+        return null;
+    }
+
     private void transition(String next) {
         if (!next.equals(state)) {
             state = next;
             System.out.println("[Nocturne] scaffold state=" + state);
+            if (settings != null) {
+                settings.runtime("scaffold", runtimeToken(state));
+            }
         }
     }
 

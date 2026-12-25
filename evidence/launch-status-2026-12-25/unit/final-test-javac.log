@@ -1,0 +1,4 @@
+started 2026-12-25 20:24:29 CST
+$ /usr/lib/jvm/java-8-openjdk/bin/javac -proc:none -cp /tmp/nocturne-camera-check/classes -d /tmp/nocturne-camera-check/test-classes probe/forge189/SettingsTest.java probe/ReferenceProjectionTest.java
+test javac exit=0
+finished 2026-12-25 20:24:30 CST

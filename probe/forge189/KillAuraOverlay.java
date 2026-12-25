@@ -253,10 +253,35 @@ final class KillAuraOverlay {
         }
     }
 
+    private static String runtimeToken(String state) {
+        if ("active".equals(state)) {
+            return "active";
+        }
+        if ("idle".equals(state)) {
+            return "idle";
+        }
+        if ("paused:screen".equals(state)) {
+            return "paused-screen";
+        }
+        if ("paused:inactive".equals(state)) {
+            return "paused-inactive";
+        }
+        if ("paused:dead".equals(state) || "paused:spectator".equals(state)
+                || "paused:vehicle".equals(state) || "paused:riding".equals(state)
+                || "paused:use".equals(state) || "paused:using".equals(state)
+                || "unsupported".equals(state)) {
+            return "paused-world";
+        }
+        return null;
+    }
+
     private void transition(String next) {
         if (!next.equals(state)) {
             state = next;
             System.out.println("[Nocturne] killaura state=" + state);
+            if (settings != null) {
+                settings.runtime("killAura", runtimeToken(state));
+            }
         }
     }
 

@@ -1,0 +1,10 @@
+SettingsTest exit=0
+WorldFeaturesTest exit=0
+HudTest exit=0
+KillAuraTest exit=0
+ScaffoldTest exit=0
+StealerTest exit=0
+InvManagerTest exit=0
+ReferenceProjectionTest exit=0
+MarkersTest exit=0
+HistoryGuardsTest exit=0

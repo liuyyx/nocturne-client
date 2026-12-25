@@ -22,9 +22,9 @@ flowchart LR
 ## 消息与所有权
 
 - `settings` 是面板持久化的意图：`1 names true` 或 `1 names false`。`request` 形如 `1 00000000-0000-0000-0000-000000000001 names 1 true`。以单空格分隔；会话为小写规范 UUID；修订为无符号前缀的十进制正整数，最大为 `9223372036854775807`。
-- 面板拥有设置与请求；Java 文件线程拥有 `ack`。第一行为完整请求，第二行是刷新标记（已应用）或 `not-ready <标记>`、`unsupported <标记>`、`failed <标记>`。仅客户端帧应用了当前意图才算已应用。面板只接受匹配当前请求且近期刷新、格式可识别的回报；标记不是可跨进程比较的时间戳。
+- 面板拥有设置与请求；Java 文件线程拥有 `ack`。第一行为完整请求，第二行是刷新标记（已应用）或 `not-ready <标记>`、`unsupported <标记>`、`failed <标记>`，以及已应用后的运行状态 token（见下）。仅客户端帧应用了当前意图才算已应用。面板对匹配当前请求且 tick 合法的回报视为已确认；未知状态 token 不更新显示，避免重发；标记不是可跨进程比较的时间戳。
 - 同会话重复或倒退修订不重新应用；新会话可从 1 开始。版本未知、字段缺失、多余字段或值越界均不作为合法意图。跨端样本见 [`intent-cases.tsv`](../../../probe/intent-cases.tsv)。
-- 客户端线程拥有应用状态和活动世界；离开世界清除已应用状态、转为未准备，保留最后合法意图。进入下一世界后，首个有效绘制帧可重新应用同一修订。客户端线程不做设置文件 I/O。`cameraView` 是可选的帧日志字段；缺失与未知视角不得被当作第一人称。
+- 客户端线程拥有应用状态和活动世界；离开世界清除已应用状态与运行状态、转为未准备，保留最后合法意图及粘滞的 `labelFailed`。进入下一世界后，首个有效绘制帧可重新应用同一修订。客户端线程不做设置文件 I/O。`cameraView` 是可选的帧日志字段；缺失与未知视角不得被当作第一人称。
 
 ## 能力状态
 
@@ -37,6 +37,12 @@ flowchart LR
 | 失败 | 当前路径抛错，组件停止更新 | 保留原因，显式恢复后再试 |
 
 未知能力或无有效回报按未验证处理，面板显示等待，不确认启用。单人标签契约以外的能力尚未注册。Forge 主菜单与入世状态已真机验证。Fabric 1.21.11 [回环专用服](loopback-12111/)中，开关往返均为 `unsupported`，断开连接后同一修订转为 `not-ready`。
+
+## 运行状态扩展（2026-12-25 架构批准）
+
+- 已应用后，模块开关 ID（`names`、`worldEsp`、`worldTraj`、`worldOre`、`killAura`、`scaffold`、`stealer`、`invManager` 及 `hud*`）可在第二行使用单 token：`active`（运行）、`idle`（已启用待触发/待目标界面/待投掷物）、`paused-screen`、`paused-inactive`、`paused-world`（死亡/旁观/骑乘/使用物品）、`no-material`。参数类 ID 仍回空（applied）；模块关闭也回空（applied）；`names` 标签失败仍为 `failed`。
+- 状态选择优先级：未应用→worldState；`applied.raw != request.raw`→`not-ready`；`names` 已启用且 `labelFailed`→`failed`；运行状态 ID 且已启用→对应 token；其中 `worldTraj`/`killAura`/`scaffold`/`stealer`/`invManager` 尚无上报按 `idle`，`names`/`worldEsp`/`worldOre`/`hud*` 尚无上报回空（applied）；其余→空。
+- 兼容 marker：新 GUI 启动时原子写 `$NOCTURNE_STATE/runtime`，内容为当前 Bridge 会话 UUID；写失败仅记录、不阻断启动。Java 仅当 marker 内容等于当前 request 的 session 时才发送新 token，否则回旧状态（空/`not-ready`/`unsupported`/`failed`）。旧 GUI 无 marker 维持旧行为；旧 Java 忽略 marker。降级残留 marker 因会话不匹配失效。
 
 ## 组件生命周期与隔离
 

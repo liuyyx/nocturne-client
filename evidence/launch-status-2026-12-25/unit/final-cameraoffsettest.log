@@ -1,0 +1,6 @@
+started 2026-12-25 20:24:34 CST
+$ /usr/lib/jvm/java-8-openjdk/bin/javac -proc:none -cp /tmp/nocturne-camera-check/classes -d /tmp/nocturne-camera-check/test-classes /tmp/nocturne-camera-check/CameraOffsetCheck.java
+$ /usr/lib/jvm/java-8-openjdk/bin/java -ea -cp /tmp/nocturne-camera-check/test-classes:/tmp/nocturne-camera-check/classes:<run.sh classpath> CameraOffsetCheck
+CameraOffsetCheck passed: 8 cases
+exit=0
+finished 2026-12-25 20:24:34 CST

@@ -98,6 +98,10 @@ final class WorldOverlay {
     private final Method id;
     private final Object entityRenderer;
     private final Method fovMethod;
+    private Object gameSettings;
+    private Field thirdPersonViewField;
+    private Field thirdPersonDistanceField;
+    private Field thirdPersonDistanceTempField;
 
     private final Class<?> blockPosClass;
     private final java.lang.reflect.Constructor<?> blockPosCtor;
@@ -123,6 +127,7 @@ final class WorldOverlay {
     private boolean espOn;
     private boolean trajOn;
     private boolean oreOn;
+    private final String[] runtimeTokens = new String[4];
     private final int tagColor;
     private final VisibleOres visibleOres = new VisibleOres();
     private Set<OreCatalog.Ore> oreFilter = EnumSet.allOf(OreCatalog.Ore.class);
@@ -315,6 +320,19 @@ final class WorldOverlay {
                 }
             }
             fovMethod = foundFov;
+            try {
+                gameSettings = game.getClass().getField("field_71474_y").get(game);
+                thirdPersonViewField = gameSettings.getClass().getField("field_74320_O");
+            } catch (ReflectiveOperationException ignored) {
+                // 缺失时按第一人称处理；映射差异下保持安全。
+                // Missing field falls back to first-person; stay safe across mappings.
+                gameSettings = null;
+                thirdPersonViewField = null;
+            }
+            thirdPersonDistanceField = optionalField(entityRenderer.getClass(),
+                    "field_78490_B", "thirdPersonDistance");
+            thirdPersonDistanceTempField = optionalField(entityRenderer.getClass(),
+                    "field_78491_C", "thirdPersonDistanceTemp");
 
             blockPosClass = Class.forName("net.minecraft.util.BlockPos");
             blockPosCtor = blockPosClass.getConstructor(int.class, int.class, int.class);
@@ -506,6 +524,94 @@ final class WorldOverlay {
         return start + (current[axis].getDouble(entity) - start) * t;
     }
 
+    private static Field optionalField(Class<?> type, String... names) {
+        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+            for (String name : names) {
+                try {
+                    Field field = current.getDeclaredField(name);
+                    field.setAccessible(true);
+                    return field;
+                } catch (NoSuchFieldException | SecurityException ignored) {
+                    // 继续尝试下一个映射名或父类。
+                    // Try the next mapping name or superclass.
+                }
+            }
+        }
+        return null;
+    }
+
+    private int thirdPersonView() {
+        if (thirdPersonViewField == null || gameSettings == null) {
+            return 0;
+        }
+        try {
+            return thirdPersonViewField.getInt(gameSettings);
+        } catch (IllegalAccessException ignored) {
+            return 0;
+        }
+    }
+
+    private double thirdPersonDistance(float t) {
+        double distance = 4.0;
+        if (thirdPersonDistanceField == null) {
+            return distance;
+        }
+        try {
+            distance = thirdPersonDistanceField.getFloat(entityRenderer);
+            if (thirdPersonDistanceTempField != null) {
+                double temp = thirdPersonDistanceTempField.getFloat(entityRenderer);
+                distance = temp + (distance - temp) * t;
+            }
+        } catch (IllegalAccessException ignored) {
+            return 4.0;
+        }
+        return distance > 0.0 ? distance : 4.0;
+    }
+
+    private static double[] cameraOffset(int view, float yaw, float pitch, double distance) {
+        if (view <= 0 || distance <= 0.0) {
+            return new double[] {0.0, 0.0, 0.0};
+        }
+        // 1.8.9 orientCamera：后视沿视线反向，前视（F5 两次）沿视线正向。
+        // 1.8.9 orientCamera: back view moves against the look vector, front view (F5 twice) along it.
+        double yawRad = Math.toRadians(yaw);
+        double pitchRad = Math.toRadians(pitch);
+        double scale = (view == 2 ? 1.0 : -1.0) * distance;
+        return new double[] {
+            -Math.sin(yawRad) * Math.cos(pitchRad) * scale,
+            -Math.sin(pitchRad) * scale,
+            Math.cos(yawRad) * Math.cos(pitchRad) * scale
+        };
+    }
+
+    private double[] cameraPosition(Object world, int view, double ex, double ey, double ez,
+                                    float yaw, float pitch, float t) {
+        if (view <= 0) {
+            return new double[] {ex, ey, ez};
+        }
+        double[] offset = cameraOffset(view, yaw, pitch, thirdPersonDistance(t));
+        double ox = offset[0];
+        double oy = offset[1];
+        double oz = offset[2];
+        if (rayAvailable) {
+            RayHit hit = ray(world, ex, ey, ez, ex + ox, ey + oy, ez + oz);
+            if (hit != null) {
+                double dx = hit.x - ex;
+                double dy = hit.y - ey;
+                double dz = hit.z - ez;
+                double hitDistance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                double fullDistance = Math.sqrt(ox * ox + oy * oy + oz * oz);
+                if (fullDistance > 0.0 && hitDistance < fullDistance) {
+                    double ratio = hitDistance / fullDistance;
+                    ox *= ratio;
+                    oy *= ratio;
+                    oz *= ratio;
+                }
+            }
+        }
+        return new double[] {ex + ox, ey + oy, ez + oz};
+    }
+
     private Object player() throws IllegalAccessException {
         return playerField.get(game);
     }
@@ -685,6 +791,18 @@ final class WorldOverlay {
         }
     }
 
+    private void reportRuntime(int slot, String id, String token) {
+        if (settings == null) {
+            return;
+        }
+        String previous = runtimeTokens[slot];
+        if (token == null ? previous == null : token.equals(previous)) {
+            return;
+        }
+        runtimeTokens[slot] = token;
+        settings.runtime(id, token);
+    }
+
     private void setOre(boolean next) {
         if (oreOn == next) {
             return;
@@ -733,6 +851,20 @@ final class WorldOverlay {
                     oreFilter = nextFilter(oreFilter);
                     oreTicks = 0;
                     System.out.println("[Nocturne] ore filter=" + filterName(oreFilter));
+                }
+            }
+            if (settings != null) {
+                if (!inWorld) {
+                    reportRuntime(0, "names", null);
+                    reportRuntime(1, "worldEsp", null);
+                    reportRuntime(2, "worldOre", null);
+                    reportRuntime(3, "worldTraj", null);
+                } else {
+                    reportRuntime(0, "names", namesOn ? "active" : null);
+                    reportRuntime(1, "worldEsp", espOn ? "active" : null);
+                    reportRuntime(2, "worldOre", oreOn ? "active" : null);
+                    reportRuntime(3, "worldTraj",
+                            trajOn ? (preview.active() ? "active" : "idle") : null);
                 }
             }
             if (!inWorld) {
@@ -1190,13 +1322,28 @@ final class WorldOverlay {
                 return;
             }
             float t = frame.partialTicks;
-            double cx = position(player, 0, t);
+            double ex = position(player, 0, t);
             double baseY = position(player, 1, t);
-            double cz = position(player, 2, t);
-            double cy = baseY + (Float) eyeHeight.invoke(player);
+            double ez = position(player, 2, t);
+            double ey = baseY + (Float) eyeHeight.invoke(player);
             float yawNow = lerpYaw(previousYaw.getFloat(player), yaw.getFloat(player), t);
             float pitchNow = previousPitch.getFloat(player)
                     + (pitch.getFloat(player) - previousPitch.getFloat(player)) * t;
+            int view = thirdPersonView();
+            // 第三人称相机位置与 1.8.9 orientCamera 一致；第一人称保持玩家眼位。
+            // Third-person camera position matches 1.8.9 orientCamera; first-person keeps player eye.
+            double[] camera = cameraPosition(world, view, ex, ey, ez, yawNow, pitchNow, t);
+            double cx = camera[0];
+            double cy = camera[1];
+            double cz = camera[2];
+            float viewYaw = yawNow;
+            float viewPitch = pitchNow;
+            if (view == 2) {
+                // 前视相机位于玩家前方并回头看向玩家，投影朝向翻转 180。
+                // Front camera sits ahead and looks back at the player, so projection flips 180.
+                viewYaw = yawNow + 180.0F;
+                viewPitch = -pitchNow;
+            }
             float fov = fovMethod.getParameterCount() == 2
                     ? (Float) fovMethod.invoke(entityRenderer, t, true)
                     : (Float) fovMethod.invoke(entityRenderer, t);
@@ -1216,13 +1363,13 @@ final class WorldOverlay {
                 glDisable(GL_CULL_FACE);
                 int fontHeight = Math.max(1, Math.round(16 * tagFactor()));
                 if (oreOn) {
-                    drawOres(w, h, fov, cx, cy, cz, yawNow, pitchNow);
+                    drawOres(w, h, fov, cx, cy, cz, viewYaw, viewPitch);
                 }
                 if (world != null) {
-                    drawEntities(world, player, t, w, h, fov, cx, cy, cz, yawNow, pitchNow, fontHeight);
+                    drawEntities(world, player, t, w, h, fov, cx, cy, cz, viewYaw, viewPitch, fontHeight);
                 }
                 if (settings != null && trajOn && rayAvailable) {
-                    updateProductPreview(world, player, cx, cy - 0.1, cz, yawNow, pitchNow);
+                    updateProductPreview(world, player, ex, ey - 0.1, ez, yawNow, pitchNow);
                 } else if (settings != null && trajOn && !rayAvailable && preview.active()) {
                     // 射线不可用时取消旧预览，避免继续绘制过期轨迹。
                     // Cancel stale preview when raycast is unavailable so old trajectory is not drawn.
@@ -1233,7 +1380,7 @@ final class WorldOverlay {
                     productAimKind = null;
                 }
                 if (trajOn && preview.active() && preview.result() != null) {
-                    drawPreview(w, h, fov, cx, cy, cz, yawNow, pitchNow, fontHeight);
+                    drawPreview(w, h, fov, cx, cy, cz, viewYaw, viewPitch, fontHeight);
                 }
             } finally {
                 glPopMatrix();

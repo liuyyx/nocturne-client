@@ -1,6 +1,6 @@
 use crate::{
     anim::Anim,
-    bridge::Bridge,
+    bridge::{Bridge, HostStatus},
     config::ConfigFile,
     keys::KeyState,
     layout::{PanelState, UiLayout, UiStore},
@@ -86,7 +86,8 @@ pub struct App {
     overlay_shift_seen: bool,
     overlay_initialized: bool,
     keys: Option<KeyState>,
-    host_status: Option<String>,
+    host_status: Option<HostStatus>,
+    host_error: Option<String>,
 }
 
 impl App {
@@ -125,6 +126,7 @@ impl App {
             overlay_initialized: false,
             keys: if overlay { KeyState::new() } else { None },
             host_status: None,
+            host_error: None,
         }
     }
 
@@ -142,7 +144,7 @@ impl App {
             return;
         };
         if let Err(error) = bridge.publish_key(&key_token) {
-            self.host_status = Some(format!("Save or sync failed: {error}"));
+            self.host_error = Some(format!("Save or sync failed: {error}"));
         }
         let values: Vec<(String, String)> = crate::settings::HOST_SETTINGS
             .iter()
@@ -153,9 +155,12 @@ impl App {
             })
             .collect();
         match bridge.update(&values) {
-            Ok(Some(status)) => self.host_status = Some(status),
+            Ok(Some(status)) => {
+                self.host_status = Some(status);
+                self.host_error = None;
+            }
             Ok(None) => {}
-            Err(error) => self.host_status = Some(format!("Save or sync failed: {error}")),
+            Err(error) => self.host_error = Some(format!("Save or sync failed: {error}")),
         }
     }
 
@@ -363,8 +368,17 @@ impl App {
         if let Some(error) = &self.save_error {
             return (error.clone(), palette.danger);
         }
-        if let Some(status) = &self.host_status {
-            return (status.clone(), palette.text_muted);
+        if let Some(error) = &self.host_error {
+            return (error.clone(), palette.danger);
+        }
+        if let Some(status) = self.host_status {
+            let color = match status {
+                HostStatus::Active => palette.accent,
+                HostStatus::Failed => palette.danger,
+                HostStatus::Unsupported => palette.warn,
+                _ => palette.text_muted,
+            };
+            return (status.label(lang).to_string(), color);
         }
         let ime = if self.state.ime_composing {
             lang.pick(" · IME composing", " · 输入法组合中")
@@ -377,8 +391,12 @@ impl App {
             None => String::new(),
         };
         let status = match lang {
-            crate::settings::Lang::En => format!("Saved · revision {}{ime}{focus}", self.saved_revision),
-            crate::settings::Lang::Zh => format!("已保存 · 修订 {}{ime}{focus}", self.saved_revision),
+            crate::settings::Lang::En => {
+                format!("Saved · revision {}{ime}{focus}", self.saved_revision)
+            }
+            crate::settings::Lang::Zh => {
+                format!("已保存 · 修订 {}{ime}{focus}", self.saved_revision)
+            }
         };
         (status, palette.text_muted)
     }

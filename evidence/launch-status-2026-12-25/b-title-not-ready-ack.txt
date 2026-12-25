@@ -1,0 +1,2 @@
+1 935660ee-6b74-eda7-8440-2d347a5764ab killAura 32 false
+not-ready 5048069902569

@@ -1,0 +1,52 @@
+   Compiling nocturne-gui v0.1.0 (/home/liuyyx/项目/nocturne-client/gui)
+warning: methods `target`, `enabled`, and `set_enabled` are never used
+  --> src/anim.rs:21:12
+   |
+10 | impl Anim {
+   | --------- methods in this implementation
+...
+21 |     pub fn target(&self) -> f64 {
+   |            ^^^^^^
+...
+25 |     pub fn enabled(&self) -> bool {
+   |            ^^^^^^^
+...
+29 |     pub fn set_enabled(&mut self, enabled: bool, now_ms: f64) {
+   |            ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `root` and `session` are never used
+   --> src/bridge.rs:193:12
+    |
+150 | impl Bridge {
+    | ----------- methods in this implementation
+...
+193 |     pub fn root(&self) -> &Path {
+    |            ^^^^
+...
+197 |     pub fn session(&self) -> &str {
+    |            ^^^^^^^
+
+warning: method `group` is never used
+   --> src/settings.rs:243:12
+    |
+187 | impl Store {
+    | ---------- method in this implementation
+...
+243 |     pub fn group(&self, def: &SettingDef) -> &'static str {
+    |            ^^^^^
+
+warning: methods `title` and `other` are never used
+  --> src/theme.rs:10:12
+   |
+ 9 | impl Shell {
+   | ---------- methods in this implementation
+10 |     pub fn title(self) -> &'static str {
+   |            ^^^^^
+...
+17 |     pub fn other(self) -> Self {
+   |            ^^^^^
+
+warning: `nocturne-gui` (bin "nocturne-gui") generated 4 warnings
+    Finished `dev` profile [unoptimized] target(s) in 0.79s

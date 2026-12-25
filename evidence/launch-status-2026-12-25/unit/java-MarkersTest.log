@@ -1,0 +1,6 @@
+[Nocturne] names failed; disable and enable to recover
+java.lang.IllegalStateException: deliberate label failure
+	at nocturne.MarkersTest.centered(MarkersTest.java:23)
+	at nocturne.Markers.draw(Markers.java:108)
+	at nocturne.MarkersTest.main(MarkersTest.java:41)
+MarkersTest: off-screen bounds and label fault isolation passed

@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 final class Settings {
     private static final class Spec {
@@ -42,6 +43,21 @@ final class Settings {
         SPECS.put("killAuraCps", new Spec(false, 1, 20));
         SPECS.put("scaffoldDelay", new Spec(false, 0, 10));
         SPECS.put("invManagerDelay", new Spec(false, 20, 500));
+    }
+
+    private static final String[] RUNTIME_IDS = {
+            "names", "worldEsp", "worldTraj", "worldOre",
+            "killAura", "scaffold", "stealer", "invManager",
+            "hudTarget", "hudArrayList", "hudKeybinds", "hudKeystrokes",
+            "hudPotions", "hudNotifications", "hudInventory"
+    };
+
+    private static final Map<String, Integer> RUNTIME_INDEX = new HashMap<String, Integer>();
+
+    static {
+        for (int i = 0; i < RUNTIME_IDS.length; i++) {
+            RUNTIME_INDEX.put(RUNTIME_IDS[i], i);
+        }
     }
 
     enum WorldState {
@@ -109,6 +125,8 @@ final class Settings {
     private volatile WorldState worldState = WorldState.NOT_READY;
     private volatile String hold;
     private volatile String overlayKey = "RSHIFT";
+    private final AtomicReferenceArray<String> runtimeStates =
+            new AtomicReferenceArray<String>(RUNTIME_IDS.length);
 
     Settings(Path directory) {
         this.directory = directory;
@@ -138,11 +156,34 @@ final class Settings {
         worker.start();
     }
 
-    // 仅宿主客户端线程更新 applied,不访问文件系统。
-    // Only the host client thread updates applied, without filesystem work.
+    // 仅宿主客户端线程更新 applied/runtime,不访问文件系统。
+    // Only the host client thread updates applied/runtime, without filesystem work.
     void leaveWorld(WorldState state) {
         applied.clear();
+        for (int i = 0; i < RUNTIME_IDS.length; i++) {
+            if (runtimeStates.get(i) != null) {
+                runtimeStates.set(i, null);
+            }
+        }
         worldState = state;
+    }
+
+    // 仅客户端线程上报运行状态；token 用常量，变化时才写入。
+    // Client thread reports runtime state; tokens are constants and writes only happen on change.
+    void runtime(String id, String token) {
+        Integer index = RUNTIME_INDEX.get(id);
+        if (index == null) {
+            return;
+        }
+        String current = runtimeStates.get(index);
+        if (token == null ? current != null : !token.equals(current)) {
+            runtimeStates.set(index, token);
+        }
+    }
+
+    private String runtimeFor(String id) {
+        Integer index = RUNTIME_INDEX.get(id);
+        return index == null ? null : runtimeStates.get(index);
     }
 
     void labelFailed(boolean failed) {
@@ -190,6 +231,7 @@ final class Settings {
         byte[] buffer = new byte[257];
         String failure = null;
         Path path = directory.resolve("request");
+        Path marker = directory.resolve("runtime");
         Path temp = directory.resolve("ack.new");
         String sent = null;
         long nextSync = 0;
@@ -234,10 +276,17 @@ final class Settings {
                 Intent requestIntent = request;
                 if (requestIntent != null) {
                     Intent actual = applied.get(requestIntent.id);
-                    String status = actual == null ? worldState.wire
-                            : !actual.raw.equals(requestIntent.raw) ? "not-ready "
-                            : requestIntent.id.equals("names") && actual.flag && labelFailed
-                                    ? "failed " : "";
+                    String runtimeSession = readMarker(marker);
+                    String status;
+                    if (actual == null) {
+                        status = worldState.wire;
+                    } else if (!actual.raw.equals(requestIntent.raw)) {
+                        status = "not-ready ";
+                    } else if (requestIntent.id.equals("names") && actual.flag && labelFailed) {
+                        status = "failed ";
+                    } else {
+                        status = runtimeStatus(requestIntent, actual, runtimeSession);
+                    }
                     String response = requestIntent.raw + "\n" + status + now;
                     Files.write(temp, response.getBytes(StandardCharsets.US_ASCII));
                     Files.move(temp, directory.resolve("ack"), StandardCopyOption.ATOMIC_MOVE,
@@ -252,6 +301,36 @@ final class Settings {
                 }
                 failure = e.toString();
             }
+        }
+    }
+
+    private String runtimeStatus(Intent requestIntent, Intent actual, String runtimeSession) {
+        if (runtimeSession == null || !runtimeSession.equals(requestIntent.session)
+                || !actual.flag || !RUNTIME_INDEX.containsKey(requestIntent.id)) {
+            return "";
+        }
+        String token = runtimeFor(requestIntent.id);
+        if (token != null) {
+            return token + " ";
+        }
+        if (requestIntent.id.equals("worldTraj")
+                || requestIntent.id.equals("killAura")
+                || requestIntent.id.equals("scaffold")
+                || requestIntent.id.equals("stealer")
+                || requestIntent.id.equals("invManager")) {
+            return "idle ";
+        }
+        return "";
+    }
+
+    private static String readMarker(Path marker) {
+        try {
+            if (!Files.exists(marker) || Files.size(marker) > 64) {
+                return null;
+            }
+            return new String(Files.readAllBytes(marker), StandardCharsets.US_ASCII).trim();
+        } catch (IOException error) {
+            return null;
         }
     }
 }

@@ -65,6 +65,10 @@ public final class HudOverlay {
     private static final int ACCENT = 0x26C69C;
     private static final int TEXT = 0xE6E8EC;
     private static final int MUTED = 0x9AA0A8;
+    private static final String[] RUNTIME_IDS = {
+            "hudTarget", "hudArrayList", "hudKeybinds", "hudKeystrokes",
+            "hudPotions", "hudNotifications", "hudInventory"
+    };
 
     private final Object game;
     private final Object font;
@@ -130,6 +134,7 @@ public final class HudOverlay {
     private boolean lastFocused;
     private boolean unicodeApplied;
     private boolean unicodeWarned;
+    private final String[] runtimeTokens = new String[RUNTIME_IDS.length];
 
     public HudOverlay(Object game, Object font, Method drawString, Method textWidth, Method resetColor,
                       Field playerField, Field worldField, Method local, Field screenOpen,
@@ -259,6 +264,7 @@ public final class HudOverlay {
         boolean inWorld = world != null && player != null;
         boolean single = inWorld && (Boolean) local.invoke(game);
         if (!inWorld || !single) {
+            clearHudRuntime();
             keys.setFocused(false);
             if (worldRef != null) {
                 targetHud.setWorld("");
@@ -351,6 +357,31 @@ public final class HudOverlay {
         }
     }
 
+    private void reportHudRuntime(int slot, boolean enabled) {
+        if (settings == null) {
+            return;
+        }
+        String token = enabled ? "active" : null;
+        String previous = runtimeTokens[slot];
+        if (token == null ? previous == null : token.equals(previous)) {
+            return;
+        }
+        runtimeTokens[slot] = token;
+        settings.runtime(RUNTIME_IDS[slot], token);
+    }
+
+    private void clearHudRuntime() {
+        if (settings == null) {
+            return;
+        }
+        for (int i = 0; i < runtimeTokens.length; i++) {
+            if (runtimeTokens[i] != null) {
+                runtimeTokens[i] = null;
+                settings.runtime(RUNTIME_IDS[i], null);
+            }
+        }
+    }
+
     private void updateModules() {
         if (settings == null) {
             return;
@@ -368,13 +399,27 @@ public final class HudOverlay {
         keybinds.add("menu", "Menu", overlayKeyLabel());
         keybinds.add("editor", "HUD editor", "F7");
         keybinds.add("language", "Language", "F9");
-        setHudEnabled("target_hud", settings.flag("hudTarget", true));
-        setHudEnabled("array_list", settings.flag("hudArrayList", true));
-        setHudEnabled("keybinds", settings.flag("hudKeybinds", true));
-        setHudEnabled("keystrokes", settings.flag("hudKeystrokes", true));
-        setHudEnabled("potion_hud", settings.flag("hudPotions", true));
-        setHudEnabled("notifications", settings.flag("hudNotifications", true));
-        setHudEnabled("inventory_hud", settings.flag("hudInventory", true));
+        boolean target = settings.flag("hudTarget", true);
+        boolean array = settings.flag("hudArrayList", true);
+        boolean binds = settings.flag("hudKeybinds", true);
+        boolean strokes = settings.flag("hudKeystrokes", true);
+        boolean potion = settings.flag("hudPotions", true);
+        boolean notification = settings.flag("hudNotifications", true);
+        boolean inventory = settings.flag("hudInventory", true);
+        setHudEnabled("target_hud", target);
+        setHudEnabled("array_list", array);
+        setHudEnabled("keybinds", binds);
+        setHudEnabled("keystrokes", strokes);
+        setHudEnabled("potion_hud", potion);
+        setHudEnabled("notifications", notification);
+        setHudEnabled("inventory_hud", inventory);
+        reportHudRuntime(0, target);
+        reportHudRuntime(1, array);
+        reportHudRuntime(2, binds);
+        reportHudRuntime(3, strokes);
+        reportHudRuntime(4, potion);
+        reportHudRuntime(5, notification);
+        reportHudRuntime(6, inventory);
     }
 
     private void updatePotions(Object player) {

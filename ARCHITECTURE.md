@@ -22,7 +22,7 @@
 ## Current gaps
 
 - Module paused/running/failure state is not separately reported by the protocol; ack `applied` only means the setting intent was consumed by a client frame.
-- `WorldOverlay` product-mode trajectory predicts the held throwable from real yaw/pitch; real-device evidence is pending Test Agent re-test.
+- `WorldOverlay` product-mode trajectory is real-device verified (2026-12-25); still simplified as full-charge arrow.
 - World overlays project from the first-person player camera; third-person camera offset is not applied yet (follow-up).
 - P00 same-frame measurement currently covers the fixture/matrix path; the product parsed-projection path needs a separate P00 re-test.
 - Formal launch still uses the temporary probe instance.

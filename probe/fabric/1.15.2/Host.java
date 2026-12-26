@@ -20,6 +20,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private class_243 origin;
     private Method fovMethod;
     private FrameLog log;
+    private WorldOverlay worldOverlay;
     private HudOverlay hud;
     private Object world;
     private long generation;
@@ -34,6 +35,7 @@ public final class Host extends Markers implements ClientModInitializer {
             fovMethod.setAccessible(true);
             log = new FrameLog();
             if (settings != null) {
+                worldOverlay = new WorldOverlay(settings, this);
                 hud = new HudOverlay(settings);
             }
         } catch (ReflectiveOperationException | IOException error) {
@@ -139,6 +141,11 @@ public final class Host extends Markers implements ClientModInitializer {
                 first = false;
             }
         log.commit();
+        if (worldOverlay != null) {
+            worldOverlay.render(game, width, height, fov,
+                    origin.field_1352, origin.field_1351, origin.field_1350,
+                    yaw, pitch, partial);
+        }
         if (hud != null) {
             hud.render(game, width, height);
         }
@@ -161,6 +168,13 @@ public final class Host extends Markers implements ClientModInitializer {
         class_332.fill(x, y + h - 1, x + w, y + h, color);
         class_332.fill(x, y, x + 1, y + h, color);
         class_332.fill(x + w - 1, y, x + w, y + h, color);
+    }
+
+    void fill(int x, int y, int w, int h, int color) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        class_332.fill(x, y, x + w, y + h, color);
     }
 
     private float nameScaleFactor() {

@@ -125,6 +125,15 @@ public final class Host extends Markers implements ClientModInitializer {
         gui.outline(x, y, w, h, (color & 0xffffff) | 0x4c000000);
     }
 
+    void fill(int x, int y, int w, int h, int color) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        // 26.3 fill 参数为 x1,y1,x2,y2（1.21.11 为 x,y,w,h），需转换为右下角。
+        // 26.3 fill takes x1,y1,x2,y2 (unlike 1.21.11 x,y,w,h); convert to right/bottom.
+        gui.fill(x, y, x + w, y + h, color);
+    }
+
     private float nameScaleFactor() {
         return (settings == null ? 100 : settings.nameScale()) / 100f;
     }

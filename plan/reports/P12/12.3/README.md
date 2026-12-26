@@ -52,6 +52,12 @@
 - 语义参考 Forge 产品轨迹路径：玩家眼位（`method_5836`，y-0.1）与插值朝向（`method_5695`/`method_5705`），1.8.9 初速度箭 3.0/其余 1.5，160 步；`settings.runtime("worldTraj", active/idle/null)`；日志 `traj preview kind=... axis=... ticks=...` 与 cleared；无投掷物/关闭/射线异常取消旧预览；2px 轨迹点与终点框经 `ReferenceProjection.bounds`/`Esp2D.clip`/Host `outline` 绘制（`0x60D8FF`），names/worldEsp/HUD/fixture markers/FrameLog 不变。
 - `probe/fabric/build.sh` 加入 `probe/world/Trajectory.java`；离线编译 PASS（`/tmp/fabric-12111-traj-build.log`，1.21.11 缓存 + `/tmp/tmp.A6OW1tl2C4` mapped 基线）；真机验证待 Test Agent；1.8.9 轨迹模型与 1.21.11 实际物理参数有差异（版本限制）；仅主手；其他版本/模块未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
 
+## 2026-12-26 Fabric 26.3 worldTraj 接线进度（代码完成，真机待 Test Agent）
+
+- 扩展 `probe/fabric/26.3/WorldOverlay.java` 与 `probe/fabric/26.3/Host.java`（新增 `fill` 封装，将 26.3 `GuiGraphicsExtractor.fill(x1,y1,x2,y2)` 从 x,y,w,h 转换）：按 `settings.flag("worldTraj", false)` 接入 `probe/world/Trajectory` 纯模型，仅主手 `Items.BOW`/`SNOWBALL`/`EGG`/`ENDER_PEARL` 生效；玩家眼位 `getEyePosition(partial)`（y-0.1）与插值朝向 `getYRot(partial)`/`getXRot(partial)`，1.8.9 初速度箭 3.0/其余 1.5、160 步。
+- 26.3 射线使用 `Level.clip(ClipContext)`（`ClipContext.Block.COLLIDER`/`ClipContext.Fluid.NONE`），命中位置/轴取 `BlockHitResult.getLocation()`/`getDirection().getAxis()`；`settings.runtime("worldTraj", active/idle/null)`；日志 `traj preview kind=... axis=... ticks=...` 与 cleared；无投掷物/关闭/射线异常取消旧预览；2px 轨迹点经 `Host.fill`、终点框经 `Host.outline` 与 `ReferenceProjection.bounds`/`Esp2D.clip` 绘制（`0x60D8FF`），names/worldEsp/HUD/fixture markers/FrameLog 不变。
+- 离线编译 PASS（`/tmp/fabric-263-traj-build.log`，`bash probe/fabric/build.sh ~/.cache/nocturne-fabric-p00/26.3`）；真机验证待 Test Agent；1.8.9 轨迹模型与 26.3 实际物理参数有差异（版本限制）；仅主手；其他版本/模块未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
+
 ## 2026-12-26 Fabric 26.3 HUD/世界层接线进度（真机 PASS）
 
 - 新增 `probe/fabric/26.3/HudOverlay.java`、`probe/fabric/26.3/WorldOverlay.java`，由 `Host` 在现有 fixture markers/FrameLog 之后调用；仅 `NOCTURNE_STATE` 设置时启用，未设置时保持旧行为。

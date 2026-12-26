@@ -1,0 +1,31 @@
+ack: '1 9c3a63a9-ebe3-4b3c-b12e-2930151d66ef scaffold 17 false\n37680670999366'
+[14:31:41] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[14:32:12] [main/INFO]: [STDOUT]: [Nocturne] scaffold world changed
+[14:32:36] [main/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[14:32:36] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[14:32:38] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:32:40] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[14:32:56] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:32:58] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[14:32:59] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:33:00] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[14:33:02] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:33:03] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:33:03] [main/INFO]: [STDOUT]: [Nocturne] scaffold place x=-52 y=80 z=-169 slot=0 before=16 after=15 ok=true placed=1
+[14:33:04] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:33:06] [main/INFO]: [CHAT] Changed the block at -52, 80, -169
+[14:33:06] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:33:06] [main/INFO]: [STDOUT]: [Nocturne] scaffold place x=-52 y=80 z=-169 slot=0 before=15 after=14 ok=true placed=2
+[14:33:22] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:33:23] [main/INFO]: [CHAT] [NocturneTest] placed_stone
+[14:33:23] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:33:24] [main/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[14:33:24] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[14:33:26] [main/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[14:33:26] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:33:27] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:33:28] [main/INFO]: [CHAT] Changed the block at -52, 80, -169
+[14:33:28] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:33:28] [main/INFO]: [STDOUT]: [Nocturne] scaffold place x=-52 y=80 z=-169 slot=0 before=14 after=13 ok=true placed=1
+[14:33:32] [main/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[14:33:32] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled

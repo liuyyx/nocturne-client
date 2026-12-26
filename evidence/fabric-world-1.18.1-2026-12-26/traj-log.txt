@@ -1,0 +1,12 @@
+[23:31:52] [Server thread/INFO]: NocturneTest drowned
+[23:31:52] [Render thread/INFO]: [CHAT] NocturneTest drowned
+[23:33:59] [Server thread/INFO]: [NocturneTest: Successfully filled 70 blocks]
+[23:33:59] [Render thread/INFO]: [CHAT] Successfully filled 70 blocks
+[23:34:02] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to -115.500000, 100.000000, -153.500000]
+[23:34:02] [Render thread/INFO]: [CHAT] Teleported NocturneTest to -115.500000, 100.000000, -153.500000
+[23:34:07] [Server thread/INFO]: [NocturneTest: Applied effect Resistance to NocturneTest]
+[23:34:07] [Render thread/INFO]: [CHAT] Applied effect Resistance to NocturneTest
+[23:34:10] [Server thread/INFO]: [NocturneTest: Gave 16 [Snowball] to NocturneTest]
+[23:34:10] [Render thread/INFO]: [CHAT] Gave 16 [Snowball] to NocturneTest
+[23:34:10] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview kind=SNOWBALL axis=z ticks=0 x=-115.5000 y=101.5200 z=-152.0000
+[23:34:13] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview cleared (no throwable held)

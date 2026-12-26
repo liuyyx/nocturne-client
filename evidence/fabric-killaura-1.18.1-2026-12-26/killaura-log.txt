@@ -1,0 +1,44 @@
+ack: '1 8e0090d3-666e-4d9b-9357-75bc6289eded killAura 41 true\nactive 70138172964288'
+[23:34:10] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview kind=SNOWBALL axis=z ticks=0 x=-115.5000 y=101.5200 z=-152.0000
+[23:34:13] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview cleared (no throwable held)
+[23:34:21] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview cleared (disabled)
+[23:34:23] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura enabled=true
+[23:34:23] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[23:34:25] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=paused:screen
+[23:34:26] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[23:34:26] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=1290 category=MONSTER health=20.0 distance=1.699999988079071 candidates=1 esp=CIRCLE
+[23:34:26] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=20.0 after=20.0
+[23:34:26] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=1290 health=19.06
+[23:34:26] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=19.06 after=19.06
+[23:34:27] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=19.06 after=19.06
+[23:34:27] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=19.06 after=19.06
+[23:34:27] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=19.06 after=19.06
+[23:34:28] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=19.06 after=19.06
+[23:34:28] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=1290 health=18.119999
+[23:34:28] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=18.119999 after=18.119999
+[23:34:28] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=18.119999 after=18.119999
+[23:34:28] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=18.119999 after=18.119999
+[23:34:29] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=18.119999 after=18.119999
+[23:34:29] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=1290 health=17.179998
+[23:34:29] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=17.179998 after=17.179998
+[23:34:29] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=17.179998 after=17.179998
+[23:34:29] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=17.179998 after=17.179998
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=1290 health=16.179998
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=16.179998 after=16.179998
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=16.179998 after=16.179998
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=16.179998 after=16.179998
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=1290 health=15.808799
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=15.808799 after=15.808799
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=15.808799 after=15.808799
+[23:34:29] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=17.179998 after=17.179998
+[23:34:29] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=17.179998 after=17.179998
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=1290 health=16.179998
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=16.179998 after=16.179998
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=16.179998 after=16.179998
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=16.179998 after=16.179998
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=1290 health=15.808799
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=15.808799 after=15.808799
+[23:34:30] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=1290 before=15.808799 after=15.808799
+[23:34:31] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=1290
+[23:34:31] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura enabled=false
+[23:34:31] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=disabled

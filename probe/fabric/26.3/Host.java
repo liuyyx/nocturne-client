@@ -22,10 +22,10 @@ public final class Host extends Markers implements ClientModInitializer {
     private FrameLog frameLog;
     private HudPresenter hud;
     private WorldPresenter worldPresenter;
-    private KillAuraOverlay killAuraOverlay;
-    private ScaffoldOverlay scaffoldOverlay;
-    private StealerOverlay stealerOverlay;
-    private InvManagerOverlay invManagerOverlay;
+    private KillAuraPresenter killAura;
+    private ScaffoldPresenter scaffold;
+    private StealerPresenter stealer;
+    private InvManagerPresenter invManager;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
@@ -36,6 +36,9 @@ public final class Host extends Markers implements ClientModInitializer {
     private float renderFov;
     private float renderYaw;
     private float renderPitch;
+    private int renderWidth;
+    private int renderHeight;
+    private float renderPartial;
 
     public void onInitializeClient() {
         try {
@@ -43,10 +46,10 @@ public final class Host extends Markers implements ClientModInitializer {
             if (settings != null) {
                 hud = new HudPresenter(new HudBindings(this, game, settings));
                 worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
-                killAuraOverlay = new KillAuraOverlay(settings, this);
-                scaffoldOverlay = new ScaffoldOverlay(settings);
-                stealerOverlay = new StealerOverlay(settings);
-                invManagerOverlay = new InvManagerOverlay(settings);
+                killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
+                scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
+                stealer = new StealerPresenter(new StealerBindings(game, settings));
+                invManager = new InvManagerPresenter(new InvManagerBindings(game, settings));
             }
         } catch (IOException e) {
             throw new RuntimeException("Unable to create frame log", e);
@@ -59,17 +62,17 @@ public final class Host extends Markers implements ClientModInitializer {
                 }
             });
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
-                if (killAuraOverlay != null) {
-                    killAuraOverlay.tick(client);
+                if (killAura != null) {
+                    killAura.tick();
                 }
-                if (scaffoldOverlay != null) {
-                    scaffoldOverlay.tick(client);
+                if (scaffold != null) {
+                    scaffold.tick();
                 }
-                if (stealerOverlay != null) {
-                    stealerOverlay.tick(client);
+                if (stealer != null) {
+                    stealer.tick();
                 }
-                if (invManagerOverlay != null) {
-                    invManagerOverlay.tick(client);
+                if (invManager != null) {
+                    invManager.tick();
                 }
             });
         }
@@ -91,6 +94,9 @@ public final class Host extends Markers implements ClientModInitializer {
             renderFov = fov;
             renderYaw = yaw;
             renderPitch = pitch;
+            renderWidth = width;
+            renderHeight = height;
+            renderPartial = t;
             if (game.level != previousWorld) {
                 // 世界对象变化时递增身份，避免跨世界复用同一代帧。
                 // Increment the identity when the world object changes so frames never cross worlds.
@@ -129,10 +135,8 @@ public final class Host extends Markers implements ClientModInitializer {
                 if (worldPresenter != null) {
                     worldPresenter.render(width, height, t);
                 }
-                if (killAuraOverlay != null) {
-                    killAuraOverlay.renderEsp(game, width, height, fov,
-                            cameraPosition.x, cameraPosition.y, cameraPosition.z,
-                            yaw, pitch, t);
+                if (killAura != null) {
+                    killAura.renderEsp();
                 }
                 if (hud != null) {
                     hud.render(width, height);
@@ -219,6 +223,18 @@ public final class Host extends Markers implements ClientModInitializer {
 
     float currentPitch() {
         return renderPitch;
+    }
+
+    int currentWidth() {
+        return renderWidth;
+    }
+
+    int currentHeight() {
+        return renderHeight;
+    }
+
+    float currentPartial() {
+        return renderPartial;
     }
 
     long generation() {

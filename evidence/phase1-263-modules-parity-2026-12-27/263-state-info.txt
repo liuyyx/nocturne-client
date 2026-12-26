@@ -1,0 +1,47 @@
+stealer-ack: ['idle', 'active', 'idle']
+inv-ack: ['idle', 'active']
+--- key logs ---
+[03:42:17] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=disabled
+[03:42:17] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[03:43:41] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=683 category=MONSTER health=20.0 distance=2.2072250734522956 candidates=1 esp=CIRCLE
+[03:43:41] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=683 before=20.0 after=20.0
+[03:43:41] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=683 before=20.0 after=20.0
+[03:43:42] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=683
+[03:43:44] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=683 category=MONSTER health=16.50835 distance=3.947936335277184 candidates=1 esp=CIRCLE
+[03:43:50] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=683
+[03:43:50] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=683 category=MONSTER health=8.55497 distance=3.990830761216347 candidates=1 esp=CIRCLE
+[03:43:57] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=683
+[03:43:59] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura enabled=false
+[03:43:59] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=disabled
+[03:44:12] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=0 y=99 z=1 slot=0 before=16 after=15 ok=true placed=1
+[03:44:29] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[03:44:34] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=0 y=99 z=1 slot=0 before=15 after=14 ok=true placed=1
+[03:44:38] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[03:45:01] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=1 invCount=14
+[03:45:02] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=1
+[03:45:02] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=0 invCount=15
+[03:45:21] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=1 invCount=15
+[03:45:21] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=1 invCount=15
+[03:45:24] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=false
+[03:45:51] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=1 invCount=15
+[03:45:51] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer take slot=0 item=minecraft.iron_pickaxe name=minecraft.iron_pickaxe count=1 window=4
+[03:45:52] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=0 invCount=16
+[03:46:01] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=false
+[03:46:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager menu open invCount=33
+[03:46:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager plan moves=3 clicks=7 invCount=33
+[03:46:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager sorted moves=3 clicks=7 invCount=33
+[03:46:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=0 item=minecraft.dirt:0 count=5
+[03:46:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=9 item=minecraft.dirt:0 count=20
+[03:46:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=10 item=minecraft.stone:0 count=3
+[03:46:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=11 item=minecraft.diamond:0 count=5
+[03:46:30] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager enabled=false
+[03:46:30] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager stop reason=disabled
+ack: '1 7e517357-2d41-4036-b2a9-2f704e436abf invManager 36 false\n85259226695931'
+session 7e517357-2d41-4036-b2a9-2f704e436abf
+lines=681
+no tick/render: True
+product exc: []
+HEAD Test instance: /tmp/tmp.1ZcGTdWMiM
+HEAD [03:41:50] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.20.1
+workdir /tmp/tmp.1ZcGTdWMiM frames? False
+workdir /tmp/tmp.irbRimvBj5 frames? False

@@ -53,6 +53,9 @@ fi
 if [[ -f $host_dir/ScaffoldOverlay.java ]]; then
     extra_src+=("$host_dir/ScaffoldOverlay.java")
 fi
+if [[ -f $host_dir/StealerOverlay.java ]]; then
+    extra_src+=("$host_dir/StealerOverlay.java")
+fi
 mixin_src=()
 if [[ -f $host_dir/HudMixin.java ]]; then
     mixin_src=("$host_dir/HudMixin.java")
@@ -67,7 +70,7 @@ fi
     "$src/../world/Esp2D.java" "$src/../world/NameTagStyle.java" \
     "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java" \
     "$src/../world/OreCatalog.java" "$src/../combat/KillAura.java" \
-    "$src/../movement/Scaffold.java" \
+    "$src/../movement/Scaffold.java" "$src/../player/Stealer.java" \
     "$host" "${extra_src[@]}" "${mixin_src[@]}"
 mixins=''
 if [[ -f $host_dir/mixins.json ]]; then

@@ -1,0 +1,11 @@
+[23:52:03] [main/INFO]: [CHAT] Successfully filled 37 blocks
+[23:52:06] [main/INFO]: [CHAT] Teleported NocturneTest to 19.5, 67.0, 33.5
+[23:52:09] [main/INFO]: [CHAT] Summoned new Chicken
+[23:52:26] [main/INFO]: [CHAT] Teleported NocturneTest to 19.5, 67.0, 33.5
+[23:52:26] [main/INFO]: [STDOUT]: [Nocturne] world feature ore=true
+[23:52:27] [main/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[23:52:29] [main/INFO]: [CHAT] Changed the block at 19, 68, 37
+[23:52:29] [main/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=1 [19,68,37=diamond]
+[23:52:34] [main/INFO]: [CHAT] Changed the block at 19, 68, 37
+[23:52:34] [main/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[23:52:37] [main/INFO]: [STDOUT]: [Nocturne] world feature ore=false cleared

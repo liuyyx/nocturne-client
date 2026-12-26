@@ -1,0 +1,9 @@
+[23:52:06] [main/INFO]: [CHAT] Teleported NocturneTest to 19.5, 67.0, 33.5
+[23:52:09] [main/INFO]: [CHAT] Summoned new Chicken
+[23:52:26] [main/INFO]: [CHAT] Teleported NocturneTest to 19.5, 67.0, 33.5
+[23:52:29] [main/INFO]: [CHAT] Changed the block at 19, 68, 37
+[23:52:34] [main/INFO]: [CHAT] Changed the block at 19, 68, 37
+[23:52:47] [Server thread/INFO]: [NocturneTest: Gave 16 [Snowball] to NocturneTest]
+[23:52:48] [main/INFO]: [CHAT] Gave 16 [Snowball] to NocturneTest
+[23:52:48] [main/INFO]: [STDOUT]: [Nocturne] traj preview kind=SNOWBALL axis=z ticks=0 x=19.5000 y=68.5200 z=35.0000
+[23:52:50] [main/INFO]: [STDOUT]: [Nocturne] traj preview cleared (no throwable held)

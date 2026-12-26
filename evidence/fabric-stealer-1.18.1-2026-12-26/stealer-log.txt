@@ -1,0 +1,12 @@
+[23:39:30] [Render thread/INFO]: [CHAT] Teleported NocturneTest to -88.500000, 67.000000, 89.500000
+[23:39:43] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=1 invCount=0
+[23:39:43] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=0 item=minecraft.diamond_sword count=1
+[23:39:43] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=1
+[23:39:43] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=0 invCount=1
+[23:39:59] [Render thread/INFO]: [CHAT] Replaced a slot at -89, 68, 90 with [Iron Pickaxe]
+[23:40:02] [Render thread/INFO]: [CHAT] Teleported NocturneTest to -88.500000, 67.000000, 89.500000
+[23:40:03] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=1 invCount=1
+[23:40:03] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=0 item=minecraft.iron_pickaxe count=1
+[23:40:03] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=false
+[23:40:03] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer stop reason=disabled chestCount=1 invCount=1
+[23:40:03] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest-after slot=0 item=minecraft.iron_pickaxe count=1

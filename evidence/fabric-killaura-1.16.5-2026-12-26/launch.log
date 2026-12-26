@@ -1,0 +1,134 @@
+Test instance: /tmp/tmp.GX16ktrljA
+ScriptEngineManager providers.next(): javax.script.ScriptEngineFactory: Provider jdk.nashorn.api.scripting.NashornScriptEngineFactory not found
+[14:01:26] [main/INFO]: Loading Minecraft 1.16.5 with Fabric Loader 0.20.1
+[14:01:26] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
+[14:01:26] [main/INFO]: Loading 8 mods:
+	- fabric-api-base 0.4.0+3cc0f0907d
+	- fabric-lifecycle-events-v1 1.2.2+3cc0f0907d
+	- fabric-rendering-v1 1.6.1+3cc0f0907d
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- java 8
+	- minecraft 1.16.5
+	- nocturneprobe 0.1.0
+[14:01:26] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/liuyyx/.cache/nocturne-fabric-p00/1.16.5/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[14:01:27] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[14:01:28] [main/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[14:01:29] [main/INFO]: Setting user: NocturneTest
+[14:01:29] [main/INFO]: Backend library: LWJGL version 3.2.2 build 10
+[14:01:31] [main/WARN]: ERROR : Couldn't load Narrator library : Unable to load library 'fliteWrapper': Can't obtain InputStream for linux-x86-64/libfliteWrapper.so
+[14:01:31] [main/INFO]: Reloading ResourceManager: Default
+[14:01:31] [main/INFO]: [STDOUT]: [Nocturne] killaura state=disabled
+AL lib: (EE) ALCplaybackAlsa_open: Could not open playback device 'default': Host is down
+AL lib: (EE) ALCplaybackAlsa_open: Could not open playback device 'default': Host is down
+AL lib: (EE) ALCplaybackAlsa_open: Could not open playback device 'default': Host is down
+[14:01:32] [main/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at net.minecraft.class_4225.method_20050(class_4225.java:211) ~[client-intermediary.jar:?]
+	at net.minecraft.class_4225.method_19661(class_4225.java:136) ~[client-intermediary.jar:?]
+	at net.minecraft.class_1140.method_4846(class_1140.java:99) ~[client-intermediary.jar:?]
+	at net.minecraft.class_1140.method_4837(class_1140.java:90) ~[client-intermediary.jar:?]
+	at net.minecraft.class_1144.method_18182(class_1144.java:116) ~[client-intermediary.jar:?]
+	at net.minecraft.class_1144.method_18788(class_1144.java:39) ~[client-intermediary.jar:?]
+	at net.minecraft.class_4080.method_18790(class_4080.java:13) ~[client-intermediary.jar:?]
+	at java.util.concurrent.CompletableFuture.uniAccept(CompletableFuture.java:670) ~[?:1.8.0_514]
+	at java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:646) ~[?:1.8.0_514]
+	at java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:456) ~[?:1.8.0_514]
+	at net.minecraft.class_4014.method_18365(class_4014.java:71) ~[client-intermediary.jar:?]
+	at net.minecraft.class_1255.execute(class_1255.java:94) ~[client-intermediary.jar:?]
+	at net.minecraft.class_4014.method_18367(class_4014.java:70) ~[client-intermediary.jar:?]
+	at java.util.concurrent.CompletableFuture$UniCompletion.claim(CompletableFuture.java:543) ~[?:1.8.0_514]
+	at java.util.concurrent.CompletableFuture.uniAccept(CompletableFuture.java:667) ~[?:1.8.0_514]
+	at java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:646) ~[?:1.8.0_514]
+	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:488) ~[?:1.8.0_514]
+	at java.util.concurrent.CompletableFuture.postFire(CompletableFuture.java:575) ~[?:1.8.0_514]
+	at java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:649) ~[?:1.8.0_514]
+	at java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:456) ~[?:1.8.0_514]
+	at com.mojang.blaze3d.systems.RenderSystem.replayQueue(RenderSystem.java:116) [client-intermediary.jar:?]
+	at com.mojang.blaze3d.systems.RenderSystem.flipFrame(RenderSystem.java:103) [client-intermediary.jar:?]
+	at net.minecraft.class_1041.method_15998(class_1041.java:308) [client-intermediary.jar:?]
+	at net.minecraft.class_310.method_1523(class_310.java:1068) [client-intermediary.jar:?]
+	at net.minecraft.class_310.method_1514(class_310.java:681) [client-intermediary.jar:?]
+	at net.minecraft.client.main.Main.main(Main.java:215) [client-intermediary.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+[14:01:32] [main/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[14:01:32] [main/INFO]: Created: 256x128x4 minecraft:textures/atlas/signs.png-atlas
+[14:01:32] [main/INFO]: Created: 1024x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[14:01:32] [main/INFO]: Created: 1024x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[14:01:32] [main/INFO]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[14:01:32] [main/INFO]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[14:01:32] [main/INFO]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[14:01:32] [Realms Notification Availability checker #1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[14:01:32] [main/INFO]: Created: 256x256x0 minecraft:textures/atlas/particles.png-atlas
+[14:01:32] [main/INFO]: Created: 256x256x0 minecraft:textures/atlas/paintings.png-atlas
+[14:01:32] [main/INFO]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[14:02:05] [main/WARN]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[14:02:05] [main/WARN]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[14:02:05] [main/WARN]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[14:02:05] [main/WARN]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[14:02:05] [main/WARN]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[14:02:05] [main/INFO]: Reloading ResourceManager: Default
+[14:02:05] [main/INFO]: Loaded 7 recipes
+[14:02:05] [main/INFO]: Loaded 927 advancements
+[14:02:06] [main/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[14:02:06] [Server thread/INFO]: Starting integrated minecraft server version 1.16.5
+[14:02:06] [Server thread/INFO]: Generating keypair
+[14:02:06] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[14:02:06] [main/INFO]: Preparing spawn area: 0%
+[14:02:07] [main/INFO]: Preparing spawn area: 83%
+[14:02:07] [main/INFO]: Preparing spawn area: 83%
+[14:02:07] [main/INFO]: Preparing spawn area: 95%
+[14:02:08] [main/INFO]: Time elapsed: 1875 ms
+[14:02:08] [Server thread/INFO]: Changing view distance to 11, from 10
+[14:02:08] [Server thread/INFO]: NocturneTest[local:E:75ffd749] logged in with entity id 208 at (-51.5, 81.0, -169.5)
+[14:02:08] [Server thread/INFO]: NocturneTest joined the game
+[14:02:08] [Server thread/INFO]: Saving and pausing game...
+[14:02:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[14:02:08] [main/INFO]: Loaded 0 advancements
+[14:02:08] [main/INFO]: [STDOUT]: [Nocturne] nameScale 100 fontHeight 9
+[14:02:08] [main/INFO]: [STDOUT]: [Nocturne] killaura world changed
+[14:02:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[14:02:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[14:02:45] [main/INFO]: [STDOUT]: [Nocturne] killaura enabled=true
+[14:02:45] [main/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[14:03:04] [main/INFO]: [STDOUT]: [Nocturne] killaura state=paused:screen
+[14:03:06] [Server thread/INFO]: [NocturneTest: Summoned new Zombie]
+[14:03:06] [main/INFO]: [CHAT] Summoned new Zombie
+[14:03:06] [main/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[14:03:06] [main/INFO]: [STDOUT]: [Nocturne] killaura target id=532 category=MONSTER health=20.0 distance=1.699999988079071 candidates=1 esp=CIRCLE
+[14:03:06] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=532 before=20.0 after=20.0
+[14:03:06] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=19.06
+[14:03:06] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=532 before=19.06 after=19.06
+[14:03:06] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=532 before=19.06 after=19.06
+[14:03:06] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=532 before=19.06 after=19.06
+[14:03:06] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=532 before=19.06 after=19.06
+[14:03:07] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=532 before=19.06 after=19.06
+[14:03:07] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=532 before=19.06 after=19.06
+[14:03:07] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=18.119999
+[14:03:07] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=532 before=18.119999 after=18.119999
+[14:03:07] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=532 before=18.119999 after=18.119999
+[14:03:07] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=532 before=18.119999 after=18.119999
+[14:03:07] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=532 before=18.119999 after=18.119999
+[14:03:08] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=17.119999
+[14:03:10] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=16.119999
+[14:03:11] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=15.119999
+[14:03:12] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=14.119999
+[14:03:12] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=13.119999
+[14:03:13] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=12.119999
+[14:03:14] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=11.119999
+[14:03:15] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=10.119999
+[14:03:16] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=9.119999
+[14:03:17] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=8.119999
+[14:03:18] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=7.119999
+[14:03:19] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=6.119999
+[14:03:20] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=5.119999
+[14:03:21] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=4.119999
+[14:03:22] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=3.119999
+[14:03:23] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=2.119999
+[14:03:24] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=1.1199989
+[14:03:25] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=532 health=0.11999893
+[14:03:25] [main/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=532
+[14:03:47] [main/INFO]: [STDOUT]: [Nocturne] killaura enabled=false
+[14:03:47] [main/INFO]: [STDOUT]: [Nocturne] killaura state=disabled

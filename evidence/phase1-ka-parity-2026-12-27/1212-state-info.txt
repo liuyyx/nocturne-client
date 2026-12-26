@@ -1,0 +1,20 @@
+session 7ff78bde-a0d4-4055-8a04-e92a8eb1f4f0
+ack '1 7ff78bde-a0d4-4055-8a04-e92a8eb1f4f0 killAura 22 false\n80079451680208'
+lines=411
+no tick/render: True
+product exc: []
+HEAD Test instance: /tmp/tmp.G7lb6cfCfn
+HEAD [02:18:39] [main/INFO]: Loading Minecraft 1.21.2 with Fabric Loader 0.20.1
+[02:19:56] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=289 health=7.0599995
+[02:19:57] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=289 health=6.0599995
+[02:19:58] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=289 health=5.0599995
+[02:19:59] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=289 health=4.0599995
+[02:20:00] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=289 health=3.0599995
+[02:20:01] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=289 health=2.0599995
+[02:20:02] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=289 health=1.0599995
+[02:20:03] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=289 health=0.059999466
+[02:20:10] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura enabled=false
+[02:20:10] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=disabled
+workdir /tmp/tmp.G7lb6cfCfn frames? False
+workdir /tmp/tmp.jqGlZxe2PD frames? False
+workdir /tmp/tmp.hJW3tZJXAs frames? False

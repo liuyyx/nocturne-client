@@ -87,9 +87,10 @@ if [[ -n $world_source || -f $host_dir/WorldBindings.java ]]; then
         "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java"
         "$src/../world/OreCatalog.java")
 fi
-if [[ -f $host_dir/WorldBindings.java || -f $host_dir/HudBindings.java ]]; then
+if [[ -f $host_dir/WorldBindings.java || -f $host_dir/HudBindings.java || -f $host_dir/KillAuraBindings.java ]]; then
     host_src=("$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java"
-        "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java")
+        "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java"
+        "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java")
 fi
 if [[ -f $host_dir/WorldBindings.java ]]; then
     extra_src+=("$host_dir/WorldBindings.java")
@@ -97,9 +98,14 @@ fi
 if [[ -f $host_dir/HudBindings.java ]]; then
     extra_src+=("$host_dir/HudBindings.java")
 fi
+if [[ -f $host_dir/KillAuraBindings.java ]]; then
+    extra_src+=("$host_dir/KillAuraBindings.java")
+fi
 killaura_source=$(overlay_source KillAuraOverlay)
 if [[ -n $killaura_source ]]; then
     extra_src+=("$killaura_source")
+fi
+if [[ -n $killaura_source || -f $host_dir/KillAuraBindings.java ]]; then
     combat_src=("$src/../combat/KillAura.java")
 fi
 scaffold_source=$(overlay_source ScaffoldOverlay)

@@ -102,6 +102,9 @@ if [[ -f $host_dir/KillAuraBindings.java ]]; then
     extra_src+=("$host_dir/KillAuraBindings.java")
 fi
 killaura_source=$(overlay_source KillAuraOverlay)
+if [[ $host_version == 1.21.1 || $host_version == 1.21.11 ]]; then
+    killaura_source=''
+fi
 if [[ -n $killaura_source ]]; then
     extra_src+=("$killaura_source")
 fi

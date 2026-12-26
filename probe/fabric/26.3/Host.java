@@ -22,6 +22,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private FrameLog frameLog;
     private HudOverlay hud;
     private WorldOverlay worldOverlay;
+    private KillAuraOverlay killAuraOverlay;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
@@ -33,6 +34,7 @@ public final class Host extends Markers implements ClientModInitializer {
             if (settings != null) {
                 hud = new HudOverlay(settings);
                 worldOverlay = new WorldOverlay(settings, this);
+                killAuraOverlay = new KillAuraOverlay(settings, this);
             }
         } catch (IOException e) {
             throw new RuntimeException("Unable to create frame log", e);
@@ -42,6 +44,11 @@ public final class Host extends Markers implements ClientModInitializer {
                 if (!client.hasSingleplayerServer() || client.level == null || client.player == null) {
                     settings.leaveWorld(client.level == null || client.player == null
                             ? Settings.WorldState.NOT_READY : Settings.WorldState.UNSUPPORTED);
+                }
+            });
+            ClientTickEvents.START_CLIENT_TICK.register(client -> {
+                if (killAuraOverlay != null) {
+                    killAuraOverlay.tick(client);
                 }
             });
         }
@@ -94,6 +101,11 @@ public final class Host extends Markers implements ClientModInitializer {
                 frameLog.commit();
                 if (worldOverlay != null) {
                     worldOverlay.render(game, width, height, fov,
+                            cameraPosition.x, cameraPosition.y, cameraPosition.z,
+                            yaw, pitch, t);
+                }
+                if (killAuraOverlay != null) {
+                    killAuraOverlay.renderEsp(game, width, height, fov,
                             cameraPosition.x, cameraPosition.y, cameraPosition.z,
                             yaw, pitch, t);
                 }

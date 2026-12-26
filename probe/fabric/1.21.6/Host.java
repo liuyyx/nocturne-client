@@ -22,6 +22,8 @@ public final class Host extends Markers implements ClientModInitializer {
     private class_243 origin;
     private Method fovMethod;
     private FrameLog log;
+    private HudOverlay hud;
+    private WorldOverlay worldOverlay;
     private Object world;
     private long generation;
     private long frame;
@@ -38,6 +40,8 @@ public final class Host extends Markers implements ClientModInitializer {
             throw new IllegalStateException(error);
         }
         if (settings != null) {
+            hud = new HudOverlay(settings);
+            worldOverlay = new WorldOverlay(settings, this);
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!ready()) {
                     world = null;
@@ -129,6 +133,14 @@ public final class Host extends Markers implements ClientModInitializer {
                 first = false;
             }
             log.commit();
+            if (worldOverlay != null) {
+                worldOverlay.render(game, width, height, fov,
+                        origin.field_1352, origin.field_1351, origin.field_1350,
+                        yaw, pitch, partial);
+            }
+            if (hud != null) {
+                hud.render(context, game, width, height);
+            }
         } finally {
             gui = null;
         }
@@ -147,10 +159,13 @@ public final class Host extends Markers implements ClientModInitializer {
     }
 
     void outline(int x, int y, int w, int h, int color) {
-        gui.method_25294(x, y, x + w, y + 1, color);
-        gui.method_25294(x, y + h - 1, x + w, y + h, color);
-        gui.method_25294(x, y, x + 1, y + h, color);
-        gui.method_25294(x + w - 1, y, x + w, y + h, color);
+        // 1.21.6 DrawContext.fill 使用 ARGB;产品颜色常量多为 0xRRGGBB(alpha=0),需补 0x4c alpha。
+        // 1.21.6 DrawContext.fill uses ARGB; product color constants are 0xRRGGBB (alpha=0), so add 0x4c alpha.
+        int argb = (color & 0xffffff) | 0x4c000000;
+        gui.method_25294(x, y, x + w, y + 1, argb);
+        gui.method_25294(x, y + h - 1, x + w, y + h, argb);
+        gui.method_25294(x, y, x + 1, y + h, argb);
+        gui.method_25294(x + w - 1, y, x + w, y + h, argb);
     }
 
     private float nameScaleFactor() {

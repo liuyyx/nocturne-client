@@ -1,0 +1,16 @@
+[04:28:51] [main/INFO]: [STDOUT]: [Nocturne] world feature ore=true
+[04:28:51] [main/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[04:28:55] [main/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=1 [0,101,4=diamond]
+[04:29:00] [main/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[04:29:03] [main/INFO]: [STDOUT]: [Nocturne] world feature ore=false cleared
+[04:29:08] [main/INFO]: [STDOUT]: [Nocturne] traj preview kind=SNOWBALL axis=z ticks=0 x=0.5000 y=101.1318 z=1.9489
+[04:29:10] [main/INFO]: [STDOUT]: [Nocturne] traj preview cleared (no throwable held)
+ack: '1 349425db-e28a-4825-aafe-f865fa099375 worldTraj 32 true\nidle 87819117862433'
+session 349425db-e28a-4825-aafe-f865fa099375
+lines=134
+no tick/render: True
+product exc: []
+HEAD Test instance: /tmp/tmp.oaRBfsMJfL
+HEAD ScriptEngineManager providers.next(): javax.script.ScriptEngineFactory: Provider jdk.nashorn.api.scripting.NashornScriptEngineFactory not fo
+workdir /tmp/tmp.oaRBfsMJfL frames? False
+workdir /tmp/tmp.QPUfcQ9GBl frames? False

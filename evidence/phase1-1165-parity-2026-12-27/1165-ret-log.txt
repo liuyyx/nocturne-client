@@ -1,0 +1,16 @@
+[04:38:02] [main/INFO]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[04:39:02] [main/INFO]: [CHAT] Target has no effects to remove
+[04:39:20] [Server thread/INFO]: [NocturneTest: Summoned new Chicken]
+[04:39:20] [main/INFO]: [CHAT] Summoned new Chicken
+[04:39:22] [main/INFO]: [STDOUT]: [Nocturne] world feature ore=true
+[04:39:23] [main/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[04:39:26] [main/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=1 [0,101,4=diamond]
+[04:39:31] [main/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[04:39:33] [main/INFO]: [STDOUT]: [Nocturne] world feature ore=false cleared
+ack: '1 60479c5a-64f5-4ede-bf5b-6660dd2cf75d worldOre 17 false\n88442543570952'
+session 60479c5a-64f5-4ede-bf5b-6660dd2cf75d
+lines=118
+no tick/render: True
+product exc: []
+workdir /tmp/tmp.ZypmavDmwZ frames? False
+workdir /tmp/tmp.oaRBfsMJfL frames? False

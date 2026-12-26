@@ -10,6 +10,10 @@ final class InvManagerBindings implements InvManagerCapabilities.Context,
         InvManagerCapabilities.Log {
     private final class_310 game;
     private final Settings settings;
+    private class_1723 lastMenu;
+    private class_636 lastController;
+    private class_746 lastPlayer;
+    private MenuBinding lastBinding;
 
     InvManagerBindings(class_310 game, Settings settings) {
         this.game = game;
@@ -113,7 +117,15 @@ final class InvManagerBindings implements InvManagerCapabilities.Context,
         if (player == null || controller == null) {
             return null;
         }
-        return new MenuBinding(menu, controller, player);
+        if (menu == lastMenu && controller == lastController && player == lastPlayer
+                && lastBinding != null) {
+            return lastBinding;
+        }
+        lastMenu = menu;
+        lastController = controller;
+        lastPlayer = player;
+        lastBinding = new MenuBinding(menu, controller, player);
+        return lastBinding;
     }
 
     @Override

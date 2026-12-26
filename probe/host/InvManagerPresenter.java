@@ -109,7 +109,7 @@ public final class InvManagerPresenter {
             nextActionAt = now + InvManager.delayFor(model.config(), 0);
             nextCheckAt = nextActionAt;
             log("invmanager menu open invCount=" + inventory.count());
-            logSnapshot("invmanager before", menu);
+            logSnapshot("invmanager before", snapshot(menu));
         }
         if (plan != null) {
             if (now < nextActionAt) {
@@ -144,12 +144,13 @@ public final class InvManagerPresenter {
         if (now < nextCheckAt) {
             return;
         }
-        InvManager.Plan candidate = model.plan(snapshot(menu));
+        InvManager.Stack[] current = snapshot(menu);
+        InvManager.Plan candidate = model.plan(current);
         if (candidate.clicks.isEmpty()) {
             if (!cleanLogged) {
                 cleanLogged = true;
                 log("invmanager clean invCount=" + inventory.count());
-                logSnapshot("invmanager after", menu);
+                logSnapshot("invmanager after", current);
             }
             nextCheckAt = now + 500;
             return;
@@ -178,8 +179,7 @@ public final class InvManagerPresenter {
         return slots;
     }
 
-    private void logSnapshot(String prefix, InvManagerCapabilities.MenuView menu) {
-        InvManager.Stack[] slots = snapshot(menu);
+    private void logSnapshot(String prefix, InvManager.Stack[] slots) {
         for (int i = 0; i < slots.length; i++) {
             if (!slots[i].isEmpty()) {
                 log(prefix + " slot=" + i + " item=" + slots[i].key

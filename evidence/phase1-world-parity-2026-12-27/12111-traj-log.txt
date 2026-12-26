@@ -1,0 +1,9 @@
+[01:47:50] [Render thread/INFO]: [System] [CHAT] Successfully filled 25 block(s)
+[01:47:53] [Render thread/INFO]: [System] [CHAT] Teleported NocturneTest to 0.500000, 82.000000, 5.500000
+[01:47:57] [Render thread/INFO]: [System] [CHAT] Summoned new Chicken
+[01:48:28] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 83, 9
+[01:48:34] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 83, 9
+[01:48:50] [Server thread/INFO]: [NocturneTest: Gave 16 [Snowball] to NocturneTest]
+[01:48:50] [Render thread/INFO]: [System] [CHAT] Gave 16 [Snowball] to NocturneTest
+[01:48:50] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview kind=SNOWBALL axis=z ticks=0 x=0.5000 y=83.2595 z=6.9772
+[01:48:53] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview cleared (no throwable held)

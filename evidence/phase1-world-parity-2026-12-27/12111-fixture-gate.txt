@@ -1,0 +1,6 @@
+[01:50:41] [Render thread/INFO]: [System] [CHAT] NocturneTest has the following entity data: [-4.5d, 76.0d, -9.5d]
+[01:50:42] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 0.500000, 4.000000, 0.500000]
+[01:50:42] [Render thread/INFO]: [System] [CHAT] Teleported NocturneTest to 0.500000, 4.000000, 0.500000
+[01:50:46] [Render thread/INFO]: [System] [CHAT] NocturneTest has the following entity data: [0.5d, 4.0d, 0.5d]
+lines=285
+no tick/render: True

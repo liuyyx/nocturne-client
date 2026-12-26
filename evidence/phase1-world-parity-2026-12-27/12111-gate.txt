@@ -1,0 +1,14 @@
+[01:47:50] [Render thread/INFO]: [System] [CHAT] Successfully filled 25 block(s)
+[01:47:53] [Render thread/INFO]: [System] [CHAT] Teleported NocturneTest to 0.500000, 82.000000, 5.500000
+[01:47:57] [Render thread/INFO]: [System] [CHAT] Summoned new Chicken
+[01:48:28] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 83, 9
+[01:48:34] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 83, 9
+[01:48:50] [Render thread/INFO]: [System] [CHAT] Gave 16 [Snowball] to NocturneTest
+[01:49:04] [Render thread/INFO]: [System] [CHAT] NocturneTest has the following entity data: [0.5d, 82.0d, 5.5d]
+[01:49:09] [Render thread/INFO]: [System] [CHAT] NocturneTest has the following entity data: [0.5d, 82.0d, 5.5d]
+ack: '1 b8e011f9-3b1c-4f74-9094-45dcfd6442cc worldTraj 21 true\nidle 78217608461761'
+session b8e011f9-3b1c-4f74-9094-45dcfd6442cc
+workdir /tmp/tmp.tELmbpunwz frames? False files ['command_history.txt', 'usercache.json', 'resourcepacks', 'options.txt', 'data', 'config', 'downloads', 'logs', '.fabric', 'saves', 'mods']
+workdir /tmp/tmp.mQqBEHIqmp frames? False files ['command_history.txt', 'usercache.json', 'options.txt', 'resourcepacks', 'data', 'config', 'downloads', 'logs', '.fabric', 'saves', 'mods']
+workdir /tmp/tmp.IM912hIEcu frames? False files ['command_history.txt', 'usercache.json', 'options.txt', 'resourcepacks', 'data', 'config', 'downloads', 'logs', '.fabric', 'saves', 'mods']
+workdir /tmp/tmp.sHyTnyNPUL frames? False files ['command_history.txt', 'usercache.json', 'options.txt', 'resourcepacks', 'data', 'config', 'downloads', 'logs', '.fabric', 'saves', 'mods']

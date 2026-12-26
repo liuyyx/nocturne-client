@@ -17,7 +17,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private Method fovMethod;
     private FrameLog frameLog;
     private HudOverlay hud;
-    private WorldOverlay worldOverlay;
+    private WorldPresenter worldPresenter;
     private KillAuraOverlay killAuraOverlay;
     private ScaffoldOverlay scaffoldOverlay;
     private StealerOverlay stealerOverlay;
@@ -26,6 +26,12 @@ public final class Host extends Markers implements ClientModInitializer {
     private long worldGeneration;
     private long frameNumber;
     private boolean fixtureHeld;
+    private double renderEyeX;
+    private double renderEyeY;
+    private double renderEyeZ;
+    private float renderFov;
+    private float renderYaw;
+    private float renderPitch;
 
     public void onInitializeClient() {
         try {
@@ -37,7 +43,7 @@ public final class Host extends Markers implements ClientModInitializer {
             frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
             if (settings != null) {
                 hud = new HudOverlay(settings);
-                worldOverlay = new WorldOverlay(settings, this);
+                worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
                 killAuraOverlay = new KillAuraOverlay(settings, this);
                 scaffoldOverlay = new ScaffoldOverlay(settings);
                 stealerOverlay = new StealerOverlay(settings);
@@ -82,6 +88,12 @@ public final class Host extends Markers implements ClientModInitializer {
             float yaw = camera.method_19330();
             float pitch = camera.method_19329();
             float fov = fov(camera, t);
+            renderEyeX = position.field_1352;
+            renderEyeY = position.field_1351;
+            renderEyeZ = position.field_1350;
+            renderFov = fov;
+            renderYaw = yaw;
+            renderPitch = pitch;
             if (game.field_1687 != previousWorld) {
                 previousWorld = game.field_1687;
                 worldGeneration++;
@@ -118,10 +130,8 @@ public final class Host extends Markers implements ClientModInitializer {
                     first = false;
                 }
                 frameLog.commit();
-                if (worldOverlay != null) {
-                    worldOverlay.render(game, width, height, fov,
-                            position.field_1352, position.field_1351, position.field_1350,
-                            yaw, pitch, t);
+                if (worldPresenter != null) {
+                    worldPresenter.render(width, height, t);
                 }
                 if (killAuraOverlay != null) {
                     killAuraOverlay.renderEsp(game, width, height, fov,
@@ -181,5 +191,40 @@ public final class Host extends Markers implements ClientModInitializer {
         gui.method_25303(game.field_1772, text,
                 -game.field_1772.method_1727(text) / 2, 0, color | 0xff000000);
         pose.popMatrix();
+    }
+
+    void fill(int x, int y, int w, int h, int color) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        gui.method_73198(x, y, w, h, color);
+    }
+
+    double originX() {
+        return renderEyeX;
+    }
+
+    double originY() {
+        return renderEyeY;
+    }
+
+    double originZ() {
+        return renderEyeZ;
+    }
+
+    float currentFov() {
+        return renderFov;
+    }
+
+    float currentYaw() {
+        return renderYaw;
+    }
+
+    float currentPitch() {
+        return renderPitch;
+    }
+
+    long generation() {
+        return worldGeneration;
     }
 }

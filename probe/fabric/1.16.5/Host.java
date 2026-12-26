@@ -165,6 +165,13 @@ public final class Host extends Markers implements ClientModInitializer {
         class_332.method_25294(matrices, x + w - 1, y, x + w, y + h, color);
     }
 
+    void fill(int x, int y, int w, int h, int color) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        class_332.method_25294(matrices, x, y, x + w, y + h, color);
+    }
+
     private float nameScaleFactor() {
         return (settings == null ? 100 : settings.nameScale()) / 100f;
     }

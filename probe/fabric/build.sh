@@ -54,7 +54,7 @@ overlay_source() {
             echo "$src/1.15.2/StealerOverlay.java" ;;
         1.14.4:InvManagerOverlay|1.15.2:InvManagerOverlay)
             echo "$src/1.15.2/InvManagerOverlay.java" ;;
-        26.3:HudOverlay|26.3:WorldOverlay)
+        1.20.6:WorldOverlay|26.3:HudOverlay|26.3:WorldOverlay)
             ;;
         *)
             if [[ -f $host_dir/$name.java ]]; then

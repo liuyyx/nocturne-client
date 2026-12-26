@@ -1,0 +1,176 @@
+(05:14:05) (Render thread/INFO): (STDOUT): (Nocturne) killaura state=disabled
+(05:14:05) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=disabled
+(05:14:53) (Render thread/INFO): (STDOUT): (Nocturne) killaura world changed
+(05:15:14) (Render thread/INFO): (System) (CHAT) Target has no effects to remove
+(05:15:17) (Render thread/INFO): (System) (CHAT) Gave 10 (Dirt) to NocturneTest
+(05:15:20) (Render thread/INFO): (System) (CHAT) NocturneTest has made the advancement (Diamonds!)
+(05:15:20) (Render thread/INFO): (System) (CHAT) Gave 5 (Diamond) to NocturneTest
+(05:15:23) (Render thread/INFO): (System) (CHAT) Gave 3 (Stone) to NocturneTest
+(05:15:27) (Render thread/INFO): (System) (CHAT) Applied effect Speed to NocturneTest
+(05:15:57) (Render thread/INFO): (System) (CHAT) Removed every effect from NocturneTest
+(05:16:00) (Render thread/INFO): (System) (CHAT) Set own game mode to Creative Mode
+(05:16:03) (Render thread/INFO): (System) (CHAT) Successfully filled 99 blocks
+(05:16:06) (Render thread/INFO): (System) (CHAT) Teleported NocturneTest to 1.500000, 83.000000, -1.500000
+(05:16:09) (Render thread/INFO): (System) (CHAT) Set own game mode to Survival Mode
+(05:16:12) (Render thread/INFO): (System) (CHAT) Successfully filled 71 blocks
+(05:16:15) (Render thread/INFO): (System) (CHAT) Summoned new Chicken
+(05:16:24) (Render thread/INFO): (System) (CHAT) Changed the block at 1, 84, 2
+(05:16:29) (Render thread/INFO): (System) (CHAT) Changed the block at 1, 84, 2
+(05:16:34) (Render thread/INFO): (System) (CHAT) Gave 16 (Snowball) to NocturneTest
+(05:16:58) (Render thread/INFO): (System) (CHAT) Removed 34 items from player NocturneTest
+(05:17:01) (Render thread/INFO): (System) (CHAT) Teleported NocturneTest to 1.500000, 83.000000, 0.500000
+(05:17:03) (Render thread/INFO): (STDOUT): (Nocturne) killaura enabled=true
+(05:17:03) (Render thread/INFO): (STDOUT): (Nocturne) killaura state=active
+(05:17:03) (Render thread/INFO): (STDOUT): (Nocturne) killaura target id=483 category=ANIMAL health=4.0 distance=2.0214846079007076 candidates=1 esp=CIRCLE
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=4.0 after=4.0
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=483 health=3.0
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=3.0 after=3.0
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=3.0 after=3.0
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=3.0 after=3.0
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=3.0 after=3.0
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=3.0 after=3.0
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=483 health=2.6
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=2.6 after=2.6
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=2.6 after=2.6
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=2.6 after=2.6
+(05:17:04) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=2.6 after=2.6
+(05:17:05) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=2.6 after=2.6
+(05:17:05) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=483 health=2.1999998
+(05:17:05) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=2.1999998 after=2.1999998
+(05:17:05) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=2.1999998 after=2.1999998
+(05:17:05) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=2.1999998 after=2.1999998
+(05:17:05) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=2.1999998 after=2.1999998
+(05:17:05) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=2.1999998 after=2.1999998
+(05:17:05) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=483 health=1.7999998
+(05:17:05) (Render thread/INFO): (STDOUT): (Nocturne) killaura state=paused:screen
+(05:17:05) (Render thread/INFO): (STDOUT): (Nocturne) killaura target cleared id=483
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura state=active
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura target id=483 category=ANIMAL health=1.7999998 distance=2.0214846079007076 candidates=1 esp=CIRCLE
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=1.7999998 after=1.7999998
+(05:17:07) (Render thread/INFO): (System) (CHAT) Summoned new Zombie
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=483 health=0.79999983
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=19.0
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=0.79999983 after=0.79999983
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=0.79999983 after=0.79999983
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=0.79999983 after=0.79999983
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=0.79999983 after=0.79999983
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=0.79999983 after=0.79999983
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=483 health=0.39999983
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=18.0
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=0.39999983 after=0.39999983
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=0.39999983 after=0.39999983
+(05:17:07) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=0.39999983 after=0.39999983
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=0.39999983 after=0.39999983
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=483 before=0.39999983 after=0.39999983
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura target id=644 category=MONSTER health=18.0 distance=1.372542394517381 candidates=1 esp=CIRCLE
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=18.0 after=18.0
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=17.44835
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=17.040352
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=17.040352 after=17.040352
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=17.040352 after=17.040352
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=17.040352 after=17.040352
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=17.040352 after=17.040352
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=17.040352 after=17.040352
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=16.669151
+(05:17:08) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=16.669151 after=16.669151
+(05:17:09) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=16.669151 after=16.669151
+(05:17:09) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=16.669151 after=16.669151
+(05:17:09) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=15.669151
+(05:17:10) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=15.669151 after=15.669151
+(05:17:10) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=14.729152
+(05:17:10) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=14.729152 after=14.729152
+(05:17:10) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=14.729152 after=14.729152
+(05:17:10) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=14.729152 after=14.729152
+(05:17:11) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=13.729152
+(05:17:11) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=13.729152 after=13.729152
+(05:17:11) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=13.729152 after=13.729152
+(05:17:11) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=13.729152 after=13.729152
+(05:17:11) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=13.729152 after=13.729152
+(05:17:11) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=13.357952
+(05:17:11) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=13.357952 after=13.357952
+(05:17:11) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=13.357952 after=13.357952
+(05:17:11) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=13.357952 after=13.357952
+(05:17:11) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=13.357952 after=13.357952
+(05:17:11) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=13.357952 after=13.357952
+(05:17:12) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=12.386752
+(05:17:12) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=12.386752 after=12.386752
+(05:17:12) (Render thread/INFO): (STDOUT): (Nocturne) killaura target cleared id=644
+(05:17:13) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=11.386752
+(05:17:13) (Render thread/INFO): (STDOUT): (Nocturne) killaura target id=644 category=MONSTER health=11.386752 distance=3.904637842080975 candidates=1 esp=CIRCLE
+(05:17:13) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=11.386752 after=11.386752
+(05:17:13) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=644 health=10.446753
+(05:17:13) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=10.446753 after=10.446753
+(05:17:13) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=10.446753 after=10.446753
+(05:17:13) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=644 before=10.446753 after=10.446753
+(05:17:14) (Render thread/INFO): (STDOUT): (Nocturne) killaura target cleared id=644
+(05:17:14) (Render thread/INFO): (STDOUT): (Nocturne) killaura enabled=false
+(05:17:14) (Render thread/INFO): (STDOUT): (Nocturne) killaura state=disabled
+(05:17:16) (Render thread/INFO): (STDOUT): (Nocturne) scaffold enabled=true
+(05:17:16) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=no_material
+(05:17:18) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=paused:screen
+(05:17:19) (Render thread/INFO): (System) (CHAT) Teleported NocturneTest to 1.500000, 83.000000, 0.500000
+(05:17:19) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=no_material
+(05:17:20) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=paused:screen
+(05:17:22) (Render thread/INFO): (System) (CHAT) Changed the block at 1, 82, 1
+(05:17:22) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=no_material
+(05:17:25) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=paused:screen
+(05:17:27) (Render thread/INFO): (System) (CHAT) Gave 16 (Stone) to NocturneTest
+(05:17:27) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=active
+(05:17:31) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=paused:screen
+(05:17:33) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=active
+(05:17:34) (Render thread/INFO): (STDOUT): (Nocturne) scaffold enabled=false
+(05:17:34) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=disabled
+(05:18:00) (Render thread/INFO): (System) (CHAT) Killed 22 entities
+(05:18:03) (Render thread/INFO): (System) (CHAT) Target has no effects to remove
+(05:18:06) (Render thread/INFO): (System) (CHAT) Teleported NocturneTest to 1.500000, 83.000000, 0.500000
+(05:18:10) (Render thread/INFO): (System) (CHAT) Could not set the block
+(05:18:11) (Render thread/INFO): (STDOUT): (Nocturne) scaffold enabled=true
+(05:18:11) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=active
+(05:18:11) (Render thread/INFO): (STDOUT): (Nocturne) scaffold place x=1 y=82 z=1 slot=1 before=16 after=15 ok=true placed=1
+(05:18:15) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=paused:screen
+(05:18:16) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=active
+(05:18:16) (Render thread/INFO): (System) (CHAT) (NocturneTest) SCAFFOLD_STONE_OK
+(05:18:28) (Render thread/INFO): (STDOUT): (Nocturne) scaffold enabled=false
+(05:18:28) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=disabled
+(05:18:30) (Render thread/INFO): (STDOUT): (Nocturne) stealer enabled=true
+(05:18:33) (Render thread/INFO): (System) (CHAT) Removed 17 items from player NocturneTest
+(05:18:36) (Render thread/INFO): (System) (CHAT) Changed the block at 1, 84, 1
+(05:18:39) (Render thread/INFO): (System) (CHAT) Replaced a slot at 1, 84, 1 with (Diamond Sword)
+(05:18:42) (Render thread/INFO): (System) (CHAT) Teleported NocturneTest to 1.500000, 83.000000, 0.500000
+(05:18:54) (Render thread/INFO): (System) (CHAT) Teleported NocturneTest to 1.500000, 83.000000, 0.500000
+(05:18:58) (Render thread/INFO): (System) (CHAT) Could not set the block
+(05:19:01) (Render thread/INFO): (System) (CHAT) Replaced a slot at 1, 84, 1 with (Diamond Sword)
+(05:19:06) (Render thread/INFO): (STDOUT): (Nocturne) stealer menu open rows=3 title=Chest chestCount=1 invCount=0
+(05:19:06) (Render thread/INFO): (STDOUT): (Nocturne) stealer chest slot=0 item=minecraft.diamond_sword count=1
+(05:19:06) (Render thread/INFO): (STDOUT): (Nocturne) stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=1
+(05:19:06) (Render thread/INFO): (STDOUT): (Nocturne) stealer close reason=no_eligible chestCount=0 invCount=1
+(05:19:18) (Render thread/INFO): (STDOUT): (Nocturne) stealer enabled=false
+(05:19:22) (Render thread/INFO): (System) (CHAT) Teleported NocturneTest to 1.500000, 83.000000, 0.500000
+(05:19:26) (Render thread/INFO): (System) (CHAT) Could not set the block
+(05:19:29) (Render thread/INFO): (System) (CHAT) Replaced a slot at 1, 84, 1 with (Emerald)
+(05:19:33) (Render thread/INFO): (System) (CHAT) Removed 1 items from player NocturneTest
+(05:19:51) (Render thread/INFO): (System) (CHAT) No items were found on player NocturneTest
+(05:19:54) (Render thread/INFO): (System) (CHAT) Replaced a slot on NocturneTest with (Dirt)
+(05:19:58) (Render thread/INFO): (System) (CHAT) Replaced a slot on NocturneTest with (Diamond)
+(05:20:02) (Render thread/INFO): (System) (CHAT) Replaced a slot on NocturneTest with (Dirt)
+(05:20:06) (Render thread/INFO): (System) (CHAT) Replaced a slot on NocturneTest with (Stone)
+(05:20:10) (Render thread/INFO): (System) (CHAT) Replaced a slot on NocturneTest with (Dirt)
+(05:20:11) (Render thread/INFO): (STDOUT): (Nocturne) invmanager enabled=true
+(05:20:12) (Render thread/INFO): (STDOUT): (Nocturne) invmanager menu open invCount=33
+(05:20:12) (Render thread/INFO): (STDOUT): (Nocturne) invmanager before slot=0 item=minecraft.dirt:0 count=5
+(05:20:12) (Render thread/INFO): (STDOUT): (Nocturne) invmanager before slot=9 item=minecraft.dirt:0 count=10
+(05:20:12) (Render thread/INFO): (STDOUT): (Nocturne) invmanager before slot=10 item=minecraft.diamond:0 count=5
+(05:20:12) (Render thread/INFO): (STDOUT): (Nocturne) invmanager before slot=11 item=minecraft.dirt:0 count=10
+(05:20:12) (Render thread/INFO): (STDOUT): (Nocturne) invmanager before slot=12 item=minecraft.stone:0 count=3
+(05:20:12) (Render thread/INFO): (STDOUT): (Nocturne) invmanager plan moves=3 clicks=7 invCount=33
+(05:20:12) (Render thread/INFO): (STDOUT): (Nocturne) invmanager move index=1/3 clicks=2 slots=11,9
+(05:20:13) (Render thread/INFO): (STDOUT): (Nocturne) invmanager move index=2/3 clicks=3 slots=12,10,12
+(05:20:13) (Render thread/INFO): (STDOUT): (Nocturne) invmanager move index=3/3 clicks=2 slots=12,11
+(05:20:13) (Render thread/INFO): (STDOUT): (Nocturne) invmanager sorted moves=3 clicks=7 invCount=33
+(05:20:13) (Render thread/INFO): (STDOUT): (Nocturne) invmanager clean invCount=33
+(05:20:13) (Render thread/INFO): (STDOUT): (Nocturne) invmanager after slot=0 item=minecraft.dirt:0 count=5
+(05:20:13) (Render thread/INFO): (STDOUT): (Nocturne) invmanager after slot=9 item=minecraft.dirt:0 count=20
+(05:20:13) (Render thread/INFO): (STDOUT): (Nocturne) invmanager after slot=10 item=minecraft.stone:0 count=3
+(05:20:13) (Render thread/INFO): (STDOUT): (Nocturne) invmanager after slot=11 item=minecraft.diamond:0 count=5
+(05:20:16) (Render thread/INFO): (STDOUT): (Nocturne) invmanager enabled=false
+(05:20:16) (Render thread/INFO): (STDOUT): (Nocturne) invmanager stop reason=disabled

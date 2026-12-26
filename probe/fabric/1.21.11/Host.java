@@ -16,7 +16,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private class_332 gui;
     private Method fovMethod;
     private FrameLog frameLog;
-    private HudOverlay hud;
+    private HudPresenter hud;
     private WorldPresenter worldPresenter;
     private KillAuraOverlay killAuraOverlay;
     private ScaffoldOverlay scaffoldOverlay;
@@ -42,7 +42,7 @@ public final class Host extends Markers implements ClientModInitializer {
             fovMethod.setAccessible(true);
             frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
             if (settings != null) {
-                hud = new HudOverlay(settings);
+                hud = new HudPresenter(new HudBindings(this, game, settings));
                 worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
                 killAuraOverlay = new KillAuraOverlay(settings, this);
                 scaffoldOverlay = new ScaffoldOverlay(settings);
@@ -139,7 +139,7 @@ public final class Host extends Markers implements ClientModInitializer {
                             yaw, pitch, t);
                 }
                 if (hud != null) {
-                    hud.render(context, game, width, height);
+                    hud.render(width, height);
                 }
             } finally {
                 gui = null;
@@ -198,6 +198,13 @@ public final class Host extends Markers implements ClientModInitializer {
             return;
         }
         gui.method_73198(x, y, w, h, color);
+    }
+
+    void text(String value, int x, int y, int color) {
+        if (value == null || value.isEmpty()) {
+            return;
+        }
+        gui.method_25303(game.field_1772, value, x, y, color | 0xff000000);
     }
 
     double originX() {

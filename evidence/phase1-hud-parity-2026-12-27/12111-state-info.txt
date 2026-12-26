@@ -1,0 +1,11 @@
+ack: '1 c7bb1e16-da82-45ad-ac70-3fb327d196fa names 17 true\nactive 79475253473043'
+session c7bb1e16-da82-45ad-ac70-3fb327d196fa
+state files: ['ack', 'hello', 'request', 'runtime']
+lines=282
+no tick/render: True
+product exc: []
+HEAD Test instance: /tmp/tmp.hJW3tZJXAs
+HEAD [02:08:51] [main/INFO]: Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
+workdir /tmp/tmp.hJW3tZJXAs frames? False
+workdir /tmp/tmp.edQjKytT5E frames? False
+workdir /tmp/tmp.T9ykamP6Ck frames? False

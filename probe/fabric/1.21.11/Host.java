@@ -17,6 +17,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private Method fovMethod;
     private FrameLog frameLog;
     private HudOverlay hud;
+    private WorldOverlay worldOverlay;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
@@ -32,6 +33,7 @@ public final class Host extends Markers implements ClientModInitializer {
             frameLog = new FrameLog();
             if (settings != null) {
                 hud = new HudOverlay(settings);
+                worldOverlay = new WorldOverlay(settings, this);
             }
         } catch (ReflectiveOperationException | IOException e) {
             throw new RuntimeException(e);
@@ -94,6 +96,11 @@ public final class Host extends Markers implements ClientModInitializer {
                     first = false;
                 }
                 frameLog.commit();
+                if (worldOverlay != null) {
+                    worldOverlay.render(game, width, height, fov,
+                            position.field_1352, position.field_1351, position.field_1350,
+                            yaw, pitch, t);
+                }
                 if (hud != null) {
                     hud.render(context, game, width, height);
                 }

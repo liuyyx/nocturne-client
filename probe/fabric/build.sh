@@ -42,7 +42,10 @@ fi
 host="$host_dir/Host.java"
 extra_src=()
 if [[ -f $host_dir/HudOverlay.java ]]; then
-    extra_src=("$host_dir/HudOverlay.java")
+    extra_src+=("$host_dir/HudOverlay.java")
+fi
+if [[ -f $host_dir/WorldOverlay.java ]]; then
+    extra_src+=("$host_dir/WorldOverlay.java")
 fi
 mixin_src=()
 if [[ -f $host_dir/HudMixin.java ]]; then
@@ -55,6 +58,7 @@ fi
     "$src/../hud/InventoryHud.java" "$src/../hud/KeybindHud.java" \
     "$src/../hud/KeystrokesHud.java" "$src/../hud/NotificationHud.java" \
     "$src/../hud/PotionHud.java" "$src/../hud/TargetHud.java" \
+    "$src/../world/Esp2D.java" "$src/../world/NameTagStyle.java" \
     "$host" "${extra_src[@]}" "${mixin_src[@]}"
 mixins=''
 if [[ -f $host_dir/mixins.json ]]; then

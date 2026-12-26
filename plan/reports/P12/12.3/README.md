@@ -38,3 +38,10 @@
 - 已接入 7 个组件：Target HUD（准星 `class_3966` 实体，回退自身玩家；显示玩家名/血量/上限/护甲/食物）、ArrayList（模块开关）、Keybinds（`hud-keybinds.conf`，默认 menu/editor/language）、Keystrokes（GLFW 实时按键）、Potions（真实状态效果）、Notifications、Inventory（36 格真实物品栏）。HUD 编辑器 UI 未接入。
 - `probe/fabric/build.sh` 已加入 `probe/hud/*` 纯模型与 `HudOverlay.java` 编译；针对 1.21.11 缓存及 Fabric Loader 基线 mapped 目录离线编译 PASS（`/tmp/fabric-12111-hud-build.log`），未启动游戏/桌面。
 - 真机验证 2026-12-26 PASS（`evidence/fabric-hud-1.21.11-2026-12-26/summary.md`）：Target HUD、ArrayList、Keybinds、Keystrokes、Inventory 36 格、Notifications PASS；Potions 面板显示 "No effects"，带效果列表未覆盖（`/effect` 虚拟键盘输入失败）；Markers/FrameLog PASS（6064 行、targets=3）；无崩溃/异常栈。HUD 编辑器 UI 未接入；其他 Fabric/Forge 版本未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
+
+## 2026-12-26 Fabric 1.21.11 世界层接线进度（真机 PASS）
+
+- 新增 `probe/fabric/1.21.11/WorldOverlay.java`，由 `Host` 在现有 fixture markers/FrameLog 之后、HUD 之前调用；仅 `NOCTURNE_STATE` 设置时按 `settings.flag("names", false)` / `settings.flag("worldEsp", false)` 绘制 living 实体与 fixture ArmorStand 的名称标签/可见框。
+- 复用 `ReferenceProjection.bounds`、`Esp2D.clip/renderable`、`NameTagStyle` 与 Host `outline`/`centered`；可见性用 `game.field_1724.method_6057(entity)`（与现有 fixture markers 一致），跳过自身；`probe/fabric/build.sh` 已加入 `WorldOverlay.java`、`probe/world/Esp2D.java`、`NameTagStyle.java` 编译。
+- 离线编译 PASS（`/tmp/fabric-12111-world-build.log`）；真机验证 2026-12-26 PASS（`evidence/fabric-world-1.21.11-2026-12-26/summary.md`）：fixture ArmorStand 可见名称/框（Right/Left 显示、Hidden 遮挡不绘制、关闭后消失）；FrameLog/markers 正常（6619 行、targets=3）；living 实体真机未覆盖。
+- Fabric 端 `Settings` 不读取 `gui.conf`，目前通过 `$NOCTURNE_STATE/request` 生效（限制/下一步）；矿石/轨迹/战斗/移动/背包整理模块仍未接线；P12.3 矩阵结论不变（仍 BLOCKED）。

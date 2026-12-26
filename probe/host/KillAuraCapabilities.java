@@ -67,6 +67,8 @@ public final class KillAuraCapabilities {
     public interface Entities {
         List<EntityView> entities(float partial);
 
+        void clear();
+
         boolean visible(long entityId);
 
         double[] position(long entityId, float partial);

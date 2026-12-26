@@ -18,7 +18,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private FrameLog frameLog;
     private HudPresenter hud;
     private WorldPresenter worldPresenter;
-    private KillAuraOverlay killAuraOverlay;
+    private KillAuraPresenter killAura;
     private ScaffoldOverlay scaffoldOverlay;
     private StealerOverlay stealerOverlay;
     private InvManagerOverlay invManagerOverlay;
@@ -32,6 +32,9 @@ public final class Host extends Markers implements ClientModInitializer {
     private float renderFov;
     private float renderYaw;
     private float renderPitch;
+    private int renderWidth;
+    private int renderHeight;
+    private float renderPartial;
 
     public void onInitializeClient() {
         try {
@@ -44,7 +47,7 @@ public final class Host extends Markers implements ClientModInitializer {
             if (settings != null) {
                 hud = new HudPresenter(new HudBindings(this, game, settings));
                 worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
-                killAuraOverlay = new KillAuraOverlay(settings, this);
+                killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
                 scaffoldOverlay = new ScaffoldOverlay(settings);
                 stealerOverlay = new StealerOverlay(settings);
                 invManagerOverlay = new InvManagerOverlay(settings);
@@ -60,8 +63,8 @@ public final class Host extends Markers implements ClientModInitializer {
                 }
             });
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
-                if (killAuraOverlay != null) {
-                    killAuraOverlay.tick(client);
+                if (killAura != null) {
+                    killAura.tick();
                 }
                 if (scaffoldOverlay != null) {
                     scaffoldOverlay.tick(client);
@@ -94,6 +97,9 @@ public final class Host extends Markers implements ClientModInitializer {
             renderFov = fov;
             renderYaw = yaw;
             renderPitch = pitch;
+            renderWidth = width;
+            renderHeight = height;
+            renderPartial = t;
             if (game.field_1687 != previousWorld) {
                 previousWorld = game.field_1687;
                 worldGeneration++;
@@ -133,10 +139,8 @@ public final class Host extends Markers implements ClientModInitializer {
                 if (worldPresenter != null) {
                     worldPresenter.render(width, height, t);
                 }
-                if (killAuraOverlay != null) {
-                    killAuraOverlay.renderEsp(game, width, height, fov,
-                            position.field_1352, position.field_1351, position.field_1350,
-                            yaw, pitch, t);
+                if (killAura != null) {
+                    killAura.renderEsp();
                 }
                 if (hud != null) {
                     hud.render(width, height);
@@ -229,6 +233,18 @@ public final class Host extends Markers implements ClientModInitializer {
 
     float currentPitch() {
         return renderPitch;
+    }
+
+    int currentWidth() {
+        return renderWidth;
+    }
+
+    int currentHeight() {
+        return renderHeight;
+    }
+
+    float currentPartial() {
+        return renderPartial;
     }
 
     long generation() {

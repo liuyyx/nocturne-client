@@ -118,6 +118,7 @@ public final class KillAuraPresenter {
             lastWorld = null;
             currentEntities.clear();
             lastHealth.clear();
+            entities.clear();
             return;
         }
         if (level != lastWorld) {
@@ -125,6 +126,7 @@ public final class KillAuraPresenter {
             model.reset();
             currentEntities.clear();
             lastHealth.clear();
+            entities.clear();
             clearTarget();
             log.info("[Nocturne] killaura world changed");
         }

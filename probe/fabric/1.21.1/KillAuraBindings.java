@@ -200,6 +200,11 @@ final class KillAuraBindings implements KillAuraCapabilities.Context,
     }
 
     @Override
+    public void clear() {
+        handles.clear();
+    }
+
+    @Override
     public boolean visible(long entityId) {
         class_1297 entity = handles.get(entityId);
         class_1657 player = game.field_1724;

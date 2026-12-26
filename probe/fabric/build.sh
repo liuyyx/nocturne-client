@@ -127,6 +127,9 @@ if [[ -f $host_dir/ScaffoldBindings.java ]]; then
     extra_src+=("$host_dir/ScaffoldBindings.java")
 fi
 stealer_source=$(overlay_source StealerOverlay)
+if [[ $host_version == 1.21.1 || $host_version == 1.21.11 ]]; then
+    stealer_source=''
+fi
 if [[ -n $stealer_source ]]; then
     extra_src+=("$stealer_source")
 fi

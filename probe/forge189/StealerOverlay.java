@@ -154,6 +154,9 @@ public final class StealerOverlay {
         if (currentPlayer != null && !single) {
             model.reset();
             reportRuntime(null);
+            lastLower = null;
+            lastMenuKey = -1;
+            wasOpen = false;
             return;
         }
         if (settings != null) {
@@ -182,9 +185,12 @@ public final class StealerOverlay {
         Object player = playerField.get(game);
         Object controller = controllerField.get(game);
         if (screen == null || !guiChestClass.isInstance(screen) || player == null || controller == null) {
-            if (wasOpen) {
+            if (wasOpen && player != null) {
                 logStop("screen_closed", player);
             }
+            lastLower = null;
+            lastMenuKey = -1;
+            wasOpen = false;
             model.reset();
             return;
         }
@@ -192,6 +198,9 @@ public final class StealerOverlay {
             if (wasOpen) {
                 logStop("disabled", player);
             }
+            lastLower = null;
+            lastMenuKey = -1;
+            wasOpen = false;
             model.reset();
             return;
         }
@@ -206,6 +215,9 @@ public final class StealerOverlay {
             if (wasOpen) {
                 logStop("not_chest", player);
             }
+            lastLower = null;
+            lastMenuKey = -1;
+            wasOpen = false;
             model.reset();
             return;
         }

@@ -172,6 +172,7 @@ final class ScaffoldOverlay {
             model.cancel();
             restoreSlot(player);
             transition("unsupported");
+            lastWorld = null;
             return;
         }
         boolean playing = screenField.get(game) == null && level != null && player != null;

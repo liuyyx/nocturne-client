@@ -142,7 +142,6 @@ final class WorldOverlay {
     private String lastOreLog = "";
 
     private final Map<String, Boolean> keys = new HashMap<>();
-    private Object level;
     private Object lastLevel;
     private long ticks;
     private long oreTicks;
@@ -961,6 +960,7 @@ final class WorldOverlay {
                     tracked.clear();
                     lastOreLog = "";
                 }
+                clearWorldCaches();
                 return;
             }
             if (lastLevel != world) {
@@ -987,6 +987,7 @@ final class WorldOverlay {
                 lastMarks.clear();
                 lastOreLog = "";
                 tracked.clear();
+                clearWorldCaches();
             }
             Object camera = cameraView.invoke(game);
             if (camera == null) {
@@ -1217,6 +1218,18 @@ final class WorldOverlay {
         }
     }
 
+    private void clearWorldCaches() {
+        collisionWorld = null;
+        cachedCollision = null;
+        clearServerTracked();
+    }
+
+    private void clearServerTracked() {
+        synchronized (serverTracked) {
+            serverTracked.clear();
+        }
+    }
+
     private Trajectory.Collision collisionFor(final Object world) {
         if (world == collisionWorld && cachedCollision != null) {
             return cachedCollision;
@@ -1331,52 +1344,58 @@ final class WorldOverlay {
                 serverWorldFor = found;
             } catch (ReflectiveOperationException error) {
                 System.err.println("[Nocturne] server trajectory reflection unavailable: " + error);
+                clearServerTracked();
                 return;
             }
         }
         if (serverInstance == null || serverWorldFor == null || fmlHandler == null) {
+            clearServerTracked();
             return;
         }
         Object server = serverInstance.invoke(fmlHandler);
         if (server == null) {
+            clearServerTracked();
             return;
         }
         Object world = serverWorldFor.invoke(server, 0);
         if (world == null) {
+            clearServerTracked();
             return;
         }
-        Set<Object> present = java.util.Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
-        for (Object entity : (List<?>) entities.get(world)) {
-            String kind = projectileKind(entity);
-            if (kind == null) {
-                continue;
+        synchronized (serverTracked) {
+            Set<Object> present = java.util.Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
+            for (Object entity : (List<?>) entities.get(world)) {
+                String kind = projectileKind(entity);
+                if (kind == null) {
+                    continue;
+                }
+                present.add(entity);
+                double x = current[0].getDouble(entity);
+                double y = current[1].getDouble(entity);
+                double z = current[2].getDouble(entity);
+                Tracked state = serverTracked.get(entity);
+                if (state == null) {
+                    state = new Tracked(++serverSeq, kind, x, y, z, serverTicks);
+                    serverTracked.put(entity, state);
+                    System.out.println("[Nocturne] straj start id=" + state.id + " kind=" + kind
+                            + " x=" + fmt(x) + " y=" + fmt(y) + " z=" + fmt(z));
+                } else {
+                    state.x = x;
+                    state.y = y;
+                    state.z = z;
+                }
+                state.lastTick = serverTicks;
             }
-            present.add(entity);
-            double x = current[0].getDouble(entity);
-            double y = current[1].getDouble(entity);
-            double z = current[2].getDouble(entity);
-            Tracked state = serverTracked.get(entity);
-            if (state == null) {
-                state = new Tracked(++serverSeq, kind, x, y, z, serverTicks);
-                serverTracked.put(entity, state);
-                System.out.println("[Nocturne] straj start id=" + state.id + " kind=" + kind
-                        + " x=" + fmt(x) + " y=" + fmt(y) + " z=" + fmt(z));
-            } else {
-                state.x = x;
-                state.y = y;
-                state.z = z;
-            }
-            state.lastTick = serverTicks;
-        }
-        Iterator<Map.Entry<Object, Tracked>> iterator = serverTracked.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<Object, Tracked> entry = iterator.next();
-            if (!present.contains(entry.getKey())) {
-                Tracked state = entry.getValue();
-                System.out.println("[Nocturne] straj end id=" + state.id + " kind=" + state.kind
-                        + " x=" + fmt(state.x) + " y=" + fmt(state.y) + " z=" + fmt(state.z)
-                        + " ticks=" + (state.lastTick - state.startTick));
-                iterator.remove();
+            Iterator<Map.Entry<Object, Tracked>> iterator = serverTracked.entrySet().iterator();
+            while (iterator.hasNext()) {
+                Map.Entry<Object, Tracked> entry = iterator.next();
+                if (!present.contains(entry.getKey())) {
+                    Tracked state = entry.getValue();
+                    System.out.println("[Nocturne] straj end id=" + state.id + " kind=" + state.kind
+                            + " x=" + fmt(state.x) + " y=" + fmt(state.y) + " z=" + fmt(state.z)
+                            + " ticks=" + (state.lastTick - state.startTick));
+                    iterator.remove();
+                }
             }
         }
     }

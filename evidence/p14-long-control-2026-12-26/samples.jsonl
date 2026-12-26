@@ -1,0 +1,6 @@
+{"t": 1798254266.617, "label": "baseline", "pid": 461922, "rss_kb": 1875120, "threads": 61, "fds": 179, "netty": 9, "jcmd_total": 59}
+{"t": 1798254319.536, "label": "after_reentry_2", "pid": 461922, "rss_kb": 1931612, "threads": 69, "fds": 180, "netty": 15, "jcmd_total": 66}
+{"t": 1798254372.286, "label": "after_reentry_4", "pid": 461922, "rss_kb": 2008536, "threads": 75, "fds": 180, "netty": 21, "jcmd_total": 72}
+{"t": 1798254425.035, "label": "after_reentry_6", "pid": 461922, "rss_kb": 2050192, "threads": 81, "fds": 180, "netty": 27, "jcmd_total": 78}
+{"t": 1798254477.75, "label": "after_reentry_8", "pid": 461922, "rss_kb": 2054816, "threads": 87, "fds": 180, "netty": 33, "jcmd_total": 84}
+{"t": 1798254530.451, "label": "after_reentry_10", "pid": 461922, "rss_kb": 2063332, "threads": 91, "fds": 180, "netty": 37, "jcmd_total": 88}

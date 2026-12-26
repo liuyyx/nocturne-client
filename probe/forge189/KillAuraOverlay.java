@@ -331,6 +331,10 @@ final class KillAuraOverlay {
             transition("unsupported");
             model.reset();
             clearTarget();
+            lastWorld = null;
+            entities.clear();
+            lastHealth.clear();
+            deobfEffects.clear();
             return;
         }
         if (level != lastWorld) {

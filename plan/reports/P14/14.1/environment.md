@@ -1,7 +1,7 @@
 # P14.1 · 基准前置记录(环境与阈值)
 
 日期:2026-12-22
-状态:**PARTIAL**。前置记录完成;Forge 1.8.9 的 HUD（与 all-off 同场景）、接入后全部关闭与 GUI 展开三轮及 Fabric 1.21.11 锚点三轮已采样,原游戏基线、26.3/1.16.5 锚点仍待补。按计划先固定环境、场景与阈值,再执行 60s 预热 + 120s 采样 × 3 轮;不得在结果出来后调整阈值。
+状态:**PARTIAL**。前置记录完成;Forge 1.8.9 的 HUD（与 all-off 同场景）、接入后全部关闭与 GUI 展开三轮及 Fabric 1.21.11 锚点三轮已采样,原游戏基线、26.3/1.16.5 锚点仍待补;14.2 延迟 PASS;14.3 长稳 FAIL（Forge 1.8.9 上游 Netty 线程累积，无 Probe 对照已确认，需用户决定）。按计划先固定环境、场景与阈值,再执行 60s 预热 + 120s 采样 × 3 轮;不得在结果出来后调整阈值。
 
 ## 环境
 
@@ -79,6 +79,17 @@
 - 修复：Probe overlay 期间临时设 `limitFramerate=260` + `Display.setVSyncEnabled(false)`（关闭/退出恢复）；`Settings.synchronize` 拆分 request/overlay-key 5ms 轮询与 200ms ack 心跳，新 raw/状态变化立即写 ack（`lastRaw`/inWorld pending/FIFO/`leaveWorld` 与客户端 tick 归属不变）。
 - 结果：110 次 Name tags 复选框操作（间隔 190ms），`latency.jsonl` 恰好 110 行（`id=names`，revision 28–137 连续，无菜单回放/启动请求）；`benchmark.py --latency`：`count=110, p50=13ms, p95=25ms, max=27ms, pass=true`（门槛 P95 ≤ 50ms）；覆盖模式 `frames.jsonl` 尾部 150 帧步长中位数 15.82ms（约 63.2fps）；释放 RShift 后 GUI 隐藏、Minecraft 恢复焦点，`options.txt` 保持 `maxFps:120 / enableVsync:true / pauseOnLostFocus:true`，日志无异常。
 - 说明：早期 2026-12-25 约 5fps/`frameMs` 200ms、P95 219/204ms FAIL 已由 overlay 帧率修复与同步轮询修复解决；证据 `evidence/overlay-latency-2026-12-26/`（`2-sync-summary.md`、`latency-sync.jsonl`、`latency-sync-summary.json`、`frames.jsonl`、`sync-launch.log`、`sync-gui.log`）。
+
+## P14.3 长稳实测（2026-12-26，FAIL）
+
+- 环境：产品模式 `./client.sh --overlay`（硬件 GL/prime-run，RTX 5060），state/game 复用 `/tmp/nocturne-prod`，同一存档 `save-source`；预热 60s 后循环 60 分钟，固定第一人称静止。
+- 循环结果：GUI 切换 100/100、世界重进 20/20、GUI↔游戏 IPC 重连 10/10 全部成功；崩溃/死锁/卡输入/配置损坏均 0（`events.jsonl` 全部 `ok=true`，`gui.conf` 校验恢复，日志无异常栈）。
+- 资源对比：RSS 1587→2249 MB（**+41.74%**）、线程 62→100（**+61.29%**）、FD 181→181（**0%**）、显存 456→531 MB（**+16.45%**）；显存前 8 分钟升至 525–533 MB 后基本平台，FD 稳定 179–181。
+- 原因证据：`threads.txt` 共 98 线程，其中 **Netty 47 个**（`Netty Server IO #0..#23` 24 个、`Netty Local Client IO #0..#22` 23 个），约每次世界重进 +2 未回收，均空闲在 Netty event loop，无 Probe 栈；`jcmd GC.heap_info`/`jstat` 显示堆提交扩张（Young 651 MB + Old 730 MB 已提交约 1381 MB）与线程/direct buffer 原生内存共同推高 RSS。
+- 无 Probe 对照（`evidence/p14-long-control-2026-12-26/summary.md`）：不加载 `nocturne-probe.jar` 的 Forge 1.8.9 同存档 10 次世界重进（`TEST_SAVE=... ./probe/forge189/run.sh`，临时 gameDir 无 mods），Netty 线程 9→37（约 2.8/次）、线程总数 61→91、RSS 1831→2015 MB（+10.04%）、FD 179→180 稳定；方向/量级与 Probe 组长稳一致，确认 **Netty 线程累积为 Forge 1.8.9/Minecraft 上游行为，非 Probe 引入**；Probe 组幅度更大包含多 10 次世界重进、100 次 GUI 操作与 10 次 GUI 重启。
+- 源码根因：Forge 1.8.9 `NetworkSystem` 静态 `NioEventLoopGroup`（`Netty Server IO #%d`）与 `NetworkManager` 静态 `LocalEventLoopGroup`（`Netty Local Client IO #%d`）使用 `nThreads=0`（默认 2×CPU；本机 20 CPU → 每组 40 上限）；`NetworkSystem.b()` 只关闭 channel、不调用 `shutdownGracefully`；`Minecraft.loadWorld(null)` 的 `initiateShutdown`/server 线程退出 `stopServer` 不关闭静态组，每个新世界 local channel 轮询下一个 event loop，约 +2 线程/世界直至上限。
+- Probe/Overlay 清理：`Probe.previousWorld`、`WorldOverlay.collisionWorld`/`cachedCollision`/`serverTracked`（同步清空、删无用 `level`）、`KillAuraOverlay`/`ScaffoldOverlay` unsupported 清理、`StealerOverlay.lastLower`（含 null 保护）、`InvManagerOverlay.lastScreen`；`HudOverlay.worldRef`/`lastTargetEntity` 原已清；无订阅泄漏。清理避免额外世界/屏幕引用，但无法安全消除上游静态 Netty 线程组（反射 `shutdownGracefully` 会破坏后续单机/网络连接，禁止）；`-Dio.netty.eventLoopThreads=2` 仅可选 JVM 限流、需另行验证。
+- 结论：**FAIL**（上游 Forge 1.8.9 Netty 线程累积；RSS 超过 15% 告警阈值）。需用户决定接受该上游限制，或更换锚点/调整计划；清理后真机复测待 Test Agent。证据：`evidence/p14-long-2026-12-26/`、`evidence/p14-long-control-2026-12-26/`。
 
 ## 场景差异与缺口
 

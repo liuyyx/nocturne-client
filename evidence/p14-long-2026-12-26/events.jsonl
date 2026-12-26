@@ -1,0 +1,40 @@
+{"t": 1798249945.572, "type": "world_reentry_1", "ok": true, "duration_s": 10.6, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798249998.811, "type": "gui_batch_1", "ok": true, "duration_s": 3.8, "overlay_shown": true, "ops": 10}
+{"t": 1798250059.585, "type": "gui_reconnect_1", "ok": true, "duration_s": 4.6, "new_pid": [401481], "shown": true, "frames_ok": true, "ack_changed": true}
+{"t": 1798250125.775, "type": "world_reentry_2", "ok": true, "duration_s": 10.7, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798250178.819, "type": "gui_batch_2", "ok": true, "duration_s": 3.8, "overlay_shown": true, "ops": 10}
+{"t": 1798250239.625, "type": "gui_reconnect_2", "ok": true, "duration_s": 4.6, "new_pid": [408216], "shown": true, "frames_ok": true, "ack_changed": true}
+{"t": 1798250306.16, "type": "world_reentry_3", "ok": true, "duration_s": 11.1, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 6.1}
+{"t": 1798250358.845, "type": "gui_batch_3", "ok": true, "duration_s": 3.8, "overlay_shown": true, "ops": 10}
+{"t": 1798250419.612, "type": "gui_reconnect_3", "ok": true, "duration_s": 4.6, "new_pid": [411266], "shown": true, "frames_ok": true, "ack_changed": true}
+{"t": 1798250486.067, "type": "world_reentry_4", "ok": true, "duration_s": 11.0, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 6.1}
+{"t": 1798250538.806, "type": "gui_batch_4", "ok": true, "duration_s": 3.8, "overlay_shown": true, "ops": 10}
+{"t": 1798250599.618, "type": "gui_reconnect_4", "ok": true, "duration_s": 4.6, "new_pid": [413442], "shown": true, "frames_ok": true, "ack_changed": true}
+{"t": 1798250665.668, "type": "world_reentry_5", "ok": true, "duration_s": 10.6, "leave_ok": true, "leave_s": 4.9, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798250718.804, "type": "gui_batch_5", "ok": true, "duration_s": 3.8, "overlay_shown": true, "ops": 10}
+{"t": 1798250779.827, "type": "gui_reconnect_5", "ok": true, "duration_s": 4.8, "new_pid": [426956], "shown": true, "frames_ok": true, "ack_changed": true}
+{"t": 1798250845.664, "type": "world_reentry_6", "ok": true, "duration_s": 10.6, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798250898.812, "type": "gui_batch_6", "ok": true, "duration_s": 3.8, "overlay_shown": true, "ops": 10}
+{"t": 1798250959.825, "type": "gui_reconnect_6", "ok": true, "duration_s": 4.8, "new_pid": [429124], "shown": true, "frames_ok": true, "ack_changed": true}
+{"t": 1798251026.153, "type": "world_reentry_7", "ok": true, "duration_s": 11.1, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 6.1}
+{"t": 1798251078.808, "type": "gui_batch_7", "ok": true, "duration_s": 3.8, "overlay_shown": true, "ops": 10}
+{"t": 1798251139.577, "type": "gui_reconnect_7", "ok": true, "duration_s": 4.6, "new_pid": [432280], "shown": true, "frames_ok": true, "ack_changed": true}
+{"t": 1798251205.669, "type": "world_reentry_8", "ok": true, "duration_s": 10.6, "leave_ok": true, "leave_s": 4.9, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798251258.812, "type": "gui_batch_8", "ok": true, "duration_s": 3.8, "overlay_shown": true, "ops": 10}
+{"t": 1798251319.822, "type": "gui_reconnect_8", "ok": true, "duration_s": 4.8, "new_pid": [434452], "shown": true, "frames_ok": true, "ack_changed": true}
+{"t": 1798251385.795, "type": "world_reentry_9", "ok": true, "duration_s": 10.7, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798251438.838, "type": "gui_batch_9", "ok": true, "duration_s": 3.8, "overlay_shown": true, "ops": 10}
+{"t": 1798251499.635, "type": "gui_reconnect_9", "ok": true, "duration_s": 4.6, "new_pid": [436888], "shown": true, "frames_ok": true, "ack_changed": true}
+{"t": 1798251565.67, "type": "world_reentry_10", "ok": true, "duration_s": 10.6, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798251618.805, "type": "gui_batch_10", "ok": true, "duration_s": 3.8, "overlay_shown": true, "ops": 10}
+{"t": 1798251679.616, "type": "gui_reconnect_10", "ok": true, "duration_s": 4.6, "new_pid": [438965], "shown": true, "frames_ok": true, "ack_changed": true}
+{"t": 1798251745.666, "type": "world_reentry_11", "ok": true, "duration_s": 10.6, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798251925.689, "type": "world_reentry_12", "ok": true, "duration_s": 10.6, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798252106.066, "type": "world_reentry_13", "ok": true, "duration_s": 11.0, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 6.1}
+{"t": 1798252286.041, "type": "world_reentry_14", "ok": true, "duration_s": 11.0, "leave_ok": true, "leave_s": 4.9, "enter_ok": true, "enter_s": 6.1}
+{"t": 1798252465.667, "type": "world_reentry_15", "ok": true, "duration_s": 10.6, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798252645.647, "type": "world_reentry_16", "ok": true, "duration_s": 10.6, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798252825.28, "type": "world_reentry_17", "ok": true, "duration_s": 10.2, "leave_ok": true, "leave_s": 4.6, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798253005.653, "type": "world_reentry_18", "ok": true, "duration_s": 10.7, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798253185.676, "type": "world_reentry_19", "ok": true, "duration_s": 10.6, "leave_ok": true, "leave_s": 5.0, "enter_ok": true, "enter_s": 5.7}
+{"t": 1798253365.658, "type": "world_reentry_20", "ok": true, "duration_s": 10.6, "leave_ok": true, "leave_s": 4.9, "enter_ok": true, "enter_s": 5.7}

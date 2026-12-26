@@ -260,6 +260,9 @@ public final class Probe extends Markers {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
+        if (world.get(game) == null) {
+            previousWorld = null;
+        }
         boolean fixtureDown = Keyboard.isKeyDown(Keyboard.KEY_F8)
                 && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
         if (fixtureDown && !fixtureHeld && world.get(game) != null) {
@@ -272,6 +275,9 @@ public final class Probe extends Markers {
         }
         boolean inWorld = world.get(game) != null;
         boolean singleplayer = inWorld && (Boolean) local.invoke(game);
+        if (!singleplayer) {
+            previousWorld = null;
+        }
         if (settings != null) {
             String requested = settings.overlayKey();
             if (!requested.equals(overlayKey)) {

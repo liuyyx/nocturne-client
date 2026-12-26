@@ -140,6 +140,7 @@ public final class InvManagerOverlay {
         if (currentPlayer != null && !single) {
             plan = null;
             wasOpen = false;
+            lastScreen = null;
             reportRuntime(null);
             return;
         }
@@ -173,8 +174,8 @@ public final class InvManagerOverlay {
                 log("invmanager stop reason=screen_closed moves=" + moveIndex);
                 wasOpen = false;
                 plan = null;
-                lastScreen = null;
             }
+            lastScreen = null;
             return;
         }
         if (!enabled) {
@@ -182,8 +183,8 @@ public final class InvManagerOverlay {
                 log("invmanager stop reason=disabled");
                 wasOpen = false;
                 plan = null;
-                lastScreen = null;
             }
+            lastScreen = null;
             return;
         }
         reportRuntime("active");

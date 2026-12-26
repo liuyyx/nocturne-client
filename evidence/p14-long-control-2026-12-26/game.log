@@ -1,0 +1,523 @@
+Test instance: /tmp/tmp.7zEH9LrEcD
+[10:56:41] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[10:56:41] [main/INFO]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[10:56:41] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[10:56:41] [main/INFO]: Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[10:56:41] [main/INFO]: Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.3.9-1-cachyos, installed at /usr/lib/jvm/java-8-openjdk/jre
+[10:56:41] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[10:56:41] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[10:56:41] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[10:56:41] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[10:56:41] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[10:56:42] [main/INFO]: Found valid fingerprint for Minecraft. Certificate fingerprint cd99959656f753dc28d863b46769f7f8fbaefcfc
+[10:56:42] [main/ERROR]: FML appears to be missing any signature data. This is not a good thing
+[10:56:42] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[10:56:42] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[10:56:42] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[10:56:42] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[10:56:42] [main/INFO]: Launching wrapped minecraft {net.minecraft.client.main.Main}
+[10:56:42] [Client thread/INFO]: Setting user: NocturneTest
+[10:56:43] [Client thread/INFO]: LWJGL Version: 2.9.4
+[10:56:43] [Client thread/INFO]: Could not load splash.properties, will create a default one
+[10:56:43] [Client thread/INFO]: [net.minecraftforge.fml.client.SplashProgress:start:246]: ---- Minecraft Crash Report ----
+// I let you down. Sorry :(
+
+Time: 26-12-26 上午10:56
+Description: Loading screen debug info
+
+This is just a prompt for computer specs to be printed. THIS IS NOT A ERROR
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.8.9
+	Operating System: Linux (amd64) version 7.3.9-1-cachyos
+	Java Version: 1.8.0_514, Arch Linux
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Arch Linux
+	Memory: 495942832 bytes (472 MB) / 828375040 bytes (790 MB) up to 1908932608 bytes (1820 MB)
+	JVM Flags: 1 total; -Xmx2G
+	IntCache: cache: 0, tcache: 0, allocated: 0, tallocated: 0
+	FML: 
+	Loaded coremods (and transformers): 
+	GL info: ' Vendor: 'NVIDIA Corporation' Version: '4.6.0 NVIDIA 620.85.02' Renderer: 'NVIDIA GeForce RTX 5060 Laptop GPU/PCIe/SSE2'
+[10:56:43] [Client thread/INFO]: MinecraftForge v11.15.1.2318 Initialized
+[10:56:43] [Client thread/INFO]: Replaced 229 ore recipies
+[10:56:43] [Client thread/INFO]: Found 0 mods from the command line. Injecting into mod discoverer
+[10:56:43] [Client thread/INFO]: Searching /tmp/tmp.7zEH9LrEcD/mods for mods
+[10:56:44] [Client thread/INFO]: Forge Mod Loader has identified 3 mods to load
+[10:56:44] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge] at CLIENT
+[10:56:44] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge] at SERVER
+[10:56:44] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge
+[10:56:44] [Client thread/INFO]: Processing ObjectHolder annotations
+[10:56:44] [Client thread/INFO]: Found 384 ObjectHolder annotations
+[10:56:44] [Client thread/INFO]: Identifying ItemStackHolder annotations
+[10:56:44] [Client thread/INFO]: Found 0 ItemStackHolder annotations
+[10:56:44] [Client thread/INFO]: Configured a dormant chunk cache size of 0
+[10:56:44] [Client thread/INFO]: Applying holder lookups
+[10:56:44] [Forge Version Check/INFO]: [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[10:56:44] [Client thread/INFO]: Holder lookups applied
+[10:56:44] [Client thread/INFO]: Injecting itemstacks
+[10:56:44] [Client thread/INFO]: Itemstack injection complete
+[10:56:44] [Client thread/INFO]: [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[10:56:44] [Client thread/ERROR]: Couldn't initialize twitch stream
+[10:56:44] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[10:56:44] [Thread-7/INFO]: Initializing LWJGL OpenAL
+[10:56:44] [Thread-7/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[10:56:44] [Thread-7/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[10:56:44] [Thread-7/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[10:56:44] [Thread-7/WARN]: ERROR MESSAGE:
+[10:56:44] [Thread-7/INFO]: Could not locate OpenAL library.
+[10:56:44] [Thread-7/WARN]: STACK TRACE:
+[10:56:44] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[10:56:44] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[10:56:44] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[10:56:44] [Thread-7/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[10:56:44] [Thread-7/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[10:56:44] [Thread-7/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[10:56:44] [Thread-7/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[10:56:44] [Client thread/INFO]: Max texture size: 16384
+[10:56:44] [Client thread/INFO]: Created: 16x16 textures-atlas
+[10:56:44] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[10:56:44] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[10:56:44] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[10:56:45] [Client thread/INFO]: Injecting itemstacks
+[10:56:45] [Client thread/INFO]: Itemstack injection complete
+[10:56:45] [Client thread/INFO]: Forge Mod Loader has successfully loaded 3 mods
+[10:56:45] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge
+[10:56:45] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[10:56:45] [Thread-9/INFO]: Switching to No Sound
+[10:56:45] [Thread-9/INFO]: (Silent Mode)
+[10:56:45] [Thread-10/INFO]: Initializing LWJGL OpenAL
+[10:56:45] [Thread-10/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[10:56:45] [Thread-10/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[10:56:45] [Thread-10/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[10:56:45] [Thread-10/WARN]: ERROR MESSAGE:
+[10:56:45] [Thread-10/INFO]: Could not locate OpenAL library.
+[10:56:45] [Thread-10/WARN]: STACK TRACE:
+[10:56:45] [Thread-10/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[10:56:45] [Thread-10/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[10:56:45] [Thread-10/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[10:56:45] [Thread-10/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[10:56:45] [Thread-10/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[10:56:45] [Thread-10/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[10:56:45] [Thread-10/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[10:56:45] [Client thread/INFO]: Max texture size: 16384
+[10:56:45] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[10:56:45] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[10:56:45] [Sound Library Loader/INFO]: Sound engine started
+[10:56:45] [Client thread/INFO]: Created: 512x512 textures-atlas
+[10:56:45] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[10:56:45] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[10:56:45] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[10:56:46] [Thread-13/INFO]: Switching to No Sound
+[10:56:46] [Thread-13/INFO]: (Silent Mode)
+[10:56:46] [Sound Library Loader/INFO]: Sound engine started
+[10:57:49] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[10:57:49] [Server thread/INFO]: Generating keypair
+[10:57:49] [Server thread/ERROR]: This world was saved with mod nocturneprobe which appears to be missing, things may not work well
+[10:57:49] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[10:57:49] [Server thread/INFO]: Applying holder lookups
+[10:57:49] [Server thread/INFO]: Holder lookups applied
+[10:57:49] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@582cea04)
+[10:57:49] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@582cea04)
+[10:57:49] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@582cea04)
+[10:57:49] [Server thread/INFO]: Preparing start region for level 0
+[10:57:50] [Server thread/INFO]: Changing view distance to 12, from 10
+[10:57:50] [Netty Local Client IO #0/INFO]: Server protocol version 2
+[10:57:50] [Netty Server IO #1/INFO]: Client protocol version 2
+[10:57:50] [Netty Server IO #1/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[10:57:50] [Netty Local Client IO #0/INFO]: [Netty Local Client IO #0] Client side modded connection established
+[10:57:50] [Server thread/INFO]: [Server thread] Server side modded connection established
+[10:57:50] [Server thread/INFO]: NocturneTest[local:E:42339e65] logged in with entity id 327 at (-58.5, 68.0, 289.5)
+[10:57:50] [Server thread/INFO]: NocturneTest joined the game
+[11:00:21] [Server thread/INFO]: Saving and pausing game...
+[11:00:21] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:00:21] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:00:21] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:00:22] [Server thread/INFO]: Stopping server
+[11:00:22] [Server thread/INFO]: Saving players
+[11:00:22] [Server thread/INFO]: Saving worlds
+[11:00:22] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:00:22] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:00:22] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:00:22] [Server thread/INFO]: Unloading dimension 0
+[11:00:22] [Server thread/INFO]: Unloading dimension -1
+[11:00:22] [Server thread/INFO]: Unloading dimension 1
+[11:00:23] [Server thread/INFO]: Applying holder lookups
+[11:00:23] [Server thread/INFO]: Holder lookups applied
+[11:00:31] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:00:31] [Server thread/INFO]: Generating keypair
+[11:00:31] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:00:31] [Server thread/INFO]: Applying holder lookups
+[11:00:31] [Server thread/INFO]: Holder lookups applied
+[11:00:31] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5a87b0b2)
+[11:00:31] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5a87b0b2)
+[11:00:31] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5a87b0b2)
+[11:00:31] [Server thread/INFO]: Preparing start region for level 0
+[11:00:31] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:00:31] [Netty Local Client IO #1/INFO]: Server protocol version 2
+[11:00:31] [Netty Server IO #3/INFO]: Client protocol version 2
+[11:00:31] [Netty Server IO #3/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:00:31] [Netty Local Client IO #1/INFO]: [Netty Local Client IO #1] Client side modded connection established
+[11:00:31] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:00:31] [Server thread/INFO]: NocturneTest[local:E:94bd3d55] logged in with entity id 85126 at (-58.5, 68.0, 289.5)
+[11:00:31] [Server thread/INFO]: NocturneTest joined the game
+[11:01:57] [Server thread/INFO]: Saving and pausing game...
+[11:01:57] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:01:57] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:01:57] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:01:58] [Server thread/INFO]: Stopping server
+[11:01:58] [Server thread/INFO]: Saving players
+[11:01:58] [Server thread/INFO]: Saving worlds
+[11:01:58] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:01:58] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:01:58] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:01:58] [Server thread/INFO]: Unloading dimension 0
+[11:01:58] [Server thread/INFO]: Unloading dimension -1
+[11:01:58] [Server thread/INFO]: Unloading dimension 1
+[11:01:58] [Server thread/INFO]: Applying holder lookups
+[11:01:58] [Server thread/INFO]: Holder lookups applied
+[11:02:06] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:02:06] [Server thread/INFO]: Generating keypair
+[11:02:06] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:02:06] [Server thread/INFO]: Applying holder lookups
+[11:02:06] [Server thread/INFO]: Holder lookups applied
+[11:02:06] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@7d1ad21b)
+[11:02:06] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@7d1ad21b)
+[11:02:06] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@7d1ad21b)
+[11:02:06] [Server thread/INFO]: Preparing start region for level 0
+[11:02:07] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:02:07] [Netty Local Client IO #2/INFO]: Server protocol version 2
+[11:02:07] [Netty Server IO #5/INFO]: Client protocol version 2
+[11:02:07] [Netty Server IO #5/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:02:07] [Netty Local Client IO #2/INFO]: [Netty Local Client IO #2] Client side modded connection established
+[11:02:07] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:02:07] [Server thread/INFO]: NocturneTest[local:E:75e79447] logged in with entity id 132432 at (-58.5, 68.0, 289.5)
+[11:02:07] [Server thread/INFO]: NocturneTest joined the game
+[11:04:26] [Server thread/INFO]: Saving and pausing game...
+[11:04:26] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:04:26] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:04:26] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:04:28] [Server thread/INFO]: Stopping server
+[11:04:28] [Server thread/INFO]: Saving players
+[11:04:28] [Server thread/INFO]: Saving worlds
+[11:04:28] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:04:28] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:04:28] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:04:28] [Server thread/INFO]: Unloading dimension 0
+[11:04:28] [Server thread/INFO]: Unloading dimension -1
+[11:04:28] [Server thread/INFO]: Unloading dimension 1
+[11:04:28] [Server thread/INFO]: Applying holder lookups
+[11:04:28] [Server thread/INFO]: Holder lookups applied
+[11:04:37] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:04:37] [Server thread/INFO]: Generating keypair
+[11:04:37] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:04:37] [Server thread/INFO]: Applying holder lookups
+[11:04:37] [Server thread/INFO]: Holder lookups applied
+[11:04:37] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@39ae5c81)
+[11:04:37] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@39ae5c81)
+[11:04:37] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@39ae5c81)
+[11:04:37] [Server thread/INFO]: Preparing start region for level 0
+[11:04:37] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:04:37] [Netty Local Client IO #3/INFO]: Server protocol version 2
+[11:04:37] [Netty Server IO #7/INFO]: Client protocol version 2
+[11:04:37] [Netty Server IO #7/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:04:37] [Netty Local Client IO #3/INFO]: [Netty Local Client IO #3] Client side modded connection established
+[11:04:37] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:04:37] [Server thread/INFO]: NocturneTest[local:E:49aff219] logged in with entity id 208941 at (-58.5, 68.0, 289.5)
+[11:04:37] [Server thread/INFO]: NocturneTest joined the game
+[11:04:53] [Server thread/INFO]: Saving and pausing game...
+[11:04:53] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:04:53] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:04:53] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:04:54] [Server thread/INFO]: Stopping server
+[11:04:54] [Server thread/INFO]: Saving players
+[11:04:54] [Server thread/INFO]: Saving worlds
+[11:04:54] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:04:54] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:04:54] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:04:54] [Server thread/INFO]: Unloading dimension 0
+[11:04:54] [Server thread/INFO]: Unloading dimension -1
+[11:04:54] [Server thread/INFO]: Unloading dimension 1
+[11:04:54] [Server thread/INFO]: Applying holder lookups
+[11:04:54] [Server thread/INFO]: Holder lookups applied
+[11:05:03] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:05:03] [Server thread/INFO]: Generating keypair
+[11:05:03] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:05:03] [Server thread/INFO]: Applying holder lookups
+[11:05:03] [Server thread/INFO]: Holder lookups applied
+[11:05:03] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@7bf85824)
+[11:05:03] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@7bf85824)
+[11:05:03] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@7bf85824)
+[11:05:03] [Server thread/INFO]: Preparing start region for level 0
+[11:05:03] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:05:03] [Netty Local Client IO #4/INFO]: Server protocol version 2
+[11:05:03] [Netty Server IO #9/INFO]: Client protocol version 2
+[11:05:03] [Netty Server IO #9/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:05:03] [Netty Local Client IO #4/INFO]: [Netty Local Client IO #4] Client side modded connection established
+[11:05:03] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:05:03] [Server thread/INFO]: NocturneTest[local:E:35157130] logged in with entity id 218334 at (-58.5, 68.0, 289.5)
+[11:05:03] [Server thread/INFO]: NocturneTest joined the game
+[11:05:19] [Server thread/INFO]: Saving and pausing game...
+[11:05:19] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:05:19] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:05:19] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:05:20] [Server thread/INFO]: Stopping server
+[11:05:20] [Server thread/INFO]: Saving players
+[11:05:20] [Server thread/INFO]: Saving worlds
+[11:05:20] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:05:20] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:05:20] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:05:20] [Server thread/INFO]: Unloading dimension 0
+[11:05:20] [Server thread/INFO]: Unloading dimension -1
+[11:05:20] [Server thread/INFO]: Unloading dimension 1
+[11:05:20] [Server thread/INFO]: Applying holder lookups
+[11:05:20] [Server thread/INFO]: Holder lookups applied
+[11:05:29] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:05:29] [Server thread/INFO]: Generating keypair
+[11:05:29] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:05:29] [Server thread/INFO]: Applying holder lookups
+[11:05:29] [Server thread/INFO]: Holder lookups applied
+[11:05:29] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@2557a84b)
+[11:05:29] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@2557a84b)
+[11:05:29] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@2557a84b)
+[11:05:29] [Server thread/INFO]: Preparing start region for level 0
+[11:05:30] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:05:30] [Netty Local Client IO #5/INFO]: Server protocol version 2
+[11:05:30] [Netty Server IO #11/INFO]: Client protocol version 2
+[11:05:30] [Netty Server IO #11/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:05:30] [Netty Local Client IO #5/INFO]: [Netty Local Client IO #5] Client side modded connection established
+[11:05:30] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:05:30] [Server thread/INFO]: NocturneTest[local:E:f3e87cf1] logged in with entity id 227338 at (-58.5, 68.0, 289.5)
+[11:05:30] [Server thread/INFO]: NocturneTest joined the game
+[11:05:46] [Server thread/INFO]: Saving and pausing game...
+[11:05:46] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:05:46] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:05:46] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:05:47] [Server thread/INFO]: Stopping server
+[11:05:47] [Server thread/INFO]: Saving players
+[11:05:47] [Server thread/INFO]: Saving worlds
+[11:05:47] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:05:47] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:05:47] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:05:47] [Server thread/INFO]: Unloading dimension 0
+[11:05:47] [Server thread/INFO]: Unloading dimension -1
+[11:05:47] [Server thread/INFO]: Unloading dimension 1
+[11:05:47] [Server thread/INFO]: Applying holder lookups
+[11:05:47] [Server thread/INFO]: Holder lookups applied
+[11:05:56] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:05:56] [Server thread/INFO]: Generating keypair
+[11:05:56] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:05:56] [Server thread/INFO]: Applying holder lookups
+[11:05:56] [Server thread/INFO]: Holder lookups applied
+[11:05:56] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@59542ffb)
+[11:05:56] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@59542ffb)
+[11:05:56] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@59542ffb)
+[11:05:56] [Server thread/INFO]: Preparing start region for level 0
+[11:05:56] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:05:56] [Netty Local Client IO #6/INFO]: Server protocol version 2
+[11:05:56] [Netty Server IO #13/INFO]: Client protocol version 2
+[11:05:56] [Netty Server IO #13/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:05:56] [Netty Local Client IO #6/INFO]: [Netty Local Client IO #6] Client side modded connection established
+[11:05:56] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:05:56] [Server thread/INFO]: NocturneTest[local:E:5f16d81f] logged in with entity id 236132 at (-58.5, 68.0, 289.5)
+[11:05:56] [Server thread/INFO]: NocturneTest joined the game
+[11:06:12] [Server thread/INFO]: Saving and pausing game...
+[11:06:12] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:06:12] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:06:12] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:06:13] [Server thread/INFO]: Stopping server
+[11:06:13] [Server thread/INFO]: Saving players
+[11:06:13] [Server thread/INFO]: Saving worlds
+[11:06:13] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:06:13] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:06:13] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:06:13] [Server thread/INFO]: Unloading dimension 0
+[11:06:13] [Server thread/INFO]: Unloading dimension -1
+[11:06:13] [Server thread/INFO]: Unloading dimension 1
+[11:06:13] [Server thread/INFO]: Applying holder lookups
+[11:06:13] [Server thread/INFO]: Holder lookups applied
+[11:06:22] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:06:22] [Server thread/INFO]: Generating keypair
+[11:06:22] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:06:22] [Server thread/INFO]: Applying holder lookups
+[11:06:22] [Server thread/INFO]: Holder lookups applied
+[11:06:22] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@4540e498)
+[11:06:22] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@4540e498)
+[11:06:22] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@4540e498)
+[11:06:22] [Server thread/INFO]: Preparing start region for level 0
+[11:06:22] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:06:22] [Netty Local Client IO #7/INFO]: Server protocol version 2
+[11:06:22] [Netty Server IO #15/INFO]: Client protocol version 2
+[11:06:22] [Netty Server IO #15/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:06:22] [Netty Local Client IO #7/INFO]: [Netty Local Client IO #7] Client side modded connection established
+[11:06:22] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:06:22] [Server thread/INFO]: NocturneTest[local:E:35c4ec77] logged in with entity id 244757 at (-58.5, 68.0, 289.5)
+[11:06:22] [Server thread/INFO]: NocturneTest joined the game
+[11:06:38] [Server thread/INFO]: Saving and pausing game...
+[11:06:38] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:06:38] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:06:38] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:06:40] [Server thread/INFO]: Stopping server
+[11:06:40] [Server thread/INFO]: Saving players
+[11:06:40] [Server thread/INFO]: Saving worlds
+[11:06:40] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:06:40] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:06:40] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:06:40] [Server thread/INFO]: Unloading dimension 0
+[11:06:40] [Server thread/INFO]: Unloading dimension -1
+[11:06:40] [Server thread/INFO]: Unloading dimension 1
+[11:06:40] [Server thread/INFO]: Applying holder lookups
+[11:06:40] [Server thread/INFO]: Holder lookups applied
+[11:06:48] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:06:48] [Server thread/INFO]: Generating keypair
+[11:06:48] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:06:48] [Server thread/INFO]: Applying holder lookups
+[11:06:48] [Server thread/INFO]: Holder lookups applied
+[11:06:48] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@6b6b2917)
+[11:06:48] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@6b6b2917)
+[11:06:48] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@6b6b2917)
+[11:06:48] [Server thread/INFO]: Preparing start region for level 0
+[11:06:49] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:06:49] [Netty Local Client IO #8/INFO]: Server protocol version 2
+[11:06:49] [Netty Server IO #17/INFO]: Client protocol version 2
+[11:06:49] [Netty Server IO #17/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:06:49] [Netty Local Client IO #8/INFO]: [Netty Local Client IO #8] Client side modded connection established
+[11:06:49] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:06:49] [Server thread/INFO]: NocturneTest[local:E:1ea4fe06] logged in with entity id 254324 at (-58.5, 68.0, 289.5)
+[11:06:49] [Server thread/INFO]: NocturneTest joined the game
+[11:07:05] [Server thread/INFO]: Saving and pausing game...
+[11:07:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:07:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:07:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:07:06] [Server thread/INFO]: Stopping server
+[11:07:06] [Server thread/INFO]: Saving players
+[11:07:06] [Server thread/INFO]: Saving worlds
+[11:07:06] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:07:06] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:07:06] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:07:06] [Server thread/INFO]: Unloading dimension 0
+[11:07:06] [Server thread/INFO]: Unloading dimension -1
+[11:07:06] [Server thread/INFO]: Unloading dimension 1
+[11:07:06] [Server thread/INFO]: Applying holder lookups
+[11:07:06] [Server thread/INFO]: Holder lookups applied
+[11:07:15] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:07:15] [Server thread/INFO]: Generating keypair
+[11:07:15] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:07:15] [Server thread/INFO]: Applying holder lookups
+[11:07:15] [Server thread/INFO]: Holder lookups applied
+[11:07:15] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@36c1bb7a)
+[11:07:15] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@36c1bb7a)
+[11:07:15] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@36c1bb7a)
+[11:07:15] [Server thread/INFO]: Preparing start region for level 0
+[11:07:15] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:07:15] [Netty Local Client IO #9/INFO]: Server protocol version 2
+[11:07:15] [Netty Server IO #19/INFO]: Client protocol version 2
+[11:07:15] [Netty Server IO #19/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:07:15] [Netty Local Client IO #9/INFO]: [Netty Local Client IO #9] Client side modded connection established
+[11:07:15] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:07:15] [Server thread/INFO]: NocturneTest[local:E:bcad18dd] logged in with entity id 263387 at (-58.5, 68.0, 289.5)
+[11:07:15] [Server thread/INFO]: NocturneTest joined the game
+[11:07:31] [Server thread/INFO]: Saving and pausing game...
+[11:07:31] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:07:31] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:07:31] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:07:32] [Server thread/INFO]: Stopping server
+[11:07:32] [Server thread/INFO]: Saving players
+[11:07:32] [Server thread/INFO]: Saving worlds
+[11:07:32] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:07:32] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:07:32] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:07:32] [Server thread/INFO]: Unloading dimension 0
+[11:07:32] [Server thread/INFO]: Unloading dimension -1
+[11:07:32] [Server thread/INFO]: Unloading dimension 1
+[11:07:32] [Server thread/INFO]: Applying holder lookups
+[11:07:32] [Server thread/INFO]: Holder lookups applied
+[11:07:41] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:07:41] [Server thread/INFO]: Generating keypair
+[11:07:41] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:07:41] [Server thread/INFO]: Applying holder lookups
+[11:07:41] [Server thread/INFO]: Holder lookups applied
+[11:07:41] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3d0f9b7a)
+[11:07:41] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3d0f9b7a)
+[11:07:41] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3d0f9b7a)
+[11:07:41] [Server thread/INFO]: Preparing start region for level 0
+[11:07:41] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:07:41] [Netty Local Client IO #10/INFO]: Server protocol version 2
+[11:07:41] [Netty Server IO #21/INFO]: Client protocol version 2
+[11:07:41] [Netty Server IO #21/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:07:41] [Netty Local Client IO #10/INFO]: [Netty Local Client IO #10] Client side modded connection established
+[11:07:41] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:07:41] [Server thread/INFO]: NocturneTest[local:E:ff25c5fe] logged in with entity id 272592 at (-58.5, 68.0, 289.5)
+[11:07:41] [Server thread/INFO]: NocturneTest joined the game
+[11:07:57] [Server thread/INFO]: Saving and pausing game...
+[11:07:57] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:07:57] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:07:57] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:07:59] [Server thread/INFO]: Stopping server
+[11:07:59] [Server thread/INFO]: Saving players
+[11:07:59] [Server thread/INFO]: Saving worlds
+[11:07:59] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:07:59] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:07:59] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:07:59] [Server thread/INFO]: Unloading dimension 0
+[11:07:59] [Server thread/INFO]: Unloading dimension -1
+[11:07:59] [Server thread/INFO]: Unloading dimension 1
+[11:07:59] [Server thread/INFO]: Applying holder lookups
+[11:07:59] [Server thread/INFO]: Holder lookups applied
+[11:08:08] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:08:08] [Server thread/INFO]: Generating keypair
+[11:08:08] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:08:08] [Server thread/INFO]: Applying holder lookups
+[11:08:08] [Server thread/INFO]: Holder lookups applied
+[11:08:08] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@520937dc)
+[11:08:08] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@520937dc)
+[11:08:08] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@520937dc)
+[11:08:08] [Server thread/INFO]: Preparing start region for level 0
+[11:08:08] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:08:08] [Netty Local Client IO #11/INFO]: Server protocol version 2
+[11:08:08] [Netty Server IO #23/INFO]: Client protocol version 2
+[11:08:08] [Netty Server IO #23/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:08:08] [Netty Local Client IO #11/INFO]: [Netty Local Client IO #11] Client side modded connection established
+[11:08:08] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:08:08] [Server thread/INFO]: NocturneTest[local:E:57f8c81e] logged in with entity id 281506 at (-58.5, 68.0, 289.5)
+[11:08:08] [Server thread/INFO]: NocturneTest joined the game
+[11:08:24] [Server thread/INFO]: Saving and pausing game...
+[11:08:24] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:08:24] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:08:24] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:08:25] [Server thread/INFO]: Stopping server
+[11:08:25] [Server thread/INFO]: Saving players
+[11:08:25] [Server thread/INFO]: Saving worlds
+[11:08:25] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[11:08:25] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[11:08:25] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[11:08:25] [Server thread/INFO]: Unloading dimension 0
+[11:08:25] [Server thread/INFO]: Unloading dimension -1
+[11:08:25] [Server thread/INFO]: Unloading dimension 1
+[11:08:25] [Server thread/INFO]: Applying holder lookups
+[11:08:25] [Server thread/INFO]: Holder lookups applied
+[11:08:34] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[11:08:34] [Server thread/INFO]: Generating keypair
+[11:08:34] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[11:08:34] [Server thread/INFO]: Applying holder lookups
+[11:08:34] [Server thread/INFO]: Holder lookups applied
+[11:08:34] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3204b921)
+[11:08:34] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3204b921)
+[11:08:34] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3204b921)
+[11:08:34] [Server thread/INFO]: Preparing start region for level 0
+[11:08:34] [Server thread/INFO]: Changing view distance to 12, from 10
+[11:08:34] [Netty Local Client IO #12/INFO]: Server protocol version 2
+[11:08:34] [Netty Server IO #1/INFO]: Client protocol version 2
+[11:08:34] [Netty Server IO #1/INFO]: Client attempting to join with 3 mods : FML@8.0.99.99,Forge@11.15.1.2318,mcp@9.19
+[11:08:34] [Netty Local Client IO #12/INFO]: [Netty Local Client IO #12] Client side modded connection established
+[11:08:34] [Server thread/INFO]: [Server thread] Server side modded connection established
+[11:08:34] [Server thread/INFO]: NocturneTest[local:E:fe214451] logged in with entity id 290675 at (-58.5, 68.0, 289.5)
+[11:08:34] [Server thread/INFO]: NocturneTest joined the game

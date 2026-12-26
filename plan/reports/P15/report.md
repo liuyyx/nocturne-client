@@ -23,9 +23,9 @@ P00–P14 当前状态：
 - P11：BLOCKED（11.2 模型训练版本/分发授权未确认）。
 - P12：ACTIVE/PARTIAL（12.1/12.2/12.4 完成，12.3 未完成；vanilla 无入口 BLOCKED，NeoForge UNKNOWN）。
 - P13：ACTIVE（13.1 Linux 本机 PASS；13.2 Windows/13.3 macOS 缺原生环境）。
-- P14：ACTIVE/PARTIAL（14.1 缺原游戏基线与其余锚点；14.2 待 60fps 复测；14.3 TODO 长稳；14.4 PASS 本机范围）。
+- P14：ACTIVE/PARTIAL（14.1 缺原游戏基线与其余锚点；14.2 PASS 2026-12-26；14.3 **FAIL** 上游 Forge 1.8.9 Netty 线程累积，无 Probe 对照已确认，Probe 引用清理已完成，需用户决定接受限制或更换锚点/调整计划；14.4 PASS 本机范围）。
 
-最小解锁条件：P11.2 确认目标哈希/训练版本/分发授权；P12.3 逐格验收；P13.2/13.3 原生 Windows/macOS；P14 补齐原游戏基线/其他锚点、60fps 延迟复测与 60 分钟长稳；P15 补齐 23 项 ID 反查表、许可证/分发清单与三端干净复现。
+最小解锁条件：P11.2 确认目标哈希/训练版本/分发授权；P12.3 逐格验收；P13.2/13.3 原生 Windows/macOS；P14 补齐原游戏基线/其他锚点，并由用户决定接受 Forge 1.8.9 上游 Netty 线程限制或更换锚点/调整计划（同时完成清理后真机复测）；P15 补齐 23 项 ID 反查表、许可证/分发清单与三端干净复现。
 
 **结论：当前不得报告 `PROJECT_COMPLETE`。**
 
@@ -33,4 +33,4 @@ P00–P14 当前状态：
 
 - [P14/report.md](../P14/report.md)、[P14/14.1/environment.md](../P14/14.1/environment.md)、[P14/14.4/report.md](../P14/14.4/report.md)
 - [P12/report.md](../P12/report.md)、[P13/report.md](../P13/report.md)、[P11/report.md](../P11/report.md)
-- [evidence/hud-align-2026-12-25/](../../../evidence/hud-align-2026-12-25/)、[evidence/overlay-latency-2026-12-25/](../../../evidence/overlay-latency-2026-12-25/)、[evidence/p14-alloff-2026-12-25/](../../../evidence/p14-alloff-2026-12-25/)、[evidence/p14-hud-2026-12-25/](../../../evidence/p14-hud-2026-12-25/)
+- [evidence/hud-align-2026-12-25/](../../../evidence/hud-align-2026-12-25/)、[evidence/overlay-latency-2026-12-25/](../../../evidence/overlay-latency-2026-12-25/)、[evidence/p14-alloff-2026-12-25/](../../../evidence/p14-alloff-2026-12-25/)、[evidence/p14-hud-2026-12-25/](../../../evidence/p14-hud-2026-12-25/)、[evidence/p14-long-2026-12-26/](../../../evidence/p14-long-2026-12-26/)、[evidence/p14-long-control-2026-12-26/](../../../evidence/p14-long-control-2026-12-26/)

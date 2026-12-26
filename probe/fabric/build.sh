@@ -71,6 +71,8 @@ invmanager_src=()
 hud_source=$(overlay_source HudOverlay)
 if [[ -n $hud_source ]]; then
     extra_src+=("$hud_source")
+fi
+if [[ -n $hud_source || -f $host_dir/HudBindings.java ]]; then
     hud_src=("$src/../hud/ArrayListHud.java" "$src/../hud/HudLayout.java"
         "$src/../hud/InventoryHud.java" "$src/../hud/KeybindHud.java"
         "$src/../hud/KeystrokesHud.java" "$src/../hud/NotificationHud.java"
@@ -85,9 +87,15 @@ if [[ -n $world_source || -f $host_dir/WorldBindings.java ]]; then
         "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java"
         "$src/../world/OreCatalog.java")
 fi
+if [[ -f $host_dir/WorldBindings.java || -f $host_dir/HudBindings.java ]]; then
+    host_src=("$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java"
+        "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java")
+fi
 if [[ -f $host_dir/WorldBindings.java ]]; then
     extra_src+=("$host_dir/WorldBindings.java")
-    host_src=("$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java")
+fi
+if [[ -f $host_dir/HudBindings.java ]]; then
+    extra_src+=("$host_dir/HudBindings.java")
 fi
 killaura_source=$(overlay_source KillAuraOverlay)
 if [[ -n $killaura_source ]]; then

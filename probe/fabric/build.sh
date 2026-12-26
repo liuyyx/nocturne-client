@@ -113,6 +113,9 @@ if [[ -n $killaura_source || -f $host_dir/KillAuraBindings.java ]]; then
     combat_src=("$src/../combat/KillAura.java")
 fi
 scaffold_source=$(overlay_source ScaffoldOverlay)
+if [[ $host_version == 1.21.1 || $host_version == 1.21.11 ]]; then
+    scaffold_source=''
+fi
 if [[ -n $scaffold_source ]]; then
     extra_src+=("$scaffold_source")
 fi

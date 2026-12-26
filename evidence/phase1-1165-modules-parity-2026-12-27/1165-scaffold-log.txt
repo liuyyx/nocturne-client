@@ -1,0 +1,24 @@
+[04:44:18] [main/INFO]: [STDOUT]: [Nocturne] killaura state=disabled
+[04:44:18] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[04:44:53] [main/INFO]: [STDOUT]: [Nocturne] scaffold world changed
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura enabled=true
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[04:45:39] [main/INFO]: [STDOUT]: [Nocturne] killaura state=paused:screen
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[04:45:59] [main/INFO]: [STDOUT]: [Nocturne] killaura enabled=false
+[04:45:59] [main/INFO]: [STDOUT]: [Nocturne] killaura state=disabled
+[04:46:01] [main/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[04:46:01] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[04:46:03] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[04:46:05] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[04:46:06] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[04:46:08] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[04:46:11] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[04:46:13] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[04:46:13] [main/INFO]: [STDOUT]: [Nocturne] scaffold place x=0 y=99 z=1 slot=0 before=16 after=15 ok=true placed=1
+[04:46:17] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[04:46:19] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[04:46:19] [Server thread/INFO]: [NocturneTest] SCAFFOLD_STONE_OK
+[04:46:19] [main/INFO]: [CHAT] [NocturneTest] SCAFFOLD_STONE_OK
+[04:46:20] [main/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[04:46:20] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled

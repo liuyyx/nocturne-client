@@ -1,0 +1,29 @@
+[04:45:30] [main/INFO]: [CHAT] Teleported NocturneTest to 0.5, 100.0, 0.5
+[04:45:33] [main/INFO]: [CHAT] Set own game mode to Survival Mode
+[04:45:35] [main/INFO]: [CHAT] No blocks were filled
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura enabled=true
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=584 health=7.0
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=563 health=6.0
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=584 health=6.0
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=563 health=5.0
+[04:45:39] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=584 health=5.0
+[04:45:39] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=563 health=4.0
+[04:45:39] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=584 health=4.0
+[04:45:39] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=563 health=3.0
+[04:45:39] [main/INFO]: [STDOUT]: [Nocturne] killaura state=paused:screen
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=584 health=1.0
+[04:45:41] [main/INFO]: [CHAT] Summoned new Zombie
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura target id=1214 category=MONSTER health=20.0 distance=1.699999988079071 candidates=1 esp=CIRCLE
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=20.0 after=20.0
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=19.06 after=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=19.06 after=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=19.06 after=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=19.06 after=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=19.06 after=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=18.688799
+[04:45:42] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=18.688799 after=18.688799
+[04:45:42] [main/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=1214
+ack: '1 ee5701ec-6be6-4c07-a987-6343f4104f77 killAura 22 true\nactive 88809829857208'

@@ -1,0 +1,189 @@
+[04:44:18] [main/INFO]: [STDOUT]: [Nocturne] killaura state=disabled
+[04:44:18] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[04:44:53] [main/INFO]: [STDOUT]: [Nocturne] killaura world changed
+[04:44:53] [main/INFO]: [STDOUT]: [Nocturne] scaffold world changed
+[04:45:20] [main/INFO]: [CHAT] Target has no effects to remove
+[04:45:24] [main/INFO]: [CHAT] Set own game mode to Creative Mode
+[04:45:27] [main/INFO]: [CHAT] Successfully filled 70 blocks
+[04:45:30] [main/INFO]: [CHAT] Teleported NocturneTest to 0.5, 100.0, 0.5
+[04:45:33] [main/INFO]: [CHAT] Set own game mode to Survival Mode
+[04:45:35] [main/INFO]: [CHAT] No blocks were filled
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura enabled=true
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=584 health=7.0
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=563 health=6.0
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=584 health=6.0
+[04:45:38] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=563 health=5.0
+[04:45:39] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=584 health=5.0
+[04:45:39] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=563 health=4.0
+[04:45:39] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=584 health=4.0
+[04:45:39] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=563 health=3.0
+[04:45:39] [main/INFO]: [STDOUT]: [Nocturne] killaura state=paused:screen
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=584 health=1.0
+[04:45:41] [main/INFO]: [CHAT] Summoned new Zombie
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura target id=1214 category=MONSTER health=20.0 distance=1.699999988079071 candidates=1 esp=CIRCLE
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=20.0 after=20.0
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=19.06 after=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=19.06 after=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=19.06 after=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=19.06 after=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=19.06 after=19.06
+[04:45:41] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=18.688799
+[04:45:42] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=18.688799 after=18.688799
+[04:45:42] [main/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=1214
+[04:45:43] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=465 health=2.0
+[04:45:43] [main/INFO]: [STDOUT]: [Nocturne] killaura target id=1214 category=MONSTER health=18.688799 distance=3.9700677446377126 candidates=1 esp=CIRCLE
+[04:45:44] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=17.688799
+[04:45:44] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=17.688799 after=17.688799
+[04:45:44] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=17.688799 after=17.688799
+[04:45:44] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=465 health=1.0
+[04:45:44] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=17.688799 after=17.688799
+[04:45:44] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=17.317598
+[04:45:44] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=17.317598 after=17.317598
+[04:45:44] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=17.317598 after=17.317598
+[04:45:44] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=17.317598 after=17.317598
+[04:45:45] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=17.317598 after=17.317598
+[04:45:45] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=17.317598 after=17.317598
+[04:45:45] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=16.346397
+[04:45:45] [main/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=1214
+[04:45:45] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=15.346397
+[04:45:46] [main/INFO]: [STDOUT]: [Nocturne] killaura target id=1214 category=MONSTER health=15.346397 distance=3.952848295370738 candidates=1 esp=CIRCLE
+[04:45:46] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=15.346397 after=15.346397
+[04:45:46] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=14.346397
+[04:45:46] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=14.346397 after=14.346397
+[04:45:46] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=14.346397 after=14.346397
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=14.346397 after=14.346397
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=14.346397 after=14.346397
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=14.346397 after=14.346397
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=13.346397
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=13.346397 after=13.346397
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=13.346397 after=13.346397
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=13.346397 after=13.346397
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=13.346397 after=13.346397
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=12.975198
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=12.975198 after=12.975198
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=12.375197
+[04:45:47] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=12.375197 after=12.375197
+[04:45:48] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=12.375197 after=12.375197
+[04:45:48] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=12.375197 after=12.375197
+[04:45:48] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=12.375197 after=12.375197
+[04:45:48] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=11.823548
+[04:45:48] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=11.823548 after=11.823548
+[04:45:48] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=11.823548 after=11.823548
+[04:45:48] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=11.823548 after=11.823548
+[04:45:48] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=10.823548
+[04:45:49] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=10.823548 after=10.823548
+[04:45:49] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=9.883549
+[04:45:49] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=9.883549 after=9.883549
+[04:45:49] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=9.883549 after=9.883549
+[04:45:49] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=9.883549 after=9.883549
+[04:45:50] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=8.883549
+[04:45:50] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=8.883549 after=8.883549
+[04:45:50] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=8.883549 after=8.883549
+[04:45:50] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=8.883549 after=8.883549
+[04:45:50] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=8.883549 after=8.883549
+[04:45:50] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=8.3319
+[04:45:50] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=8.3319 after=8.3319
+[04:45:50] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=8.3319 after=8.3319
+[04:45:51] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=8.3319 after=8.3319
+[04:45:51] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=8.3319 after=8.3319
+[04:45:51] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=8.3319 after=8.3319
+[04:45:51] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=7.9238997
+[04:45:51] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=7.5526996
+[04:45:51] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=7.5526996 after=7.5526996
+[04:45:51] [main/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=1214
+[04:45:51] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=6.5526996
+[04:45:52] [main/INFO]: [STDOUT]: [Nocturne] killaura target id=1214 category=MONSTER health=6.5526996 distance=3.93086819879694 candidates=1 esp=CIRCLE
+[04:45:52] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=5.5526996
+[04:45:52] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=5.5526996 after=5.5526996
+[04:45:52] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=5.5526996 after=5.5526996
+[04:45:52] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=5.1814995
+[04:45:52] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=5.1814995 after=5.1814995
+[04:45:53] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=5.1814995 after=5.1814995
+[04:45:53] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=5.1814995 after=5.1814995
+[04:45:53] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=5.1814995 after=5.1814995
+[04:45:53] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=5.0041223
+[04:45:53] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=4.0041223
+[04:45:53] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=4.0041223 after=4.0041223
+[04:45:53] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=3.0641222
+[04:45:53] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=3.0641222 after=3.0641222
+[04:45:54] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=3.0641222 after=3.0641222
+[04:45:54] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=3.0641222 after=3.0641222
+[04:45:54] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=2.0641222
+[04:45:54] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=2.0641222 after=2.0641222
+[04:45:55] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=1.1241221
+[04:45:55] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=1.1241221 after=1.1241221
+[04:45:55] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=1.1241221 after=1.1241221
+[04:45:55] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=1.1241221 after=1.1241221
+[04:45:55] [main/INFO]: [STDOUT]: [Nocturne] killaura damage id=1214 health=0.12412214
+[04:45:56] [main/INFO]: [STDOUT]: [Nocturne] killaura attack id=1214 before=0.12412214 after=0.12412214
+[04:45:56] [main/INFO]: [CHAT] NocturneTest has made the advancement [Monster Hunter]
+[04:45:56] [main/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=1214
+[04:45:59] [main/INFO]: [STDOUT]: [Nocturne] killaura enabled=false
+[04:45:59] [main/INFO]: [STDOUT]: [Nocturne] killaura state=disabled
+[04:46:01] [main/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[04:46:01] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[04:46:03] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[04:46:05] [main/INFO]: [CHAT] Teleported NocturneTest to 0.5, 100.0, 0.5
+[04:46:05] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[04:46:06] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[04:46:08] [main/INFO]: [CHAT] Changed the block at 0, 99, 1
+[04:46:08] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[04:46:11] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[04:46:13] [main/INFO]: [CHAT] Gave 16 [Stone] to NocturneTest
+[04:46:13] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[04:46:13] [main/INFO]: [STDOUT]: [Nocturne] scaffold place x=0 y=99 z=1 slot=0 before=16 after=15 ok=true placed=1
+[04:46:17] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[04:46:19] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[04:46:19] [Server thread/INFO]: [NocturneTest] SCAFFOLD_STONE_OK
+[04:46:19] [main/INFO]: [CHAT] [NocturneTest] SCAFFOLD_STONE_OK
+[04:46:20] [main/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[04:46:20] [main/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[04:46:37] [main/INFO]: [STDOUT]: [Nocturne] stealer enabled=true
+[04:46:40] [main/INFO]: [CHAT] Removed 15 items from player NocturneTest
+[04:46:43] [main/INFO]: [CHAT] Changed the block at 0, 101, 1
+[04:46:46] [main/INFO]: [CHAT] Replaced a slot at 0, 101, 1 with [Diamond Sword]
+[04:47:00] [main/INFO]: [STDOUT]: [Nocturne] stealer enabled=false
+[04:47:03] [main/INFO]: [CHAT] Replaced a slot at 0, 101, 1 with [Emerald]
+[04:47:06] [main/INFO]: [CHAT] No items were found on player NocturneTest
+[04:47:23] [main/INFO]: [CHAT] Teleported NocturneTest to 0.5, 100.0, 0.5
+[04:47:26] [main/INFO]: [CHAT] Could not set the block
+[04:47:29] [main/INFO]: [CHAT] Replaced a slot at 0, 101, 1 with [Diamond Sword]
+[04:47:30] [main/INFO]: [STDOUT]: [Nocturne] stealer enabled=true
+[04:47:33] [main/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=1 invCount=0
+[04:47:33] [main/INFO]: [STDOUT]: [Nocturne] stealer chest slot=0 item=minecraft.diamond_sword count=1
+[04:47:34] [main/INFO]: [STDOUT]: [Nocturne] stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=1
+[04:47:34] [main/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=0 invCount=1
+[04:47:50] [main/INFO]: [STDOUT]: [Nocturne] stealer enabled=false
+[04:47:53] [main/INFO]: [CHAT] Teleported NocturneTest to 0.5, 100.0, 0.5
+[04:47:56] [main/INFO]: [CHAT] Could not set the block
+[04:47:59] [main/INFO]: [CHAT] Replaced a slot at 0, 101, 1 with [Emerald]
+[04:48:01] [main/INFO]: [CHAT] Removed 1 items from player NocturneTest
+[04:48:17] [main/INFO]: [CHAT] No items were found on player NocturneTest
+[04:48:20] [main/INFO]: [CHAT] Replaced a slot on NocturneTest with [Dirt]
+[04:48:23] [main/INFO]: [CHAT] NocturneTest has made the advancement [Diamonds!]
+[04:48:23] [main/INFO]: [CHAT] Replaced a slot on NocturneTest with [Diamond]
+[04:48:26] [main/INFO]: [CHAT] Replaced a slot on NocturneTest with [Dirt]
+[04:48:29] [main/INFO]: [CHAT] Replaced a slot on NocturneTest with [Stone]
+[04:48:32] [main/INFO]: [CHAT] Replaced a slot on NocturneTest with [Dirt]
+[04:48:33] [main/INFO]: [STDOUT]: [Nocturne] invmanager enabled=true
+[04:48:34] [main/INFO]: [STDOUT]: [Nocturne] invmanager menu open invCount=33
+[04:48:34] [main/INFO]: [STDOUT]: [Nocturne] invmanager before slot=0 item=minecraft.dirt:0 count=5
+[04:48:34] [main/INFO]: [STDOUT]: [Nocturne] invmanager before slot=9 item=minecraft.dirt:0 count=10
+[04:48:34] [main/INFO]: [STDOUT]: [Nocturne] invmanager before slot=10 item=minecraft.diamond:0 count=5
+[04:48:34] [main/INFO]: [STDOUT]: [Nocturne] invmanager before slot=11 item=minecraft.dirt:0 count=10
+[04:48:34] [main/INFO]: [STDOUT]: [Nocturne] invmanager before slot=12 item=minecraft.stone:0 count=3
+[04:48:34] [main/INFO]: [STDOUT]: [Nocturne] invmanager plan moves=3 clicks=7 invCount=33
+[04:48:34] [main/INFO]: [STDOUT]: [Nocturne] invmanager move index=1/3 clicks=2 slots=11,9
+[04:48:34] [main/INFO]: [STDOUT]: [Nocturne] invmanager move index=2/3 clicks=3 slots=12,10,12
+[04:48:35] [main/INFO]: [STDOUT]: [Nocturne] invmanager move index=3/3 clicks=2 slots=12,11
+[04:48:35] [main/INFO]: [STDOUT]: [Nocturne] invmanager sorted moves=3 clicks=7 invCount=33
+[04:48:35] [main/INFO]: [STDOUT]: [Nocturne] invmanager clean invCount=33
+[04:48:35] [main/INFO]: [STDOUT]: [Nocturne] invmanager after slot=0 item=minecraft.dirt:0 count=5
+[04:48:35] [main/INFO]: [STDOUT]: [Nocturne] invmanager after slot=9 item=minecraft.dirt:0 count=20
+[04:48:35] [main/INFO]: [STDOUT]: [Nocturne] invmanager after slot=10 item=minecraft.stone:0 count=3
+[04:48:35] [main/INFO]: [STDOUT]: [Nocturne] invmanager after slot=11 item=minecraft.diamond:0 count=5
+[04:48:45] [main/INFO]: [STDOUT]: [Nocturne] invmanager enabled=false
+[04:48:45] [main/INFO]: [STDOUT]: [Nocturne] invmanager stop reason=disabled

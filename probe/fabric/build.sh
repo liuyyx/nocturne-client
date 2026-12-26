@@ -141,6 +141,9 @@ if [[ -f $host_dir/StealerBindings.java ]]; then
     extra_src+=("$host_dir/StealerBindings.java")
 fi
 invmanager_source=$(overlay_source InvManagerOverlay)
+if [[ $host_version == 1.21.1 || $host_version == 1.21.11 ]]; then
+    invmanager_source=''
+fi
 if [[ -n $invmanager_source ]]; then
     extra_src+=("$invmanager_source")
 fi

@@ -206,8 +206,10 @@ public final class Host extends Markers implements ClientModInitializer {
         matrices.method_22903();
         matrices.method_22904(x, y - fontHeight(), 0);
         matrices.method_22905(factor, factor, 1);
+        // 产品颜色常量 alpha=0 时文字绘制会透明，需补不透明 alpha。
+        // Product color constants with alpha=0 render transparent in text drawing, so force opaque alpha.
         gui.method_25303(game.field_1772, text,
-                -game.field_1772.method_1727(text) / 2, 0, color);
+                -game.field_1772.method_1727(text) / 2, 0, (color & 0xffffff) | 0xFF000000);
         matrices.method_22909();
     }
 }

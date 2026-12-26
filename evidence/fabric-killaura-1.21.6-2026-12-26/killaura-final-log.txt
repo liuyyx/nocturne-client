@@ -1,0 +1,25 @@
+ack: '1 94f8a7bb-176d-475f-b7ad-06c5ac911f4d killAura 31 false\n59307503846361'
+[20:32:33] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5374 health=6.0
+[20:32:34] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5374 health=4.0
+[20:32:35] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5374 health=2.0
+[20:33:06] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5493 health=8.0
+[20:33:07] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5493 health=6.0
+[20:33:08] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5493 health=4.0
+[20:33:09] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5493 health=2.0
+[20:33:31] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5576 health=8.0
+[20:33:32] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5576 health=6.0
+[20:33:33] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5576 health=4.0
+[20:33:34] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5576 health=2.0
+[20:33:42] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5682 health=4.0
+[20:33:56] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=paused:screen
+[20:33:58] [Render thread/INFO]: [System] [CHAT] Summoned new Zombie
+[20:33:58] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[20:33:58] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5682 health=2.0
+[20:33:58] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=5751 category=MONSTER health=20.0 distance=2.699999988079071 candidates=1 esp=CIRCLE
+[20:33:58] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=5751 before=20.0 after=20.0
+[20:33:58] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5751 health=19.06
+[20:33:58] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=5751 before=19.06 after=19.06
+[20:33:58] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=5751
+[20:33:58] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=5751 health=16.06
+[20:33:59] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura enabled=false
+[20:33:59] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=disabled

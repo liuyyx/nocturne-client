@@ -24,6 +24,8 @@ public final class Host extends Markers implements ClientModInitializer {
     private FrameLog log;
     private HudOverlay hud;
     private WorldOverlay worldOverlay;
+    private KillAuraOverlay killAuraOverlay;
+    private ScaffoldOverlay scaffoldOverlay;
     private Object world;
     private long generation;
     private long frame;
@@ -42,6 +44,16 @@ public final class Host extends Markers implements ClientModInitializer {
         if (settings != null) {
             hud = new HudOverlay(settings);
             worldOverlay = new WorldOverlay(settings, this);
+            killAuraOverlay = new KillAuraOverlay(settings, this);
+            scaffoldOverlay = new ScaffoldOverlay(settings);
+            ClientTickEvents.START_CLIENT_TICK.register(client -> {
+                if (killAuraOverlay != null) {
+                    killAuraOverlay.tick(client);
+                }
+                if (scaffoldOverlay != null) {
+                    scaffoldOverlay.tick(client);
+                }
+            });
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!ready()) {
                     world = null;
@@ -138,6 +150,11 @@ public final class Host extends Markers implements ClientModInitializer {
                         origin.field_1352, origin.field_1351, origin.field_1350,
                         yaw, pitch, partial);
             }
+            if (killAuraOverlay != null) {
+                killAuraOverlay.renderEsp(game, width, height, fov,
+                        origin.field_1352, origin.field_1351, origin.field_1350,
+                        yaw, pitch, partial);
+            }
             if (hud != null) {
                 hud.render(context, game, width, height);
             }
@@ -184,8 +201,10 @@ public final class Host extends Markers implements ClientModInitializer {
         matrices.pushMatrix();
         matrices.translate(x, y - fontHeight());
         matrices.scale(factor);
+        // 1.21.6 文本绘制按 ARGB 处理，产品颜色常量 alpha=0 会透明不可见，需补不透明 alpha。
+        // 1.21.6 text drawing uses ARGB; product color constants with alpha=0 render transparent, so force opaque alpha.
         gui.method_25303(game.field_1772, text,
-                -game.field_1772.method_1727(text) / 2, 0, color);
+                -game.field_1772.method_1727(text) / 2, 0, (color & 0xffffff) | 0xFF000000);
         matrices.popMatrix();
     }
 }

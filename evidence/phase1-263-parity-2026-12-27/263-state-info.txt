@@ -1,0 +1,8 @@
+ack: '1 f18a284c-34a2-44cb-8c84-40789684b015 worldTraj 32 true\nidle 84633980292725'
+session f18a284c-34a2-44cb-8c84-40789684b015
+lines=477
+no tick/render: True
+product exc: []
+HEAD Test instance: /tmp/tmp.irbRimvBj5
+HEAD [03:32:40] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.20.1
+workdir /tmp/tmp.irbRimvBj5 frames? False

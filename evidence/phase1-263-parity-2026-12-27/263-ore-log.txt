@@ -1,0 +1,10 @@
+[03:34:57] [Render thread/INFO]: [System] [CHAT] Applied effect Speed to NocturneTest
+[03:35:18] [Render thread/INFO]: [System] [CHAT] Teleported NocturneTest to 0.500000, 4.000000, 0.500000
+[03:35:21] [Render thread/INFO]: [System] [CHAT] Summoned new Chicken
+[03:35:36] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=true
+[03:35:37] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=3 [2,9,-5=redstone, 3,10,-5=redstone, 3,11,-4=redstone]
+[03:35:39] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 5, 3
+[03:35:40] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=4 [0,5,3=diamond, 2,9,-5=redstone, 3,10,-5=redstone, 3,11,-4=redstone]
+[03:35:46] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 5, 3
+[03:35:46] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=3 [2,9,-5=redstone, 3,10,-5=redstone, 3,11,-4=redstone]
+[03:35:49] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=false cleared

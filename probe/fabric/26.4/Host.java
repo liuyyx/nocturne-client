@@ -20,6 +20,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private final double[] reference = new double[6];
     private GuiGraphicsExtractor gui;
     private FrameLog frameLog;
+    private HudOverlay hud;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
@@ -32,6 +33,7 @@ public final class Host extends Markers implements ClientModInitializer {
             throw new RuntimeException("Unable to create frame log", e);
         }
         if (settings != null) {
+            hud = new HudOverlay(settings);
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!client.hasSingleplayerServer() || client.level == null || client.player == null) {
                     settings.leaveWorld(client.level == null || client.player == null
@@ -86,6 +88,9 @@ public final class Host extends Markers implements ClientModInitializer {
                     first = false;
                 }
                 frameLog.commit();
+                if (hud != null) {
+                    hud.render(context, game, width, height);
+                }
             } finally {
                 gui = null;
             }

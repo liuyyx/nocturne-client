@@ -10,14 +10,10 @@
 
 ## 15.2 反向检查（PARTIAL）
 
-- `state-probe` 静态审计结论：
-  - 落点：C01–C03、G01–G03、H01–H08、V01–V04、M01–M05；仅 Forge 1.8.9 为全功能，Fabric/其他版本仅 P00 短测；M02 无实现，BLOCKED。
-  - 占位/假数据：GUI 预览控件仅预览；`serverOnly` 常禁；fixture 路径门控；legacy `settings==null` 仅测试使用。
-  - 旧配置迁移：`legacy-v1.json`、`import.rs`、`FutureConfigGuard` 有测试；旧版回退流程缺。
-  - 许可证/分发：仓库无 LICENSE/COPYING/NOTICE；依赖 eframe/egui/egui-wgpu/serde_json/x11rb/gtk4；11.2 模型未入库且授权未确认。
-  - 文档一致性：本轮已同步（ARCHITECTURE/INTEGRATION/PROGRESS/P14/P15）。
-- 缺口：23 项 ID 最终反查表、许可证/分发限制清单。
-- 证据：[P12/report.md](../P12/report.md)、[P14/report.md](../P14/report.md)、[PROGRESS.md](../../../PROGRESS.md)、[legacy-v1.json](../../../probe/migration/legacy-v1.json)、[import.rs](../../../gui/src/import.rs)、[FutureConfigGuard.java](../../../probe/config/FutureConfigGuard.java)。
+- 完整反查、旧模块去向、占位/未完成控件、依赖/许可证/分发限制、旧配置迁移/回退审计：[15.2-reverse-check.md](15.2-reverse-check.md)。
+- 结论：23 个必选 ID 中 20 项在 Forge 1.8.9 本机范围有实现与证据；C01 跨版本适配 PARTIAL；H04 键位显示与实际 HUD 编辑器热键 F7 不一致 PARTIAL；M02 无实现，BLOCKED。P15.2 仍 PARTIAL。
+- 关键缺口：M02 模型训练版本/分发授权未确认；P12.3 与 P13.2/13.3 未完成；HUD 编辑器 F7 硬编码/无重绑 UI；P05/P06 旧控件证据与当前 `defs.retain` 列表不一致；仓库无 LICENSE/COPYING/NOTICE，11.2 模型未入库且 eps-plus 无根 LICENSE，系统 GTK4/Noto 字体/证据截图分发边界待用户决定；旧配置仅单向部分迁移，缺回退流程，`load_text_compat` 静默丢弃未知设置行需修复/补契约说明。
+- 证据：[15.2-reverse-check.md](15.2-reverse-check.md)、[P12/report.md](../P12/report.md)、[P14/report.md](../P14/report.md)、[PROGRESS.md](../../../PROGRESS.md)、[legacy-v1.json](../../../probe/migration/legacy-v1.json)、[import.rs](../../../gui/src/import.rs)、[FutureConfigGuard.java](../../../probe/config/FutureConfigGuard.java)。
 
 ## 15.3 最终结项（BLOCKED）
 

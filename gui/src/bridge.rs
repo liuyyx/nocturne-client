@@ -28,6 +28,7 @@ pub enum HostStatus {
     WaitingForGame,
     NotReady,
     Unsupported,
+    UnsupportedModule,
     Failed,
     Active,
     Idle,
@@ -50,6 +51,10 @@ impl HostStatus {
                 "Saved · only single-player worlds are supported"
             }
             (HostStatus::Unsupported, Lang::Zh) => "已保存 · 仅支持单人世界",
+            (HostStatus::UnsupportedModule, Lang::En) => {
+                "Saved · not implemented on this host"
+            }
+            (HostStatus::UnsupportedModule, Lang::Zh) => "已保存 · 此版本未实现",
             (HostStatus::Failed, Lang::En) => {
                 "Saved · label drawing failed; disable and enable to retry"
             }
@@ -96,6 +101,7 @@ fn applied_status(response: &str, request: &str) -> Option<HostStatus> {
         "failed" => Some(HostStatus::Failed),
         "not-ready" => Some(HostStatus::NotReady),
         "unsupported" => Some(HostStatus::Unsupported),
+        "unsupported-module" => Some(HostStatus::UnsupportedModule),
         "active" => Some(HostStatus::Active),
         "idle" => Some(HostStatus::Idle),
         "paused-screen" => Some(HostStatus::PausedScreen),
@@ -571,6 +577,7 @@ mod tests {
             ("failed", HostStatus::Failed),
             ("not-ready", HostStatus::NotReady),
             ("unsupported", HostStatus::Unsupported),
+            ("unsupported-module", HostStatus::UnsupportedModule),
             ("active", HostStatus::Active),
             ("idle", HostStatus::Idle),
             ("paused-screen", HostStatus::PausedScreen),
@@ -710,6 +717,11 @@ mod tests {
                 HostStatus::Unsupported,
                 "Saved · only single-player worlds are supported",
                 "已保存 · 仅支持单人世界",
+            ),
+            (
+                HostStatus::UnsupportedModule,
+                "Saved · not implemented on this host",
+                "已保存 · 此版本未实现",
             ),
             (
                 HostStatus::Failed,

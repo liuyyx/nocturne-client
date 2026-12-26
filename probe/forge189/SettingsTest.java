@@ -242,6 +242,131 @@ public class SettingsTest {
         assert waitForStatus(stickyState, stickyRequest, "", 3000) != null
                 : "leaveWorld must clear runtime state";
 
+        // 缺失模块显式 unsupported：启用返回 unsupported-module，关闭回空，marker 不匹配退回旧逻辑。
+        // Explicit unsupported module: enabled reports unsupported-module, disabled empty, stale marker falls back.
+        Path unsupportedState = Files.createTempDirectory("nocturne-runtime-unsupported-");
+        Settings unsupportedSettings = new Settings(unsupportedState);
+        unsupportedSettings.start();
+        String unsupportedSession = UUID.randomUUID().toString();
+        writeMarker(unsupportedState, unsupportedSession);
+        unsupportedSettings.declareUnsupported("killAura");
+        assert unsupportedSettings.unsupported("killAura");
+        assert !unsupportedSettings.unsupported("scaffold");
+        String unsupportedOn = "1 " + unsupportedSession + " killAura 1 true";
+        unsupportedSettings.runtime("killAura", "active");
+        unsupportedSettings.receive(unsupportedOn);
+        unsupportedSettings.apply();
+        publish(unsupportedState, unsupportedOn);
+        assert waitForStatus(unsupportedState, unsupportedOn, "unsupported-module", 3000) != null
+                : "declared unsupported module must report unsupported-module";
+        String unsupportedOff = "1 " + unsupportedSession + " killAura 2 false";
+        unsupportedSettings.receive(unsupportedOff);
+        unsupportedSettings.apply();
+        publish(unsupportedState, unsupportedOff);
+        assert waitForStatus(unsupportedState, unsupportedOff, "", 3000) != null
+                : "disabled unsupported module must stay applied";
+
+        Path unsupportedStale = Files.createTempDirectory("nocturne-runtime-unsupported-stale-");
+        Settings unsupportedStaleSettings = new Settings(unsupportedStale);
+        unsupportedStaleSettings.start();
+        String unsupportedStaleSession = UUID.randomUUID().toString();
+        writeMarker(unsupportedStale, UUID.randomUUID().toString());
+        unsupportedStaleSettings.declareUnsupported("killAura");
+        String unsupportedStaleRequest = "1 " + unsupportedStaleSession + " killAura 1 true";
+        unsupportedStaleSettings.receive(unsupportedStaleRequest);
+        unsupportedStaleSettings.apply();
+        publish(unsupportedStale, unsupportedStaleRequest);
+        assert waitForStatus(unsupportedStale, unsupportedStaleRequest, "", 3000) != null
+                : "stale marker must keep legacy applied status for unsupported module";
+
+        // 多模块 runtime 顺序/并发：各 id 独立返回 active/idle/disabled，不串值。
+        // Multi-module runtime sequential/concurrent: per-id active/idle/disabled without cross-talk.
+        Path multiState = Files.createTempDirectory("nocturne-runtime-multi-");
+        Settings multi = new Settings(multiState);
+        multi.start();
+        String multiSession = UUID.randomUUID().toString();
+        writeMarker(multiState, multiSession);
+        int multiRevision = 1;
+        String multiKill = "1 " + multiSession + " killAura " + multiRevision++ + " true";
+        multi.receive(multiKill);
+        multi.apply();
+        publish(multiState, multiKill);
+        assert waitForStatus(multiState, multiKill, "idle", 3000) != null;
+        String multiScaffold = "1 " + multiSession + " scaffold " + multiRevision++ + " true";
+        multi.receive(multiScaffold);
+        multi.apply();
+        publish(multiState, multiScaffold);
+        assert waitForStatus(multiState, multiScaffold, "idle", 3000) != null;
+        String multiStealer = "1 " + multiSession + " stealer " + multiRevision++ + " true";
+        multi.receive(multiStealer);
+        multi.apply();
+        publish(multiState, multiStealer);
+        assert waitForStatus(multiState, multiStealer, "idle", 3000) != null;
+        Thread killUpdates = new Thread(() -> {
+            for (int i = 0; i < 200; i++) {
+                multi.runtime("killAura", (i & 1) == 0 ? "active" : "paused-screen");
+            }
+        });
+        Thread scaffoldUpdates = new Thread(() -> {
+            for (int i = 0; i < 200; i++) {
+                multi.runtime("scaffold", (i & 1) == 0 ? "no-material" : "idle");
+            }
+        });
+        Thread stealerUpdates = new Thread(() -> {
+            for (int i = 0; i < 200; i++) {
+                multi.runtime("stealer", (i & 1) == 0 ? "paused-screen" : "active");
+            }
+        });
+        killUpdates.start();
+        scaffoldUpdates.start();
+        stealerUpdates.start();
+        killUpdates.join();
+        scaffoldUpdates.join();
+        stealerUpdates.join();
+        multi.runtime("killAura", "active");
+        multi.runtime("scaffold", "no-material");
+        multi.runtime("stealer", "paused-screen");
+        String multiKillActive = "1 " + multiSession + " killAura " + multiRevision++ + " true";
+        multi.receive(multiKillActive);
+        multi.apply();
+        publish(multiState, multiKillActive);
+        assert waitForStatus(multiState, multiKillActive, "active", 3000) != null;
+        String multiScaffoldMaterial = "1 " + multiSession + " scaffold " + multiRevision++ + " true";
+        multi.receive(multiScaffoldMaterial);
+        multi.apply();
+        publish(multiState, multiScaffoldMaterial);
+        assert waitForStatus(multiState, multiScaffoldMaterial, "no-material", 3000) != null;
+        String multiStealerPaused = "1 " + multiSession + " stealer " + multiRevision++ + " true";
+        multi.receive(multiStealerPaused);
+        multi.apply();
+        publish(multiState, multiStealerPaused);
+        assert waitForStatus(multiState, multiStealerPaused, "paused-screen", 3000) != null;
+        String multiStealerOff = "1 " + multiSession + " stealer " + multiRevision++ + " false";
+        multi.receive(multiStealerOff);
+        multi.apply();
+        publish(multiState, multiStealerOff);
+        assert waitForStatus(multiState, multiStealerOff, "", 3000) != null
+                : "disabled module must report empty status";
+        String multiKillAfterDisable = "1 " + multiSession + " killAura " + multiRevision++ + " true";
+        multi.receive(multiKillAfterDisable);
+        multi.apply();
+        publish(multiState, multiKillAfterDisable);
+        assert waitForStatus(multiState, multiKillAfterDisable, "active", 3000) != null
+                : "disabling another module must not cross-talk runtime status";
+        String multiStealerOn = "1 " + multiSession + " stealer " + multiRevision++ + " true";
+        multi.receive(multiStealerOn);
+        multi.apply();
+        publish(multiState, multiStealerOn);
+        assert waitForStatus(multiState, multiStealerOn, "paused-screen", 3000) != null
+                : "re-enabled module must keep its own runtime token";
+        multi.runtime("scaffold", null);
+        String multiScaffoldIdle = "1 " + multiSession + " scaffold " + multiRevision++ + " true";
+        multi.receive(multiScaffoldIdle);
+        multi.apply();
+        publish(multiState, multiScaffoldIdle);
+        assert waitForStatus(multiState, multiScaffoldIdle, "idle", 3000) != null
+                : "cleared runtime token must fall back to idle";
+
         // 延迟记录: 文件 mtime 为发布时刻，首个呈现帧消费一次，拒绝请求不记录。
         // Latency: file mtime is publish time, consumed once by the first frame, rejected raw ignored.
         Path latencyState = Files.createTempDirectory("nocturne-latency-");

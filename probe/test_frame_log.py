@@ -43,4 +43,27 @@ class FrameLogScoreTest(unittest.TestCase):
         rows=self.rows();rows[5]["cameraFrame"]=4
         self.assertFalse(score(self.write(rows))["pass"])
 
+    def test_rejects_missing_visible_measurement(self):
+        rows=self.rows();rows[100]["targets"][0]["measured"]=None
+        self.assertFalse(score(self.write(rows))["pass"])
+
+    def test_rejects_offset_and_shrunk_box(self):
+        rows=self.rows();m=rows[100]["targets"][0]["measured"]
+        rows[100]["targets"][0]["measured"]=[m[0]+8,m[1],m[2]+8,m[3],m[4],m[5]]
+        self.assertFalse(score(self.write(rows))["pass"])
+        rows=self.rows();m=rows[100]["targets"][0]["measured"]
+        rows[100]["targets"][0]["measured"]=[m[0]+8,m[1],m[2]-8,m[3],m[4],m[5]]
+        self.assertFalse(score(self.write(rows))["pass"])
+
+    def test_rejects_label_position_and_size_deviation(self):
+        rows=self.rows();m=rows[100]["targets"][0]["measured"]
+        rows[100]["targets"][0]["measured"]=[m[0],m[1],m[2],m[3],m[4]+8,m[5]]
+        self.assertFalse(score(self.write(rows))["pass"])
+        rows=self.rows();m=rows[100]["targets"][0]["measured"]
+        rows[100]["targets"][0]["measured"]=[m[0],m[1],m[2],m[3],m[4],m[5]+10]
+        self.assertFalse(score(self.write(rows))["pass"])
+
+    def test_normal_alignment_passes(self):
+        self.assertTrue(score(self.write(self.rows()))["pass"])
+
 if __name__=='__main__': unittest.main()

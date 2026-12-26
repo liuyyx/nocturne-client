@@ -9,6 +9,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -141,6 +142,7 @@ final class Settings {
     private volatile boolean latencyFailed;
     private final ConcurrentMap<String, Intent> desired = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, Intent> applied = new ConcurrentHashMap<>();
+    private final Set<String> unsupportedIds = ConcurrentHashMap.newKeySet();
     private volatile Intent request;
     private volatile boolean labelFailed;
     private volatile WorldState worldState = WorldState.NOT_READY;
@@ -204,6 +206,18 @@ final class Settings {
         if (token == null ? current != null : !token.equals(current)) {
             runtimeStates.set(index, token);
         }
+    }
+
+    // 宿主声明当前版本未实现某模块；能力声明不随世界切换清除。
+    // Host declares a module missing on this version; capability survives world changes.
+    void declareUnsupported(String id) {
+        if (id != null) {
+            unsupportedIds.add(id);
+        }
+    }
+
+    boolean unsupported(String id) {
+        return id != null && unsupportedIds.contains(id);
     }
 
     private String runtimeFor(String id) {
@@ -403,6 +417,9 @@ final class Settings {
         if (runtimeSession == null || !runtimeSession.equals(requestIntent.session)
                 || !actual.flag || !RUNTIME_INDEX.containsKey(requestIntent.id)) {
             return "";
+        }
+        if (unsupported(requestIntent.id)) {
+            return "unsupported-module ";
         }
         String token = runtimeFor(requestIntent.id);
         if (token != null) {

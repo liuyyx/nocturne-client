@@ -24,7 +24,10 @@ def score(rows):
         if h <= 0 or not math.isfinite(h):
             raise ValueError(f'invalid viewport at {frame}')
         for points in (row['reference'], row['actual']):
-            if not points or len(points) != 5 or any(len(p) != 2 or not all(map(math.isfinite, p)) for p in points):
+            if not points or len(points) != 5 or any(
+                    not isinstance(p, (tuple, list)) or len(p) != 2
+                    or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in p)
+                    for p in points):
                 raise ValueError(f'invalid geometry at {frame}')
         error = max(map(math.dist, row['reference'], row['actual'])) * 1080 / h
         visible.append((error, frame))

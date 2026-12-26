@@ -1,0 +1,4 @@
+[22:14:52] [Server thread/INFO]: [NocturneTest: Gave 16 [Snowball] to NocturneTest]
+[22:14:52] [Render thread/INFO]: [System] [CHAT] Gave 16 [Snowball] to NocturneTest
+[22:14:53] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview kind=SNOWBALL axis=z ticks=0 x=-3.5000 y=77.5200 z=0.0000
+[22:14:55] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview cleared (no throwable held)

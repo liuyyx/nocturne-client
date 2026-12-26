@@ -1,0 +1,16 @@
+[22:13:45] [Server thread/INFO]: [NocturneTest: Changed the block at -4, 77, 2]
+[22:13:45] [Render thread/INFO]: [System] [CHAT] Changed the block at -4, 77, 2
+[22:13:46] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=true
+[22:13:46] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=1 [-4,77,2=diamond]
+[22:13:50] [Server thread/INFO]: [NocturneTest: Changed the block at -4, 77, 2]
+[22:13:50] [Render thread/INFO]: [System] [CHAT] Changed the block at -4, 77, 2
+[22:13:50] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[22:13:53] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=false cleared
+[22:14:18] [Server thread/INFO]: [NocturneTest: Changed the block at -4, 77, 2]
+[22:14:18] [Render thread/INFO]: [System] [CHAT] Changed the block at -4, 77, 2
+[22:14:21] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=true
+[22:14:21] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=1 [-4,77,2=diamond]
+[22:14:25] [Server thread/INFO]: [NocturneTest: Changed the block at -4, 77, 2]
+[22:14:25] [Render thread/INFO]: [System] [CHAT] Changed the block at -4, 77, 2
+[22:14:25] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[22:14:27] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=false cleared

@@ -1,7 +1,7 @@
 # P14.1 · 基准前置记录(环境与阈值)
 
 日期:2026-12-22
-状态:**PARTIAL**。前置记录完成;Forge 1.8.9 的 HUD（与 all-off 同场景）、接入后全部关闭与 GUI 展开三轮已采样,原游戏基线、其余锚点仍待补。按计划先固定环境、场景与阈值,再执行 60s 预热 + 120s 采样 × 3 轮;不得在结果出来后调整阈值。
+状态:**PARTIAL**。前置记录完成;Forge 1.8.9 的 HUD（与 all-off 同场景）、接入后全部关闭与 GUI 展开三轮及 Fabric 1.21.11 锚点三轮已采样,原游戏基线、26.3/1.16.5 锚点仍待补。按计划先固定环境、场景与阈值,再执行 60s 预热 + 120s 采样 × 3 轮;不得在结果出来后调整阈值。
 
 ## 环境
 
@@ -63,14 +63,31 @@
   - 轮 3：8093 帧，67.4 FPS，P50 14.371ms、P95 18.519ms、P99 20.152ms、max 23.631ms、>50ms 0；RSS 1348–1464MB、CPU 201.4%、GPU 9%、显存 472MB、线程 56、FD 181。
 - `gui-summary.json`：**P95 中位数 17.072ms，最差轮 18.519ms**（3 轮）；GUI 展开 P95 中位数不高于 all-off 20.186ms / HUD 17.626ms，硬件 GL 下覆盖 GUI 不造成帧率下降，三轮 PASS。证据：`evidence/p14-gui-2026-12-25/summary.md`、`gui-summary.json`、`gui-round{1,2,3}-frames.jsonl`、`gui-round{1,2,3}-stats.json`、`gui-round{1,2,3}-resources.json`、`gui-round{2,3}-launch.log`。
 
+## Fabric 1.21.11 锚点基线（2026-12-26）
+
+- 环境/探针：缓存 `/home/liuyyx/.cache/nocturne-fabric-p00/1.21.11`，存档 `reference-p00-20261219`；`probe/fabric/run.sh`（`prime-run`，Java 21，窗口 960×600，逻辑视口 416×248）；探针 jar 为 12-19 16:15 构建（17837 字节，含 `FrameLog`/`Host`，本次未重建）；每轮首次出现 “Welcome to Minecraft” 后点击 Continue，经 `--quickPlaySingleplayer Reference` 进入世界，未修改探针/脚本。
+- 场景：`reference-p00-20261219`（P00 盔甲架场景 Right/Left/Hidden，3 targets）；第一人称静止，实际相机 `[0.5, ~5.62, 0.5, yaw 0, pitch 0]`；聊天 `/time set 6000`、`/difficulty peaceful` 因虚拟键盘丢字未生效，保持存档原昼夜/难度。**场景、分辨率与窗口均与 1.8.9 不同，不可直接比较绝对值。**
+- 三轮（每轮 60s 预热 + 120s 采样）：
+  - 轮 1：3549 帧，29.8 FPS，P50 33.524ms、P95 36.682ms、P99 37.413ms、max 43.153ms、>50ms 0；RSS 2561–2569MB、CPU 99.0%、GPU 8%、显存 415MB、线程 74、FD 226。
+  - 轮 2：3564 帧，30.2 FPS，P50 33.161ms、P95 36.448ms、P99 37.198ms、max 39.389ms、>50ms 0；RSS 2606–2620MB、CPU 101.8%、GPU 9%、显存 430MB、线程 68、FD 226。
+  - 轮 3：3562 帧，29.6 FPS，P50 33.841ms、P95 36.018ms、P99 36.601ms、max 44.762ms、>50ms 0；RSS 2703–2736MB、CPU 98.6%、GPU 8%、显存 428MB、线程 71、FD 226。
+- `summary.json`：**P95 中位数 36.448ms，最差轮 36.682ms**（3 轮），约 30fps；三轮均 0 帧 >50ms、相机每轮唯一一致；日志仅离线网络图标/用户属性警告，无异常栈。证据：`evidence/p14-anchor-1.21.11-2026-12-26/summary.md`、`summary.json`、`round{1,2,3}-frames.jsonl`、`round{1,2,3}-stats.json`、`round{1,2,3}-resources.json`、`round{1,2,3}-launch.log`。
+
+## P14.2 延迟复测（2026-12-26，PASS）
+
+- 环境：`./client.sh --overlay`（硬件 GL/prime-run），state/game 复用 `/tmp/nocturne-prod`，已有世界（HUD 开启），按住右 Shift 显示覆盖 GUI（Dropdown 外观）。
+- 修复：Probe overlay 期间临时设 `limitFramerate=260` + `Display.setVSyncEnabled(false)`（关闭/退出恢复）；`Settings.synchronize` 拆分 request/overlay-key 5ms 轮询与 200ms ack 心跳，新 raw/状态变化立即写 ack（`lastRaw`/inWorld pending/FIFO/`leaveWorld` 与客户端 tick 归属不变）。
+- 结果：110 次 Name tags 复选框操作（间隔 190ms），`latency.jsonl` 恰好 110 行（`id=names`，revision 28–137 连续，无菜单回放/启动请求）；`benchmark.py --latency`：`count=110, p50=13ms, p95=25ms, max=27ms, pass=true`（门槛 P95 ≤ 50ms）；覆盖模式 `frames.jsonl` 尾部 150 帧步长中位数 15.82ms（约 63.2fps）；释放 RShift 后 GUI 隐藏、Minecraft 恢复焦点，`options.txt` 保持 `maxFps:120 / enableVsync:true / pauseOnLostFocus:true`，日志无异常。
+- 说明：早期 2026-12-25 约 5fps/`frameMs` 200ms、P95 219/204ms FAIL 已由 overlay 帧率修复与同步轮询修复解决；证据 `evidence/overlay-latency-2026-12-26/`（`2-sync-summary.md`、`latency-sync.jsonl`、`latency-sync-summary.json`、`frames.jsonl`、`sync-launch.log`、`sync-gui.log`）。
+
 ## 场景差异与缺口
 
 - HUD 轮次与 all-off 已对齐同一存档/固定相机/第一人称静止场景（非同时间段，跨时段波动约 2-3ms）；HUD 增量按同场景 all-off 20.186ms 计算为 -2.560ms/-12.7%，早期 18.79ms 为不同场景采样。
 - 原游戏状态（不加载探针 jar）仍缺精确帧时间基线：外部帧计时工具检查 `mangohud`/`vkcapture`/`vkbasalt`/`apitrace`/`fpsmon`/`dstat`/`perf` 均不可用，仅 `nvtop`（GPU 利用率/显存，非帧时间）与 `glxinfo`（信息查询）可用；最小解锁条件为安装 MangoHud/PresentMon 或允许最小外部帧采样，否则无法精确测不加载 probe 的原游戏帧时间，亦无法计算相对原游戏的 5%/0.5ms 增量判定。
-- 其他锚点（1.21.11、26.3、1.16.5）仍待补；1.16.5 未接入；14.1 保持 PARTIAL。
+- 1.21.11 Fabric 锚点已完成三轮基线（P95 中位数 36.448ms、最差 36.682ms、约 30fps、416×248 视口、reference 场景）；26.3/1.16.5 锚点需网络准备（1.16.5 尚未接入）；14.1 保持 PARTIAL。
 
 ## 待执行
 
-- 为 1.8.9/1.21.11/26.3/1.16.5 四个锚点分别固定场景与相机路线;当前缺 1.16.5。
+- 为 1.8.9/1.21.11/26.3/1.16.5 四个锚点分别固定场景与相机路线;1.8.9 与 1.21.11 已完成,26.3/1.16.5 需网络准备（1.16.5 未接入）。
 - 剩余状态:原游戏基线（需 MangoHud/PresentMon 或最小外部帧采样工具）待补;接入后全部关闭已完成 3 轮;常用 HUD+标签框已完成同场景 3 轮（P95 中位数 17.626ms、最差 19.346ms）；GUI 展开已完成 3 轮（P95 中位数 17.072ms、最差 18.519ms）。
-- 原游戏基线与其他锚点（1.21.11/26.3/1.16.5）仍待补；14.1 保持 PARTIAL。
+- 原游戏基线工具缺口与 26.3/1.16.5 锚点仍待补；14.1 保持 PARTIAL。

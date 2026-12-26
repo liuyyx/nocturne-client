@@ -755,14 +755,14 @@ Nyx 的 common/src/main/resources/assets/nyx/ai 与 eps-plus 的 common/src/main
 
 - 当前目标为 PROJECT_COMPLETE。
 - 最近一次通过的代码版本为 `d3cd953`（2026-12-25）。
-- 下一步剩余项：P11.2 模型资产确认（BLOCKED）；P12.3 跨版本逐格验收（ACTIVE，未完成）；P13.2/13.3 Windows/macOS 原生验收（BLOCKED，缺原生环境）；P14.1 剩余状态与 14.2/14.3 性能与长稳；P15.1–15.3 最终对账。
+- 下一步剩余项：P11.2 模型资产确认（BLOCKED）；P12.3 跨版本逐格验收（ACTIVE，未完成）；P13.2/13.3 Windows/macOS 原生验收（BLOCKED，缺原生环境）；P14.1 剩余状态与 14.3 性能与长稳（14.2 PASS）；P15.1–15.3 最终对账。
 - 阻塞与恢复记录：
   - P11.2：两份候选模型哈希一致，但训练版本与再分发授权未确认；最小解锁条件为用户确认目标哈希、训练版本及使用/分发授权。证据：[P11/report.md](plan/reports/P11/report.md)。
   - P12.3：依赖 P11 解除与 P08–P11 跨版本功能接线；最小解锁条件为 P11 解除阻塞（或用户明确允许按现状记录）并逐版本实测。证据：[P12/12.3/README.md](plan/reports/P12/12.3/README.md)。
   - P12.2 vanilla：67 版×3 平台 201 行无受支持原版宿主入口；最小解锁条件为计划允许宿主入口或用户明确决定。证据：[P12/12.2/vanilla-blocked.log](plan/reports/P12/12.2/vanilla-blocked.log)。
   - P12.1 NeoForge：官方 Maven 元数据不可达，201 行 UNKNOWN；最小解锁条件为元数据可达并解析校验。证据：[P12/12.1/neoforge-retry-2026-12-21.log](plan/reports/P12/12.1/neoforge-retry-2026-12-21.log)。
   - P13.2/13.3：缺 Windows/macOS 原生系统；最小解锁条件为提供对应原生环境并按 13.2/13.3 实测。证据：[P13/report.md](plan/reports/P13/report.md)。
-  - P14.1/14.2/14.3：缺其余状态、平台记录与长稳；最小解锁条件为补齐四状态三轮采样、门槛对比与 60 分钟长稳。证据：[P14/report.md](plan/reports/P14/report.md)。
+  - P14.1/14.3：缺其余状态、平台记录与长稳；最小解锁条件为补齐四状态三轮采样、门槛对比与 60 分钟长稳。证据：[P14/report.md](plan/reports/P14/report.md)。
 - 交接后将当前目标更新为 PROJECT_COMPLETE。
 
 ### 阶段索引
@@ -783,7 +783,7 @@ Nyx 的 common/src/main/resources/assets/nyx/ai 与 eps-plus 的 common/src/main
 |[P11](#p11)|BLOCKED|仅 11.2 资产确认阻塞；[P11/report.md](plan/reports/P11/report.md)|
 |[P12](#p12)|ACTIVE|12.1/12.4 完成，12.2 短测，12.3 未完成；[P12/report.md](plan/reports/P12/report.md)|
 |[P13](#p13)|ACTIVE|13.1 Linux 本机 PASS；13.2/13.3 待原生环境；[P13/report.md](plan/reports/P13/report.md)|
-|[P14](#p14)|ACTIVE|14.1 PARTIAL、14.4 PASS；14.2/14.3 TODO；[P14/report.md](plan/reports/P14/report.md)|
+|[P14](#p14)|ACTIVE|14.1 PARTIAL、14.2 PASS、14.4 PASS；14.3 TODO；[P14/report.md](plan/reports/P14/report.md)|
 |[P15](#p15)|ACTIVE|依赖未满足；[P15/report.md](plan/reports/P15/report.md)（15.1 PARTIAL、15.2 PARTIAL、15.3 BLOCKED）|
 
 ### 逐项进度
@@ -843,14 +843,14 @@ Nyx 的 common/src/main/resources/assets/nyx/ai 与 eps-plus 的 common/src/main
 |13.2|Windows|TODO（BLOCKED）|[P13/report.md](plan/reports/P13/report.md)|需原生 Windows 环境按 13.2 实测|
 |13.3|macOS|TODO（BLOCKED）|[P13/report.md](plan/reports/P13/report.md)|需原生 macOS 环境按 13.3 实测|
 |13.4|三端对账|TODO|[P13/report.md](plan/reports/P13/report.md)|依赖 13.2/13.3 与 P12.3|
-|14.1|性能基准|PARTIAL|[P14/report.md](plan/reports/P14/report.md)、[14.1/environment.md](plan/reports/P14/14.1/environment.md)（all-off 20.186ms、同场景 HUD 17.626ms、GUI 17.072ms/最差 18.519ms；原游戏基线工具缺口、其他锚点待补）|补齐原游戏基线（MangoHud/PresentMon 或最小外部帧采样）与其余锚点|
-|14.2|延迟与开销|PARTIAL|[P14/report.md](plan/reports/P14/report.md)（埋点+单测+真机 110 次测量完成；隔离桌面约 5fps 导致 P95 219/204ms 未达 50ms 门槛）|待 60fps 环境复测|
+|14.1|性能基准|PARTIAL|[P14/report.md](plan/reports/P14/report.md)、[14.1/environment.md](plan/reports/P14/14.1/environment.md)（all-off 20.186ms、同场景 HUD 17.626ms、GUI 17.072ms/最差 18.519ms；1.21.11 Fabric 36.448ms/最差 36.682ms，场景/视口不可直比；原游戏基线工具缺口、26.3/1.16.5 待网络准备）|补齐原游戏基线（MangoHud/PresentMon 或最小外部帧采样）与 26.3/1.16.5 锚点|
+|14.2|延迟与开销|PASS|[P14/report.md](plan/reports/P14/report.md)（2026-12-26 真机 110 次：count=110、p50=13ms/p95=25ms/max=27ms/pass=true，覆盖约 63.2fps；5ms 轮询+200ms ack 心跳/立即写+overlay 帧率修复；证据 `evidence/overlay-latency-2026-12-26/`）|—|
 |14.3|长稳|TODO|[P14/report.md](plan/reports/P14/report.md)|60 分钟循环与资源对比|
 |14.4|历史回归|PASS（本机/既有原始帧范围）|[P14/report.md](plan/reports/P14/report.md)、[14.4/report.md](plan/reports/P14/14.4/report.md)、[regression.log](plan/reports/P14/14.4/regression.log)|游戏内复跑与计分板核验已引用；其他平台待补|
 |15.1|干净复现|PARTIAL|[P15/report.md](plan/reports/P15/report.md)（Linux Forge 1.8.9 单端证据已整理；缺三端候选产物、旧配置升级/回退、首次无存档引导、其他锚点）|补齐三端候选产物与干净复现流程|
 |15.2|反向检查|PARTIAL|[P15/report.md](plan/reports/P15/report.md)（`state-probe` 静态审计：落点/占位/迁移/许可证检查已记录；缺 23 项 ID 反查表与许可证/分发限制清单）|补齐许可证/分发限制清单与 23 项 ID 反查表|
 |15.3|最终结项|TODO（BLOCKED）|[P15/report.md](plan/reports/P15/report.md)（P00–P14 未全 PASS；当前不得报告 `PROJECT_COMPLETE`）|需 P00–P14 全 PASS 并完成 P15.1/P15.2 后结项|
 
-> 同步说明：2026-12-25 依据 `plan/reports/progress.md`、各阶段 `report.md`、`plan/reports/foundation/README.md`、`plan/reports/P12/12.1/summary.json`、`plan/reports/P12/12.3/README.md`、`plan/reports/P15/report.md`、`evidence/p14-hud-2026-12-25/summary.md`、`evidence/p14-gui-2026-12-25/summary.md` 与本次 `state-probe` 审计结论同步本表（14.1/14.2/15.1/15.2/15.3）；未验证项保持 TODO/BLOCKED/UNKNOWN。
+> 同步说明：2026-12-26 依据 `plan/reports/progress.md`、各阶段 `report.md`、`plan/reports/foundation/README.md`、`plan/reports/P12/12.1/summary.json`、`plan/reports/P12/12.3/README.md`、`plan/reports/P15/report.md`、`evidence/p14-hud-2026-12-25/summary.md`、`evidence/p14-gui-2026-12-25/summary.md`、`evidence/p14-anchor-1.21.11-2026-12-26/summary.md`、`evidence/overlay-latency-2026-12-26/2-sync-summary.md` 与本次 `state-probe` 审计结论同步本表（14.1/14.2/15.1/15.2/15.3）；未验证项保持 TODO/BLOCKED/UNKNOWN。
 
 [返回总计划](#plan)

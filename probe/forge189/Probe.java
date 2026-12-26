@@ -96,9 +96,14 @@ public final class Probe extends Markers {
     private boolean transferred;
     private Field screenOpen;
     private Field pauseOnFocusLoss;
+    private Field limitFramerate;
+    private Field enableVsync;
     private Field thirdPersonView;
     private Object options;
     private boolean previousPause;
+    private boolean previousVsync = true;
+    private volatile boolean overlayFpsRelaxed;
+    private volatile int previousLimitFramerate = -1;
     private Method releaseMouse;
     private Method grabMouse;
     private Method id;
@@ -130,6 +135,14 @@ public final class Probe extends Markers {
         screenOpen = mc.getField("field_71462_r");
         options = mc.getField("field_71474_y").get(game);
         pauseOnFocusLoss = options.getClass().getField("field_82881_y");
+        limitFramerate = optionalField(options.getClass(), "field_74350_i", "limitFramerate");
+        enableVsync = optionalField(options.getClass(), "field_74352_v", "enableVsync");
+        Runtime.getRuntime().addShutdownHook(new Thread(new Runnable() {
+            @Override
+            public void run() {
+                restoreOverlayFramerateFields();
+            }
+        }, "Nocturne overlay FPS restore"));
         String cameraField = "1".equals(System.getenv("NOCTURNE_MISSING_CAMERA_FIELD"))
                 ? "nocturne_missing_camera_field" : "field_74320_O";
         try {
@@ -275,6 +288,7 @@ public final class Probe extends Markers {
         if (opening && (!eligible || (focus && (!down || transferred)))) {
             settings.overlay(false);
             pauseOnFocusLoss.setBoolean(options, previousPause);
+            restoreOverlayFramerate();
             if (focus && eligible) {
                 grabMouse.invoke(game);
             }
@@ -284,6 +298,7 @@ public final class Probe extends Markers {
             releaseMouse.invoke(game);
             previousPause = pauseOnFocusLoss.getBoolean(options);
             pauseOnFocusLoss.setBoolean(options, false);
+            relaxOverlayFramerate();
             settings.overlay(true);
             opening = true;
         }
@@ -431,6 +446,72 @@ public final class Probe extends Markers {
             delta += 360.0f;
         }
         return prev + delta * t;
+    }
+
+    // 1.8.9 没有按焦点限制帧率的 Minecraft 逻辑；失焦时仅 pauseOnLostFocus 会打开暂停菜单。
+    // overlay 期间临时取消 vsync/帧率上限，避免失焦窗口的合成器/交换节流拖慢测量，关闭时恢复。
+    // 1.8.9 has no focus-based FPS cap in Minecraft; lost focus only opens the pause menu via
+    // pauseOnLostFocus. Temporarily lift vsync/framerate cap while overlay is open to avoid
+    // unfocused-window compositor/swap throttling, restoring the original values on close.
+    private void relaxOverlayFramerate() {
+        if (overlayFpsRelaxed) {
+            return;
+        }
+        try {
+            int limit = limitFramerate == null ? -1 : limitFramerate.getInt(options);
+            boolean vsync = enableVsync == null || enableVsync.getBoolean(options);
+            previousLimitFramerate = limit;
+            previousVsync = vsync;
+            overlayFpsRelaxed = true;
+            if (limitFramerate != null) {
+                limitFramerate.setInt(options, 260);
+            }
+            Display.setVSyncEnabled(false);
+            System.out.println("[Nocturne] overlay fps relaxed limit=" + limit
+                    + "->260 vsync=" + vsync + "->false");
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            restoreOverlayFramerate();
+            System.err.println("[Nocturne] overlay fps relaxation unavailable: " + error);
+        }
+    }
+
+    private void restoreOverlayFramerate() {
+        if (!overlayFpsRelaxed) {
+            return;
+        }
+        restoreOverlayFramerateFields();
+        try {
+            Display.setVSyncEnabled(previousVsync);
+        } catch (RuntimeException error) {
+            System.err.println("[Nocturne] overlay vsync restore unavailable: " + error);
+        }
+        overlayFpsRelaxed = false;
+    }
+
+    private void restoreOverlayFramerateFields() {
+        if (!overlayFpsRelaxed) {
+            return;
+        }
+        try {
+            if (limitFramerate != null && previousLimitFramerate >= 0) {
+                limitFramerate.setInt(options, previousLimitFramerate);
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // 退出/关闭阶段的字段恢复失败不覆盖主流程。
+            // Field restoration failure during shutdown/close must not mask the main flow.
+        }
+    }
+
+    private static Field optionalField(Class<?> type, String... names) {
+        for (String name : names) {
+            try {
+                return type.getField(name);
+            } catch (NoSuchFieldException | SecurityException ignored) {
+                // 尝试下一个 SRG/反混淆名称。
+                // Try the next SRG/deobfuscated name.
+            }
+        }
+        return null;
     }
 
     private static int overlayKeyCode(String token) {

@@ -308,10 +308,14 @@ final class Settings {
         Path temp = directory.resolve("ack.new");
         String sent = null;
         String lastRaw = null;
-        long nextSync = 0;
+        String lastAckStatus = null;
+        long nextAck = 0;
         while (!Thread.currentThread().isInterrupted()) {
             try {
-                Thread.sleep(20);
+                // request/overlay-key 5ms 轮询；ack 心跳仍为 200ms，新 raw/状态变化立即写。
+                // Poll request/overlay-key at 5ms; keep ack heartbeat at 200ms and write
+                // immediately on a new raw or status change.
+                Thread.sleep(5);
                 String event = hold;
                 if (event != null && !event.equals(sent)) {
                     Path pending = directory.resolve("hold.new");
@@ -320,11 +324,6 @@ final class Settings {
                             StandardCopyOption.REPLACE_EXISTING);
                     sent = event;
                 }
-                long now = System.nanoTime();
-                if (now - nextSync < 0) {
-                    continue;
-                }
-                nextSync = now + 200_000_000L;
                 Path keyFile = directory.resolve("overlay-key");
                 if (Files.exists(keyFile) && Files.size(keyFile) <= 32) {
                     String key = new String(Files.readAllBytes(keyFile), StandardCharsets.US_ASCII).trim();
@@ -332,34 +331,36 @@ final class Settings {
                         overlayKey = key;
                     }
                 }
-                if (!Files.exists(path)) {
-                    continue;
-                }
-                String raw;
-                try (InputStream stream = Files.newInputStream(path)) {
-                    int count = 0;
-                    int n;
-                    while (count < buffer.length
-                            && (n = stream.read(buffer, count, buffer.length - count)) > 0) {
-                        count += n;
+                boolean rawChanged = false;
+                if (Files.exists(path)) {
+                    String raw;
+                    try (InputStream stream = Files.newInputStream(path)) {
+                        int count = 0;
+                        int n;
+                        while (count < buffer.length
+                                && (n = stream.read(buffer, count, buffer.length - count)) > 0) {
+                            count += n;
+                        }
+                        if (count == buffer.length) {
+                            throw new IOException("Request exceeds 256 bytes");
+                        }
+                        raw = new String(buffer, 0, count, StandardCharsets.US_ASCII);
                     }
-                    if (count == buffer.length) {
-                        throw new IOException("Request exceeds 256 bytes");
-                    }
-                    raw = new String(buffer, 0, count, StandardCharsets.US_ASCII);
-                }
-                if (!raw.equals(lastRaw)) {
-                    long publishMs = Files.getLastModifiedTime(path).toMillis();
-                    Intent next = new Intent(raw);
-                    lastRaw = raw;
-                    if (receive(next)) {
-                        synchronized (latencyLock) {
-                            if (inWorld) {
-                                pendingLatency.add(new PendingLatency(next.id, next.revision, publishMs));
+                    if (!raw.equals(lastRaw)) {
+                        rawChanged = true;
+                        lastRaw = raw;
+                        long publishMs = Files.getLastModifiedTime(path).toMillis();
+                        Intent next = new Intent(raw);
+                        if (receive(next)) {
+                            synchronized (latencyLock) {
+                                if (inWorld) {
+                                    pendingLatency.add(new PendingLatency(next.id, next.revision, publishMs));
+                                }
                             }
                         }
                     }
                 }
+                long now = System.nanoTime();
                 Intent requestIntent = request;
                 if (requestIntent != null) {
                     Intent actual = applied.get(requestIntent.id);
@@ -374,10 +375,17 @@ final class Settings {
                     } else {
                         status = runtimeStatus(requestIntent, actual, runtimeSession);
                     }
-                    String response = requestIntent.raw + "\n" + status + now;
-                    Files.write(temp, response.getBytes(StandardCharsets.US_ASCII));
-                    Files.move(temp, directory.resolve("ack"), StandardCopyOption.ATOMIC_MOVE,
-                            StandardCopyOption.REPLACE_EXISTING);
+                    boolean statusChanged = lastAckStatus == null || !status.equals(lastAckStatus);
+                    if (rawChanged || statusChanged || now - nextAck >= 0) {
+                        String response = requestIntent.raw + "\n" + status + now;
+                        Files.write(temp, response.getBytes(StandardCharsets.US_ASCII));
+                        Files.move(temp, directory.resolve("ack"), StandardCopyOption.ATOMIC_MOVE,
+                                StandardCopyOption.REPLACE_EXISTING);
+                        nextAck = now + 200_000_000L;
+                        lastAckStatus = status;
+                    }
+                } else {
+                    lastAckStatus = null;
                 }
                 failure = null;
             } catch (InterruptedException e) {

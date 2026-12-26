@@ -63,5 +63,6 @@ flowchart LR
 ## 延迟测量与诊断辅助扩展（2026-12-25 架构批准）
 
 - 协议字段、线程归属、世界代次与投影采样时机不变。`Settings` 新增延迟测量仅读取已接受 `request` 的 mtime 作为 `publishMs`，在单人世界内以 FIFO pending 队列暂存，渲染线程在 `frameLog.commit()` 后写入独立 `$NOCTURNE_STATE/latency.jsonl`；非世界/菜单回放不记录，`leaveWorld`/非世界 render 丢弃队列；写失败只记一次并禁用，无 pending 零 I/O。
+- 2026-12-26 轮询拆分：`Settings.synchronize` 将 `request`/`overlay-key` 读取轮询缩短到 5ms，ack 写盘保持 200ms 心跳；读到新 raw 或 status 变化时立即写一次 ack，无新 raw 不按 5ms 额外写 ack（仅心跳）；`lastRaw` 去重、`inWorld` pending、同帧 FIFO/`leaveWorld` 语义不变；`apply()` 仍只在客户端 tick 线程调用，线程归属、协议字段与世界代次不变。
 - `ReferenceProjection.clearOfNearPlane` 仅为 `NOCTURNE_WORLD_ALIGN` 诊断过滤纯函数（检查 8 个包围盒角点与标签的 forward 安全余量），不改变既有投影公式或产品绘制路径。
 - 其余冻结内容不变。

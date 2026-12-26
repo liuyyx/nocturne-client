@@ -319,6 +319,38 @@ public class SettingsTest {
         queueLatency.logLatency(secondMs + 30, queueState);
         assert Files.readAllLines(queueLog).size() == 2 : "queue must be drained";
 
+        // 拆分轮询: 新 raw 在 50ms 内 ack；无新 raw 不按 5ms 重写 ack，200ms 心跳仍生效。
+        // Split polling: new raw ack within 50ms; no 5ms ack rewrites; 200ms heartbeat remains.
+        Path fastState = Files.createTempDirectory("nocturne-fast-ack-");
+        Settings fast = new Settings(fastState);
+        fast.start();
+        assert fast.apply(true);
+        String fastSession = UUID.randomUUID().toString();
+        String warmRaw = "1 " + fastSession + " names 1 true";
+        publish(fastState, warmRaw);
+        assert waitForAck(fastState, warmRaw, 3000) != null
+                : "fast warmup request not acknowledged";
+        String fastRaw = "1 " + fastSession + " names 2 false";
+        long ackStarted = System.nanoTime();
+        publish(fastState, fastRaw);
+        String fastAck = waitForAckWithin(fastState, fastRaw, 200);
+        long ackMs = (System.nanoTime() - ackStarted) / 1_000_000L;
+        assert fastAck != null && ackMs < 50 : "new raw ack took " + ackMs + "ms";
+        String firstAck = new String(Files.readAllBytes(fastState.resolve("ack")),
+                StandardCharsets.US_ASCII);
+        Thread.sleep(80);
+        String unchangedAck = new String(Files.readAllBytes(fastState.resolve("ack")),
+                StandardCharsets.US_ASCII);
+        assert unchangedAck.equals(firstAck) : "ack rewritten without new raw/status change";
+        String heartbeatAck = waitForAckChange(fastState, firstAck, 1000);
+        assert heartbeatAck != null && heartbeatAck.startsWith(fastRaw + "\n")
+                : "ack heartbeat not written";
+        long statusStarted = System.nanoTime();
+        fast.apply();
+        String statusAck = waitForStatus(fastState, fastRaw, "", 250);
+        long statusMs = (System.nanoTime() - statusStarted) / 1_000_000L;
+        assert statusAck != null && statusMs < 50 : "status change ack took " + statusMs + "ms";
+
         // 保留临时目录，避免 daemon worker 重建 ack/ack.new 时删除竞态。
         // Keep the temp directory to avoid races with the daemon worker recreating ack files.
         System.out.println(
@@ -362,7 +394,49 @@ public class SettingsTest {
                 }
             }
             try {
-                Thread.sleep(20);
+                Thread.sleep(5);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private static String waitForAckWithin(Path state, String request, long timeoutMs)
+            throws IOException {
+        long deadline = System.nanoTime() + timeoutMs * 1_000_000L;
+        while (System.nanoTime() < deadline) {
+            Path ack = state.resolve("ack");
+            if (Files.exists(ack)) {
+                String text = new String(Files.readAllBytes(ack), StandardCharsets.US_ASCII);
+                if (text.startsWith(request + "\n")) {
+                    return text;
+                }
+            }
+            try {
+                Thread.sleep(1);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private static String waitForAckChange(Path state, String previous, long timeoutMs)
+            throws IOException {
+        long deadline = System.nanoTime() + timeoutMs * 1_000_000L;
+        while (System.nanoTime() < deadline) {
+            Path ack = state.resolve("ack");
+            if (Files.exists(ack)) {
+                String text = new String(Files.readAllBytes(ack), StandardCharsets.US_ASCII);
+                if (!text.equals(previous)) {
+                    return text;
+                }
+            }
+            try {
+                Thread.sleep(5);
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
                 return null;

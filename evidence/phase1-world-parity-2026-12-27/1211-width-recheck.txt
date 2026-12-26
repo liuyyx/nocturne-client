@@ -1,0 +1,10 @@
+session 1c0516ac-7e79-4093-b0dd-57e6d414e17b
+ack '1 1c0516ac-7e79-4093-b0dd-57e6d414e17b worldEsp 18 false\n77783495280230'
+lines=384
+no tick/render: True
+product exc: []
+measurements (pixels):
+ prefix 1211-01-esp-on.png: box x=133..141 w=8, y=66..88 h=22, ratio w/h=0.36 (half-width bug)
+ fixed 1211-fixed-esp-on2.png: box x=142..160 w=18, y=72..102 h=30, ratio w/h=0.60 (~0.4/0.7=0.57 full width)
+ old 1.21.2 baseline 01-esp-on.png (old WorldOverlay): box x=135..159 w=24, y=123..179 h=56
+ label: Entity text rows 55..68 centered above box top y=72

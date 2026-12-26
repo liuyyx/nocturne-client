@@ -1,0 +1,4 @@
+ack: '1 6bd8e29d-907f-4d0c-a9ca-52f43956fd1c worldTraj 21 true\nidle 77297673028498'
+state files: ['ack', 'hello', 'request', 'runtime']
+session 6bd8e29d-907f-4d0c-a9ca-52f43956fd1c
+recent workdir /tmp/tmp.sHyTnyNPUL frames? False files ['command_history.txt', 'usercache.json', 'options.txt', 'resourcepacks', 'data', 'config', 'downloads', 'logs', '.fabric', 'saves', 'mods']

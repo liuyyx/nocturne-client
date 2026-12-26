@@ -1,0 +1,10 @@
+[01:32:15] [Render thread/INFO]: [System] [CHAT] Successfully filled 110 block(s)
+[01:32:18] [Render thread/INFO]: [System] [CHAT] Teleported NocturneTest to 0.500000, 77.000000, 2.500000
+[01:32:22] [Render thread/INFO]: [System] [CHAT] Summoned new Chicken
+[01:33:01] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=true
+[01:33:02] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[01:33:04] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 78, 6
+[01:33:05] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=1 [0,78,6=diamond]
+[01:33:10] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 78, 6
+[01:33:10] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[01:33:12] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=false cleared

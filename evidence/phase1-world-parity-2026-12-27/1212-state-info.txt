@@ -1,0 +1,8 @@
+ack: '1 30d26f1c-88c5-4cef-84b4-444f7b911235 worldTraj 21 true\nidle 77508864983590'
+state files: ['ack', 'hello', 'request', 'runtime']
+session 30d26f1c-88c5-4cef-84b4-444f7b911235
+recent workdir /tmp/tmp.IM912hIEcu frames? False files ['command_history.txt', 'usercache.json', 'options.txt', 'resourcepacks', 'data', 'config', 'downloads', 'logs', '.fabric', 'saves', 'mods']
+recent workdir /tmp/tmp.sHyTnyNPUL frames? False files ['command_history.txt', 'usercache.json', 'options.txt', 'resourcepacks', 'data', 'config', 'downloads', 'logs', '.fabric', 'saves', 'mods']
+lines=386
+no tick/render: True
+product exc: []

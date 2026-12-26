@@ -26,6 +26,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private double upZ;
     private Method fovMethod;
     private FrameLog log;
+    private HudOverlay hud;
     private Object world;
     private long generation;
     private long frame;
@@ -38,6 +39,9 @@ public final class Host extends Markers implements ClientModInitializer {
                     float.class, boolean.class);
             fovMethod.setAccessible(true);
             log = new FrameLog();
+            if (settings != null) {
+                hud = new HudOverlay(settings);
+            }
         } catch (ReflectiveOperationException | IOException error) {
             throw new IllegalStateException(error);
         }
@@ -56,8 +60,8 @@ public final class Host extends Markers implements ClientModInitializer {
         return game.method_1542() && game.field_1687 != null && game.field_1724 != null;
     }
 
-    // 1.15.2 HudRenderCallback 只传 float;绘制通过当前 RenderSystem 矩阵。
-    // 1.15.2 HudRenderCallback supplies only float; drawing uses the current RenderSystem matrix.
+    // 1.14.4 HudMixin 回调只传 float;绘制通过当前 RenderSystem 矩阵。
+    // 1.14.4 HudMixin supplies only float; drawing uses the current RenderSystem matrix.
     private void render(float partial) {
         if (!ready()) {
             return;
@@ -148,6 +152,9 @@ public final class Host extends Markers implements ClientModInitializer {
                 first = false;
             }
         log.commit();
+        if (hud != null) {
+            hud.render(game, width, height);
+        }
     }
 
     void project(double x, double y, double z) {

@@ -1,0 +1,8 @@
+[04:00:58] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview kind=SNOWBALL axis=z ticks=0 x=-8.5000 y=73.2595 z=-0.0228
+[04:01:01] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview cleared (no throwable held)
+ack: '1 9fcfcccd-5ddc-4a1c-8f41-770b37b32d6b worldTraj 32 true\nidle 86130215418563'
+lines=409
+no tick/render: True
+product exc: []
+workdir /tmp/tmp.POY3rbyew8 frames? False
+workdir /tmp/tmp.1ZcGTdWMiM frames? False

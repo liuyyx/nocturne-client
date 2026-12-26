@@ -22,8 +22,8 @@ public final class Host extends Markers implements ClientModInitializer {
     private class_243 origin;
     private Method fovMethod;
     private FrameLog log;
-    private HudOverlay hud;
-    private WorldOverlay worldOverlay;
+    private HudPresenter hud;
+    private WorldPresenter worldPresenter;
     private KillAuraOverlay killAuraOverlay;
     private ScaffoldOverlay scaffoldOverlay;
     private StealerOverlay stealerOverlay;
@@ -33,6 +33,9 @@ public final class Host extends Markers implements ClientModInitializer {
     private long frame;
     private boolean fixtureHeld;
     private int reportedScale = -1;
+    private float renderFov;
+    private float renderYaw;
+    private float renderPitch;
 
     public void onInitializeClient() {
         try {
@@ -44,8 +47,8 @@ public final class Host extends Markers implements ClientModInitializer {
             throw new IllegalStateException(error);
         }
         if (settings != null) {
-            hud = new HudOverlay(settings);
-            worldOverlay = new WorldOverlay(settings, this);
+            hud = new HudPresenter(new HudBindings(this, game, settings));
+            worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
             killAuraOverlay = new KillAuraOverlay(settings, this);
             scaffoldOverlay = new ScaffoldOverlay(settings);
             stealerOverlay = new StealerOverlay(settings);
@@ -115,6 +118,9 @@ public final class Host extends Markers implements ClientModInitializer {
         projection.rotate(inverse);
         float yaw = camera.method_19330();
         float pitch = camera.method_19329();
+        renderFov = fov;
+        renderYaw = yaw;
+        renderPitch = pitch;
         class_5498 perspective = game.field_1690.method_31044();
         CameraView view = perspective == class_5498.field_26664 ? CameraView.FIRST_PERSON
                 : perspective == class_5498.field_26665 ? CameraView.THIRD_PERSON_BACK
@@ -152,10 +158,8 @@ public final class Host extends Markers implements ClientModInitializer {
                 first = false;
             }
             log.commit();
-            if (worldOverlay != null) {
-                worldOverlay.render(game, width, height, fov,
-                        origin.field_1352, origin.field_1351, origin.field_1350,
-                        yaw, pitch, partial);
+            if (worldPresenter != null) {
+                worldPresenter.render(width, height, partial);
             }
             if (killAuraOverlay != null) {
                 killAuraOverlay.renderEsp(game, width, height, fov,
@@ -163,7 +167,7 @@ public final class Host extends Markers implements ClientModInitializer {
                         yaw, pitch, partial);
             }
             if (hud != null) {
-                hud.render(context, game, width, height);
+                hud.render(width, height);
             }
         } finally {
             gui = null;
@@ -192,6 +196,20 @@ public final class Host extends Markers implements ClientModInitializer {
         gui.method_25294(x + w - 1, y, x + w, y + h, argb);
     }
 
+    void fill(int x, int y, int w, int h, int color) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        gui.method_25294(x, y, x + w, y + h, color);
+    }
+
+    void text(String value, int x, int y, int color) {
+        if (value == null || value.isEmpty()) {
+            return;
+        }
+        gui.method_25303(game.field_1772, value, x, y, color | 0xFF000000);
+    }
+
     private float nameScaleFactor() {
         return (settings == null ? 100 : settings.nameScale()) / 100f;
     }
@@ -211,5 +229,33 @@ public final class Host extends Markers implements ClientModInitializer {
         gui.method_25303(game.field_1772, text,
                 -game.field_1772.method_1727(text) / 2, 0, (color & 0xffffff) | 0xFF000000);
         matrices.method_22909();
+    }
+
+    double originX() {
+        return origin == null ? 0.0 : origin.field_1352;
+    }
+
+    double originY() {
+        return origin == null ? 0.0 : origin.field_1351;
+    }
+
+    double originZ() {
+        return origin == null ? 0.0 : origin.field_1350;
+    }
+
+    float currentFov() {
+        return renderFov;
+    }
+
+    float currentYaw() {
+        return renderYaw;
+    }
+
+    float currentPitch() {
+        return renderPitch;
+    }
+
+    long generation() {
+        return generation;
     }
 }

@@ -24,10 +24,10 @@ public final class Host extends Markers implements ClientModInitializer {
     private Method fovMethod;
     private FrameLog log;
     private WorldPresenter worldPresenter;
-    private KillAuraOverlay killAuraOverlay;
-    private ScaffoldOverlay scaffoldOverlay;
-    private StealerOverlay stealerOverlay;
-    private InvManagerOverlay invManagerOverlay;
+    private KillAuraPresenter killAura;
+    private ScaffoldPresenter scaffold;
+    private StealerPresenter stealer;
+    private InvManagerPresenter invManager;
     private HudPresenter hud;
     private Object world;
     private long generation;
@@ -37,6 +37,9 @@ public final class Host extends Markers implements ClientModInitializer {
     private float renderFov;
     private float renderYaw;
     private float renderPitch;
+    private int renderWidth;
+    private int renderHeight;
+    private float renderPartial;
 
     public void onInitializeClient() {
         try {
@@ -49,23 +52,23 @@ public final class Host extends Markers implements ClientModInitializer {
         }
         if (settings != null) {
             worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
-            killAuraOverlay = new KillAuraOverlay(settings, this);
-            scaffoldOverlay = new ScaffoldOverlay(settings);
-            stealerOverlay = new StealerOverlay(settings);
-            invManagerOverlay = new InvManagerOverlay(settings);
+            killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
+            scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
+            stealer = new StealerPresenter(new StealerBindings(game, settings));
+            invManager = new InvManagerPresenter(new InvManagerBindings(game, settings));
             hud = new HudPresenter(new HudBindings(this, game, settings));
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
-                if (killAuraOverlay != null) {
-                    killAuraOverlay.tick(client);
+                if (killAura != null) {
+                    killAura.tick();
                 }
-                if (scaffoldOverlay != null) {
-                    scaffoldOverlay.tick(client);
+                if (scaffold != null) {
+                    scaffold.tick();
                 }
-                if (stealerOverlay != null) {
-                    stealerOverlay.tick(client);
+                if (stealer != null) {
+                    stealer.tick();
                 }
-                if (invManagerOverlay != null) {
-                    invManagerOverlay.tick(client);
+                if (invManager != null) {
+                    invManager.tick();
                 }
             });
         }
@@ -128,6 +131,9 @@ public final class Host extends Markers implements ClientModInitializer {
         renderFov = fov;
         renderYaw = yaw;
         renderPitch = pitch;
+        renderWidth = width;
+        renderHeight = height;
+        renderPartial = partial;
         class_5498 perspective = game.field_1690.method_31044();
         CameraView view = perspective == class_5498.field_26664 ? CameraView.FIRST_PERSON
                 : perspective == class_5498.field_26665 ? CameraView.THIRD_PERSON_BACK
@@ -168,10 +174,8 @@ public final class Host extends Markers implements ClientModInitializer {
             if (worldPresenter != null) {
                 worldPresenter.render(width, height, partial);
             }
-            if (killAuraOverlay != null) {
-                killAuraOverlay.renderEsp(game, width, height, fov,
-                        origin.field_1352, origin.field_1351, origin.field_1350,
-                        yaw, pitch, partial);
+            if (killAura != null) {
+                killAura.renderEsp();
             }
             if (hud != null) {
                 hud.render(width, height);
@@ -259,6 +263,18 @@ public final class Host extends Markers implements ClientModInitializer {
 
     float currentPitch() {
         return renderPitch;
+    }
+
+    int currentWidth() {
+        return renderWidth;
+    }
+
+    int currentHeight() {
+        return renderHeight;
+    }
+
+    float currentPartial() {
+        return renderPartial;
     }
 
     long generation() {

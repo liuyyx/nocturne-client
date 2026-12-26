@@ -1,0 +1,16 @@
+(05:03:10) (Render thread/INFO): (STDOUT): (Nocturne) killaura state=disabled
+(05:03:49) (Render thread/INFO): (STDOUT): (Nocturne) killaura world changed
+(05:04:32) (Render thread/INFO): (STDOUT): (Nocturne) killaura enabled=true
+(05:04:32) (Render thread/INFO): (STDOUT): (Nocturne) killaura state=active
+(05:04:34) (Render thread/INFO): (STDOUT): (Nocturne) killaura state=paused:screen
+(05:04:35) (Render thread/INFO): (STDOUT): (Nocturne) killaura state=active
+(05:04:35) (Render thread/INFO): (STDOUT): (Nocturne) killaura target id=309 category=MONSTER health=20.0 distance=1.8076289403246772 candidates=1 esp=CIRCLE
+(05:04:35) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=309 before=20.0 after=20.0
+(05:04:35) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=309 health=19.06
+(05:04:35) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=309 before=19.06 after=19.06
+(05:04:36) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=309 before=19.06 after=19.06
+(05:04:36) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=309 before=19.06 after=19.06
+(05:04:36) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=309 before=19.06 after=19.06
+(05:04:36) (Render thread/INFO): (STDOUT): (Nocturne) killaura attack id=309 before=19.06 after=19.06
+(05:04:36) (Render thread/INFO): (STDOUT): (Nocturne) killaura damage id=309 health=18.50835
+(05:04:36) (Render thread/INFO): (STDOUT): (Nocturne) killaura target cleared id=309

@@ -59,7 +59,8 @@ fi
     "$src/../hud/KeystrokesHud.java" "$src/../hud/NotificationHud.java" \
     "$src/../hud/PotionHud.java" "$src/../hud/TargetHud.java" \
     "$src/../world/Esp2D.java" "$src/../world/NameTagStyle.java" \
-    "$src/../world/Trajectory.java" \
+    "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java" \
+    "$src/../world/OreCatalog.java" \
     "$host" "${extra_src[@]}" "${mixin_src[@]}"
 mixins=''
 if [[ -f $host_dir/mixins.json ]]; then

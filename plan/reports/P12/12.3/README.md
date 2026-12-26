@@ -62,6 +62,20 @@
 - 26.3 射线使用 `Level.clip(ClipContext)`（`ClipContext.Block.COLLIDER`/`ClipContext.Fluid.NONE`），命中位置/轴取 `BlockHitResult.getLocation()`/`getDirection().getAxis()`；`settings.runtime("worldTraj", active/idle/null)`；日志 `traj preview kind=... axis=... ticks=...` 与 cleared；无投掷物/关闭/射线异常取消旧预览；2px 轨迹点经 `Host.fill`、终点框经 `Host.outline` 与 `ReferenceProjection.bounds`/`Esp2D.clip` 绘制（`0x60D8FF`），names/worldEsp/HUD/fixture markers/FrameLog 不变。
 - 离线编译 PASS（`/tmp/fabric-263-traj-build.log`，`bash probe/fabric/build.sh ~/.cache/nocturne-fabric-p00/26.3`）；真机验证 2026-12-26 PASS（`evidence/fabric-traj-2026-12-26/summary.md`；雪球近距 `ticks=0` 终点框、切空槽 cleared 无残留；多步飞行轨迹/右键投掷未覆盖）；1.8.9 轨迹模型与 26.3 实际物理参数有差异（版本限制）；仅主手；其他版本/模块未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
 
+## 2026-12-26 Fabric 1.21.11 worldOre 接线进度（代码完成，真机 PASS）
+
+- 真机验证 2026-12-26 PASS（`evidence/fabric-ore-1.21.11-2026-12-26/summary.md`）：`/setblock ~ ~1 ~3 minecraft:diamond_ore` 后 `marks=4` 并显示 `Diamond Ore` 标签/框；改 `stone` 后 `marks=3` 框消失；`worldOre=false` 日志 cleared；FrameLog 4797 行正常、无异常；自然生成矿物前方可见/过滤/遮挡分支未覆盖。
+
+- 扩展 `probe/fabric/1.21.11/WorldOverlay.java`：按 `settings.flag("worldOre", false)` 接入 `probe/world/VisibleOres`/`OreCatalog` 纯模型；1.21.11 `class_2246` 矿物方块映射 1.8.9 ID：coal `field_10418`=16、iron `field_10212`=15、gold `field_10571`=14、diamond `field_10442`=56、redstone `field_10080`=73（1.21.11 单一 redstone_ore 方块含 lit 状态，`OreCatalog.ore(73/74)` 均返回 REDSTONE）、lapis `field_10090`=21、emerald `field_10013`=129、nether_quartz_ore `field_10213`=153。
+- `exposed` 用 6 邻接 `method_26215()` 空气/`method_26218(...).method_1110()` 空碰撞形判定；`rayVisible` 从相机眼位到方块中心调用 `class_1922.method_17742(class_3959)`（`COLLIDER`/`NONE`/`class_3726.method_16194`），以 `class_3965.method_17777()` 对比目标 `class_2338`；射线异常禁用 ore ray、清空 marks 并记录一次日志。半径 8（参考 Forge `updateOres` 默认），每 10 次 render 更新；关闭/世界变化/射线不可用清除 marks，关闭记录 `[Nocturne] world feature ore=false cleared`；`runtime("worldOre", active/null)`；轨迹绘制复用 `ReferenceProjection.bounds`/`Esp2D.clip`/Host `outline`/`centered`（框 `0xFFC857`、标签 `0xFFFFE0A0`），names/worldEsp/worldTraj/HUD/fixture/FrameLog 不变。
+- `probe/fabric/build.sh` 加入 `probe/world/VisibleOres.java`、`OreCatalog.java`；离线编译 PASS（`/tmp/fabric-12111-ore-build.log`，`bash probe/fabric/build.sh ~/.cache/nocturne-fabric-p00/1.21.11 /tmp/tmp.A6OW1tl2C4`）；真机验证 2026-12-26 PASS（`evidence/fabric-ore-1.21.11-2026-12-26/summary.md`）；deepslate 矿物变体未映射；其他版本/模块未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
+
+## 2026-12-26 Fabric 26.3 worldOre 接线进度（代码完成，真机待 Test Agent）
+
+- 扩展 `probe/fabric/26.3/WorldOverlay.java`：按 `settings.flag("worldOre", false)` 接入 `probe/world/VisibleOres`/`OreCatalog` 纯模型；26.3 `Blocks` 常量（含 deepslate 变体）映射 1.8.9 ID：coal=16、iron=15、gold=14、diamond=56、redstone=73（单一 redstone 方块含 lit 状态，`OreCatalog.ore(73/74)` 均 REDSTONE）、lapis=21、emerald=129、nether_quartz_ore=153。
+- `exposed` 用 6 邻接 `BlockState.isAir()`/`getCollisionShape(world,pos).isEmpty()` 判定；`rayVisible` 从相机眼位到方块中心调用 `Level.clip(ClipContext)`（`Block.COLLIDER`/`Fluid.NONE`），以 `BlockHitResult.getBlockPos()` 对比目标 `BlockPos`；射线异常禁用 ore ray、清空 marks 并记录一次日志。半径 8，每 10 次 render 更新；关闭/世界变化/射线不可用清除 marks，关闭记录 `[Nocturne] world feature ore=false cleared`；`runtime("worldOre", active/null)`；绘制复用 `ReferenceProjection.bounds`/`Esp2D.clip`/Host `outline`/`centered`（框 `0xFFC857`、标签 `0xFFFFE0A0`），names/worldEsp/worldTraj/HUD/fixture/FrameLog 不变。
+- 离线编译 PASS（`/tmp/fabric-263-ore-build.log`，`bash probe/fabric/build.sh ~/.cache/nocturne-fabric-p00/26.3`）；1.21.11 worldOre 真机验证 PASS（`evidence/fabric-ore-1.21.11-2026-12-26/summary.md`）；26.3 worldOre 真机验证待 Test Agent；其他版本/模块未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
+
 ## 2026-12-26 Fabric 26.3 HUD/世界层接线进度（真机 PASS）
 
 - 新增 `probe/fabric/26.3/HudOverlay.java`、`probe/fabric/26.3/WorldOverlay.java`，由 `Host` 在现有 fixture markers/FrameLog 之后调用；仅 `NOCTURNE_STATE` 设置时启用，未设置时保持旧行为。

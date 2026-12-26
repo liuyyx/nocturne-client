@@ -23,6 +23,7 @@ public final class StealerPresenter {
     private int lastMenuKey = -1;
     private StealerCapabilities.ContainerView lastContainer;
     private int lastSize;
+    private List<StealerCapabilities.ItemView> tickInventory;
 
     public StealerPresenter(StealerCapabilities.Context context) {
         this.settings = context.settings();
@@ -54,6 +55,7 @@ public final class StealerPresenter {
     }
 
     public void tick() {
+        tickInventory = null;
         boolean playerPresent = player.present();
         boolean single = playerPresent && world.singleplayer();
         if (playerPresent && !single) {
@@ -216,10 +218,22 @@ public final class StealerPresenter {
         return total;
     }
 
+    private StealerCapabilities.ItemView inventorySlot(int index) {
+        if (tickInventory == null) {
+            List<StealerCapabilities.ItemView> slots =
+                    new ArrayList<StealerCapabilities.ItemView>(StealerCapabilities.InventoryView.SLOTS);
+            for (int i = 0; i < StealerCapabilities.InventoryView.SLOTS; i++) {
+                slots.add(inventory.slot(i));
+            }
+            tickInventory = slots;
+        }
+        return tickInventory.get(index);
+    }
+
     private int inventoryCount() {
         int total = 0;
         for (int i = 0; i < StealerCapabilities.InventoryView.SLOTS; i++) {
-            StealerCapabilities.ItemView stack = inventory.slot(i);
+            StealerCapabilities.ItemView stack = inventorySlot(i);
             if (stack != null && !stack.empty) {
                 total += stack.count;
             }
@@ -230,7 +244,7 @@ public final class StealerPresenter {
     private boolean hasRoom(StealerCapabilities.ItemView stack) {
         Object item = stack.itemKey;
         for (int i = 0; i < StealerCapabilities.InventoryView.SLOTS; i++) {
-            StealerCapabilities.ItemView slot = inventory.slot(i);
+            StealerCapabilities.ItemView slot = inventorySlot(i);
             if (slot == null || slot.empty) {
                 return true;
             }
@@ -246,7 +260,7 @@ public final class StealerPresenter {
     private Map<Stealer.Kind, Double> inventoryBest() {
         Map<Stealer.Kind, Double> best = new EnumMap<Stealer.Kind, Double>(Stealer.Kind.class);
         for (int i = 0; i < StealerCapabilities.InventoryView.SLOTS; i++) {
-            StealerCapabilities.ItemView stack = inventory.slot(i);
+            StealerCapabilities.ItemView stack = inventorySlot(i);
             if (stack == null || stack.empty || stack.count <= 0) {
                 continue;
             }

@@ -20,7 +20,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private WorldPresenter worldPresenter;
     private KillAuraPresenter killAura;
     private ScaffoldPresenter scaffold;
-    private StealerOverlay stealerOverlay;
+    private StealerPresenter stealer;
     private InvManagerOverlay invManagerOverlay;
     private Object previousWorld;
     private long worldGeneration;
@@ -49,7 +49,7 @@ public final class Host extends Markers implements ClientModInitializer {
                 worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
                 killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
                 scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
-                stealerOverlay = new StealerOverlay(settings);
+                stealer = new StealerPresenter(new StealerBindings(game, settings));
                 invManagerOverlay = new InvManagerOverlay(settings);
             }
         } catch (ReflectiveOperationException | IOException e) {
@@ -69,8 +69,8 @@ public final class Host extends Markers implements ClientModInitializer {
                 if (scaffold != null) {
                     scaffold.tick();
                 }
-                if (stealerOverlay != null) {
-                    stealerOverlay.tick(client);
+                if (stealer != null) {
+                    stealer.tick();
                 }
                 if (invManagerOverlay != null) {
                     invManagerOverlay.tick(client);

@@ -1,0 +1,16 @@
+ack-tokens: ['idle', 'active', 'idle', 'active', 'idle']
+[03:01:53] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=true
+[03:02:07] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=1 invCount=0
+[03:02:07] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=0 item=minecraft.diamond_sword count=1
+[03:02:07] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=1
+[03:02:07] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=0 invCount=1
+[03:02:11] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=false
+ack: '1 28e0a7b9-3c05-4098-a5cc-07694ba5ec32 stealer 17 false\n82629347479301'
+session 28e0a7b9-3c05-4098-a5cc-07694ba5ec32
+lines=394
+no tick/render: True
+product exc: []
+HEAD Test instance: /tmp/tmp.L8NGtWq5Id
+HEAD [03:00:57] [main/INFO]: Loading Minecraft 1.21.2 with Fabric Loader 0.20.1
+workdir /tmp/tmp.L8NGtWq5Id frames? False
+workdir /tmp/tmp.5ZNFtd7IFK frames? False

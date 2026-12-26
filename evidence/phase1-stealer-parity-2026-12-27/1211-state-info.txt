@@ -1,0 +1,22 @@
+[02:59:02] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=true
+[02:59:23] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=1 invCount=0
+[02:59:23] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=0 item=minecraft.diamond_sword count=1
+[02:59:24] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=1
+[02:59:24] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=0 invCount=1
+[02:59:44] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=1 invCount=1
+[02:59:44] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=0 item=minecraft.diamond_sword count=1
+[02:59:44] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=1 invCount=1
+[02:59:44] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest-after slot=0 item=minecraft.diamond_sword count=1
+[02:59:55] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=1 invCount=1
+[02:59:55] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=0 item=minecraft.iron_pickaxe count=1
+[02:59:55] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer take slot=0 item=minecraft.iron_pickaxe name=minecraft.iron_pickaxe count=1 window=3
+[02:59:55] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=false
+[02:59:55] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer stop reason=disabled chestCount=0 invCount=2
+ack: '1 0cbb08bd-c81c-4d57-90b3-3822c69656d0 stealer 18 false\n82492533547942'
+session 0cbb08bd-c81c-4d57-90b3-3822c69656d0
+lines=414
+no tick/render: True
+product exc: []
+HEAD Test instance: /tmp/tmp.5ZNFtd7IFK
+HEAD [02:57:57] [main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.20.1
+workdir /tmp/tmp.5ZNFtd7IFK frames? False

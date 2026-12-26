@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.*;
 import org.lwjgl.glfw.GLFW;
 import probe.config.CameraView;
@@ -27,6 +28,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private Method fovMethod;
     private FrameLog log;
     private WorldOverlay worldOverlay;
+    private KillAuraOverlay killAuraOverlay;
     private HudOverlay hud;
     private Object world;
     private long generation;
@@ -42,6 +44,7 @@ public final class Host extends Markers implements ClientModInitializer {
             log = new FrameLog();
             if (settings != null) {
                 worldOverlay = new WorldOverlay(settings, this);
+                killAuraOverlay = new KillAuraOverlay(settings, this);
                 hud = new HudOverlay(settings);
             }
         } catch (ReflectiveOperationException | IOException error) {
@@ -49,6 +52,13 @@ public final class Host extends Markers implements ClientModInitializer {
         }
         // 1.14.4 Fabric API 0.28.5 尚无 HudRenderCallback,由 HudMixin 注入 InGameHud 渲染末尾。
         // 1.14.4 Fabric API 0.28.5 has no HudRenderCallback; Mixin injects at the end of InGameHud render.
+        if (settings != null) {
+            ClientTickEvents.START_CLIENT_TICK.register(client -> {
+                if (killAuraOverlay != null) {
+                    killAuraOverlay.tick(client);
+                }
+            });
+        }
         instance = this;
     }
 
@@ -156,6 +166,11 @@ public final class Host extends Markers implements ClientModInitializer {
         log.commit();
         if (worldOverlay != null) {
             worldOverlay.render(game, width, height, fov,
+                    origin.field_1352, origin.field_1351, origin.field_1350,
+                    yaw, pitch, partial);
+        }
+        if (killAuraOverlay != null) {
+            killAuraOverlay.renderEsp(game, width, height, fov,
                     origin.field_1352, origin.field_1351, origin.field_1350,
                     yaw, pitch, partial);
         }

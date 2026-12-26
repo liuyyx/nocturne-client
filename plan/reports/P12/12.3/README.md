@@ -1,35 +1,41 @@
-# P12.3 · ACCEPTANCE C 逐格验收准入与阻塞矩阵（未开始）
+# P12.3 · ACCEPTANCE C 逐格验收准入与阻塞矩阵（未完成，P12.3 非 PASS）
 
-日期：2026-12-21
-状态：**未完成**。本轮只核对准入条件与已有证据覆盖，不新增伪造 PASS，不把 P12.2 的 P00 短测当作 ACCEPTANCE C。
+日期：2026-12-21（2026-12-27 更新）
+状态：**未完成（P12.3 非 PASS）**。当前事实：Forge 1.8.9 产品路径六模块、World/Hud/FrameLog 与配置 IPC 已有真机证据；Fabric 1.14.4、1.15.2、1.16.5、1.18.1、1.19.2、1.19.4、1.20.6、1.21.1、1.21.2、1.21.6、1.21.11、26.3、26.4 均已迁移共享 Presenter/Bindings 且 6 模块真机 parity PASS；Fabric 配置/IPC 仅 `request`/`ack` 直写，GUI 连续修改/无响应合并/断线重连仅 Forge 1.8.9 真机 PASS；原版、NeoForge 及其他加载器仍 UNKNOWN/BLOCKED。不新增伪造 PASS，不把 P12.2 的 P00 短测当作 ACCEPTANCE C。
 
 ## 验收前置
 
 - 首个原生环境：Linux Niri/XWayland 隔离桌面，RTX 5060，窗口化。
 - P12.3 要求在首个可用原生环境对每个适用版本与加载环境执行 ACCEPTANCE C：真实启动、加载世界、逐项测试（P00/P02/P04 与 P08/P09/P10/P11 功能）。
 - 当前阶段依赖 P07–P11；P11 仍 BLOCKED（仅 11.2 模型资产来源/授权待用户确认；11.1、11.3、11.4、11.5 已完成 Forge 1.8.9 两轮离线验收，见 [P11/report.md](../../P11/report.md)），不能签 P12.3。
+- 当前证据范围：Forge 1.8.9 产品路径六模块（NameTags/World/ESP/Trajectory/Ore/KillAura/Scaffold/Stealer/InvManager/HUD）、World/Hud/FrameLog、配置 IPC 已有真机证据；Fabric 受支持 13 版本（含 26.4）统一共享 `probe/host/` Presenter + 各版本 Bindings（26.4 复用 26.3 Bindings），6 模块真机 parity PASS，证据见 `evidence/phase1-*-parity-2026-12-27/`（26.4 为 `evidence/phase1-264-parity-2026-12-27/`）；Fabric 配置/IPC 仅 `$NOCTURNE_STATE/request`/`ack` 直写，GUI 连续修改/无响应合并/断线重连仅 Forge 1.8.9 PASS（`evidence/recovery-ipc-2026-12-27/`）。
 
 ## 现有证据覆盖（Linux）
 
 | 组合 | P00 | P02/P04 | P08 | P09 | P10 | P11 | 结论 |
 |---|---|---|---|---|---|---|---|
-| Forge 1.8.9 | PASS（P00 锚点 + P12.2 短测） | PASS（P02/P04 锚点） | PASS（本机范围） | PASS（1.8.9 范围） | PASS（1.8.9 范围） | BLOCKED（11.1/11.3/11.4/11.5 PASS；11.2 BLOCKED） | **BLOCKED** |
-| Fabric 1.16.5 | PASS（P03 锚点） | PASS（P03/P04 锚点） | 未接线/未测 | 未接线/未测 | 未接线/未测 | BLOCKED | **BLOCKED** |
-| Fabric 1.21.11 | PASS（P00 锚点） | PASS（P04 锚点） | 未接线/未测 | 未接线/未测 | 未接线/未测 | BLOCKED | **BLOCKED** |
-| Fabric 26.3 | PASS（P00 锚点） | PASS（P04 锚点） | 未接线/未测 | 未接线/未测 | 未接线/未测 | BLOCKED | **BLOCKED** |
-| 其余 Fabric/Forge 适用版本 | P00 短测 PASS（见 `12.2/*-p00.log`） | 未逐版本跑 P12.3 | 未逐版本 | 未逐版本 | 未逐版本 | BLOCKED | **NOT RUN** |
+| Forge 1.8.9 | PASS（P00 锚点 + P12.2 短测） | PASS（P02/P04 锚点；配置 IPC 真机证据） | PASS（本机范围；World/Hud/FrameLog 真机证据） | PASS（1.8.9 范围） | PASS（1.8.9 范围） | PASS（11.1/11.3/11.4/11.5 两轮离线验收；11.2 模型授权 BLOCKED） | **PARTIAL**（六模块/World/Hud/FrameLog/配置 IPC 真机证据；P11 11.2 BLOCKED；P12.3 非 PASS） |
+| Fabric 1.14.4/1.15.2/1.16.5/1.18.1/1.19.2/1.19.4/1.20.6/1.21.1/1.21.2/1.21.6/1.21.11/26.3/26.4 | PASS（各版本 P00/缓存准备） | 共享 Presenter/Bindings + 6 模块真机 parity PASS；Fabric 配置/IPC 仅 request/ack 直写 | 6 模块真机 parity PASS（各版本 `evidence/phase1-*-parity-2026-12-27/`；26.4 `evidence/phase1-264-parity-2026-12-27/`） | 同左（子场景见下节） | 同左（子场景见下节） | 同左（Fabric 未接模型/其他加载器） | **PARTIAL**（6 模块 parity PASS；子场景/跨加载环境未全 PASS；P12.3 非 PASS） |
+| 其他 Fabric/Forge 适用版本 | P00 短测 PASS（见 `12.2/*-p00.log`） | 未逐版本跑 P12.3 | 未逐版本 | 未逐版本 | 未逐版本 | BLOCKED | **NOT RUN** |
 | 原版（vanilla） | 无受支持入口 | — | — | — | — | — | **BLOCKED**（201 行） |
 | NeoForge | 官方元数据不可达 | — | — | — | — | — | **UNKNOWN**（201 行） |
+| 其他加载器 | 未支持 | — | — | — | — | — | **UNKNOWN/BLOCKED** |
 
 ## 环境准备进展
 
 - Java 16 持久缓存 `$HOME/.cache/nocturne-jre16` 已登记到 P12.1 清单的 1.17/1.17.1 行；`probe/fabric/run.sh` 在未设置 `PROBE_JAVA` 且要求 Java 16 时自动回退该路径，已用 `bash -x` 验证解析到 `/home/liuyyx/.cache/nocturne-jre16/bin/java`。
 - P00/P12.2 的 Forge 54 版、Fabric 49 版短测日志仍在 `plan/reports/P12/12.2/`；它们只证明各版本 P00 投影/标签一致性，不替代 P02/P04/P08/P09/P10/P11 的逐项验收。
 
+## 仍缺子场景与外部阻塞（P12.3 非 PASS）
+
+- 仍缺子场景：多步轨迹、矿石遮挡、自然实体、ESP 遮挡、KillAura 玩家/动物/CPS、Scaffold 延迟/四象限/黑名单、Stealer 末影箱/大箱/满包、InvManager 创造/盔甲/药水、原生新建世界；1.14.4/1.19.2 ArrayList 直拍。
+- 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证与配置回退流程；Fabric 配置/IPC 仅 `request`/`ack` 直写，GUI 连续修改/断线仅 Forge 1.8.9 PASS。
+- 结论：P12.3 仍 **非 PASS**，不得报告 `PROJECT_COMPLETE`。
+
 ## 解除条件
 
-1. P11 解除阻塞或用户明确允许按当前状态记录 P12 阻塞。
-2. 将 P08/P09/P10 等功能按版本族接入对应 Fabric/Forge 宿主，并按 P12.3 要求在 Linux 原生环境逐格真实执行、保留证据。
+1. P11 解除阻塞或用户明确允许按当前状态记录 P12 阻塞（M02 模型授权仍 BLOCKED）。
+2. 在现有共享 Presenter/Bindings 基础上，按 P12.3 补齐上节仍缺子场景与跨加载环境证据，保留真机证据。
 3. 每次适配器改动后复测对应族首尾、改动版本和受牵连能力；不得用组内相似替代逐个实测。
 
 ## 2026-12-26 Fabric 1.21.1 InvManager 接线进度（真机 PASS）

@@ -25,7 +25,7 @@ public final class Host extends Markers implements ClientModInitializer {
 
     public void onInitializeClient() {
         try {
-            frameLog = new FrameLog();
+            frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
         } catch (IOException e) {
             throw new RuntimeException("Unable to create frame log", e);
         }
@@ -95,7 +95,8 @@ public final class Host extends Markers implements ClientModInitializer {
     private void pollFixtureReset() {
         // 26.2 仍使用 GLFW；26.3 起改用 SDL 键盘状态。
         // 26.2 still uses GLFW; 26.3+ switched to SDL keyboard state.
-        boolean down = GLFW.glfwGetKey(game.getWindow().handle(), GLFW.GLFW_KEY_F8) == GLFW.GLFW_PRESS;
+        boolean down = GLFW.glfwGetKey(game.getWindow().handle(), GLFW.GLFW_KEY_F8) == GLFW.GLFW_PRESS
+                && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
         if (down && !fixtureHeld) {
             game.player.connection.sendCommand("tp @p 0.5 4 0.5 0 0");
             System.out.println("[Nocturne] Fixture reset requested");

@@ -37,7 +37,7 @@ public final class Host extends Markers implements ClientModInitializer {
             fovMethod = class_757.class.getDeclaredMethod("method_3196", class_4184.class,
                     float.class, boolean.class);
             fovMethod.setAccessible(true);
-            log = new FrameLog();
+            log = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
         } catch (ReflectiveOperationException | IOException error) {
             throw new IllegalStateException(error);
         }
@@ -90,7 +90,8 @@ public final class Host extends Markers implements ClientModInitializer {
         if (width <= 0 || height <= 0) {
             return;
         }
-        boolean down = GLFW.glfwGetKey(window.method_4490(), GLFW.GLFW_KEY_F8) == GLFW.GLFW_PRESS;
+        boolean down = GLFW.glfwGetKey(window.method_4490(), GLFW.GLFW_KEY_F8) == GLFW.GLFW_PRESS
+                && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
         if (down && !fixtureHeld) {
             // 1.19.2 玩家聊天入口改名；命令文本不带前导斜杠。
             // 1.19.2 renamed the player chat entry; command text has no leading slash.

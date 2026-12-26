@@ -34,7 +34,7 @@ public final class Host extends Markers implements ClientModInitializer {
             fovMethod = class_757.class.getDeclaredMethod("method_3196",
                     class_4184.class, float.class, boolean.class);
             fovMethod.setAccessible(true);
-            frameLog = new FrameLog();
+            frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
             if (settings != null) {
                 hud = new HudOverlay(settings);
                 worldOverlay = new WorldOverlay(settings, this);
@@ -147,7 +147,8 @@ public final class Host extends Markers implements ClientModInitializer {
 
     private void pollFixture() {
         boolean down = GLFW.glfwGetKey(game.method_22683().method_4490(), GLFW.GLFW_KEY_F8)
-                == GLFW.GLFW_PRESS;
+                == GLFW.GLFW_PRESS
+                && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
         if (down && !fixtureHeld) {
             game.field_1724.field_3944.method_45730("tp @p 0.5 4 0.5 0 0");
         }

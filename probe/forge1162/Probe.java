@@ -120,7 +120,7 @@ public final class Probe extends Markers {
             previousPitch = field(entity, "field_70127_C");
             id = entity.getMethod("func_110124_au");
             eyeHeight = entity.getMethod("func_70047_e");
-            frameLog = new FrameLog();
+            frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
             ready = true;
             System.out.println("[Nocturne] Forge 1.16.2 probe ready");
             return true;
@@ -146,7 +146,8 @@ public final class Probe extends Markers {
         if (event.phase != TickEvent.Phase.END || !ensureInit()) {
             return;
         }
-        boolean fixtureDown = keyDown(GLFW.GLFW_KEY_F8);
+        boolean fixtureDown = keyDown(GLFW.GLFW_KEY_F8)
+                && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
         if (fixtureDown && !fixtureHeld && world.get(game) != null) {
             fixtureCommand.invoke(player.get(game), "/tp @p 0.5 4 0.5 0 0");
             System.out.println("[Nocturne] Fixture reset requested");

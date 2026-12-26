@@ -19,6 +19,7 @@ public final class HudTest {
 
     public static void main(String[] args) throws Exception {
         layout();
+        runtimeStates();
         target();
         arrayList();
         keybinds();
@@ -89,6 +90,29 @@ public final class HudTest {
         }
         Files.deleteIfExists(file);
         Files.deleteIfExists(dir);
+    }
+
+    private static void runtimeStates() {
+        check(HudLayout.runtimeState(false, true) == null, "disabled HUD runtime is null");
+        check("idle".equals(HudLayout.runtimeState(true, false)), "enabled empty HUD runtime is idle");
+        check("active".equals(HudLayout.runtimeState(true, true)), "enabled content HUD runtime is active");
+        TargetHud target = new TargetHud();
+        check("idle".equals(HudLayout.runtimeState(true, target.current() != null)),
+            "target idle without target");
+        target.setWorld("w");
+        target.setTarget(new TargetHud.Target("t", "T", "skin", 20f, 20f));
+        check("active".equals(HudLayout.runtimeState(true, target.current() != null)),
+            "target active with target");
+        NotificationHud notices = new NotificationHud();
+        check("idle".equals(HudLayout.runtimeState(true, notices.active() > 0)),
+            "notifications idle empty");
+        notices.push("n", "hello", "info", false, 1f);
+        check("active".equals(HudLayout.runtimeState(true, notices.active() > 0)),
+            "notifications active non-empty");
+        PotionHud potions = new PotionHud();
+        check("idle".equals(HudLayout.runtimeState(true, potions.size() > 0)), "potions idle empty");
+        potions.add("speed", "Speed", 1, 100, false);
+        check("active".equals(HudLayout.runtimeState(true, potions.size() > 0)), "potions active non-empty");
     }
 
     private static void target() {

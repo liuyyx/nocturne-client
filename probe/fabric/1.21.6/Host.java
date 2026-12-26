@@ -39,7 +39,7 @@ public final class Host extends Markers implements ClientModInitializer {
             fovMethod = class_757.class.getDeclaredMethod("method_3196", class_4184.class,
                     float.class, boolean.class);
             fovMethod.setAccessible(true);
-            log = new FrameLog();
+            log = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
         } catch (ReflectiveOperationException | IOException error) {
             throw new IllegalStateException(error);
         }
@@ -91,7 +91,8 @@ public final class Host extends Markers implements ClientModInitializer {
             return;
         }
         class_1041 window = game.method_22683();
-        boolean down = GLFW.glfwGetKey(window.method_4490(), GLFW.GLFW_KEY_F8) == GLFW.GLFW_PRESS;
+        boolean down = GLFW.glfwGetKey(window.method_4490(), GLFW.GLFW_KEY_F8) == GLFW.GLFW_PRESS
+                && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
         if (down && !fixtureHeld) {
             game.field_1724.field_3944.method_45730("tp @p 0.5 4 0.5 0 0");
         }

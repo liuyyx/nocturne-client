@@ -396,6 +396,13 @@ public final class HudLayout {
         return layout;
     }
 
+    public static String runtimeState(boolean enabled, boolean hasContent) {
+        if (!enabled) {
+            return null;
+        }
+        return hasContent ? "active" : "idle";
+    }
+
     private static boolean isKnown(String id) {
         for (String known : IDS) {
             if (known.equals(id)) {

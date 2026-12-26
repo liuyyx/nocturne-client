@@ -9,6 +9,7 @@ use std::{
 
 const MAX_MESSAGE: u64 = 256;
 const ACK_TIMEOUT: Duration = Duration::from_secs(3);
+const MAX_QUEUE: usize = 128;
 
 fn read_limited(path: &Path) -> io::Result<String> {
     let mut text = String::new();
@@ -204,6 +205,26 @@ impl Bridge {
         &self.session
     }
 
+    fn queue_latest(&mut self, id: String, value: String) {
+        if let Some(index) = self.queue.iter().position(|(queued, _)| queued == &id) {
+            self.queue.remove(index);
+        }
+        self.queue.push_back((id, value));
+        while self.queue.len() > MAX_QUEUE {
+            self.queue.pop_front();
+        }
+    }
+
+    fn queue_retry(&mut self, id: String, value: String) {
+        if self.queue.iter().any(|(queued, _)| queued == &id) {
+            return;
+        }
+        self.queue.push_front((id, value));
+        if self.queue.len() > MAX_QUEUE {
+            self.queue.pop_front();
+        }
+    }
+
     pub fn update(&mut self, values: &[(String, String)]) -> Result<Option<HostStatus>, String> {
         let hello = read_limited(&self.root.join("hello")).ok();
         if hello != self.last_hello {
@@ -217,7 +238,7 @@ impl Bridge {
         for (id, value) in values {
             if self.last.get(id) != Some(value) {
                 self.last.insert(id.clone(), value.clone());
-                self.queue.push_back((id.clone(), value.clone()));
+                self.queue_latest(id.clone(), value.clone());
             }
         }
         let mut status = None;
@@ -239,8 +260,7 @@ impl Bridge {
                 if !applied {
                     let fields: Vec<&str> = request.split(' ').collect();
                     if fields.len() == 5 {
-                        self.queue
-                            .push_front((fields[2].to_string(), fields[4].to_string()));
+                        self.queue_retry(fields[2].to_string(), fields[4].to_string());
                     }
                 }
                 self.busy = None;
@@ -367,6 +387,112 @@ mod tests {
                 .unwrap(),
             Some(HostStatus::Failed)
         );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn rapid_same_id_changes_keep_only_latest() {
+        let dir = temp_dir("merge-rapid");
+        fs::create_dir_all(&dir).unwrap();
+        let mut bridge = Bridge::new(dir.clone());
+        assert_eq!(
+            bridge.update(&values(&[("scale", "1")])).unwrap(),
+            Some(HostStatus::WaitingForGame)
+        );
+        let first = fs::read_to_string(dir.join("request")).unwrap();
+        assert!(first.ends_with(" scale 1 1"), "{first}");
+        for value in ["2", "3", "4", "5"] {
+            bridge.update(&values(&[("scale", value)])).unwrap();
+        }
+        assert_eq!(bridge.queue.len(), 1);
+        assert_eq!(
+            bridge.queue.front().map(|(id, value)| (id.as_str(), value.as_str())),
+            Some(("scale", "5"))
+        );
+        fs::write(dir.join("ack"), format!("{first}\n7")).unwrap();
+        assert_eq!(
+            bridge.update(&values(&[("scale", "5")])).unwrap(),
+            Some(HostStatus::WaitingForGame)
+        );
+        let second = fs::read_to_string(dir.join("request")).unwrap();
+        assert!(second.ends_with(" scale 2 5"), "{second}");
+        assert_eq!(bridge.queue.len(), 0);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn interleaved_ids_merge_independently() {
+        let dir = temp_dir("merge-interleaved");
+        fs::create_dir_all(&dir).unwrap();
+        let mut bridge = Bridge::new(dir.clone());
+        bridge.update(&values(&[("a", "1")])).unwrap();
+        let first = fs::read_to_string(dir.join("request")).unwrap();
+        bridge.update(&values(&[("b", "1"), ("a", "2"), ("c", "1")])).unwrap();
+        assert_eq!(bridge.queue.len(), 3);
+        bridge.update(&values(&[("b", "2"), ("c", "2"), ("a", "3")])).unwrap();
+        assert_eq!(
+            bridge
+                .queue
+                .iter()
+                .map(|(id, value)| (id.as_str(), value.as_str()))
+                .collect::<Vec<_>>(),
+            vec![("b", "2"), ("c", "2"), ("a", "3")]
+        );
+        fs::write(dir.join("ack"), format!("{first}\n7")).unwrap();
+        assert_eq!(
+            bridge.update(&values(&[("a", "3"), ("b", "2"), ("c", "2")])).unwrap(),
+            Some(HostStatus::WaitingForGame)
+        );
+        let second = fs::read_to_string(dir.join("request")).unwrap();
+        assert!(second.ends_with(" b 2 2"), "{second}");
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn queue_cap_drops_oldest_and_keeps_newest() {
+        let dir = temp_dir("merge-cap");
+        fs::create_dir_all(&dir).unwrap();
+        let mut bridge = Bridge::new(dir.clone());
+        bridge.update(&values(&[("seed", "0")])).unwrap();
+        let batch: Vec<(String, String)> = (0..200)
+            .map(|i| (format!("id{i}"), format!("v{i}")))
+            .collect();
+        bridge.update(&batch).unwrap();
+        assert_eq!(bridge.queue.len(), MAX_QUEUE);
+        assert_eq!(
+            bridge.queue.front().map(|(id, _)| id.as_str()),
+            Some("id72")
+        );
+        assert_eq!(
+            bridge.queue.back().map(|(id, _)| id.as_str()),
+            Some("id199")
+        );
+        assert!(bridge.queue.iter().all(|(id, _)| id != "id0"));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn timeout_does_not_resend_stale_value_with_newer_pending() {
+        let dir = temp_dir("merge-timeout");
+        fs::create_dir_all(&dir).unwrap();
+        let mut bridge = Bridge::new(dir.clone());
+        bridge.update(&values(&[("names", "true")])).unwrap();
+        let first = fs::read_to_string(dir.join("request")).unwrap();
+        assert!(first.ends_with(" names 1 true"), "{first}");
+        bridge.update(&values(&[("names", "false")])).unwrap();
+        assert_eq!(bridge.queue.len(), 1);
+        bridge.busy = Some((
+            first,
+            Instant::now() - ACK_TIMEOUT - Duration::from_secs(1),
+        ));
+        assert_eq!(
+            bridge.update(&values(&[("names", "false")])).unwrap(),
+            Some(HostStatus::WaitingForGame)
+        );
+        let second = fs::read_to_string(dir.join("request")).unwrap();
+        assert!(second.ends_with(" names 2 false"), "{second}");
+        assert_eq!(bridge.revision, 2);
+        assert_eq!(bridge.queue.len(), 0);
         fs::remove_dir_all(dir).unwrap();
     }
 

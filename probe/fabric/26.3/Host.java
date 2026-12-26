@@ -33,7 +33,7 @@ public final class Host extends Markers implements ClientModInitializer {
 
     public void onInitializeClient() {
         try {
-            frameLog = new FrameLog();
+            frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
             if (settings != null) {
                 hud = new HudOverlay(settings);
                 worldOverlay = new WorldOverlay(settings, this);
@@ -135,7 +135,8 @@ public final class Host extends Markers implements ClientModInitializer {
 
     private void pollFixtureReset() {
         ByteBuffer keyboard = SDLKeyboard.SDL_GetKeyboardState();
-        boolean down = keyboard.get(SDLScancode.SDL_SCANCODE_F8) != 0;
+        boolean down = keyboard.get(SDLScancode.SDL_SCANCODE_F8) != 0
+                && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
         if (down && !fixtureHeld) {
             game.player.connection.sendCommand("tp @p 0.5 4 0.5 0 0");
             System.out.println("[Nocturne] Fixture reset requested");

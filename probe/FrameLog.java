@@ -13,18 +13,51 @@ import java.io.PrintWriter;
 final class FrameLog implements Closeable {
     private final PrintWriter output;
     private final String session;
-    private final StringBuilder row = new StringBuilder(1024);
-    private boolean open;
+    private final StringBuilder row;
+    private boolean frameOpen;
 
+    // 正式产品默认 no-op；仅显式诊断环境或 fixture 模式启用。
+    // Production is a no-op by default; enable only for explicit diagnostics or fixture mode.
     FrameLog() throws IOException {
-        session = System.getenv().getOrDefault("NOCTURNE_SESSION", "local");
-        String path = System.getenv().getOrDefault("NOCTURNE_FRAMES", "frames.jsonl");
-        output = new PrintWriter(new BufferedWriter(new FileWriter(path), 65536));
+        this(framesEnv() != null, null);
+    }
+
+    static FrameLog open(boolean fixture) throws IOException {
+        return new FrameLog(fixture || framesEnv() != null, null);
+    }
+
+    // 测试用路径注入；生产代码走 open(boolean) 或默认构造。
+    // Path injection for tests; production uses open(boolean) or the default constructor.
+    FrameLog(boolean enabled, String path) throws IOException {
+        if (!enabled) {
+            output = null;
+            session = null;
+            row = null;
+            return;
+        }
+        String configured = System.getenv("NOCTURNE_SESSION");
+        session = configured == null ? "local" : configured;
+        String target = path;
+        if (target == null || target.isEmpty()) {
+            target = framesEnv();
+            if (target == null || target.isEmpty()) {
+                target = "frames.jsonl";
+            }
+        }
+        output = new PrintWriter(new BufferedWriter(new FileWriter(target), 65536));
+        row = new StringBuilder(1024);
         Runtime.getRuntime().addShutdownHook(new Thread(this::close));
+    }
+
+    private static String framesEnv() {
+        return System.getenv("NOCTURNE_FRAMES");
     }
 
     void begin(long world, long frame, int width, int height, float fov, float partial,
             double cx, double cy, double cz, float yaw, float pitch, probe.config.CameraView view) {
+        if (output == null) {
+            return;
+        }
         row.setLength(0);
         // 按固定顺序拼接帧字段，保持 JSONL 协议和日志顺序稳定。
         // Append frame fields in a fixed order to keep the JSONL protocol and log ordering stable.
@@ -38,11 +71,14 @@ final class FrameLog implements Closeable {
                 .append(cx).append(',').append(cy).append(',').append(cz).append(',')
                 .append(yaw).append(',').append(pitch).append("],\"cameraView\":\"")
                 .append(view.name()).append("\",\"targets\":[");
-        open = true;
+        frameOpen = true;
     }
 
     void target(boolean first, String id, String label, boolean visible,
             double[] measured, double[] reference) {
+        if (output == null) {
+            return;
+        }
         if (!first) {
             row.append(',');
         }
@@ -70,16 +106,22 @@ final class FrameLog implements Closeable {
     }
 
     void commit() {
-        if (!open) {
+        if (output == null) {
+            return;
+        }
+        if (!frameOpen) {
             throw new IllegalStateException("No open frame");
         }
         row.append("]}");
         output.println(row);
-        open = false;
+        frameOpen = false;
     }
 
     @Override
     public void close() {
+        if (output == null) {
+            return;
+        }
         output.flush();
         output.close();
     }

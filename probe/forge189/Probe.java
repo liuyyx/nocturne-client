@@ -191,7 +191,7 @@ public final class Probe extends Markers {
         }
         id = entity.getMethod("func_110124_au");
         eyeHeight = entity.getMethod("func_70047_e");
-        frameLog = new FrameLog();
+        frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
         if (settings != null || "1".equals(System.getenv("NOCTURNE_HUD"))) {
             hudOverlay = new HudOverlay(game, font.get(game), draw, textWidth, resetColor,
                 player, world, local, screenOpen, settings);

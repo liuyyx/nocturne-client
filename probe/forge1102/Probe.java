@@ -146,7 +146,7 @@ public final class Probe extends Markers {
         }
         id = entity.getMethod("func_110124_au");
         eyeHeight = entity.getMethod("func_70047_e");
-        frameLog = new FrameLog();
+        frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
         MinecraftForge.EVENT_BUS.register(this);
         System.out.println("[Nocturne] Forge 1.10.2 probe ready");
     }
@@ -161,7 +161,8 @@ public final class Probe extends Markers {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
-        boolean fixtureDown = Keyboard.isKeyDown(Keyboard.KEY_F8);
+        boolean fixtureDown = Keyboard.isKeyDown(Keyboard.KEY_F8)
+                && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
         if (fixtureDown && !fixtureHeld && world.get(game) != null) {
             fixtureCommand.invoke(player.get(game), "/tp @p 0.5 4 0.5 0 0");
             System.out.println("[Nocturne] Fixture reset requested");

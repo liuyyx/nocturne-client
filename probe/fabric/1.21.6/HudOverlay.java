@@ -101,6 +101,9 @@ final class HudOverlay {
                 keybinds.unbind(old.action);
             }
             for (KeybindHud.Binding binding : loaded.bindings()) {
+                if ("editor".equals(binding.action) || "language".equals(binding.action)) {
+                    continue;
+                }
                 keybinds.add(binding.action, binding.label, binding.key);
             }
         } catch (Exception error) {
@@ -126,12 +129,8 @@ final class HudOverlay {
             keybinds.add("menu", "Menu", menu);
             lastMenuKey = menu;
         }
-        if (!hasBinding("editor")) {
-            keybinds.add("editor", "HUD editor", "F7");
-        }
-        if (!hasBinding("language")) {
-            keybinds.add("language", "Language", "F9");
-        }
+        // Fabric 尚未实现 HUD 编辑器/语言切换，不广告这些键位。
+        // Fabric does not implement the HUD editor or language switch yet; do not advertise them.
     }
 
     void render(class_332 context, class_310 game, int width, int height) {
@@ -307,6 +306,15 @@ final class HudOverlay {
             settings.flag("hudNotifications", true),
             settings.flag("hudInventory", true)
         };
+        boolean[] hasContent = {
+            targetHud.current() != null,
+            arrayHud.activeCount() > 0,
+            !keybinds.bindings().isEmpty(),
+            true,
+            potions.size() > 0,
+            notices.active() > 0,
+            true
+        };
         String[] layoutIds = {
             "target_hud", "array_list", "keybinds", "keystrokes",
             "potion_hud", "notifications", "inventory_hud"
@@ -316,7 +324,7 @@ final class HudOverlay {
             if (item != null) {
                 item.enabled = enabled[i];
             }
-            settings.runtime(RUNTIME_IDS[i], enabled[i] ? "active" : null);
+            settings.runtime(RUNTIME_IDS[i], HudLayout.runtimeState(enabled[i], hasContent[i]));
         }
     }
 

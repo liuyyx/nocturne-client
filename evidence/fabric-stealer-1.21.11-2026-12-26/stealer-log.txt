@@ -1,0 +1,22 @@
+[17:27:26] [Render thread/INFO]: [System] [CHAT] Teleported NocturneTest to 0.500000, 4.000000, 0.500000
+[17:27:44] [Render thread/INFO]: [System] [CHAT] Removed 8 item(s) from player NocturneTest
+[17:27:46] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 5, 1
+[17:27:49] [Render thread/INFO]: [System] [CHAT] Replaced a slot at 0, 5, 1 with [Diamond]
+[17:27:52] [Render thread/INFO]: [System] [CHAT] Teleported NocturneTest to 0.500000, 4.000000, 0.500000
+[17:27:54] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=8 invCount=0
+[17:27:54] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=0 item=minecraft.diamond count=8
+[17:27:54] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=8 invCount=0
+[17:27:54] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest-after slot=0 item=minecraft.diamond count=8
+[17:28:22] [Render thread/INFO]: [System] [CHAT] Replaced a slot at 0, 5, 1 with [Diamond Sword]
+[17:28:25] [Render thread/INFO]: [System] [CHAT] Replaced a slot at 0, 5, 1 with [Diamond]
+[17:28:28] [Render thread/INFO]: [System] [CHAT] Teleported NocturneTest to 0.500000, 4.000000, 0.500000
+[17:28:29] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=9 invCount=0
+[17:28:29] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=0 item=minecraft.diamond_sword count=1
+[17:28:29] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=1 item=minecraft.diamond count=8
+[17:28:29] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=2
+[17:28:30] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=8 invCount=1
+[17:28:30] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest-after slot=1 item=minecraft.diamond count=8
+ack tokens: 1798277309.508 idle idle 48176597612883
+1798277309.803 active active 48177045377903
+1798277310.301 idle idle 48177546691146
+

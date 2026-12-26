@@ -140,9 +140,11 @@ final class ScaffoldOverlay {
             dx = 1;
             face = class_2350.field_11034;
         }
+        // javap：method_23317=x，method_23318=y，method_23321=z；method_23319 是 getRandomY。
+        // javap: method_23317=x, method_23318=y, method_23321=z; method_23319 is getRandomY.
         int px = (int) Math.floor(player.method_23317());
         int py = (int) Math.floor(player.method_23318()) - 1;
-        int pz = (int) Math.floor(player.method_23319());
+        int pz = (int) Math.floor(player.method_23321());
         int tx = px + dx;
         int tz = pz + dz;
         class_2338 targetPos = new class_2338(tx, py, tz);

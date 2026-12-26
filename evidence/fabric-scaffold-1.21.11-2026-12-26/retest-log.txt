@@ -1,0 +1,30 @@
+ack: '1 ea6e1b0e-87d4-4667-8466-a76feb661b8d scaffold 17 false\n37039792770632'
+[14:20:36] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[14:21:04] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold world changed
+[14:21:29] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[14:21:29] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[14:21:35] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:21:37] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[14:21:37] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:21:38] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:21:40] [Server thread/INFO]: [NocturneTest: Changed the block at 0, 3, 1]
+[14:21:40] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 3, 1
+[14:21:40] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:21:40] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=0 y=3 z=1 slot=0 before=16 after=16 ok=true placed=1
+[14:21:56] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:21:57] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:22:14] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:22:16] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:22:30] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:22:32] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:22:33] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[14:22:33] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[14:22:46] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[14:22:46] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:22:47] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[14:22:48] [Server thread/INFO]: [NocturneTest: Changed the block at 0, 3, 1]
+[14:22:48] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 3, 1
+[14:22:48] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[14:22:48] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=0 y=3 z=1 slot=0 before=16 after=16 ok=true placed=1
+[14:22:51] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[14:22:51] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled

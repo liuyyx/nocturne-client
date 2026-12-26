@@ -107,7 +107,7 @@ if [[ -f $host_dir/KillAuraBindings.java ]]; then
     extra_src+=("$host_dir/KillAuraBindings.java")
 fi
 killaura_source=$(overlay_source KillAuraOverlay)
-if [[ $host_version == 1.21.1 || $host_version == 1.21.11 ]]; then
+if [[ $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 ]]; then
     killaura_source=''
 fi
 if [[ -n $killaura_source ]]; then
@@ -117,7 +117,7 @@ if [[ -n $killaura_source || -f $host_dir/KillAuraBindings.java ]]; then
     combat_src=("$src/../combat/KillAura.java")
 fi
 scaffold_source=$(overlay_source ScaffoldOverlay)
-if [[ $host_version == 1.21.1 || $host_version == 1.21.11 ]]; then
+if [[ $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 ]]; then
     scaffold_source=''
 fi
 if [[ -n $scaffold_source ]]; then
@@ -130,7 +130,7 @@ if [[ -f $host_dir/ScaffoldBindings.java ]]; then
     extra_src+=("$host_dir/ScaffoldBindings.java")
 fi
 stealer_source=$(overlay_source StealerOverlay)
-if [[ $host_version == 1.21.1 || $host_version == 1.21.11 ]]; then
+if [[ $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 ]]; then
     stealer_source=''
 fi
 if [[ -n $stealer_source ]]; then
@@ -143,7 +143,7 @@ if [[ -f $host_dir/StealerBindings.java ]]; then
     extra_src+=("$host_dir/StealerBindings.java")
 fi
 invmanager_source=$(overlay_source InvManagerOverlay)
-if [[ $host_version == 1.21.1 || $host_version == 1.21.11 ]]; then
+if [[ $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 ]]; then
     invmanager_source=''
 fi
 if [[ -n $invmanager_source ]]; then

@@ -57,6 +57,8 @@ if [[ -f $host_dir/HudOverlay.java ]]; then
 fi
 if [[ -f $host_dir/WorldOverlay.java ]]; then
     extra_src+=("$host_dir/WorldOverlay.java")
+fi
+if [[ -f $host_dir/WorldOverlay.java || -f $host_dir/WorldBindings.java ]]; then
     world_src=("$src/../world/Esp2D.java" "$src/../world/NameTagStyle.java"
         "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java"
         "$src/../world/OreCatalog.java")

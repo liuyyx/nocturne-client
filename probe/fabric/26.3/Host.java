@@ -25,6 +25,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private KillAuraOverlay killAuraOverlay;
     private ScaffoldOverlay scaffoldOverlay;
     private StealerOverlay stealerOverlay;
+    private InvManagerOverlay invManagerOverlay;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
@@ -39,6 +40,7 @@ public final class Host extends Markers implements ClientModInitializer {
                 killAuraOverlay = new KillAuraOverlay(settings, this);
                 scaffoldOverlay = new ScaffoldOverlay(settings);
                 stealerOverlay = new StealerOverlay(settings);
+                invManagerOverlay = new InvManagerOverlay(settings);
             }
         } catch (IOException e) {
             throw new RuntimeException("Unable to create frame log", e);
@@ -59,6 +61,9 @@ public final class Host extends Markers implements ClientModInitializer {
                 }
                 if (stealerOverlay != null) {
                     stealerOverlay.tick(client);
+                }
+                if (invManagerOverlay != null) {
+                    invManagerOverlay.tick(client);
                 }
             });
         }

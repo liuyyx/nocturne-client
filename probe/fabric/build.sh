@@ -44,13 +44,13 @@ host="$host_dir/Host.java"
 overlay_source() {
     local name=$1
     case "$host_version:$name" in
-        1.14.4:WorldOverlay|1.15.2:WorldOverlay)
-            echo "$src/1.15.2/WorldOverlay.java" ;;
-        1.14.4:StealerOverlay|1.15.2:StealerOverlay)
-            echo "$src/1.15.2/StealerOverlay.java" ;;
-        1.14.4:InvManagerOverlay|1.15.2:InvManagerOverlay)
-            echo "$src/1.15.2/InvManagerOverlay.java" ;;
-        1.16.5:WorldOverlay|1.16.5:HudOverlay|1.16.5:KillAuraOverlay|1.16.5:ScaffoldOverlay|1.16.5:StealerOverlay|1.16.5:InvManagerOverlay|1.18.1:WorldOverlay|1.18.1:HudOverlay|1.18.1:KillAuraOverlay|1.18.1:ScaffoldOverlay|1.18.1:StealerOverlay|1.18.1:InvManagerOverlay|1.19.2:WorldOverlay|1.19.2:HudOverlay|1.19.2:KillAuraOverlay|1.19.2:ScaffoldOverlay|1.19.2:StealerOverlay|1.19.2:InvManagerOverlay|1.19.4:WorldOverlay|1.19.4:HudOverlay|1.19.4:KillAuraOverlay|1.19.4:ScaffoldOverlay|1.19.4:StealerOverlay|1.19.4:InvManagerOverlay|1.20.6:WorldOverlay|26.3:HudOverlay|26.3:WorldOverlay)
+        1.14.4:WorldOverlay)
+            echo "$src/legacy/WorldOverlay.java" ;;
+        1.14.4:StealerOverlay)
+            echo "$src/legacy/StealerOverlay.java" ;;
+        1.14.4:InvManagerOverlay)
+            echo "$src/legacy/InvManagerOverlay.java" ;;
+        1.15.2:WorldOverlay|1.15.2:StealerOverlay|1.15.2:InvManagerOverlay|1.16.5:WorldOverlay|1.16.5:HudOverlay|1.16.5:KillAuraOverlay|1.16.5:ScaffoldOverlay|1.16.5:StealerOverlay|1.16.5:InvManagerOverlay|1.18.1:WorldOverlay|1.18.1:HudOverlay|1.18.1:KillAuraOverlay|1.18.1:ScaffoldOverlay|1.18.1:StealerOverlay|1.18.1:InvManagerOverlay|1.19.2:WorldOverlay|1.19.2:HudOverlay|1.19.2:KillAuraOverlay|1.19.2:ScaffoldOverlay|1.19.2:StealerOverlay|1.19.2:InvManagerOverlay|1.19.4:WorldOverlay|1.19.4:HudOverlay|1.19.4:KillAuraOverlay|1.19.4:ScaffoldOverlay|1.19.4:StealerOverlay|1.19.4:InvManagerOverlay|1.20.6:WorldOverlay|26.3:HudOverlay|26.3:WorldOverlay)
             ;;
         *)
             if [[ -f $host_dir/$name.java ]]; then

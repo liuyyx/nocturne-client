@@ -1,0 +1,99 @@
+(05:45:29) (main/INFO): (STDOUT): (Nocturne) killaura state=disabled
+(05:45:29) (main/INFO): (STDOUT): (Nocturne) scaffold state=disabled
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/block/scaffold/place1.ogg does not exist, cannot add it to event minecraft:block.scaffolding.break
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/block/scaffold/place2.ogg does not exist, cannot add it to event minecraft:block.scaffolding.break
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/block/scaffold/place3.ogg does not exist, cannot add it to event minecraft:block.scaffolding.break
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/block/scaffold/place4.ogg does not exist, cannot add it to event minecraft:block.scaffolding.break
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold1.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold2.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold3.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold4.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold5.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold6.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold7.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold1.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold2.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold3.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold4.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold5.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold6.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold7.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/block/scaffold/place1.ogg does not exist, cannot add it to event minecraft:block.scaffolding.place
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/block/scaffold/place2.ogg does not exist, cannot add it to event minecraft:block.scaffolding.place
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/block/scaffold/place3.ogg does not exist, cannot add it to event minecraft:block.scaffolding.place
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/block/scaffold/place4.ogg does not exist, cannot add it to event minecraft:block.scaffolding.place
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold1.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold2.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold3.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold4.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold5.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold6.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:45:31) (Server-Worker-5/WARN): File minecraft:sounds/step/scaffold7.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:46:50) (main/INFO): (STDOUT): (Nocturne) killaura world changed
+(05:46:50) (main/INFO): (STDOUT): (Nocturne) scaffold world changed
+(05:49:05) (main/INFO): (STDOUT): (Nocturne) killaura enabled=true
+(05:49:05) (main/INFO): (STDOUT): (Nocturne) killaura state=active
+(05:49:07) (main/INFO): (STDOUT): (Nocturne) killaura state=paused:screen
+(05:49:08) (main/INFO): (STDOUT): (Nocturne) killaura state=active
+(05:49:09) (main/INFO): (STDOUT): (Nocturne) killaura target id=914 category=MONSTER health=20.0 distance=1.699999988079071 candidates=1 esp=CIRCLE
+(05:49:09) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=19.0
+(05:49:09) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=18.0
+(05:49:10) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=17.0
+(05:49:10) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=16.0
+(05:49:11) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=15.0
+(05:49:11) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=14.0
+(05:49:12) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=13.0
+(05:49:12) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=12.0
+(05:49:13) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=11.0
+(05:49:13) (main/INFO): (STDOUT): (Nocturne) killaura damage id=656 health=2.0
+(05:49:13) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=10.0
+(05:49:14) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=9.0
+(05:49:14) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=8.0
+(05:49:14) (main/INFO): (STDOUT): (Nocturne) killaura damage id=656 health=1.0
+(05:49:15) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=7.0
+(05:49:15) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=6.0
+(05:49:16) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=5.0
+(05:49:16) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=4.0
+(05:49:17) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=3.0
+(05:49:17) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=2.0
+(05:49:18) (main/INFO): (STDOUT): (Nocturne) killaura damage id=914 health=1.0
+(05:49:18) (main/INFO): (STDOUT): (Nocturne) killaura target cleared id=914
+(05:49:19) (main/INFO): (STDOUT): (Nocturne) killaura enabled=false
+(05:49:19) (main/INFO): (STDOUT): (Nocturne) killaura state=disabled
+(05:49:36) (main/INFO): (STDOUT): (Nocturne) scaffold enabled=true
+(05:49:36) (main/INFO): (STDOUT): (Nocturne) scaffold state=no_material
+(05:49:40) (main/INFO): (STDOUT): (Nocturne) scaffold state=paused:screen
+(05:49:42) (main/INFO): (STDOUT): (Nocturne) scaffold state=no_material
+(05:49:42) (main/INFO): (STDOUT): (Nocturne) scaffold state=active
+(05:49:42) (main/INFO): (STDOUT): (Nocturne) scaffold place x=1 y=82 z=1 slot=0 before=16 after=15 ok=true placed=1
+(05:49:47) (main/INFO): (STDOUT): (Nocturne) scaffold state=paused:screen
+(05:49:49) (main/INFO): (STDOUT): (Nocturne) scaffold state=active
+(05:49:49) (Server thread/INFO): (NocturneTest) SCAFFOLD_STONE_OK
+(05:49:49) (main/INFO): (CHAT) (NocturneTest) SCAFFOLD_STONE_OK
+(05:49:50) (main/INFO): (STDOUT): (Nocturne) scaffold enabled=false
+(05:49:50) (main/INFO): (STDOUT): (Nocturne) scaffold state=disabled
+(05:49:56) (main/INFO): (STDOUT): (Nocturne) stealer enabled=true
+(05:50:32) (main/INFO): (STDOUT): (Nocturne) stealer menu open rows=3 title=Chest chestCount=1 invCount=0
+(05:50:32) (main/INFO): (STDOUT): (Nocturne) stealer chest slot=0 item=minecraft.diamond_sword count=1
+(05:50:33) (main/INFO): (STDOUT): (Nocturne) stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=1
+(05:50:33) (main/INFO): (STDOUT): (Nocturne) stealer close reason=no_eligible chestCount=0 invCount=1
+(05:50:40) (main/INFO): (STDOUT): (Nocturne) stealer enabled=false
+(05:51:29) (main/INFO): (STDOUT): (Nocturne) invmanager enabled=true
+(05:51:30) (main/INFO): (STDOUT): (Nocturne) invmanager menu open invCount=33
+(05:51:30) (main/INFO): (STDOUT): (Nocturne) invmanager before slot=0 item=minecraft.dirt:0 count=5
+(05:51:30) (main/INFO): (STDOUT): (Nocturne) invmanager before slot=9 item=minecraft.dirt:0 count=10
+(05:51:30) (main/INFO): (STDOUT): (Nocturne) invmanager before slot=10 item=minecraft.diamond:0 count=5
+(05:51:30) (main/INFO): (STDOUT): (Nocturne) invmanager before slot=11 item=minecraft.dirt:0 count=10
+(05:51:30) (main/INFO): (STDOUT): (Nocturne) invmanager before slot=12 item=minecraft.stone:0 count=3
+(05:51:30) (main/INFO): (STDOUT): (Nocturne) invmanager plan moves=3 clicks=7 invCount=33
+(05:51:30) (main/INFO): (STDOUT): (Nocturne) invmanager move index=1/3 clicks=2 slots=11,9
+(05:51:30) (main/INFO): (STDOUT): (Nocturne) invmanager move index=2/3 clicks=3 slots=12,10,12
+(05:51:30) (main/INFO): (STDOUT): (Nocturne) invmanager move index=3/3 clicks=2 slots=12,11
+(05:51:30) (main/INFO): (STDOUT): (Nocturne) invmanager sorted moves=3 clicks=7 invCount=33
+(05:51:31) (main/INFO): (STDOUT): (Nocturne) invmanager clean invCount=33
+(05:51:31) (main/INFO): (STDOUT): (Nocturne) invmanager after slot=0 item=minecraft.dirt:0 count=5
+(05:51:31) (main/INFO): (STDOUT): (Nocturne) invmanager after slot=9 item=minecraft.dirt:0 count=20
+(05:51:31) (main/INFO): (STDOUT): (Nocturne) invmanager after slot=10 item=minecraft.stone:0 count=3
+(05:51:31) (main/INFO): (STDOUT): (Nocturne) invmanager after slot=11 item=minecraft.diamond:0 count=5
+(05:51:34) (main/INFO): (STDOUT): (Nocturne) invmanager enabled=false
+(05:51:34) (main/INFO): (STDOUT): (Nocturne) invmanager stop reason=disabled

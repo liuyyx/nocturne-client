@@ -1,0 +1,36 @@
+(05:58:52) (main/INFO): (STDOUT): (Nocturne) killaura state=disabled
+(05:59:24) (main/INFO): (STDOUT): (Nocturne) killaura world changed
+(06:01:55) (main/INFO): (STDOUT): (Nocturne) killaura enabled=true
+(06:01:55) (main/INFO): (STDOUT): (Nocturne) killaura state=active
+(06:01:55) (main/INFO): (STDOUT): (Nocturne) killaura target id=735 category=ANIMAL health=4.0 distance=3.9097826036825305 candidates=1 esp=CIRCLE
+(06:01:57) (main/INFO): (STDOUT): (Nocturne) killaura state=paused:screen
+(06:01:57) (main/INFO): (STDOUT): (Nocturne) killaura target cleared id=735
+(06:01:59) (main/INFO): (STDOUT): (Nocturne) killaura state=active
+(06:02:00) (main/INFO): (STDOUT): (Nocturne) killaura state=paused:screen
+(06:02:02) (main/INFO): (STDOUT): (Nocturne) killaura state=active
+(06:02:04) (main/INFO): (STDOUT): (Nocturne) killaura state=paused:screen
+(06:02:06) (main/INFO): (STDOUT): (Nocturne) killaura state=active
+(06:02:07) (main/INFO): (STDOUT): (Nocturne) killaura state=paused:screen
+(06:02:09) (main/INFO): (STDOUT): (Nocturne) killaura state=active
+(06:02:09) (main/INFO): (STDOUT): (Nocturne) killaura target id=967 category=MONSTER health=19.0 distance=1.699999988079071 candidates=1 esp=CIRCLE
+(06:02:10) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=18.0
+(06:02:10) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=17.0
+(06:02:11) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=16.0
+(06:02:11) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=15.0
+(06:02:12) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=14.0
+(06:02:12) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=13.0
+(06:02:13) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=12.0
+(06:02:13) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=11.0
+(06:02:14) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=10.0
+(06:02:14) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=9.0
+(06:02:15) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=8.0
+(06:02:15) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=7.0
+(06:02:16) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=6.0
+(06:02:16) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=5.0
+(06:02:17) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=4.0
+(06:02:17) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=3.0
+(06:02:18) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=2.0
+(06:02:18) (main/INFO): (STDOUT): (Nocturne) killaura damage id=967 health=1.0
+(06:02:19) (main/INFO): (STDOUT): (Nocturne) killaura target cleared id=967
+(06:02:21) (main/INFO): (STDOUT): (Nocturne) killaura enabled=false
+(06:02:21) (main/INFO): (STDOUT): (Nocturne) killaura state=disabled

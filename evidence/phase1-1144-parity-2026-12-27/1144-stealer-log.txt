@@ -1,0 +1,5 @@
+(06:03:00) (main/INFO): (STDOUT): (Nocturne) stealer enabled=true
+(06:03:47) (main/INFO): (STDOUT): (Nocturne) stealer menu open rows=3 title=Chest chestCount=1 invCount=0
+(06:03:47) (main/INFO): (STDOUT): (Nocturne) stealer chest slot=0 item=minecraft.diamond_sword count=1
+(06:03:47) (main/INFO): (STDOUT): (Nocturne) stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=1
+(06:03:47) (main/INFO): (STDOUT): (Nocturne) stealer close reason=no_eligible chestCount=0 invCount=1

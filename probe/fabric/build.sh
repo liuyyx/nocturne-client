@@ -39,7 +39,27 @@ host_dir="$src/$version"
 if [[ -f $src/$version/adapter ]]; then
     host_dir="$src/$(<"$src/$version/adapter")"
 fi
+host_version=$(basename "$host_dir")
 host="$host_dir/Host.java"
+overlay_source() {
+    local name=$1
+    case "$host_version:$name" in
+        1.20.6:HudOverlay|1.21.1:HudOverlay|1.21.6:HudOverlay)
+            echo "$src/1.21.1/HudOverlay.java" ;;
+        1.18.1:WorldOverlay|1.19.2:WorldOverlay|1.19.4:WorldOverlay)
+            echo "$src/1.19.4/WorldOverlay.java" ;;
+        1.14.4:WorldOverlay|1.15.2:WorldOverlay)
+            echo "$src/1.15.2/WorldOverlay.java" ;;
+        1.14.4:StealerOverlay|1.15.2:StealerOverlay)
+            echo "$src/1.15.2/StealerOverlay.java" ;;
+        1.14.4:InvManagerOverlay|1.15.2:InvManagerOverlay)
+            echo "$src/1.15.2/InvManagerOverlay.java" ;;
+        *)
+            if [[ -f $host_dir/$name.java ]]; then
+                echo "$host_dir/$name.java"
+            fi ;;
+    esac
+}
 extra_src=()
 hud_src=()
 world_src=()
@@ -48,17 +68,19 @@ combat_src=()
 scaffold_src=()
 stealer_src=()
 invmanager_src=()
-if [[ -f $host_dir/HudOverlay.java ]]; then
-    extra_src+=("$host_dir/HudOverlay.java")
+hud_source=$(overlay_source HudOverlay)
+if [[ -n $hud_source ]]; then
+    extra_src+=("$hud_source")
     hud_src=("$src/../hud/ArrayListHud.java" "$src/../hud/HudLayout.java"
         "$src/../hud/InventoryHud.java" "$src/../hud/KeybindHud.java"
         "$src/../hud/KeystrokesHud.java" "$src/../hud/NotificationHud.java"
         "$src/../hud/PotionHud.java" "$src/../hud/TargetHud.java")
 fi
-if [[ -f $host_dir/WorldOverlay.java ]]; then
-    extra_src+=("$host_dir/WorldOverlay.java")
+world_source=$(overlay_source WorldOverlay)
+if [[ -n $world_source ]]; then
+    extra_src+=("$world_source")
 fi
-if [[ -f $host_dir/WorldOverlay.java || -f $host_dir/WorldBindings.java ]]; then
+if [[ -n $world_source || -f $host_dir/WorldBindings.java ]]; then
     world_src=("$src/../world/Esp2D.java" "$src/../world/NameTagStyle.java"
         "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java"
         "$src/../world/OreCatalog.java")
@@ -67,20 +89,24 @@ if [[ -f $host_dir/WorldBindings.java ]]; then
     extra_src+=("$host_dir/WorldBindings.java")
     host_src=("$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java")
 fi
-if [[ -f $host_dir/KillAuraOverlay.java ]]; then
-    extra_src+=("$host_dir/KillAuraOverlay.java")
+killaura_source=$(overlay_source KillAuraOverlay)
+if [[ -n $killaura_source ]]; then
+    extra_src+=("$killaura_source")
     combat_src=("$src/../combat/KillAura.java")
 fi
-if [[ -f $host_dir/ScaffoldOverlay.java ]]; then
-    extra_src+=("$host_dir/ScaffoldOverlay.java")
+scaffold_source=$(overlay_source ScaffoldOverlay)
+if [[ -n $scaffold_source ]]; then
+    extra_src+=("$scaffold_source")
     scaffold_src=("$src/../movement/Scaffold.java")
 fi
-if [[ -f $host_dir/StealerOverlay.java ]]; then
-    extra_src+=("$host_dir/StealerOverlay.java")
+stealer_source=$(overlay_source StealerOverlay)
+if [[ -n $stealer_source ]]; then
+    extra_src+=("$stealer_source")
     stealer_src=("$src/../player/Stealer.java")
 fi
-if [[ -f $host_dir/InvManagerOverlay.java ]]; then
-    extra_src+=("$host_dir/InvManagerOverlay.java")
+invmanager_source=$(overlay_source InvManagerOverlay)
+if [[ -n $invmanager_source ]]; then
+    extra_src+=("$invmanager_source")
     invmanager_src=("$src/../player/InvManager.java")
 fi
 mixin_src=()

@@ -42,6 +42,7 @@ fi
 host="$host_dir/Host.java"
 extra_src=()
 hud_src=()
+world_src=()
 if [[ -f $host_dir/HudOverlay.java ]]; then
     extra_src+=("$host_dir/HudOverlay.java")
     hud_src=("$src/../hud/ArrayListHud.java" "$src/../hud/HudLayout.java"
@@ -51,6 +52,7 @@ if [[ -f $host_dir/HudOverlay.java ]]; then
 fi
 if [[ -f $host_dir/WorldOverlay.java ]]; then
     extra_src+=("$host_dir/WorldOverlay.java")
+    world_src=("$src/../world/Esp2D.java" "$src/../world/NameTagStyle.java")
 fi
 if [[ -f $host_dir/KillAuraOverlay.java ]]; then
     extra_src+=("$host_dir/KillAuraOverlay.java")
@@ -71,12 +73,11 @@ fi
 "$jdk/javac" --release "$major" -proc:none -d "$work/classes" -cp "$cp" \
     "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
     "$src/../config/CameraView.java" "$src/../forge189/Settings.java" \
-    "$src/../world/Esp2D.java" "$src/../world/NameTagStyle.java" \
     "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java" \
     "$src/../world/OreCatalog.java" "$src/../combat/KillAura.java" \
     "$src/../movement/Scaffold.java" "$src/../player/Stealer.java" \
     "$src/../player/InvManager.java" \
-    "$host" "${extra_src[@]}" "${hud_src[@]}" "${mixin_src[@]}"
+    "$host" "${extra_src[@]}" "${hud_src[@]}" "${world_src[@]}" "${mixin_src[@]}"
 mixins=''
 if [[ -f $host_dir/mixins.json ]]; then
     cp "$host_dir/mixins.json" "$work/classes/nocturne.mixins.json"

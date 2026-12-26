@@ -1,0 +1,368 @@
+Test instance: /tmp/tmp.34vV84UcYi
+[18:08:23] [main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.20.1
+[18:08:23] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
+[18:08:23] [main/INFO]: Loading 55 mods:
+	- fabric-api 0.116.19+1.21.1
+	   |-- fabric-api-base 0.4.42+6573ed8c19
+	   |-- fabric-api-lookup-api-v1 1.6.72+7b3d111d19
+	   |-- fabric-biome-api-v1 13.0.31+d527f9fd19
+	   |-- fabric-block-api-v1 1.1.0+0bc3503219
+	   |-- fabric-block-view-api-v2 1.0.11+ebb2264e19
+	   |-- fabric-blockrenderlayer-v1 1.1.52+0af3f5a719
+	   |-- fabric-client-tags-api-v1 1.2.1+1eb36c0719
+	   |-- fabric-command-api-v1 1.2.49+f71b366f19
+	   |-- fabric-command-api-v2 2.2.28+6ced4dd919
+	   |-- fabric-commands-v0 0.2.66+df3654b319
+	   |-- fabric-content-registries-v0 8.0.20+b559734419
+	   |-- fabric-convention-tags-v1 2.1.7+7f945d5b19
+	   |-- fabric-convention-tags-v2 2.12.0+c3656daa19
+	   |-- fabric-crash-report-info-v1 0.2.29+0af3f5a719
+	   |-- fabric-data-attachment-api-v1 1.4.8+5b36e0f719
+	   |-- fabric-data-generation-api-v1 20.3.2+7439032a19
+	   |-- fabric-dimensions-v1 4.0.1+65213ef819
+	   |-- fabric-entity-events-v1 1.8.0+2b27e0a419
+	   |-- fabric-events-interaction-v0 0.7.14+ba9dae0619
+	   |-- fabric-game-rule-api-v1 1.0.53+6ced4dd919
+	   |-- fabric-item-api-v1 11.3.1+467044f319
+	   |-- fabric-item-group-api-v1 4.1.8+def88e3a19
+	   |-- fabric-key-binding-api-v1 1.0.47+0af3f5a719
+	   |-- fabric-keybindings-v0 0.2.45+df3654b319
+	   |-- fabric-lifecycle-events-v1 2.6.0+0865547519
+	   |-- fabric-loot-api-v2 3.0.16+3f89f5a519
+	   |-- fabric-loot-api-v3 1.0.4+3f89f5a519
+	   |-- fabric-message-api-v1 6.0.14+8aaf3aca19
+	   |-- fabric-model-loading-api-v1 2.1.0+b4d813fc19
+	   |-- fabric-networking-api-v1 4.3.1+d30f6a7919
+	   |-- fabric-object-builder-api-v1 15.2.2+40875a9319
+	   |-- fabric-particles-v1 4.0.2+6573ed8c19
+	   |-- fabric-recipe-api-v1 5.0.16+2475392c19
+	   |-- fabric-registry-sync-v0 5.3.2+e3eddc2119
+	   |-- fabric-renderer-api-v1 3.4.1+b4d813fc19
+	   |-- fabric-renderer-indigo 1.7.1+c705a49c19
+	   |-- fabric-renderer-registries-v1 3.2.71+df3654b319
+	   |-- fabric-rendering-data-attachment-v1 0.3.49+73761d2e19
+	   |-- fabric-rendering-fluids-v1 3.1.6+1daea21519
+	   |-- fabric-rendering-v0 1.1.74+df3654b319
+	   |-- fabric-rendering-v1 5.2.1+f44c2eea19
+	   |-- fabric-resource-conditions-api-v1 4.4.0+7439032a19
+	   |-- fabric-resource-loader-v0 1.3.2+c57a902519
+	   |-- fabric-screen-api-v1 2.0.26+639b4c0719
+	   |-- fabric-screen-handler-api-v1 1.3.91+b559734419
+	   |-- fabric-sound-api-v1 1.0.23+6573ed8c19
+	   |-- fabric-tag-api-v1 1.3.1+1eb36c0719
+	   |-- fabric-transfer-api-v1 5.4.5+9eaf054019
+	   \-- fabric-transitive-access-wideners-v1 6.2.0+45b9699719
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- java 21
+	- minecraft 1.21.1
+	- nocturneprobe 0.1.0
+[18:08:23] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[18:08:24] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[18:08:24] [Datafixer Bootstrap/INFO]: 226 Datafixer optimizations took 123 milliseconds
+[18:08:26] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[18:08:26] [Render thread/INFO]: Setting user: NocturneTest
+[18:08:26] [Render thread/INFO]: [Indigo] Registering Indigo renderer!
+[18:08:26] [Render thread/INFO]: Backend library: LWJGL version 3.3.3-snapshot
+[18:08:27] [Render thread/ERROR]: Couldn't set icon
+java.nio.file.NoSuchFileException: /home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/assets/objects/5f/5ff04807c356f1beed0b86ccf659b44b9983e3fa
+	at java.base/sun.nio.fs.UnixException.translateToIOException(Unknown Source) ~[?:?]
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(Unknown Source) ~[?:?]
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(Unknown Source) ~[?:?]
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(Unknown Source) ~[?:?]
+	at java.base/java.nio.file.Files.newByteChannel(Unknown Source) ~[?:?]
+	at knot/net.minecraft.class_7669.newByteChannel(class_7669.java:68) ~[client-intermediary.jar:?]
+	at java.base/java.nio.file.Files.newByteChannel(Unknown Source) ~[?:?]
+	at java.base/java.nio.file.Files.newByteChannel(Unknown Source) ~[?:?]
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(Unknown Source) ~[?:?]
+	at java.base/java.nio.file.Files.newInputStream(Unknown Source) ~[?:?]
+	at knot/net.minecraft.class_7367.method_45301(class_7367.java:13) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1041.method_4491(class_1041.java:175) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.<init>(class_310.java:511) [client-intermediary.jar:?]
+	at knot/net.minecraft.client.main.Main.main(Main.java:239) [client-intermediary.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+[W][18:08:27.120142] pw.conf      | [          conf.c: 1209 pw_conf_load_conf_for_context()] setting config.name to client-rt.conf is deprecated, using client.conf
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[18:08:27] [Render thread/ERROR]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?]
+	at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+	at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+	at knot/net.minecraft.class_333.<init>(class_333.java:19) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.<init>(class_310.java:675) [client-intermediary.jar:?]
+	at knot/net.minecraft.client.main.Main.main(Main.java:239) [client-intermediary.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: 无法打开共享目标文件: 没有那个文件或目录
+libflite.so: 无法打开共享目标文件: 没有那个文件或目录
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/client.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/intermediary/1.21.1/intermediary-1.21.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar)
+	at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar:?]
+	at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+	at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+	... 8 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: 无法打开共享目标文件: 没有那个文件或目录
+		at knot/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+		at knot/net.minecraft.class_333.<init>(class_333.java:19) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.<init>(class_310.java:675) [client-intermediary.jar:?]
+		at knot/net.minecraft.client.main.Main.main(Main.java:239) [client-intermediary.jar:?]
+		at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: 无法打开共享目标文件: 没有那个文件或目录
+		at knot/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+		at knot/net.minecraft.class_333.<init>(class_333.java:19) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.<init>(class_310.java:675) [client-intermediary.jar:?]
+		at knot/net.minecraft.client.main.Main.main(Main.java:239) [client-intermediary.jar:?]
+		at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/client.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/intermediary/1.21.1/intermediary-1.21.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar)
+		at knot/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+		at knot/net.minecraft.class_333.<init>(class_333.java:19) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.<init>(class_310.java:675) [client-intermediary.jar:?]
+		at knot/net.minecraft.client.main.Main.main(Main.java:239) [client-intermediary.jar:?]
+		at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+[18:08:27] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, fabric-command-api-v1, fabric-command-api-v2, fabric-commands-v0, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-keybindings-v0, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-renderer-registries-v1, fabric-rendering-data-attachment-v1, fabric-rendering-fluids-v1, fabric-rendering-v0, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader
+[18:08:27] [Worker-Main-13/INFO]: Found unifont_all_no_pua-15.1.05.hex, loading
+[18:08:27] [Worker-Main-10/INFO]: Found unifont_jp_patch-15.1.05.hex, loading
+[18:08:28] [Render thread/WARN]: Failed to load translations for en_us from pack vanilla
+java.nio.file.NoSuchFileException: /home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/assets/objects/a1/a1260ad0107b49e9ea070a1ed87934b50d6caefd
+	at java.base/sun.nio.fs.UnixException.translateToIOException(Unknown Source) ~[?:?]
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(Unknown Source) ~[?:?]
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(Unknown Source) ~[?:?]
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(Unknown Source) ~[?:?]
+	at java.base/java.nio.file.Files.newByteChannel(Unknown Source) ~[?:?]
+	at knot/net.minecraft.class_7669.newByteChannel(class_7669.java:68) ~[client-intermediary.jar:?]
+	at java.base/java.nio.file.Files.newByteChannel(Unknown Source) ~[?:?]
+	at java.base/java.nio.file.Files.newByteChannel(Unknown Source) ~[?:?]
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(Unknown Source) ~[?:?]
+	at java.base/java.nio.file.Files.newInputStream(Unknown Source) ~[?:?]
+	at knot/net.minecraft.class_7367.method_45301(class_7367.java:13) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_3298.method_14482(class_3298.java:48) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1078.method_4676(class_1078.java:51) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1078.method_4675(class_1078.java:40) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1076.method_14491(class_1076.java:69) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_4013.method_29490(class_4013.java:15) ~[client-intermediary.jar:?]
+	at java.base/java.util.concurrent.CompletableFuture$UniRun.tryFire(Unknown Source) ~[?:?]
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(Unknown Source) ~[?:?]
+	at knot/net.minecraft.class_4014.method_18365(class_4014.java:69) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1255.method_18859(class_1255.java:162) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_4093.method_18859(class_4093.java:23) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_1255.method_16075(class_1255.java:136) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_1255.method_5383(class_1255.java:121) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.method_1523(class_310.java:1240) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.method_1514(class_310.java:882) [client-intermediary.jar:?]
+	at knot/net.minecraft.client.main.Main.main(Main.java:256) [client-intermediary.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+[18:08:28] [Render thread/WARN]: Missing sound for event: minecraft:item.goat_horn.play
+[18:08:28] [Render thread/WARN]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[18:08:28] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot/net.minecraft.class_4225.method_38501(class_4225.java:302) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_4225.method_19661(class_4225.java:154) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1140.method_4846(class_1140.java:116) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1140.method_4837(class_1140.java:106) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1144.method_18182(class_1144.java:128) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1144.method_18788(class_1144.java:42) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_4080.method_18790(class_4080.java:13) ~[client-intermediary.jar:?]
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(Unknown Source) ~[?:?]
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(Unknown Source) ~[?:?]
+	at knot/net.minecraft.class_4014.method_18365(class_4014.java:69) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1255.method_18859(class_1255.java:162) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_4093.method_18859(class_4093.java:23) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_1255.method_16075(class_1255.java:136) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_1255.method_5383(class_1255.java:121) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.method_1523(class_310.java:1240) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.method_1514(class_310.java:882) [client-intermediary.jar:?]
+	at knot/net.minecraft.client.main.Main.main(Main.java:256) [client-intermediary.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+[18:08:28] [Render thread/INFO]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[18:08:28] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[18:08:28] [Render thread/WARN]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[18:09:01] [Render thread/ERROR]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?]
+	at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+	at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar:?]
+	at knot/net.minecraft.class_8032.method_53552(class_8032.java:106) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_8032.method_25419(class_8032.java:95) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_8032.method_48639(class_8032.java:66) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_4185.method_25306(class_4185.java:96) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_4264.method_25348(class_4264.java:48) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_339.method_25402(class_339.java:141) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_4069.method_25402(class_4069.java:38) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_312.method_1611(class_312.java:107) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_437.method_25412(class_437.java:431) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_312.method_1601(class_312.java:107) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_312.method_22686(class_312.java:196) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1255.execute(class_1255.java:108) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_312.method_22684(class_312.java:196) ~[client-intermediary.jar:?]
+	at knot/org.lwjgl.glfw.GLFWMouseButtonCallbackI.callback(GLFWMouseButtonCallbackI.java:43) [lwjgl-glfw-3.3.3.jar:?]
+	at knot/org.lwjgl.system.JNI.invokeV(Native Method) ~[lwjgl-3.3.3.jar:?]
+	at knot/org.lwjgl.glfw.GLFW.glfwWaitEventsTimeout(GLFW.java:3509) [lwjgl-glfw-3.3.3.jar:?]
+	at knot/com.mojang.blaze3d.systems.RenderSystem.limitDisplayFPS(RenderSystem.java:184) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.method_1523(class_310.java:1310) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.method_1514(class_310.java:882) [client-intermediary.jar:?]
+	at knot/net.minecraft.client.main.Main.main(Main.java:256) [client-intermediary.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: 无法打开共享目标文件: 没有那个文件或目录
+libflite.so: 无法打开共享目标文件: 没有那个文件或目录
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/client.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/intermediary/1.21.1/intermediary-1.21.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar)
+	at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar:?]
+	at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+	at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+	... 25 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: 无法打开共享目标文件: 没有那个文件或目录
+		at knot/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar:?]
+		at knot/net.minecraft.class_8032.method_53552(class_8032.java:106) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_8032.method_25419(class_8032.java:95) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_8032.method_48639(class_8032.java:66) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_4185.method_25306(class_4185.java:96) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_4264.method_25348(class_4264.java:48) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_339.method_25402(class_339.java:141) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_4069.method_25402(class_4069.java:38) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_1611(class_312.java:107) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_437.method_25412(class_437.java:431) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_1601(class_312.java:107) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_22686(class_312.java:196) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_1255.execute(class_1255.java:108) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_22684(class_312.java:196) ~[client-intermediary.jar:?]
+		at knot/org.lwjgl.glfw.GLFWMouseButtonCallbackI.callback(GLFWMouseButtonCallbackI.java:43) [lwjgl-glfw-3.3.3.jar:?]
+		at knot/org.lwjgl.system.JNI.invokeV(Native Method) ~[lwjgl-3.3.3.jar:?]
+		at knot/org.lwjgl.glfw.GLFW.glfwWaitEventsTimeout(GLFW.java:3509) [lwjgl-glfw-3.3.3.jar:?]
+		at knot/com.mojang.blaze3d.systems.RenderSystem.limitDisplayFPS(RenderSystem.java:184) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.method_1523(class_310.java:1310) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.method_1514(class_310.java:882) [client-intermediary.jar:?]
+		at knot/net.minecraft.client.main.Main.main(Main.java:256) [client-intermediary.jar:?]
+		at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: 无法打开共享目标文件: 没有那个文件或目录
+		at knot/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar:?]
+		at knot/net.minecraft.class_8032.method_53552(class_8032.java:106) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_8032.method_25419(class_8032.java:95) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_8032.method_48639(class_8032.java:66) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_4185.method_25306(class_4185.java:96) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_4264.method_25348(class_4264.java:48) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_339.method_25402(class_339.java:141) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_4069.method_25402(class_4069.java:38) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_1611(class_312.java:107) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_437.method_25412(class_437.java:431) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_1601(class_312.java:107) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_22686(class_312.java:196) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_1255.execute(class_1255.java:108) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_22684(class_312.java:196) ~[client-intermediary.jar:?]
+		at knot/org.lwjgl.glfw.GLFWMouseButtonCallbackI.callback(GLFWMouseButtonCallbackI.java:43) [lwjgl-glfw-3.3.3.jar:?]
+		at knot/org.lwjgl.system.JNI.invokeV(Native Method) ~[lwjgl-3.3.3.jar:?]
+		at knot/org.lwjgl.glfw.GLFW.glfwWaitEventsTimeout(GLFW.java:3509) [lwjgl-glfw-3.3.3.jar:?]
+		at knot/com.mojang.blaze3d.systems.RenderSystem.limitDisplayFPS(RenderSystem.java:184) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.method_1523(class_310.java:1310) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.method_1514(class_310.java:882) [client-intermediary.jar:?]
+		at knot/net.minecraft.client.main.Main.main(Main.java:256) [client-intermediary.jar:?]
+		at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/client.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/intermediary/1.21.1/intermediary-1.21.1.jar:/home/liuyyx/.cache/nocturne-fabric-p00/1.21.1/libraries/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar)
+		at knot/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar:?]
+		at knot/net.minecraft.class_8032.method_53552(class_8032.java:106) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_8032.method_25419(class_8032.java:95) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_8032.method_48639(class_8032.java:66) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_4185.method_25306(class_4185.java:96) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_4264.method_25348(class_4264.java:48) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_339.method_25402(class_339.java:141) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_4069.method_25402(class_4069.java:38) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_1611(class_312.java:107) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_437.method_25412(class_437.java:431) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_1601(class_312.java:107) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_22686(class_312.java:196) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_1255.execute(class_1255.java:108) ~[client-intermediary.jar:?]
+		at knot/net.minecraft.class_312.method_22684(class_312.java:196) ~[client-intermediary.jar:?]
+		at knot/org.lwjgl.glfw.GLFWMouseButtonCallbackI.callback(GLFWMouseButtonCallbackI.java:43) [lwjgl-glfw-3.3.3.jar:?]
+		at knot/org.lwjgl.system.JNI.invokeV(Native Method) ~[lwjgl-3.3.3.jar:?]
+		at knot/org.lwjgl.glfw.GLFW.glfwWaitEventsTimeout(GLFW.java:3509) [lwjgl-glfw-3.3.3.jar:?]
+		at knot/com.mojang.blaze3d.systems.RenderSystem.limitDisplayFPS(RenderSystem.java:184) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.method_1523(class_310.java:1310) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.method_1514(class_310.java:882) [client-intermediary.jar:?]
+		at knot/net.minecraft.client.main.Main.main(Main.java:256) [client-intermediary.jar:?]
+		at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+[18:09:01] [Render thread/INFO]: Loaded 1290 recipes
+[18:09:01] [Render thread/INFO]: Loaded 1399 advancements
+[18:09:02] [Render thread/INFO]: Applied 0 biome modifications to 0 of 64 new biomes in 738.5 μs
+[18:09:02] [Server thread/INFO]: Starting integrated minecraft server version 1.21.1
+[18:09:02] [Server thread/INFO]: Generating keypair
+[18:09:02] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[18:09:03] [Render thread/INFO]: Preparing spawn area: 2%
+[18:09:03] [Render thread/INFO]: Time elapsed: 138 ms
+[18:09:03] [Server thread/INFO]: Changing view distance to 12, from 10
+[18:09:03] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[18:09:03] [Server thread/INFO]: NocturneTest[local:E:f851ff71] logged in with entity id 1 at (-8.5, 74.0, 8.5)
+[18:09:03] [Server thread/INFO]: NocturneTest joined the game
+[18:09:03] [Render thread/INFO]: Loaded 2 advancements
+[18:09:03] [Render thread/INFO]: [STDOUT]: [Nocturne] nameScale 100 fontHeight 9
+[18:11:36] [Render thread/INFO]: [System] [CHAT] Unknown or incomplete command, see below for error
+[18:11:36] [Render thread/INFO]: [System] [CHAT] effect give @s minecraft:speed 30 1<--[HERE]

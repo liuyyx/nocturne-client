@@ -46,6 +46,12 @@
 - 离线编译 PASS（`/tmp/fabric-12111-world-build.log`）；真机验证 2026-12-26 PASS（`evidence/fabric-world-1.21.11-2026-12-26/summary.md`）：fixture ArmorStand 可见名称/框（Right/Left 显示、Hidden 遮挡不绘制、关闭后消失）；FrameLog/markers 正常（6619 行、targets=3）；living 实体真机未覆盖。
 - Fabric 端 `Settings` 不读取 `gui.conf`，目前通过 `$NOCTURNE_STATE/request` 生效（限制/下一步）；矿石/轨迹/战斗/移动/背包整理模块仍未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
 
+## 2026-12-26 Fabric 1.21.11 worldTraj 接线进度（代码完成，真机待 Test Agent）
+
+- 扩展 `probe/fabric/1.21.11/WorldOverlay.java`：按 `settings.flag("worldTraj", false)` 接入 `probe/world/Trajectory` 纯模型（`Kind`/`Preview`/`Collision`），仅主手弓/雪球/蛋/末影珍珠生效；物品字段经 `javap` 核对为 `class_1802.field_8102/8543/8803/8634`；1.21.11 世界射线使用 `class_1922.method_17742(class_3959)`（`COLLIDER`/`NONE`/`class_3726.method_16194`），命中位置/轴取 `class_3965.method_17784`/`method_17780` 与 `class_2350.method_10166`。
+- 语义参考 Forge 产品轨迹路径：玩家眼位（`method_5836`，y-0.1）与插值朝向（`method_5695`/`method_5705`），1.8.9 初速度箭 3.0/其余 1.5，160 步；`settings.runtime("worldTraj", active/idle/null)`；日志 `traj preview kind=... axis=... ticks=...` 与 cleared；无投掷物/关闭/射线异常取消旧预览；2px 轨迹点与终点框经 `ReferenceProjection.bounds`/`Esp2D.clip`/Host `outline` 绘制（`0x60D8FF`），names/worldEsp/HUD/fixture markers/FrameLog 不变。
+- `probe/fabric/build.sh` 加入 `probe/world/Trajectory.java`；离线编译 PASS（`/tmp/fabric-12111-traj-build.log`，1.21.11 缓存 + `/tmp/tmp.A6OW1tl2C4` mapped 基线）；真机验证待 Test Agent；1.8.9 轨迹模型与 1.21.11 实际物理参数有差异（版本限制）；仅主手；其他版本/模块未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
+
 ## 2026-12-26 Fabric 26.3 HUD/世界层接线进度（真机 PASS）
 
 - 新增 `probe/fabric/26.3/HudOverlay.java`、`probe/fabric/26.3/WorldOverlay.java`，由 `Host` 在现有 fixture markers/FrameLog 之后调用；仅 `NOCTURNE_STATE` 设置时启用，未设置时保持旧行为。

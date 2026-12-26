@@ -1,0 +1,47 @@
+(04:54:56) (Render thread/INFO): Setting user: NocturneTest
+(04:54:58) (Render thread/INFO): (STDOUT): (Nocturne) killaura state=disabled
+(04:54:58) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=disabled
+(04:56:02) (Server thread/INFO): NocturneTest(local:E:75a92652) logged in with entity id 1 at (-3.5, 75.0, 7.5)
+(04:56:02) (Server thread/INFO): NocturneTest joined the game
+(04:56:02) (Render thread/INFO): (STDOUT): (Nocturne) nameScale 100 fontHeight 9
+(04:56:02) (Render thread/INFO): (STDOUT): (Nocturne) killaura world changed
+(04:56:02) (Render thread/INFO): (STDOUT): (Nocturne) scaffold world changed
+(04:56:29) (Server thread/INFO): (NocturneTest: Gave 10 (Dirt) to NocturneTest)
+(04:56:29) (Render thread/INFO): (System) (CHAT) Gave 10 (Dirt) to NocturneTest
+(04:56:32) (Server thread/INFO): NocturneTest has made the advancement (Diamonds!)
+(04:56:32) (Server thread/INFO): (NocturneTest: Gave 5 (Diamond) to NocturneTest)
+(04:56:32) (Render thread/INFO): (System) (CHAT) NocturneTest has made the advancement (Diamonds!)
+(04:56:32) (Render thread/INFO): (System) (CHAT) Gave 5 (Diamond) to NocturneTest
+(04:56:35) (Server thread/INFO): (NocturneTest: Gave 3 (Stone) to NocturneTest)
+(04:56:35) (Render thread/INFO): (System) (CHAT) Gave 3 (Stone) to NocturneTest
+(04:56:39) (Server thread/INFO): (NocturneTest: Applied effect Speed to NocturneTest)
+(04:56:39) (Render thread/INFO): (System) (CHAT) Applied effect Speed to NocturneTest
+(04:57:30) (Server thread/INFO): (NocturneTest: Removed every effect from NocturneTest)
+(04:57:30) (Render thread/INFO): (System) (CHAT) Removed every effect from NocturneTest
+(04:57:33) (Server thread/INFO): (NocturneTest: Set own game mode to Creative Mode)
+(04:57:36) (Server thread/INFO): (NocturneTest: Successfully filled 64 blocks)
+(04:57:39) (Server thread/INFO): (NocturneTest: Teleported NocturneTest to -3.500000, 75.000000, 0.500000)
+(04:57:39) (Render thread/INFO): (System) (CHAT) Teleported NocturneTest to -3.500000, 75.000000, 0.500000
+(04:57:42) (Server thread/INFO): (NocturneTest: Set own game mode to Survival Mode)
+(04:57:45) (Server thread/INFO): (NocturneTest: Successfully filled 81 blocks)
+(04:57:48) (Server thread/INFO): (NocturneTest: Summoned new Chicken)
+(04:57:54) (Render thread/INFO): (STDOUT): (Nocturne) world feature ore=true
+(04:57:54) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=0
+(04:57:56) (Server thread/INFO): (NocturneTest: Changed the block at -5, 76, 2)
+(04:57:56) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=1 (-5,76,2=diamond)
+(04:58:01) (Server thread/INFO): (NocturneTest: Changed the block at -5, 76, 2)
+(04:58:02) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=0
+(04:58:04) (Render thread/INFO): (STDOUT): (Nocturne) world feature ore=false cleared
+(04:58:07) (Server thread/INFO): (NocturneTest: Gave 16 (Snowball) to NocturneTest)
+(04:58:07) (Render thread/INFO): (System) (CHAT) Gave 16 (Snowball) to NocturneTest
+(04:58:35) (Server thread/INFO): (NocturneTest: Teleported NocturneTest to -3.500000, 75.000000, -1.500000)
+(04:58:35) (Render thread/INFO): (System) (CHAT) Teleported NocturneTest to -3.500000, 75.000000, -1.500000
+(04:58:36) (Render thread/INFO): (STDOUT): (Nocturne) world feature ore=true
+(04:58:36) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=0
+(04:58:39) (Server thread/INFO): (NocturneTest: Changed the block at -5, 76, 2)
+(04:58:39) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=1 (-5,76,2=diamond)
+(04:58:44) (Server thread/INFO): (NocturneTest: Changed the block at -5, 76, 2)
+(04:58:44) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=0
+(04:58:46) (Render thread/INFO): (STDOUT): (Nocturne) world feature ore=false cleared
+(04:59:18) (Render thread/INFO): (STDOUT): (Nocturne) traj preview kind=SNOWBALL axis=z ticks=0 x=-3.5000 y=76.1318 z=-1.2511
+(04:59:19) (Render thread/INFO): (STDOUT): (Nocturne) traj preview cleared (no throwable held)

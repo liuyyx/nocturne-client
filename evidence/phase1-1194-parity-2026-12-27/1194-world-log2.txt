@@ -1,0 +1,10 @@
+(04:57:54) (Render thread/INFO): (STDOUT): (Nocturne) world feature ore=true
+(04:57:54) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=0
+(04:57:56) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=1 (-5,76,2=diamond)
+(04:58:02) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=0
+(04:58:04) (Render thread/INFO): (STDOUT): (Nocturne) world feature ore=false cleared
+(04:58:36) (Render thread/INFO): (STDOUT): (Nocturne) world feature ore=true
+(04:58:36) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=0
+(04:58:39) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=1 (-5,76,2=diamond)
+(04:58:44) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=0
+(04:58:46) (Render thread/INFO): (STDOUT): (Nocturne) world feature ore=false cleared

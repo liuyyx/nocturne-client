@@ -23,6 +23,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private Method fovMethod;
     private FrameLog log;
     private HudOverlay hud;
+    private WorldOverlay worldOverlay;
     private Object world;
     private long generation;
     private long frame;
@@ -40,6 +41,7 @@ public final class Host extends Markers implements ClientModInitializer {
         }
         if (settings != null) {
             hud = new HudOverlay(settings);
+            worldOverlay = new WorldOverlay(settings, this);
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!ready()) {
                     world = null;
@@ -127,6 +129,11 @@ public final class Host extends Markers implements ClientModInitializer {
                 first = false;
             }
             log.commit();
+            if (worldOverlay != null) {
+                worldOverlay.render(game, width, height, fov,
+                        origin.field_1352, origin.field_1351, origin.field_1350,
+                        yaw, pitch, partial);
+            }
             if (hud != null) {
                 hud.render(context, game, width, height);
             }
@@ -148,10 +155,13 @@ public final class Host extends Markers implements ClientModInitializer {
     }
 
     void outline(int x, int y, int w, int h, int color) {
-        gui.method_25294(x, y, x + w, y + 1, color);
-        gui.method_25294(x, y + h - 1, x + w, y + h, color);
-        gui.method_25294(x, y, x + 1, y + h, color);
-        gui.method_25294(x + w - 1, y, x + w, y + h, color);
+        // 1.20.6 DrawContext.fill 使用 ARGB;产品颜色常量多为 0xRRGGBB(alpha=0),需补 0x4c alpha。
+        // 1.20.6 DrawContext.fill uses ARGB; product color constants are 0xRRGGBB (alpha=0), so add 0x4c alpha.
+        int argb = (color & 0xffffff) | 0x4c000000;
+        gui.method_25294(x, y, x + w, y + 1, argb);
+        gui.method_25294(x, y + h - 1, x + w, y + h, argb);
+        gui.method_25294(x, y, x + 1, y + h, argb);
+        gui.method_25294(x + w - 1, y, x + w, y + h, argb);
     }
 
     private float nameScaleFactor() {
@@ -168,8 +178,10 @@ public final class Host extends Markers implements ClientModInitializer {
         matrices.method_22903();
         matrices.method_22904(x, y - fontHeight(), 0);
         matrices.method_22905(factor, factor, 1);
+        // 产品颜色常量 alpha=0 时文字绘制会透明，需补不透明 alpha。
+        // Product color constants with alpha=0 render transparent in text drawing, so force opaque alpha.
         gui.method_25303(game.field_1772, text,
-                -game.field_1772.method_1727(text) / 2, 0, color);
+                -game.field_1772.method_1727(text) / 2, 0, (color & 0xffffff) | 0xFF000000);
         matrices.method_22909();
     }
 }

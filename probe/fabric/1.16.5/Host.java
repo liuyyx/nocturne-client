@@ -22,6 +22,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private FrameLog log;
     private HudOverlay hud;
     private WorldOverlay worldOverlay;
+    private KillAuraOverlay killAuraOverlay;
     private Object world;
     private long generation;
     private long frame;
@@ -37,6 +38,7 @@ public final class Host extends Markers implements ClientModInitializer {
             if (settings != null) {
                 hud = new HudOverlay(settings);
                 worldOverlay = new WorldOverlay(settings, this);
+                killAuraOverlay = new KillAuraOverlay(settings, this);
             }
         } catch (ReflectiveOperationException | IOException error) {
             throw new IllegalStateException(error);
@@ -51,6 +53,13 @@ public final class Host extends Markers implements ClientModInitializer {
                 }
             }
         });
+        if (settings != null) {
+            ClientTickEvents.START_CLIENT_TICK.register(client -> {
+                if (killAuraOverlay != null) {
+                    killAuraOverlay.tick(client);
+                }
+            });
+        }
         HudRenderCallback.EVENT.register(this::render);
     }
 
@@ -135,6 +144,11 @@ public final class Host extends Markers implements ClientModInitializer {
             log.commit();
             if (worldOverlay != null) {
                 worldOverlay.render(game, width, height, fov,
+                        origin.field_1352, origin.field_1351, origin.field_1350,
+                        yaw, pitch, partial);
+            }
+            if (killAuraOverlay != null) {
+                killAuraOverlay.renderEsp(game, width, height, fov,
                         origin.field_1352, origin.field_1351, origin.field_1350,
                         yaw, pitch, partial);
             }

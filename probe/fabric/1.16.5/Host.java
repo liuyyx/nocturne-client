@@ -24,6 +24,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private WorldOverlay worldOverlay;
     private KillAuraOverlay killAuraOverlay;
     private ScaffoldOverlay scaffoldOverlay;
+    private StealerOverlay stealerOverlay;
     private Object world;
     private long generation;
     private long frame;
@@ -41,6 +42,7 @@ public final class Host extends Markers implements ClientModInitializer {
                 worldOverlay = new WorldOverlay(settings, this);
                 killAuraOverlay = new KillAuraOverlay(settings, this);
                 scaffoldOverlay = new ScaffoldOverlay(settings);
+                stealerOverlay = new StealerOverlay(settings);
             }
         } catch (ReflectiveOperationException | IOException error) {
             throw new IllegalStateException(error);
@@ -62,6 +64,9 @@ public final class Host extends Markers implements ClientModInitializer {
                 }
                 if (scaffoldOverlay != null) {
                     scaffoldOverlay.tick(client);
+                }
+                if (stealerOverlay != null) {
+                    stealerOverlay.tick(client);
                 }
             });
         }

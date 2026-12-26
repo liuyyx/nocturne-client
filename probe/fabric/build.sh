@@ -56,6 +56,9 @@ fi
 if [[ -f $host_dir/StealerOverlay.java ]]; then
     extra_src+=("$host_dir/StealerOverlay.java")
 fi
+if [[ -f $host_dir/InvManagerOverlay.java ]]; then
+    extra_src+=("$host_dir/InvManagerOverlay.java")
+fi
 mixin_src=()
 if [[ -f $host_dir/HudMixin.java ]]; then
     mixin_src=("$host_dir/HudMixin.java")
@@ -71,6 +74,7 @@ fi
     "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java" \
     "$src/../world/OreCatalog.java" "$src/../combat/KillAura.java" \
     "$src/../movement/Scaffold.java" "$src/../player/Stealer.java" \
+    "$src/../player/InvManager.java" \
     "$host" "${extra_src[@]}" "${mixin_src[@]}"
 mixins=''
 if [[ -f $host_dir/mixins.json ]]; then

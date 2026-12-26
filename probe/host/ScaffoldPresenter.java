@@ -187,7 +187,8 @@ public final class ScaffoldPresenter {
         if (current != slot) {
             inventory.setSelectedSlot(slot);
         }
-        int before = chosen.count;
+        ScaffoldCapabilities.Slot beforeSlot = inventory.slot(slot);
+        int before = beforeSlot.empty ? 0 : beforeSlot.count;
         double hitX = px + 0.5
                 + (face == ScaffoldCapabilities.Placement.FACE_EAST ? 0.5
                 : face == ScaffoldCapabilities.Placement.FACE_WEST ? -0.5 : 0.0);

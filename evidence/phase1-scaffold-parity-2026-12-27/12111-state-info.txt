@@ -1,0 +1,23 @@
+session 9b5cc9e0-3d4a-4fd2-9d04-aeabb5a87bff
+ack '1 9b5cc9e0-3d4a-4fd2-9d04-aeabb5a87bff scaffold 19 false\n82044722306236'
+lines=380
+no tick/render: True
+product exc: []
+HEAD Test instance: /tmp/tmp.RbW5Zx1iwp
+HEAD [02:36:16] [main/INFO]: Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
+[02:36:33] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[02:52:13] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[02:52:13] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[02:52:18] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[02:52:22] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[02:52:26] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[02:52:29] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[02:52:29] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=-5 y=74 z=3 slot=0 before=16 after=15 ok=true placed=1
+[02:52:37] [Server thread/INFO]: [Not Secure] [NocturneTest] placed_stone
+[02:52:37] [Render thread/INFO]: [System] [CHAT] [NocturneTest] placed_stone
+[02:52:46] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[02:52:46] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[02:52:47] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[02:52:51] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=-5 y=74 z=3 slot=0 before=15 after=14 ok=true placed=1
+[02:52:55] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[02:52:55] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled

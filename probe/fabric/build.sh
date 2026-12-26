@@ -41,8 +41,13 @@ if [[ -f $src/$version/adapter ]]; then
 fi
 host="$host_dir/Host.java"
 extra_src=()
+hud_src=()
 if [[ -f $host_dir/HudOverlay.java ]]; then
     extra_src+=("$host_dir/HudOverlay.java")
+    hud_src=("$src/../hud/ArrayListHud.java" "$src/../hud/HudLayout.java"
+        "$src/../hud/InventoryHud.java" "$src/../hud/KeybindHud.java"
+        "$src/../hud/KeystrokesHud.java" "$src/../hud/NotificationHud.java"
+        "$src/../hud/PotionHud.java" "$src/../hud/TargetHud.java")
 fi
 if [[ -f $host_dir/WorldOverlay.java ]]; then
     extra_src+=("$host_dir/WorldOverlay.java")
@@ -66,16 +71,12 @@ fi
 "$jdk/javac" --release "$major" -proc:none -d "$work/classes" -cp "$cp" \
     "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
     "$src/../config/CameraView.java" "$src/../forge189/Settings.java" \
-    "$src/../hud/ArrayListHud.java" "$src/../hud/HudLayout.java" \
-    "$src/../hud/InventoryHud.java" "$src/../hud/KeybindHud.java" \
-    "$src/../hud/KeystrokesHud.java" "$src/../hud/NotificationHud.java" \
-    "$src/../hud/PotionHud.java" "$src/../hud/TargetHud.java" \
     "$src/../world/Esp2D.java" "$src/../world/NameTagStyle.java" \
     "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java" \
     "$src/../world/OreCatalog.java" "$src/../combat/KillAura.java" \
     "$src/../movement/Scaffold.java" "$src/../player/Stealer.java" \
     "$src/../player/InvManager.java" \
-    "$host" "${extra_src[@]}" "${mixin_src[@]}"
+    "$host" "${extra_src[@]}" "${hud_src[@]}" "${mixin_src[@]}"
 mixins=''
 if [[ -f $host_dir/mixins.json ]]; then
     cp "$host_dir/mixins.json" "$work/classes/nocturne.mixins.json"

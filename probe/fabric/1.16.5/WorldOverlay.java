@@ -365,8 +365,10 @@ final class WorldOverlay {
         double ox = eye.field_1352;
         double oy = eye.field_1351 - 0.1;
         double oz = eye.field_1350;
-        float aimYawNow = player.method_5695(partial);
-        float aimPitchNow = player.method_5705(partial);
+        // javap 核对：method_5705 = getYRot(partial)，method_5695 = getXRot(partial)。
+        // javap verified: method_5705 = getYRot(partial), method_5695 = getXRot(partial).
+        float aimYawNow = player.method_5705(partial);
+        float aimPitchNow = player.method_5695(partial);
         boolean changed = held != aimKind
                 || Math.abs(ox - aimX) > 1e-4
                 || Math.abs(oy - aimY) > 1e-4

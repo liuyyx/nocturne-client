@@ -18,6 +18,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private FrameLog frameLog;
     private HudOverlay hud;
     private WorldOverlay worldOverlay;
+    private KillAuraOverlay killAuraOverlay;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
@@ -34,6 +35,7 @@ public final class Host extends Markers implements ClientModInitializer {
             if (settings != null) {
                 hud = new HudOverlay(settings);
                 worldOverlay = new WorldOverlay(settings, this);
+                killAuraOverlay = new KillAuraOverlay(settings, this);
             }
         } catch (ReflectiveOperationException | IOException e) {
             throw new RuntimeException(e);
@@ -43,6 +45,11 @@ public final class Host extends Markers implements ClientModInitializer {
                 if (!client.method_1542() || client.field_1687 == null || client.field_1724 == null) {
                     settings.leaveWorld(client.field_1687 == null || client.field_1724 == null
                             ? Settings.WorldState.NOT_READY : Settings.WorldState.UNSUPPORTED);
+                }
+            });
+            ClientTickEvents.START_CLIENT_TICK.register(client -> {
+                if (killAuraOverlay != null) {
+                    killAuraOverlay.tick(client);
                 }
             });
         }
@@ -98,6 +105,11 @@ public final class Host extends Markers implements ClientModInitializer {
                 frameLog.commit();
                 if (worldOverlay != null) {
                     worldOverlay.render(game, width, height, fov,
+                            position.field_1352, position.field_1351, position.field_1350,
+                            yaw, pitch, t);
+                }
+                if (killAuraOverlay != null) {
+                    killAuraOverlay.renderEsp(game, width, height, fov,
                             position.field_1352, position.field_1351, position.field_1350,
                             yaw, pitch, t);
                 }

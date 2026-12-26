@@ -79,6 +79,7 @@ pub struct App {
     saved_revision: u64,
     save_error: Option<String>,
     read_only: Option<String>,
+    config_warnings: Vec<String>,
     bridge: Option<Bridge>,
     overlay: bool,
     overlay_visible: bool,
@@ -95,6 +96,10 @@ impl App {
         let (store, _error) = config.load();
         let saved_revision = store.revision();
         let read_only = store.read_only().map(str::to_string);
+        let config_warnings = store.load_warnings().to_vec();
+        for warning in &config_warnings {
+            eprintln!("Nocturne: {warning}");
+        }
         let layout = ui_store.load();
         let mut state = UiState::new();
         if layout.shell == "Dropdown" {
@@ -116,6 +121,7 @@ impl App {
             saved_revision,
             save_error: None,
             read_only,
+            config_warnings,
             bridge,
             overlay,
             overlay_visible,
@@ -251,6 +257,7 @@ impl App {
             Ok(()) => {
                 self.saved_revision = self.store.revision();
                 self.save_error = None;
+                self.config_warnings.clear();
             }
             Err(error) => self.save_error = Some(format!("Save failed: {error}")),
         }
@@ -365,6 +372,22 @@ impl App {
         }
         if let Some(error) = &self.host_error {
             return (error.clone(), palette.danger);
+        }
+        if let Some(warning) = self.config_warnings.first() {
+            let extra = if self.config_warnings.len() > 1 {
+                format!(" (+{})", self.config_warnings.len() - 1)
+            } else {
+                String::new()
+            };
+            return (
+                format!(
+                    "{} · {}{}",
+                    lang.pick("Config warning", "配置警告"),
+                    warning,
+                    extra
+                ),
+                palette.warn,
+            );
         }
         if let Some(status) = self.host_status {
             let color = match status {

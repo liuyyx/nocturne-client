@@ -16,6 +16,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private class_332 gui;
     private Method fovMethod;
     private FrameLog frameLog;
+    private HudOverlay hud;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
@@ -29,6 +30,9 @@ public final class Host extends Markers implements ClientModInitializer {
                     class_4184.class, float.class, boolean.class);
             fovMethod.setAccessible(true);
             frameLog = new FrameLog();
+            if (settings != null) {
+                hud = new HudOverlay(settings);
+            }
         } catch (ReflectiveOperationException | IOException e) {
             throw new RuntimeException(e);
         }
@@ -90,6 +94,9 @@ public final class Host extends Markers implements ClientModInitializer {
                     first = false;
                 }
                 frameLog.commit();
+                if (hud != null) {
+                    hud.render(context, game, width, height);
+                }
             } finally {
                 gui = null;
             }

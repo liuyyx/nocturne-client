@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public final class KeybindHud {
@@ -50,6 +51,91 @@ public final class KeybindHud {
 
     public List<Binding> bindings() {
         return new ArrayList<>(bindings.values());
+    }
+
+    public String keyFor(String action, String fallback) {
+        Binding binding = bindings.get(action);
+        if (binding == null) {
+            return fallback;
+        }
+        String key = binding.key.trim();
+        if (key.isEmpty() || "none".equalsIgnoreCase(key)) {
+            return fallback;
+        }
+        return key;
+    }
+
+    // 将配置中的显示键名规范为 LWJGL Keyboard.getKeyIndex 接受的名称。
+    // Normalize display key names to the names accepted by LWJGL Keyboard.getKeyIndex.
+    public static String lwjglKeyName(String key) {
+        String trimmed = key == null ? "" : key.trim();
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        switch (trimmed.toLowerCase(Locale.ROOT)) {
+            case "right shift":
+            case "rshift":
+                return "RSHIFT";
+            case "left shift":
+            case "lshift":
+                return "LSHIFT";
+            case "right control":
+            case "rcontrol":
+            case "right ctrl":
+                return "RCONTROL";
+            case "left control":
+            case "lcontrol":
+            case "left ctrl":
+                return "LCONTROL";
+            case "right alt":
+            case "ralt":
+                return "RMENU";
+            case "left alt":
+            case "lalt":
+                return "LMENU";
+            case "space":
+                return "SPACE";
+            case "enter":
+            case "return":
+                return "RETURN";
+            case "escape":
+            case "esc":
+                return "ESCAPE";
+            case "backspace":
+            case "back":
+                return "BACK";
+            case "tab":
+                return "TAB";
+            case "insert":
+                return "INSERT";
+            case "delete":
+            case "del":
+                return "DELETE";
+            case "home":
+                return "HOME";
+            case "end":
+                return "END";
+            case "pageup":
+            case "prior":
+                return "PRIOR";
+            case "pagedown":
+            case "next":
+                return "NEXT";
+            case "arrowleft":
+            case "left":
+                return "LEFT";
+            case "arrowright":
+            case "right":
+                return "RIGHT";
+            case "arrowup":
+            case "up":
+                return "UP";
+            case "arrowdown":
+            case "down":
+                return "DOWN";
+            default:
+                return trimmed.toUpperCase(Locale.ROOT);
+        }
     }
 
     public String conflictOf(String action) {

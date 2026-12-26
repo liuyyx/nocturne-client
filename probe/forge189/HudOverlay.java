@@ -137,6 +137,9 @@ public final class HudOverlay {
     private final String[] runtimeTokens = new String[RUNTIME_IDS.length];
     private boolean keybindsLoaded;
     private String lastMenuKey;
+    private int editorKeyCode = Keyboard.KEY_F7;
+    private String editorKeyLabel = "F7";
+    private String editorKeyToken = "F7";
     private boolean targetReflectionTried;
     private boolean targetReflectionOk;
     private Field mouseOverField;
@@ -188,6 +191,7 @@ public final class HudOverlay {
         if (settings != null) {
             ensureDefaultKeybinds();
         }
+        refreshEditorKey();
     }
 
     private void loadKeybinds() {
@@ -230,6 +234,24 @@ public final class HudOverlay {
         if (!hasBinding("language")) {
             keybinds.add("language", "Language", "F9");
         }
+    }
+
+    private void refreshEditorKey() {
+        String key = keybinds.keyFor("editor", "F7");
+        if (key.equals(editorKeyToken)) {
+            return;
+        }
+        editorKeyToken = key;
+        int code = Keyboard.getKeyIndex(KeybindHud.lwjglKeyName(key));
+        if (code == Keyboard.KEY_NONE) {
+            editorKeyCode = Keyboard.KEY_F7;
+            editorKeyLabel = "F7";
+            System.out.println("[Nocturne] hud editor key invalid=" + key + " fallback=F7");
+            return;
+        }
+        editorKeyCode = code;
+        editorKeyLabel = key;
+        System.out.println("[Nocturne] hud editor key=" + key + " code=" + code);
     }
 
     private void setupScenario() {
@@ -883,7 +905,7 @@ public final class HudOverlay {
     }
 
     private void handleKeys(boolean single, boolean focused) throws ReflectiveOperationException {
-        if (pressed(Keyboard.KEY_F7) && single && screenOpen.get(game) == null) {
+        if (pressed(editorKeyCode) && single && screenOpen.get(game) == null) {
             if (!editing) {
                 layout.beginEdit();
                 editing = true;
@@ -1126,7 +1148,8 @@ public final class HudOverlay {
             }
             if (editing) {
                 rect(4, scaledH - 18, scaledW - 8, 14, 0.04f, 0.05f, 0.06f, 0.86f);
-                text("F7 save  Esc cancel  R reset  G toggle  [ ] layer  arrows nudge  drag/resize  selected="
+                text(editorKeyLabel
+                    + " save  Esc cancel  R reset  G toggle  [ ] layer  arrows nudge  drag/resize  selected="
                     + selected, 8, scaledH - 14, ACCENT);
             }
         } finally {

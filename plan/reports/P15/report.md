@@ -11,9 +11,10 @@
 ## 15.2 反向检查（PARTIAL）
 
 - 完整反查、旧模块去向、占位/未完成控件、依赖/许可证/分发限制、旧配置迁移/回退审计：[15.2-reverse-check.md](15.2-reverse-check.md)。
-- 结论：23 个必选 ID 中 20 项在 Forge 1.8.9 本机范围有实现与证据；C01 跨版本适配 PARTIAL；H04 键位显示与实际 HUD 编辑器热键 F7 不一致 PARTIAL；M02 无实现，BLOCKED。P15.2 仍 PARTIAL。
-- 关键缺口：M02 模型训练版本/分发授权未确认；P12.3 与 P13.2/13.3 未完成；HUD 编辑器 F7 硬编码/无重绑 UI；P05/P06 旧控件证据与当前 `defs.retain` 列表不一致；仓库无 LICENSE/COPYING/NOTICE，11.2 模型未入库且 eps-plus 无根 LICENSE，系统 GTK4/Noto 字体/证据截图分发边界待用户决定；旧配置仅单向部分迁移，缺回退流程，`load_text_compat` 静默丢弃未知设置行需修复/补契约说明。
-- 证据：[15.2-reverse-check.md](15.2-reverse-check.md)、[P12/report.md](../P12/report.md)、[P14/report.md](../P14/report.md)、[PROGRESS.md](../../../PROGRESS.md)、[legacy-v1.json](../../../probe/migration/legacy-v1.json)、[import.rs](../../../gui/src/import.rs)、[FutureConfigGuard.java](../../../probe/config/FutureConfigGuard.java)。
+- 结论：23 个必选 ID 中 21 项在 Forge 1.8.9 本机范围有实现与证据（H04 编辑器快捷键已修复：配置绑定生效，默认 F7，经 `KeybindHud.lwjglKeyName` + `Keyboard.getKeyIndex` 映射；Java 8 编译/HudTest 121/LWJGL 键码核对；真机 F8 复测待 Test Agent）；C01 跨版本适配 PARTIAL；M02 无实现，BLOCKED。P15.2 仍 PARTIAL。
+- 关键缺口：M02 模型训练版本/分发授权未确认；P12.3 与 P13.2/13.3 未完成；P05/P06 旧控件证据与当前 `defs.retain` 列表不一致；仓库无 LICENSE/COPYING/NOTICE，11.2 模型未入库且 eps-plus 无根 LICENSE，系统 GTK4/Noto 字体/证据截图分发边界待用户决定；旧配置仅单向部分迁移，缺回退流程（`load_text_compat` 未知设置行警告已修并补单测，但未知行保存仍丢失）；`secondKey` 修饰键传递高风险暂缓。
+- Fabric 1.21.11 HUD 真机验证 2026-12-26 PASS（`evidence/fabric-hud-1.21.11-2026-12-26/summary.md`）：Target HUD、ArrayList、Keybinds、Keystrokes、Inventory 36 格、Notifications PASS；Potions 带效果列表未覆盖（面板显示 "No effects"，`/effect` 虚拟键盘输入失败）；Markers/FrameLog PASS（6064 行、targets=3），无崩溃/异常栈；HUD 编辑器 UI 未接入，其他 Fabric/Forge 版本未接线。
+- 证据：[15.2-reverse-check.md](15.2-reverse-check.md)、[P12/report.md](../P12/report.md)、[P14/report.md](../P14/report.md)、[PROGRESS.md](../../../PROGRESS.md)、[legacy-v1.json](../../../probe/migration/legacy-v1.json)、[import.rs](../../../gui/src/import.rs)、[FutureConfigGuard.java](../../../probe/config/FutureConfigGuard.java)、[fabric-hud-1.21.11-2026-12-26](../../../evidence/fabric-hud-1.21.11-2026-12-26/summary.md)。
 
 ## 15.3 最终结项（BLOCKED）
 
@@ -21,11 +22,11 @@ P00–P14 当前状态：
 
 - P00–P10：PASS（本机/Forge 范围；各平台差异见 P00–P10 报告）。
 - P11：BLOCKED（11.2 模型训练版本/分发授权未确认）。
-- P12：ACTIVE/PARTIAL（12.1/12.2/12.4 完成，12.3 未完成；vanilla 无入口 BLOCKED，NeoForge UNKNOWN）。
+- P12：ACTIVE/PARTIAL（12.1/12.2/12.4 完成，12.3 未完成；Fabric 1.21.11 HUD 真机 6/7 组件 PASS、Potions 带效果列表未覆盖；vanilla 无入口 BLOCKED，NeoForge UNKNOWN）。
 - P13：ACTIVE（13.1 Linux 本机 PASS；13.2 Windows/13.3 macOS 缺原生环境）。
-- P14：ACTIVE/PARTIAL（14.1 缺原游戏基线与其余锚点；14.2 PASS 2026-12-26；14.3 **FAIL** 上游 Forge 1.8.9 Netty 线程累积，无 Probe 对照已确认，Probe 引用清理已完成，需用户决定接受限制或更换锚点/调整计划；14.4 PASS 本机范围）。
+- P14：ACTIVE/PARTIAL（14.1 四锚点 1.8.9/1.21.11/26.3/1.16.5 均有基线，1.8.9 有 all-off/HUD/GUI 三态三轮；仍 PARTIAL（原游戏基线缺外部帧采样、四锚点场景/分辨率不同不可直比、1.16.5 Round2 抖动待查）；14.2 PASS 2026-12-26；14.3 **FAIL** 上游 Forge 1.8.9 Netty 线程累积，无 Probe 对照已确认，Probe 引用清理已完成，需用户决定接受限制或更换锚点/调整计划；14.4 PASS 本机范围）。
 
-最小解锁条件：P11.2 确认目标哈希/训练版本/分发授权；P12.3 逐格验收；P13.2/13.3 原生 Windows/macOS；P14 补齐原游戏基线/其他锚点，并由用户决定接受 Forge 1.8.9 上游 Netty 线程限制或更换锚点/调整计划（同时完成清理后真机复测）；P15 补齐 23 项 ID 反查表、许可证/分发清单与三端干净复现。
+最小解锁条件：P11.2 确认目标哈希/训练版本/分发授权；P12.3 逐格验收；P13.2/13.3 原生 Windows/macOS；P14 补齐原游戏基线并定位 1.16.5 Round2 抖动（或确认限制），并由用户决定接受 Forge 1.8.9 上游 Netty 线程限制或更换锚点/调整计划（同时完成清理后真机复测）；P15 补齐许可证/分发清单与三端干净复现。
 
 **结论：当前不得报告 `PROJECT_COMPLETE`。**
 
@@ -33,4 +34,4 @@ P00–P14 当前状态：
 
 - [P14/report.md](../P14/report.md)、[P14/14.1/environment.md](../P14/14.1/environment.md)、[P14/14.4/report.md](../P14/14.4/report.md)
 - [P12/report.md](../P12/report.md)、[P13/report.md](../P13/report.md)、[P11/report.md](../P11/report.md)
-- [evidence/hud-align-2026-12-25/](../../../evidence/hud-align-2026-12-25/)、[evidence/overlay-latency-2026-12-25/](../../../evidence/overlay-latency-2026-12-25/)、[evidence/p14-alloff-2026-12-25/](../../../evidence/p14-alloff-2026-12-25/)、[evidence/p14-hud-2026-12-25/](../../../evidence/p14-hud-2026-12-25/)、[evidence/p14-long-2026-12-26/](../../../evidence/p14-long-2026-12-26/)、[evidence/p14-long-control-2026-12-26/](../../../evidence/p14-long-control-2026-12-26/)
+- [evidence/hud-align-2026-12-25/](../../../evidence/hud-align-2026-12-25/)、[evidence/overlay-latency-2026-12-25/](../../../evidence/overlay-latency-2026-12-25/)、[evidence/p14-alloff-2026-12-25/](../../../evidence/p14-alloff-2026-12-25/)、[evidence/p14-hud-2026-12-25/](../../../evidence/p14-hud-2026-12-25/)、[evidence/p14-long-2026-12-26/](../../../evidence/p14-long-2026-12-26/)、[evidence/p14-long-control-2026-12-26/](../../../evidence/p14-long-control-2026-12-26/)、[evidence/p14-anchor-26.3-2026-12-26/](../../../evidence/p14-anchor-26.3-2026-12-26/)、[evidence/p14-anchor-1.16.5-2026-12-26/](../../../evidence/p14-anchor-1.16.5-2026-12-26/)、[evidence/fabric-hud-1.21.11-2026-12-26/](../../../evidence/fabric-hud-1.21.11-2026-12-26/)

@@ -185,6 +185,7 @@ pub struct Store {
     lang: Lang,
     revision: u64,
     read_only: Option<String>,
+    load_warnings: Vec<String>,
 }
 
 impl Store {
@@ -196,6 +197,7 @@ impl Store {
             lang,
             revision: 0,
             read_only: None,
+            load_warnings: Vec::new(),
         };
         for def in &store.defs {
             store.values.insert(def.id, def.default.clone());
@@ -237,6 +239,10 @@ impl Store {
 
     pub fn set_read_only(&mut self, reason: Option<String>) {
         self.read_only = reason;
+    }
+
+    pub fn load_warnings(&self) -> &[String] {
+        &self.load_warnings
     }
 
     pub fn title(&self, def: &SettingDef) -> &'static str {
@@ -353,8 +359,10 @@ impl Store {
         out
     }
 
-    pub fn load_text_compat(&mut self, text: &str) -> Result<(), String> {
+    pub fn load_text_compat(&mut self, text: &str) -> Result<Vec<String>, String> {
+        self.load_warnings.clear();
         let mut kept = String::new();
+        let mut warnings = Vec::new();
         for (index, line) in text.lines().enumerate() {
             if index == 0 || line.trim().is_empty() || line.trim_start().starts_with('#') {
                 kept.push_str(line);
@@ -365,9 +373,13 @@ impl Store {
             if self.def(id).is_some() {
                 kept.push_str(line);
                 kept.push('\n');
+            } else {
+                warnings.push(format!("Line {}: unknown setting {} ignored", index + 1, id));
             }
         }
-        self.load_text(&kept)
+        self.load_text(&kept)?;
+        self.load_warnings = warnings.clone();
+        Ok(warnings)
     }
 
     pub fn load_text(&mut self, text: &str) -> Result<(), String> {
@@ -407,6 +419,7 @@ impl Store {
         }
         self.values = values;
         self.errors.clear();
+        self.load_warnings.clear();
         self.revision += 1;
         Ok(())
     }
@@ -1250,6 +1263,20 @@ mod tests {
             DEFAULT_OVERLAY_KEY_LABEL
         );
         assert_eq!(overlay_key_token(&legacy), DEFAULT_OVERLAY_KEY_TOKEN);
+    }
+
+    #[test]
+    fn compat_load_reports_unknown_settings() {
+        let mut store = Store::demo(Lang::En);
+        let warnings = store
+            .load_text_compat("nocturne-ui 1\nnames false\nlegacyField 1\nsecondKey F8\n")
+            .unwrap();
+        assert_eq!(warnings.len(), 1);
+        assert!(warnings[0].contains("Line 3"), "{}", warnings[0]);
+        assert!(warnings[0].contains("legacyField"), "{}", warnings[0]);
+        assert_eq!(store.get("names"), Some(&Value::Bool(false)));
+        assert_eq!(store.get("secondKey").map(|value| value.config()), Some("F8".into()));
+        assert_eq!(store.load_warnings(), warnings.as_slice());
     }
 
     #[test]

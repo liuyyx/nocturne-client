@@ -157,6 +157,9 @@ fn execute(legacy_path: &Path, state_dir: &Path, action: Action) -> Result<Strin
         Action::Preview => "Preview".to_string(),
         Action::Apply => "Apply".to_string(),
     }];
+    for warning in store.load_warnings() {
+        lines.push(format!("warning: {warning}"));
+    }
     lines.extend(converted);
     lines.extend(excluded);
     lines.extend(unknown);

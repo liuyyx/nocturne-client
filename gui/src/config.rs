@@ -54,7 +54,7 @@ impl ConfigFile {
         let mut store = Store::demo(Lang::En);
         match fs::read_to_string(&self.path) {
             Ok(text) => match store.load_text_compat(&text) {
-                Ok(()) => (store, None),
+                Ok(_warnings) => (store, None),
                 Err(error) => {
                     store = Store::demo(Lang::En);
                     store.set_read_only(Some(error.clone()));
@@ -113,6 +113,24 @@ mod tests {
         for def in store.defs() {
             assert_eq!(loaded.get(def.id), store.get(def.id), "{}", def.id);
         }
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn compat_unknown_setting_warns_and_keeps_known_values() {
+        let dir = temp_dir();
+        fs::create_dir_all(&dir).unwrap();
+        let config = ConfigFile::new(&dir);
+        fs::write(
+            config.path(),
+            "nocturne-ui 1\nnames false\noldControl true\n",
+        )
+        .unwrap();
+        let (store, error) = config.load();
+        assert!(error.is_none());
+        assert_eq!(store.get("names"), Some(&Value::Bool(false)));
+        assert_eq!(store.load_warnings().len(), 1);
+        assert!(store.load_warnings()[0].contains("oldControl"));
         let _ = fs::remove_dir_all(dir);
     }
 

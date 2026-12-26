@@ -31,3 +31,10 @@
 1. P11 解除阻塞或用户明确允许按当前状态记录 P12 阻塞。
 2. 将 P08/P09/P10 等功能按版本族接入对应 Fabric/Forge 宿主，并按 P12.3 要求在 Linux 原生环境逐格真实执行、保留证据。
 3. 每次适配器改动后复测对应族首尾、改动版本和受牵连能力；不得用组内相似替代逐个实测。
+
+## 2026-12-26 Fabric 1.21.11 HUD 接线进度（真机 PASS）
+
+- 已新增 `probe/fabric/1.21.11/HudOverlay.java`，由 `Host` 在现有 fixture markers/FrameLog 之后调用；仅 `NOCTURNE_STATE` 设置时启用产品 HUD，未设置时保持旧行为。
+- 已接入 7 个组件：Target HUD（准星 `class_3966` 实体，回退自身玩家；显示玩家名/血量/上限/护甲/食物）、ArrayList（模块开关）、Keybinds（`hud-keybinds.conf`，默认 menu/editor/language）、Keystrokes（GLFW 实时按键）、Potions（真实状态效果）、Notifications、Inventory（36 格真实物品栏）。HUD 编辑器 UI 未接入。
+- `probe/fabric/build.sh` 已加入 `probe/hud/*` 纯模型与 `HudOverlay.java` 编译；针对 1.21.11 缓存及 Fabric Loader 基线 mapped 目录离线编译 PASS（`/tmp/fabric-12111-hud-build.log`），未启动游戏/桌面。
+- 真机验证 2026-12-26 PASS（`evidence/fabric-hud-1.21.11-2026-12-26/summary.md`）：Target HUD、ArrayList、Keybinds、Keystrokes、Inventory 36 格、Notifications PASS；Potions 面板显示 "No effects"，带效果列表未覆盖（`/effect` 虚拟键盘输入失败）；Markers/FrameLog PASS（6064 行、targets=3）；无崩溃/异常栈。HUD 编辑器 UI 未接入；其他 Fabric/Forge 版本未接线；P12.3 矩阵结论不变（仍 BLOCKED）。

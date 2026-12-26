@@ -193,6 +193,17 @@ public final class HudTest {
         check("Menu".equals(spacedReload.bindings().get(1).label)
                 && "Right Shift".equals(spacedReload.bindings().get(1).key),
             "multi-word key round-trip");
+        check("F8".equals(spacedReload.keyFor("editor", "F7")), "editor key lookup");
+        check("F7".equals(spacedReload.keyFor("missing", "F7")), "missing key fallback");
+        check("F7".equals(new KeybindHud().keyFor("editor", "F7")), "empty keybinds fallback");
+        KeybindHud unbound = new KeybindHud();
+        unbound.add("editor", "HUD editor", "none");
+        check("F7".equals(unbound.keyFor("editor", "F7")), "none key fallback");
+        check("F8".equals(KeybindHud.lwjglKeyName("f8")), "LWJGL F8 name");
+        check("RSHIFT".equals(KeybindHud.lwjglKeyName("Right Shift")), "LWJGL multi-word name");
+        check("G".equals(KeybindHud.lwjglKeyName("g")), "LWJGL letter name");
+        check("ESCAPE".equals(KeybindHud.lwjglKeyName("esc")), "LWJGL escape alias");
+        check("".equals(KeybindHud.lwjglKeyName("")), "empty key name");
         Files.deleteIfExists(file);
         Files.deleteIfExists(dir);
     }

@@ -1,0 +1,8 @@
+[21:14:18] [Server thread/INFO]: [NocturneTest: Changed the block at 9, 77, -1]
+[21:14:18] [Render thread/INFO]: [System] [CHAT] Changed the block at 9, 77, -1
+[21:14:19] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=true
+[21:14:19] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=1 [9,77,-1=diamond]
+[21:14:23] [Server thread/INFO]: [NocturneTest: Changed the block at 9, 77, -1]
+[21:14:23] [Render thread/INFO]: [System] [CHAT] Changed the block at 9, 77, -1
+[21:14:23] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[21:14:25] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=false cleared

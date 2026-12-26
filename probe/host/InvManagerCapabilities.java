@@ -1,0 +1,86 @@
+package nocturne;
+
+/** Host-independent InvManager capabilities and pure data transfer objects. */
+public final class InvManagerCapabilities {
+    private InvManagerCapabilities() {
+    }
+
+    public interface Context {
+        SettingsView settings();
+
+        PlayerView player();
+
+        InventoryView inventory();
+
+        ScreenView screen();
+
+        WorldView world();
+
+        RuntimeReporter runtime();
+
+        Log log();
+    }
+
+    public interface SettingsView {
+        boolean flag(String id, boolean fallback);
+
+        int number(String id, int fallback);
+    }
+
+    public interface PlayerView {
+        boolean present();
+    }
+
+    public interface InventoryView {
+        int count();
+    }
+
+    public interface ScreenView {
+        boolean inventoryScreen();
+
+        boolean controllerAvailable();
+
+        Object screenObject();
+
+        MenuView menu();
+    }
+
+    public interface MenuView {
+        int windowId();
+
+        SlotView slot(int menuSlot);
+
+        void click(int slot, int button, int mode);
+    }
+
+    public static final class SlotView {
+        public final boolean empty;
+        public final int count;
+        public final int maxStack;
+        public final String rawName;
+        public final int damage;
+        public final boolean blockItem;
+
+        public SlotView(boolean empty, int count, int maxStack, String rawName, int damage,
+                boolean blockItem) {
+            this.empty = empty;
+            this.count = count;
+            this.maxStack = maxStack;
+            this.rawName = rawName == null ? "" : rawName;
+            this.damage = damage;
+            this.blockItem = blockItem;
+        }
+    }
+
+    public interface WorldView {
+        boolean singleplayer();
+    }
+
+    public interface RuntimeReporter {
+        void runtime(String id, String token);
+    }
+
+    public interface Log {
+        void info(String message);
+    }
+}

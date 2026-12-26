@@ -87,12 +87,13 @@ if [[ -n $world_source || -f $host_dir/WorldBindings.java ]]; then
         "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java"
         "$src/../world/OreCatalog.java")
 fi
-if [[ -f $host_dir/WorldBindings.java || -f $host_dir/HudBindings.java || -f $host_dir/KillAuraBindings.java || -f $host_dir/ScaffoldBindings.java || -f $host_dir/StealerBindings.java ]]; then
+if [[ -f $host_dir/WorldBindings.java || -f $host_dir/HudBindings.java || -f $host_dir/KillAuraBindings.java || -f $host_dir/ScaffoldBindings.java || -f $host_dir/StealerBindings.java || -f $host_dir/InvManagerBindings.java ]]; then
     host_src=("$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java"
         "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java"
         "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java"
         "$src/../host/ScaffoldCapabilities.java" "$src/../host/ScaffoldPresenter.java"
-        "$src/../host/StealerCapabilities.java" "$src/../host/StealerPresenter.java")
+        "$src/../host/StealerCapabilities.java" "$src/../host/StealerPresenter.java"
+        "$src/../host/InvManagerCapabilities.java" "$src/../host/InvManagerPresenter.java")
 fi
 if [[ -f $host_dir/WorldBindings.java ]]; then
     extra_src+=("$host_dir/WorldBindings.java")
@@ -142,7 +143,12 @@ fi
 invmanager_source=$(overlay_source InvManagerOverlay)
 if [[ -n $invmanager_source ]]; then
     extra_src+=("$invmanager_source")
+fi
+if [[ -n $invmanager_source || -f $host_dir/InvManagerBindings.java ]]; then
     invmanager_src=("$src/../player/InvManager.java")
+fi
+if [[ -f $host_dir/InvManagerBindings.java ]]; then
+    extra_src+=("$host_dir/InvManagerBindings.java")
 fi
 mixin_src=()
 if [[ -f $host_dir/HudMixin.java ]]; then

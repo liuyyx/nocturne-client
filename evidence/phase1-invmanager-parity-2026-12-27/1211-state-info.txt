@@ -1,0 +1,43 @@
+ack-tokens: ['idle', 'active']
+[03:12:59] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager enabled=true
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager menu open invCount=33
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager before slot=0 item=minecraft.dirt:0 count=5
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager before slot=9 item=minecraft.dirt:0 count=10
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager before slot=10 item=minecraft.diamond:0 count=5
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager before slot=11 item=minecraft.dirt:0 count=10
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager before slot=12 item=minecraft.stone:0 count=3
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager plan moves=3 clicks=7 invCount=33
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager move index=1/3 clicks=2 slots=11,9
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager move index=2/3 clicks=3 slots=12,10,12
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager move index=3/3 clicks=2 slots=12,11
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager sorted moves=3 clicks=7 invCount=33
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager clean invCount=33
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=0 item=minecraft.dirt:0 count=5
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=9 item=minecraft.dirt:0 count=20
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=10 item=minecraft.stone:0 count=3
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=11 item=minecraft.diamond:0 count=5
+ack: '1 692e758f-4e73-4974-8a98-a87fe83397ab invManager 16 true\nactive 83280540702845'
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager before slot=11 item=minecraft.dirt:0 count=10
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager before slot=12 item=minecraft.stone:0 count=3
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager plan moves=3 clicks=7 invCount=33
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager move index=1/3 clicks=2 slots=11,9
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager move index=2/3 clicks=3 slots=12,10,12
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager move index=3/3 clicks=2 slots=12,11
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager sorted moves=3 clicks=7 invCount=33
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager clean invCount=33
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=0 item=minecraft.dirt:0 count=5
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=9 item=minecraft.dirt:0 count=20
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=10 item=minecraft.stone:0 count=3
+[03:13:27] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager after slot=11 item=minecraft.diamond:0 count=5
+[03:13:41] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager enabled=false
+[03:13:41] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager stop reason=disabled
+ack: '1 692e758f-4e73-4974-8a98-a87fe83397ab invManager 17 false\n83290795092525'
+session 692e758f-4e73-4974-8a98-a87fe83397ab
+lines=413
+no tick/render: True
+product exc: []
+HEAD Test instance: /tmp/tmp.t1Va5cvyG4
+HEAD [03:11:54] [main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.20.1
+workdir /tmp/tmp.t1Va5cvyG4 frames? False
+workdir /tmp/tmp.SeguxXKuz1 frames? False
+workdir /tmp/tmp.L8NGtWq5Id frames? False

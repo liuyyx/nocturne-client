@@ -1,0 +1,15 @@
+[00:47:55] [Render thread/INFO]: [System] [CHAT] Set own game mode to Survival Mode
+[00:47:58] [Render thread/INFO]: [System] [CHAT] Successfully filled 9 block(s)
+[00:48:01] [Render thread/INFO]: [System] [CHAT] Summoned new Chicken
+[00:48:31] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=true
+[00:48:31] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[00:48:33] [Render thread/INFO]: [System] [CHAT] Teleported NocturneTest to 0.500000, 100.000000, 0.500000
+[00:48:36] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 101, 3
+[00:48:36] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=1 [0,101,3=diamond]
+[00:48:41] [Render thread/INFO]: [System] [CHAT] Changed the block at 0, 101, 3
+[00:48:42] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[00:48:44] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=false cleared
+[00:48:55] [Server thread/INFO]: System chat: [NocturneTest: Gave 16 [Snowball] to NocturneTest]
+[00:48:55] [Render thread/INFO]: [System] [CHAT] Gave 16 [Snowball] to NocturneTest
+[00:48:55] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview kind=SNOWBALL axis=z ticks=0 x=0.5000 y=101.5200 z=2.0000
+[00:48:58] [Render thread/INFO]: [STDOUT]: [Nocturne] traj preview cleared (no throwable held)

@@ -40,10 +40,16 @@ if [[ -f $src/$version/adapter ]]; then
     host_dir="$src/$(<"$src/$version/adapter")"
 fi
 host_version=$(basename "$host_dir")
+bindings_dir="$host_dir"
+if [[ $host_version == 26.4 ]]; then
+    bindings_dir="$src/26.3"
+fi
 host="$host_dir/Host.java"
 overlay_source() {
     local name=$1
     case "$host_version:$name" in
+        26.4:WorldOverlay|26.4:HudOverlay|26.4:KillAuraOverlay|26.4:ScaffoldOverlay|26.4:StealerOverlay|26.4:InvManagerOverlay)
+            ;;
         1.14.4:WorldOverlay|1.14.4:HudOverlay|1.14.4:KillAuraOverlay|1.14.4:ScaffoldOverlay|1.14.4:StealerOverlay|1.14.4:InvManagerOverlay|1.15.2:WorldOverlay|1.15.2:HudOverlay|1.15.2:KillAuraOverlay|1.15.2:ScaffoldOverlay|1.15.2:StealerOverlay|1.15.2:InvManagerOverlay|1.16.5:WorldOverlay|1.16.5:HudOverlay|1.16.5:KillAuraOverlay|1.16.5:ScaffoldOverlay|1.16.5:StealerOverlay|1.16.5:InvManagerOverlay|1.18.1:WorldOverlay|1.18.1:HudOverlay|1.18.1:KillAuraOverlay|1.18.1:ScaffoldOverlay|1.18.1:StealerOverlay|1.18.1:InvManagerOverlay|1.19.2:WorldOverlay|1.19.2:HudOverlay|1.19.2:KillAuraOverlay|1.19.2:ScaffoldOverlay|1.19.2:StealerOverlay|1.19.2:InvManagerOverlay|1.19.4:WorldOverlay|1.19.4:HudOverlay|1.19.4:KillAuraOverlay|1.19.4:ScaffoldOverlay|1.19.4:StealerOverlay|1.19.4:InvManagerOverlay|1.20.6:WorldOverlay|26.3:HudOverlay|26.3:WorldOverlay)
             ;;
         *)
@@ -64,7 +70,7 @@ hud_source=$(overlay_source HudOverlay)
 if [[ -n $hud_source ]]; then
     extra_src+=("$hud_source")
 fi
-if [[ -n $hud_source || -f $host_dir/HudBindings.java ]]; then
+if [[ -n $hud_source || -f $bindings_dir/HudBindings.java ]]; then
     hud_src=("$src/../hud/ArrayListHud.java" "$src/../hud/HudLayout.java"
         "$src/../hud/InventoryHud.java" "$src/../hud/KeybindHud.java"
         "$src/../hud/KeystrokesHud.java" "$src/../hud/NotificationHud.java"
@@ -74,12 +80,12 @@ world_source=$(overlay_source WorldOverlay)
 if [[ -n $world_source ]]; then
     extra_src+=("$world_source")
 fi
-if [[ -n $world_source || -f $host_dir/WorldBindings.java ]]; then
+if [[ -n $world_source || -f $bindings_dir/WorldBindings.java ]]; then
     world_src=("$src/../world/Esp2D.java" "$src/../world/NameTagStyle.java"
         "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java"
         "$src/../world/OreCatalog.java")
 fi
-if [[ -f $host_dir/WorldBindings.java || -f $host_dir/HudBindings.java || -f $host_dir/KillAuraBindings.java || -f $host_dir/ScaffoldBindings.java || -f $host_dir/StealerBindings.java || -f $host_dir/InvManagerBindings.java ]]; then
+if [[ -f $bindings_dir/WorldBindings.java || -f $bindings_dir/HudBindings.java || -f $bindings_dir/KillAuraBindings.java || -f $bindings_dir/ScaffoldBindings.java || -f $bindings_dir/StealerBindings.java || -f $bindings_dir/InvManagerBindings.java ]]; then
     host_src=("$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java"
         "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java"
         "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java"
@@ -87,63 +93,63 @@ if [[ -f $host_dir/WorldBindings.java || -f $host_dir/HudBindings.java || -f $ho
         "$src/../host/StealerCapabilities.java" "$src/../host/StealerPresenter.java"
         "$src/../host/InvManagerCapabilities.java" "$src/../host/InvManagerPresenter.java")
 fi
-if [[ -f $host_dir/WorldBindings.java ]]; then
-    extra_src+=("$host_dir/WorldBindings.java")
+if [[ -f $bindings_dir/WorldBindings.java ]]; then
+    extra_src+=("$bindings_dir/WorldBindings.java")
 fi
-if [[ -f $host_dir/HudBindings.java ]]; then
-    extra_src+=("$host_dir/HudBindings.java")
+if [[ -f $bindings_dir/HudBindings.java ]]; then
+    extra_src+=("$bindings_dir/HudBindings.java")
 fi
-if [[ -f $host_dir/KillAuraBindings.java ]]; then
-    extra_src+=("$host_dir/KillAuraBindings.java")
+if [[ -f $bindings_dir/KillAuraBindings.java ]]; then
+    extra_src+=("$bindings_dir/KillAuraBindings.java")
 fi
 killaura_source=$(overlay_source KillAuraOverlay)
-if [[ $host_version == 1.20.6 || $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 ]]; then
+if [[ $host_version == 1.20.6 || $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 || $host_version == 26.4 ]]; then
     killaura_source=''
 fi
 if [[ -n $killaura_source ]]; then
     extra_src+=("$killaura_source")
 fi
-if [[ -n $killaura_source || -f $host_dir/KillAuraBindings.java ]]; then
+if [[ -n $killaura_source || -f $bindings_dir/KillAuraBindings.java ]]; then
     combat_src=("$src/../combat/KillAura.java")
 fi
 scaffold_source=$(overlay_source ScaffoldOverlay)
-if [[ $host_version == 1.20.6 || $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 ]]; then
+if [[ $host_version == 1.20.6 || $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 || $host_version == 26.4 ]]; then
     scaffold_source=''
 fi
 if [[ -n $scaffold_source ]]; then
     extra_src+=("$scaffold_source")
 fi
-if [[ -n $scaffold_source || -f $host_dir/ScaffoldBindings.java ]]; then
+if [[ -n $scaffold_source || -f $bindings_dir/ScaffoldBindings.java ]]; then
     scaffold_src=("$src/../movement/Scaffold.java")
 fi
-if [[ -f $host_dir/ScaffoldBindings.java ]]; then
-    extra_src+=("$host_dir/ScaffoldBindings.java")
+if [[ -f $bindings_dir/ScaffoldBindings.java ]]; then
+    extra_src+=("$bindings_dir/ScaffoldBindings.java")
 fi
 stealer_source=$(overlay_source StealerOverlay)
-if [[ $host_version == 1.20.6 || $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 ]]; then
+if [[ $host_version == 1.20.6 || $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 || $host_version == 26.4 ]]; then
     stealer_source=''
 fi
 if [[ -n $stealer_source ]]; then
     extra_src+=("$stealer_source")
 fi
-if [[ -n $stealer_source || -f $host_dir/StealerBindings.java ]]; then
+if [[ -n $stealer_source || -f $bindings_dir/StealerBindings.java ]]; then
     stealer_src=("$src/../player/Stealer.java")
 fi
-if [[ -f $host_dir/StealerBindings.java ]]; then
-    extra_src+=("$host_dir/StealerBindings.java")
+if [[ -f $bindings_dir/StealerBindings.java ]]; then
+    extra_src+=("$bindings_dir/StealerBindings.java")
 fi
 invmanager_source=$(overlay_source InvManagerOverlay)
-if [[ $host_version == 1.20.6 || $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 ]]; then
+if [[ $host_version == 1.20.6 || $host_version == 1.21.1 || $host_version == 1.21.11 || $host_version == 26.3 || $host_version == 26.4 ]]; then
     invmanager_source=''
 fi
 if [[ -n $invmanager_source ]]; then
     extra_src+=("$invmanager_source")
 fi
-if [[ -n $invmanager_source || -f $host_dir/InvManagerBindings.java ]]; then
+if [[ -n $invmanager_source || -f $bindings_dir/InvManagerBindings.java ]]; then
     invmanager_src=("$src/../player/InvManager.java")
 fi
-if [[ -f $host_dir/InvManagerBindings.java ]]; then
-    extra_src+=("$host_dir/InvManagerBindings.java")
+if [[ -f $bindings_dir/InvManagerBindings.java ]]; then
+    extra_src+=("$bindings_dir/InvManagerBindings.java")
 fi
 mixin_src=()
 if [[ -f $host_dir/HudMixin.java ]]; then

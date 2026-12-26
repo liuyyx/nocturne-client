@@ -1,0 +1,7 @@
+(06:41:55) (Render thread/INFO): (STDOUT): (Nocturne) world feature ore=true
+(06:41:55) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=0
+(06:41:58) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=1 (0,101,3=diamond)
+(06:42:03) (Render thread/INFO): (STDOUT): (Nocturne) ores filter=all marks=0
+(06:42:05) (Render thread/INFO): (STDOUT): (Nocturne) world feature ore=false cleared
+(06:42:09) (Render thread/INFO): (STDOUT): (Nocturne) traj preview kind=SNOWBALL axis=z ticks=0 x=-0.4144 y=101.1318 z=1.5289
+(06:42:11) (Render thread/INFO): (STDOUT): (Nocturne) traj preview cleared (no throwable held)

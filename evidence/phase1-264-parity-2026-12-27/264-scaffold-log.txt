@@ -1,0 +1,13 @@
+(06:37:43) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=disabled
+(06:40:28) (Render thread/INFO): (STDOUT): (Nocturne) scaffold world changed
+(06:42:53) (Render thread/INFO): (STDOUT): (Nocturne) scaffold enabled=true
+(06:42:53) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=no_material
+(06:42:56) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=paused:screen
+(06:42:57) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=active
+(06:42:57) (Render thread/INFO): (STDOUT): (Nocturne) scaffold place x=0 y=99 z=1 slot=0 before=16 after=15 ok=true placed=1
+(06:43:02) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=paused:screen
+(06:43:03) (Server thread/INFO): (Not Secure) (NocturneTest) SCAFFOLD_STONE_OK
+(06:43:03) (Render thread/INFO): (System) (CHAT) (NocturneTest) SCAFFOLD_STONE_OK
+(06:43:03) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=active
+(06:43:04) (Render thread/INFO): (STDOUT): (Nocturne) scaffold enabled=false
+(06:43:04) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=disabled

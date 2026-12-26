@@ -1,6 +1,6 @@
 # Nocturne Progress
 
-> **26.4 WIP 处理中：迁移共享 Presenter/Bindings 进行中（尚未提交/待 parity），不得报告 `PROJECT_COMPLETE`。** 下列 26.4 记录仅保留现状，不属于已提交/已验收范围。
+> **26.4 已迁入共享架构并完成 6 模块真机 parity PASS；旧 5 Overlay 已备份并删除。** 下列 26.4 记录保留历史接线与当前验证，不得报告 `PROJECT_COMPLETE`。
 
 ## Current task
 
@@ -167,12 +167,13 @@ Forge 1.8.9 product integration: GUI settings -> persisted `gui.conf` -> Bridge 
 
 ## 2026-12-27 全版本共享 Presenter + Bindings 收尾与恢复门槛
 
-- 受支持 Fabric 版本全部完成共享 Presenter + Bindings 迁移：1.14.4、1.15.2、1.16.5、1.18.1、1.19.2、1.19.4、1.20.6、1.21.1、1.21.2（adapter 复用 1.21.1）、1.21.6、1.21.11、26.3。六模块 World/Hud/KillAura/Scaffold/Stealer/InvManager 统一经 `probe/host/` Presenter 与各版本 `*Bindings.java` 接入，无整份复制 Overlay。
-- 目录：各版本仅 `Host.java` + 6 个 `*Bindings.java` + 版本数据/胶水；1.14.4 另有 `HudMixin.java`/`mixins.json`（1.14.4 无 HudRenderCallback 的回调胶水）；1.21.2 仅 `adapter`（内容 1.21.1）+ `intermediary`；旧 Overlay 与 `probe/fabric/legacy/` 已删除，备份在 `/tmp/nocturne-dedup-backup/`。
-- 真机 parity 证据目录（`evidence/phase1-*-parity-2026-12-27/`）：1.14.4 `phase1-1144-parity`；1.15.2 `phase1-1152-parity`；1.16.5 `phase1-1165-parity` + `phase1-1165-modules-parity`；1.18.1 `phase1-1181-parity`；1.19.2 `phase1-1192-parity`；1.19.4 `phase1-1194-parity` + `phase1-1194-modules-parity`；1.20.6 `phase1-1206-parity` + `phase1-1206-modules-parity`；1.21.1/1.21.2/1.21.11 `phase1-{world,hud,ka,scaffold,stealer,invmanager}-parity`；1.21.6 `phase1-1216-parity`；26.3 `phase1-263-parity` + `phase1-263-modules-parity`（目录全名均带 `-2026-12-27` 后缀）。
+- 受支持 Fabric 版本全部完成共享 Presenter + Bindings 迁移：1.14.4、1.15.2、1.16.5、1.18.1、1.19.2、1.19.4、1.20.6、1.21.1、1.21.2（adapter 复用 1.21.1）、1.21.6、1.21.11、26.3、26.4（复用 26.3 Bindings）。六模块 World/Hud/KillAura/Scaffold/Stealer/InvManager 统一经 `probe/host/` Presenter 与各版本 `*Bindings.java` 接入，无整份复制 Overlay。
+- 目录：各版本仅 `Host.java` + 6 个 `*Bindings.java` + 版本数据/胶水；1.14.4 另有 `HudMixin.java`/`mixins.json`（1.14.4 无 HudRenderCallback 的回调胶水）；1.21.2 仅 `adapter`（内容 1.21.1）+ `intermediary`；26.4 仅 `Host.java`（复用 26.3 Bindings）；旧 Overlay 与 `probe/fabric/legacy/` 已删除，备份在 `/tmp/nocturne-dedup-backup/`。
+- 真机 parity 证据目录（`evidence/phase1-*-parity-2026-12-27/`）：1.14.4 `phase1-1144-parity`；1.15.2 `phase1-1152-parity`；1.16.5 `phase1-1165-parity` + `phase1-1165-modules-parity`；1.18.1 `phase1-1181-parity`；1.19.2 `phase1-1192-parity`；1.19.4 `phase1-1194-parity` + `phase1-1194-modules-parity`；1.20.6 `phase1-1206-parity` + `phase1-1206-modules-parity`；1.21.1/1.21.2/1.21.11 `phase1-{world,hud,ka,scaffold,stealer,invmanager}-parity`；1.21.6 `phase1-1216-parity`；26.3 `phase1-263-parity` + `phase1-263-modules-parity`；26.4 `phase1-264-parity`（目录全名均带 `-2026-12-27` 后缀）。
+- 26.4 已迁入共享架构并完成 6 模块真机 parity PASS（2026-12-27，证据 `evidence/phase1-264-parity-2026-12-27/`）：复用 26.3 的 6 Bindings，`Host` 适配 `HudElementRegistry` `(context) ->` 与 `game.getDeltaTracker().getGameTimeDeltaPartialTick(false)`，保留 FrameLog/F8 gate，含 InvManager；目录仅 `Host.java`；旧 5 Overlay 备份 `/tmp/nocturne-dedup-backup/26.4-*` 并删除；HUD/World/KillAura/Scaffold（放置+槽位恢复）/Stealer/InvManager 全通过，无 `frames.jsonl`、无产品异常。
 - IPC 恢复门槛真机验证 PASS（2026-12-27，证据 `evidence/recovery-ipc-2026-12-27/`）：30 次连续 Name tags 点击（50ms）request rev26→56（+30）、ack/latency +30、`gui.log` 0B；游戏 SIGSTOP 4.65s 期间 20 次点击合并最新值仅 3 条 request（rev57→58→59），ack 停留 rev57，恢复后仅 rev59 latency +1（ms=1502）无过期回放；kill/restart GUI 新 session 重放 25 设置（rev1..25）、ack 收敛 `hudInventory 25 true / active`、无旧 session 回放、`gui.log` 0B；无产品异常。
-- 恢复扩展门槛清单：**已满足（全部恢复门槛）** 全部受支持版本共享 Presenter/Bindings、无整份复制 Overlay、正式 F8/FrameLog gate、1.21.x/26.3/1.20.6/1.21.6/1.16.5/1.18.1/1.19.x/1.14.4/1.15.2 真机 parity、IPC 合并/上限单测、架构记录（`ARCHITECTURE.md`/`DECISIONS.md`）、缺失模块显式 unsupported-module 语义（`Settings.declareUnsupported`/`unsupported` + `HostStatus::UnsupportedModule` 解析/标签）、多模块 runtime 顺序/并发验证、同帧漏绘/错绘反例测试（`score_frame_log.py` `missing_measurements` 计数 + `score.py` `ValueError` + 8/5 tests）、IPC 真机连续修改/无响应合并/断线重连验证（`evidence/recovery-ipc-2026-12-27/`）；**26.4 迁移进行中**（共享 Presenter/Bindings 与真机 parity 完成前不提交 26.4 代码），仍不得报告 `PROJECT_COMPLETE`。
-- 结论：26.4 迁移进行中（待共享迁移与真机 parity 后再提交），不得报告 `PROJECT_COMPLETE`；P12.3 仍 BLOCKED，P15.2 仍 PARTIAL、15.3 仍 BLOCKED。
+- 恢复扩展门槛清单：**已满足（全部恢复门槛，含 26.4 6 模块真机 parity）** 全部受支持版本共享 Presenter/Bindings、无整份复制 Overlay、正式 F8/FrameLog gate、1.21.x/26.3/26.4/1.20.6/1.21.6/1.16.5/1.18.1/1.19.x/1.14.4/1.15.2 真机 parity、IPC 合并/上限单测、架构记录（`ARCHITECTURE.md`/`DECISIONS.md`）、缺失模块显式 unsupported-module 语义、多模块 runtime 顺序/并发验证、同帧漏绘/错绘反例测试、IPC 真机连续修改/无响应合并/断线重连验证（`evidence/recovery-ipc-2026-12-27/`）。P15.2 仍 PARTIAL / 15.3 仍 BLOCKED；剩余缺口：M02 模型授权 BLOCKED、P12.3 跨版本逐格/其他加载环境、P13 Windows/macOS、P14 长稳/基准、许可证/配置回退；不得报告 `PROJECT_COMPLETE`。
+- 结论：26.4 已迁入共享架构并完成真机 parity PASS；P12.3 仍 BLOCKED，P15.2 仍 PARTIAL、15.3 仍 BLOCKED，不得报告 `PROJECT_COMPLETE`。
 
 ## Next
 
@@ -180,4 +181,4 @@ Forge 1.8.9 product integration: GUI settings -> persisted `gui.conf` -> Bridge 
 2. P14.3 长稳：FAIL（Forge 1.8.9 上游 Netty 静态线程组；无 Probe 对照已确认）；Probe/Overlay 引用清理已过全量验证，待 Test Agent 清理后真机复测，并需用户决定接受上游限制或更换锚点/调整计划。
 3. P12.3 逐格跑测、P13.2/13.3 Windows/macOS 原生验证、P15.1–15.3 最终对账/干净复现，以及许可证/分发限制清单。
 4. P12.3 feasible items and external blockers list (Windows/macOS, 11.2 assets, vanilla, NeoForge).
-5. 恢复门槛全部满足；26.4 迁移进行中（共享 Presenter/Bindings 与真机 parity 完成后提交），仍不得报告 `PROJECT_COMPLETE`。
+5. 恢复门槛全部满足（含 26.4 6 模块真机 parity）；P15.2 仍 PARTIAL / 15.3 仍 BLOCKED（M02 模型授权、P12.3 跨版本逐格/其他加载环境、P13 Windows/macOS、P14 长稳/基准、许可证/配置回退），不得报告 `PROJECT_COMPLETE`。

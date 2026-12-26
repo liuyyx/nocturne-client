@@ -20,24 +20,41 @@ public final class Host extends Markers implements ClientModInitializer {
     private final double[] reference = new double[6];
     private GuiGraphicsExtractor gui;
     private FrameLog frameLog;
-    private HudOverlay hud;
-    private WorldOverlay worldOverlay;
-    private KillAuraOverlay killAuraOverlay;
+    private HudPresenter hud;
+    private WorldPresenter worldPresenter;
+    private KillAuraPresenter killAura;
+    private ScaffoldPresenter scaffold;
+    private StealerPresenter stealer;
+    private InvManagerPresenter invManager;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
     private boolean fixtureHeld;
+    private double renderEyeX;
+    private double renderEyeY;
+    private double renderEyeZ;
+    private float renderFov;
+    private float renderYaw;
+    private float renderPitch;
+    private int renderWidth;
+    private int renderHeight;
+    private float renderPartial;
 
     public void onInitializeClient() {
         try {
-            frameLog = new FrameLog();
+            frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
+            if (settings != null) {
+                hud = new HudPresenter(new HudBindings(this, game, settings));
+                worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
+                killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
+                scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
+                stealer = new StealerPresenter(new StealerBindings(game, settings));
+                invManager = new InvManagerPresenter(new InvManagerBindings(game, settings));
+            }
         } catch (IOException e) {
             throw new RuntimeException("Unable to create frame log", e);
         }
         if (settings != null) {
-            hud = new HudOverlay(settings);
-            worldOverlay = new WorldOverlay(settings, this);
-            killAuraOverlay = new KillAuraOverlay(settings, this);
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!client.hasSingleplayerServer() || client.level == null || client.player == null) {
                     settings.leaveWorld(client.level == null || client.player == null
@@ -45,12 +62,21 @@ public final class Host extends Markers implements ClientModInitializer {
                 }
             });
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
-                if (killAuraOverlay != null) {
-                    killAuraOverlay.tick(client);
+                if (killAura != null) {
+                    killAura.tick();
+                }
+                if (scaffold != null) {
+                    scaffold.tick();
+                }
+                if (stealer != null) {
+                    stealer.tick();
+                }
+                if (invManager != null) {
+                    invManager.tick();
                 }
             });
         }
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("nocturne", "markers"), context -> {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("nocturne", "markers"), (context) -> {
             if (!game.hasSingleplayerServer() || game.level == null || game.player == null) {
                 return;
             }
@@ -62,6 +88,15 @@ public final class Host extends Markers implements ClientModInitializer {
             float fov = camera.getFov();
             float yaw = camera.yRot();
             float pitch = camera.xRot();
+            renderEyeX = cameraPosition.x;
+            renderEyeY = cameraPosition.y;
+            renderEyeZ = cameraPosition.z;
+            renderFov = fov;
+            renderYaw = yaw;
+            renderPitch = pitch;
+            renderWidth = width;
+            renderHeight = height;
+            renderPartial = t;
             if (game.level != previousWorld) {
                 // 世界对象变化时递增身份，避免跨世界复用同一代帧。
                 // Increment the identity when the world object changes so frames never cross worlds.
@@ -97,18 +132,14 @@ public final class Host extends Markers implements ClientModInitializer {
                     first = false;
                 }
                 frameLog.commit();
-                if (worldOverlay != null) {
-                    worldOverlay.render(game, width, height, fov,
-                            cameraPosition.x, cameraPosition.y, cameraPosition.z,
-                            yaw, pitch, t);
+                if (worldPresenter != null) {
+                    worldPresenter.render(width, height, t);
                 }
-                if (killAuraOverlay != null) {
-                    killAuraOverlay.renderEsp(game, width, height, fov,
-                            cameraPosition.x, cameraPosition.y, cameraPosition.z,
-                            yaw, pitch, t);
+                if (killAura != null) {
+                    killAura.renderEsp();
                 }
                 if (hud != null) {
-                    hud.render(context, game, width, height);
+                    hud.render(width, height);
                 }
             } finally {
                 gui = null;
@@ -118,7 +149,8 @@ public final class Host extends Markers implements ClientModInitializer {
 
     private void pollFixtureReset() {
         ByteBuffer keyboard = SDLKeyboard.SDL_GetKeyboardState();
-        boolean down = keyboard.get(SDLScancode.SDL_SCANCODE_F8) != 0;
+        boolean down = keyboard.get(SDLScancode.SDL_SCANCODE_F8) != 0
+                && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
         if (down && !fixtureHeld) {
             game.player.connection.sendCommand("tp @p 0.5 4 0.5 0 0");
             System.out.println("[Nocturne] Fixture reset requested");
@@ -144,6 +176,13 @@ public final class Host extends Markers implements ClientModInitializer {
         gui.fill(x, y, x + w, y + h, color);
     }
 
+    void text(String value, int x, int y, int color) {
+        if (value == null || value.isEmpty()) {
+            return;
+        }
+        gui.text(game.font, value, x, y, color | 0xff000000);
+    }
+
     private float nameScaleFactor() {
         return (settings == null ? 100 : settings.nameScale()) / 100f;
     }
@@ -160,5 +199,45 @@ public final class Host extends Markers implements ClientModInitializer {
         pose.scale(factor, factor);
         gui.text(game.font, text, -game.font.width(text) / 2, 0, color | 0xff000000);
         pose.popMatrix();
+    }
+
+    double originX() {
+        return renderEyeX;
+    }
+
+    double originY() {
+        return renderEyeY;
+    }
+
+    double originZ() {
+        return renderEyeZ;
+    }
+
+    float currentFov() {
+        return renderFov;
+    }
+
+    float currentYaw() {
+        return renderYaw;
+    }
+
+    float currentPitch() {
+        return renderPitch;
+    }
+
+    int currentWidth() {
+        return renderWidth;
+    }
+
+    int currentHeight() {
+        return renderHeight;
+    }
+
+    float currentPartial() {
+        return renderPartial;
+    }
+
+    long generation() {
+        return worldGeneration;
     }
 }

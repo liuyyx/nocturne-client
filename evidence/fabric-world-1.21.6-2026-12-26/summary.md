@@ -15,5 +15,10 @@
 ## 未覆盖
 - names 名牌修复后复测；多步飞行轨迹（ticks=0）；矿石遮挡分支；自然生成实体路径；ESP 遮挡模式。
 
+## 6. names 修复复测（PASS，2026-12-26 后续）
+- 当前 `probe.jar`（121450B，含 `Host.centered` alpha 修复：`(color & 0xffffff) | 0xFF000000`、Scaffold/Stealer 适配）；1.21.6 缓存 + `/tmp/nocturne-1216-mapped` + `reference-1.21.1`（allowCommands=1）+ quickplay + 临时 state `/tmp/p14-ws1216/state`（session `184756fb-f98e-4371-8ee5-c226cb57b077`）。
+- `/fill ~-3 ~ ~-1 ~3 ~4 ~5 minecraft:air`、`/tp @s ~ ~ ~ 0 25`、`/summon minecraft:chicken ~ ~ ~2 {NoAI:1b}`；`names=true`、`worldEsp=true` 时 `07-names-on.png` 中鸡上方显示青色 `Entity` 名牌（非透明）与青色细框；置 `names=false` 后 `08-names-off.png` 名牌消失，青框仍在（worldEsp=true）。
+- FrameLog 29451 行；无 tick/render unavailable/崩溃/异常栈，13 条告警为可选资源与 Narrator `libflite` 缺失。**names PASS**。
+
 ## 证据
-`evidence/fabric-world-1.21.6-2026-12-26/`：`summary.md`、`01-esp-on.png`、`02-esp-off.png`、`03-ore-on.png`、`04-ore-cleared.png`、`05-traj-on.png`、`06-traj-cleared.png`、`ore-log.txt`、`traj-log.txt`、`frames.jsonl`、`launch.log`。
+`evidence/fabric-world-1.21.6-2026-12-26/`：`summary.md`、`01-esp-on.png`、`02-esp-off.png`、`03-ore-on.png`、`04-ore-cleared.png`、`05-traj-on.png`、`06-traj-cleared.png`、`07-names-on.png`、`08-names-off.png`、`ore-log.txt`、`traj-log.txt`、`frames.jsonl`、`launch.log`、`ws-launch.log`、`ws-frames.jsonl`。

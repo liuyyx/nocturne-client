@@ -1,0 +1,22 @@
+[20:43:28] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[20:44:09] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold world changed
+[20:47:03] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[20:47:03] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[20:47:05] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[20:47:07] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[20:47:07] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[20:47:07] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=1 y=82 z=10 slot=0 before=16 after=15 ok=true placed=1
+[20:47:08] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[20:47:09] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[20:47:09] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=1 y=82 z=10 slot=0 before=15 after=14 ok=true placed=2
+[20:47:14] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[20:47:16] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[20:48:34] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[20:48:34] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[20:48:35] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[20:48:35] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[20:48:37] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=paused:screen
+[20:48:38] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=active
+[20:48:38] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=1 y=82 z=10 slot=0 before=14 after=13 ok=true placed=1
+[20:48:40] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[20:48:40] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled

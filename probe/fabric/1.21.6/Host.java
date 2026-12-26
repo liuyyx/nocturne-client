@@ -26,6 +26,8 @@ public final class Host extends Markers implements ClientModInitializer {
     private WorldOverlay worldOverlay;
     private KillAuraOverlay killAuraOverlay;
     private ScaffoldOverlay scaffoldOverlay;
+    private StealerOverlay stealerOverlay;
+    private InvManagerOverlay invManagerOverlay;
     private Object world;
     private long generation;
     private long frame;
@@ -46,12 +48,20 @@ public final class Host extends Markers implements ClientModInitializer {
             worldOverlay = new WorldOverlay(settings, this);
             killAuraOverlay = new KillAuraOverlay(settings, this);
             scaffoldOverlay = new ScaffoldOverlay(settings);
+            stealerOverlay = new StealerOverlay(settings);
+            invManagerOverlay = new InvManagerOverlay(settings);
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
                 if (killAuraOverlay != null) {
                     killAuraOverlay.tick(client);
                 }
                 if (scaffoldOverlay != null) {
                     scaffoldOverlay.tick(client);
+                }
+                if (stealerOverlay != null) {
+                    stealerOverlay.tick(client);
+                }
+                if (invManagerOverlay != null) {
+                    invManagerOverlay.tick(client);
                 }
             });
             ClientTickEvents.END_CLIENT_TICK.register(client -> {

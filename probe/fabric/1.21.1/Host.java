@@ -103,7 +103,9 @@ public final class Host extends Markers implements ClientModInitializer {
         class_4184 camera = game.field_1773.method_19418();
         float fov;
         try {
-            fov = ((Double) fovMethod.invoke(game.field_1773, camera, partial, true)).floatValue();
+            // 1.21.1 返回 Double，1.21.2 返回 Float；统一通过 Number 取值。
+            // 1.21.1 returns Double while 1.21.2 returns Float; normalize through Number.
+            fov = ((Number) fovMethod.invoke(game.field_1773, camera, partial, true)).floatValue();
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException(error);
         }

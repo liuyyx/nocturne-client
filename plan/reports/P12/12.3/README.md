@@ -69,11 +69,13 @@
 - 真机验证 2026-12-26：初测 HUD FAIL（面板放大/重叠），根因 `GuiGraphicsExtractor.fill` 参数为 `x1,y1,x2,y2`，而适配层按 1.21.11 的 `x,y,w,h` 传入；修复 `HudOverlay.fill` 转换为 `x+w,y+h` 后复测 PASS（`evidence/fabric-26.3-2026-12-26/summary-fixed.md`）：7 个 HUD 组件布局正常（Target/Keybinds/Inventory/Potions/Notifications/ArrayList/Keystrokes）、names PASS、FrameLog PASS（2665 行、viewport 416×248）、无崩溃；worldEsp 与 fixture markers 重叠无法独立判定、living 未测。
 - 其他功能/版本未接线；Fabric `Settings` 仍通过 `$NOCTURNE_STATE/request` 生效（不读 `gui.conf`）；P12.3 矩阵结论不变（仍 BLOCKED）。
 
-## 2026-12-26 Fabric 1.16.5 worldTraj 接线进度（代码完成，真机待 Test Agent）
+## 2026-12-26 Fabric 1.16.5 worldTraj 接线进度（代码完成，真机 PASS）
+
+- 真机验证 2026-12-26 PASS（`evidence/fabric-traj-2026-12-26/summary.md`）：雪球近距命中 `ticks=0` 终点框、切空槽 cleared 无残留、FrameLog 正常；多步飞行轨迹/右键投掷/关闭 `worldTraj=false` 分支未覆盖。
 
 - 扩展 `probe/fabric/1.16.5/WorldOverlay.java` 与 `probe/fabric/1.16.5/Host.java`（新增 `fill` 封装，调用 `class_332.method_25294(matrices, x, y, x+w, y+h, color)`）：按 `settings.flag("worldTraj", false)` 接入 `probe/world/Trajectory` 纯模型，仅主手 `class_1802.field_8102/8543/8803/8634`（弓/雪球/蛋/末影珍珠，经 `javap` 核对）生效；玩家眼位 `method_5836(partial)`（y-0.1）与插值朝向 `method_5695(partial)`/`method_5705(partial)`，1.8.9 初速度箭 3.0/其余 1.5、160 步。
 - 1.16.5 射线使用 `class_1922.method_17742(class_3959)`（`class_3959.class_3960.field_17558` COLLIDER、`class_3959.class_242.field_1348` NONE、玩家上下文），命中位置/轴取 `class_3965.method_17784()`/`method_17780()` 与 `class_2350.method_10166().toString()`；`settings.runtime("worldTraj", active/idle/null)`；日志 `traj preview kind=... axis=... ticks=...` 与 cleared；无投掷物/关闭/射线异常取消旧预览；2px 轨迹点经 `Host.fill`、终点框经 `Host.outline` 与 `ReferenceProjection.bounds`/`Esp2D.clip` 绘制（`0x60D8FF`），names/worldEsp/HUD/fixture markers/FrameLog 不变。
-- 离线编译 PASS（`/tmp/fabric-1165-traj-build.log`，`bash probe/fabric/build.sh ~/.cache/nocturne-fabric-p00/1.16.5 /tmp/tmp.Ha347EAySb`）；真机验证待 Test Agent；1.8.9 轨迹模型与 1.16.5 实际物理参数有差异（版本限制）；仅主手；其他版本/模块未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
+- 离线编译 PASS（`/tmp/fabric-1165-traj-build.log`，`bash probe/fabric/build.sh ~/.cache/nocturne-fabric-p00/1.16.5 /tmp/tmp.Ha347EAySb`）；真机验证 2026-12-26 PASS（`evidence/fabric-traj-2026-12-26/summary.md`：雪球近距 `ticks=0` 终点框、切空槽 cleared 无残留、FrameLog 正常；多步飞行轨迹/右键投掷未覆盖）；1.8.9 轨迹模型与 1.16.5 实际物理参数有差异（版本限制）；仅主手；其他版本/模块未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
 
 ## 2026-12-26 Fabric 1.16.5 HUD/世界层接线进度（HUD 真机 PASS；names/worldEsp 可见绘制未覆盖）
 

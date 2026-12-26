@@ -52,3 +52,10 @@
 - HUD 接入 7 组件（Target/ArrayList/Keybinds/Keystrokes/Inventory/Potions/Notifications），复用 `probe/hud/*` 与 `GuiGraphicsExtractor` fill/text；按键使用 `SDLKeyboard`/`SDLMouse`；`names`/`worldEsp` 复用 `ReferenceProjection.bounds`、`Esp2D`、`NameTagStyle` 与 Host `outline`/`centered`，覆盖 living 实体与 fixture ArmorStand，可见性 `game.player.hasLineOfSight`，跳过自身。
 - 真机验证 2026-12-26：初测 HUD FAIL（面板放大/重叠），根因 `GuiGraphicsExtractor.fill` 参数为 `x1,y1,x2,y2`，而适配层按 1.21.11 的 `x,y,w,h` 传入；修复 `HudOverlay.fill` 转换为 `x+w,y+h` 后复测 PASS（`evidence/fabric-26.3-2026-12-26/summary-fixed.md`）：7 个 HUD 组件布局正常（Target/Keybinds/Inventory/Potions/Notifications/ArrayList/Keystrokes）、names PASS、FrameLog PASS（2665 行、viewport 416×248）、无崩溃；worldEsp 与 fixture markers 重叠无法独立判定、living 未测。
 - 其他功能/版本未接线；Fabric `Settings` 仍通过 `$NOCTURNE_STATE/request` 生效（不读 `gui.conf`）；P12.3 矩阵结论不变（仍 BLOCKED）。
+
+## 2026-12-26 Fabric 1.16.5 HUD/世界层接线进度（HUD 真机 PASS；names/worldEsp 可见绘制未覆盖）
+
+- 新增 `probe/fabric/1.16.5/HudOverlay.java`、`probe/fabric/1.16.5/WorldOverlay.java`，由 `Host` 的 `HudRenderCallback` 在现有 fixture markers/FrameLog 之后调用；仅 `NOCTURNE_STATE` 设置时启用，未设置时保持旧行为。
+- HUD 接入 7 组件（Target/ArrayList/Keybinds/Keystrokes/Inventory/Potions/Notifications），复用 `probe/hud/*`、`class_4587` 矩阵、`class_332.method_25294` 填充、`class_327.method_1720` 文本与 `class_1041.method_4486/method_4502` 逻辑 GUI 尺寸；按键使用 GLFW；`names`/`worldEsp` 复用 `ReferenceProjection.bounds`、`Esp2D`、`NameTagStyle` 与 Host `outline`/`centered`，覆盖 living 实体与 fixture ArmorStand，可见性 `game.field_1724.method_6057`，跳过自身。
+- 真机验证 2026-12-26（`evidence/fabric-1.16.5-2026-12-26/summary.md`）：7 个 HUD 组件布局正常 PASS；names/worldEsp 代码已编译但该存档无 fixture 盔甲架、summon 命令未送达，可见绘制未覆盖；FrameLog PASS（4464 行、viewport 624×372、targets=0），无崩溃/异常栈。
+- 离线编译 PASS（`/tmp/fabric-1165-hud-build.log`）；其他功能/版本未接线；Fabric `Settings` 仍通过 `$NOCTURNE_STATE/request` 生效（不读 `gui.conf`）；P12.3 矩阵结论不变（仍 BLOCKED）。

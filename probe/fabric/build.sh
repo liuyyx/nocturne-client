@@ -44,8 +44,8 @@ host="$host_dir/Host.java"
 overlay_source() {
     local name=$1
     case "$host_version:$name" in
-        1.20.6:HudOverlay|1.21.1:HudOverlay|1.21.6:HudOverlay)
-            echo "$src/1.21.1/HudOverlay.java" ;;
+        1.20.6:HudOverlay|1.21.6:HudOverlay)
+            echo "$src/legacy/HudOverlay.java" ;;
         1.18.1:WorldOverlay|1.19.2:WorldOverlay|1.19.4:WorldOverlay)
             echo "$src/1.19.4/WorldOverlay.java" ;;
         1.14.4:WorldOverlay|1.15.2:WorldOverlay)

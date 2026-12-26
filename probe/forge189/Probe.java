@@ -91,7 +91,7 @@ public final class Probe extends Markers {
     private int lastInput = -1;
     private boolean shift;
     private String overlayKey = "RSHIFT";
-    private int overlayKeyCode = Keyboard.KEY_RSHIFT;
+    private OverlayKey overlayKeyBinding = OverlayKey.parse("RSHIFT");
     private boolean opening;
     private boolean transferred;
     private Field screenOpen;
@@ -282,11 +282,11 @@ public final class Probe extends Markers {
             String requested = settings.overlayKey();
             if (!requested.equals(overlayKey)) {
                 overlayKey = requested;
-                overlayKeyCode = overlayKeyCode(requested);
+                overlayKeyBinding = OverlayKey.parse(requested);
             }
         }
         boolean focus = Display.isActive();
-        boolean down = Keyboard.isKeyDown(overlayKeyCode);
+        boolean down = overlayDown(overlayKeyBinding);
         boolean eligible = singleplayer && screenOpen.get(game) == null;
         if (opening && !focus) {
             transferred = true;
@@ -520,7 +520,20 @@ public final class Probe extends Markers {
         return null;
     }
 
+    private static boolean overlayDown(OverlayKey binding) {
+        int code = overlayKeyCode(binding.key());
+        boolean keyDown = Keyboard.isKeyDown(code);
+        boolean ctrl = Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)
+                || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL);
+        boolean shiftDown = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)
+                || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
+        boolean alt = Keyboard.isKeyDown(Keyboard.KEY_LMENU)
+                || Keyboard.isKeyDown(Keyboard.KEY_RMENU);
+        return binding.matches(keyDown, ctrl, shiftDown, alt);
+    }
+
     private static int overlayKeyCode(String token) {
+        if ("RSHIFT".equals(token)) return Keyboard.KEY_RSHIFT;
         String name = token;
         if ("Space".equals(token)) name = "SPACE";
         else if ("Enter".equals(token)) name = "RETURN";

@@ -1,12 +1,17 @@
+use crate::settings::Chord;
 use x11rb::{
     connection::Connection, protocol::xproto::ConnectionExt, rust_connection::RustConnection,
 };
 
 const RIGHT_SHIFT: u8 = 62;
+const CONTROL_L: u32 = 0xffe3;
+const SHIFT_L: u32 = 0xffe1;
+const ALT_L: u32 = 0xffe9;
 
 pub struct KeyState {
     connection: RustConnection,
     keycode: u8,
+    modifier_keycodes: Vec<u8>,
     token: String,
 }
 
@@ -41,12 +46,19 @@ fn keysym(token: &str) -> Option<u32> {
     }
 }
 
+fn key_down(keys: &[u8], keycode: u8) -> bool {
+    let index = (keycode / 8) as usize;
+    let bit = 1u8 << (keycode % 8);
+    keys.get(index).is_some_and(|byte| byte & bit != 0)
+}
+
 impl KeyState {
     pub fn new() -> Option<Self> {
         let (connection, _) = x11rb::connect(None).ok()?;
         Some(Self {
             connection,
             keycode: RIGHT_SHIFT,
+            modifier_keycodes: Vec::new(),
             token: "RSHIFT".into(),
         })
     }
@@ -58,11 +70,25 @@ impl KeyState {
         if token == "RSHIFT" {
             self.token = token.into();
             self.keycode = RIGHT_SHIFT;
+            self.modifier_keycodes.clear();
             return;
         }
-        let Some(wanted) = keysym(token) else {
+        let Ok(chord) = Chord::parse(token) else {
             return;
         };
+        let Some(main_sym) = keysym(&chord.key) else {
+            return;
+        };
+        let mut wanted = vec![main_sym];
+        if chord.ctrl {
+            wanted.push(CONTROL_L);
+        }
+        if chord.shift {
+            wanted.push(SHIFT_L);
+        }
+        if chord.alt {
+            wanted.push(ALT_L);
+        }
         let setup = self.connection.setup();
         let min = setup.min_keycode;
         let count = setup.max_keycode.saturating_sub(min).saturating_add(1);
@@ -73,14 +99,20 @@ impl KeyState {
             return;
         };
         let per = reply.keysyms_per_keycode.max(1) as usize;
-        if let Some(index) = reply
-            .keysyms
-            .chunks(per)
-            .position(|chunk| chunk.contains(&wanted))
-        {
-            self.keycode = min + index as u8;
-            self.token = token.into();
+        let mut codes = Vec::with_capacity(wanted.len());
+        for sym in wanted {
+            let Some(index) = reply
+                .keysyms
+                .chunks(per)
+                .position(|chunk| chunk.contains(&sym))
+            else {
+                return;
+            };
+            codes.push(min + index as u8);
         }
+        self.keycode = codes[0];
+        self.modifier_keycodes = codes[1..].to_vec();
+        self.token = chord.name();
     }
 
     pub fn debug(&self) -> (String, u8) {
@@ -94,8 +126,10 @@ impl KeyState {
         let Ok(reply) = cookie.reply() else {
             return false;
         };
-        let index = (self.keycode / 8) as usize;
-        let bit = 1u8 << (self.keycode % 8);
-        reply.keys.get(index).is_some_and(|byte| byte & bit != 0)
+        key_down(&reply.keys, self.keycode)
+            && self
+                .modifier_keycodes
+                .iter()
+                .all(|&code| key_down(&reply.keys, code))
     }
 }

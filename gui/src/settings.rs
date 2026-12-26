@@ -578,7 +578,7 @@ pub fn overlay_key_label(store: &Store) -> String {
 
 pub fn overlay_key_token(store: &Store) -> String {
     match store.get("secondKey") {
-        Some(Value::Key(Some(chord))) => chord.key.clone(),
+        Some(Value::Key(Some(chord))) => chord.name(),
         _ => DEFAULT_OVERLAY_KEY_TOKEN.to_string(),
     }
 }
@@ -1263,6 +1263,34 @@ mod tests {
             DEFAULT_OVERLAY_KEY_LABEL
         );
         assert_eq!(overlay_key_token(&legacy), DEFAULT_OVERLAY_KEY_TOKEN);
+    }
+
+    #[test]
+    fn overlay_key_token_preserves_modifiers() {
+        let mut store = Store::demo(Lang::En);
+        store
+            .load_text("nocturne-ui 1\nsecondKey Ctrl+Shift+Q\n")
+            .unwrap();
+        let def = store.def("secondKey").unwrap();
+        assert_eq!(store.value_label(def), "Ctrl+Shift+Q");
+        assert_eq!(overlay_key_label(&store), "Ctrl+Shift+Q");
+        assert_eq!(overlay_key_token(&store), "Ctrl+Shift+Q");
+
+        store
+            .load_text("nocturne-ui 1\nsecondKey Shift+F8\n")
+            .unwrap();
+        assert_eq!(overlay_key_label(&store), "Shift+F8");
+        assert_eq!(overlay_key_token(&store), "Shift+F8");
+
+        let mut default = Store::demo(Lang::En);
+        assert_eq!(overlay_key_token(&default), DEFAULT_OVERLAY_KEY_TOKEN);
+        default
+            .load_text("nocturne-ui 1\nsecondKey none\n")
+            .unwrap();
+        assert_eq!(overlay_key_token(&default), DEFAULT_OVERLAY_KEY_TOKEN);
+
+        let chord = Chord::parse("Shift+Ctrl+Alt+Q").unwrap();
+        assert_eq!(chord.name(), "Ctrl+Alt+Shift+Q");
     }
 
     #[test]

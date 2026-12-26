@@ -43,6 +43,7 @@ if [[ $mode == --product ]]; then
             "$src/../movement" "$src/../player" "$src/../config" \
             -maxdepth 1 -type f -name '*.java' -newer "$jar" -print -quit) ]] \
             || [[ "$src/../Markers.java" -nt $jar \
+            || "$src/../OverlayKey.java" -nt $jar \
             || "$src/../ReferenceProjection.java" -nt $jar \
             || "$src/../FrameLog.java" -nt $jar ]]; then
         needs_build=1
@@ -52,7 +53,7 @@ if [[ $mode == --product ]]; then
         trap 'rm -rf "$build"' EXIT
         mkdir -p "$build/classes"
         "$jdk/javac" -proc:none -cp "$cp" -d "$build/classes" \
-          "$src/Probe.java" "$src/Settings.java" \
+          "$src/Probe.java" "$src/Settings.java" "$src/../OverlayKey.java" \
           "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
           "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
           "$src/../hud/"*.java "$src/../world/"*.java \
@@ -103,6 +104,7 @@ fi
 if [[ $mode == --markers ]]; then
     mkdir "$work/classes" "$work/mods"
     "$jdk/javac" -proc:none -cp "$cp" -d "$work/classes" "$src/Probe.java" "$src/Settings.java" \
+      "$src/../OverlayKey.java" \
       "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
  "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" "$src/../hud/"*.java \
  "$src/../world/"*.java \

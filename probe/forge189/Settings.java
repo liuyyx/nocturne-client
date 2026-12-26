@@ -325,9 +325,9 @@ final class Settings {
                     sent = event;
                 }
                 Path keyFile = directory.resolve("overlay-key");
-                if (Files.exists(keyFile) && Files.size(keyFile) <= 32) {
+                if (Files.exists(keyFile) && Files.size(keyFile) <= 64) {
                     String key = new String(Files.readAllBytes(keyFile), StandardCharsets.US_ASCII).trim();
-                    if (key.matches("[A-Za-z0-9]{1,16}")) {
+                    if (key.matches("(?:(?:Ctrl|Alt|Shift)\\+)*[A-Za-z0-9]{1,24}")) {
                         overlayKey = key;
                     }
                 }

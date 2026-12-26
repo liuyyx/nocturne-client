@@ -66,3 +66,8 @@ flowchart LR
 - 2026-12-26 轮询拆分：`Settings.synchronize` 将 `request`/`overlay-key` 读取轮询缩短到 5ms，ack 写盘保持 200ms 心跳；读到新 raw 或 status 变化时立即写一次 ack，无新 raw 不按 5ms 额外写 ack（仅心跳）；`lastRaw` 去重、`inWorld` pending、同帧 FIFO/`leaveWorld` 语义不变；`apply()` 仍只在客户端 tick 线程调用，线程归属、协议字段与世界代次不变。
 - `ReferenceProjection.clearOfNearPlane` 仅为 `NOCTURNE_WORLD_ALIGN` 诊断过滤纯函数（检查 8 个包围盒角点与标签的 forward 安全余量），不改变既有投影公式或产品绘制路径。
 - 其余冻结内容不变。
+
+## 覆盖键 token 扩展（2026-12-26 架构批准）
+
+- `secondKey`/`overlay-key` 默认 `RSHIFT`（未设置或 `none` 回退 `RSHIFT`）；单键 token 保持兼容；和弦 token 使用规范顺序 `Ctrl+Alt+Shift+Key`（如 `Ctrl+Shift+Q`、`Shift+F8`），GUI `KeyState` 与 Probe `OverlayKey` 要求主键及声明修饰键同时按下。
+- 无效/未知/缺主键 token：纯解析回退 `RSHIFT`，GUI `KeyState` 保留当前有效绑定不切换；协议字段、线程归属、世界代次与投影采样时机不变。

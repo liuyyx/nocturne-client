@@ -46,6 +46,7 @@ world_src=()
 combat_src=()
 scaffold_src=()
 stealer_src=()
+invmanager_src=()
 if [[ -f $host_dir/HudOverlay.java ]]; then
     extra_src+=("$host_dir/HudOverlay.java")
     hud_src=("$src/../hud/ArrayListHud.java" "$src/../hud/HudLayout.java"
@@ -73,6 +74,7 @@ if [[ -f $host_dir/StealerOverlay.java ]]; then
 fi
 if [[ -f $host_dir/InvManagerOverlay.java ]]; then
     extra_src+=("$host_dir/InvManagerOverlay.java")
+    invmanager_src=("$src/../player/InvManager.java")
 fi
 mixin_src=()
 if [[ -f $host_dir/HudMixin.java ]]; then
@@ -81,8 +83,7 @@ fi
 "$jdk/javac" --release "$major" -proc:none -d "$work/classes" -cp "$cp" \
     "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
     "$src/../config/CameraView.java" "$src/../forge189/Settings.java" \
-    "$src/../player/InvManager.java" \
-    "$host" "${extra_src[@]}" "${hud_src[@]}" "${world_src[@]}" "${combat_src[@]}" "${scaffold_src[@]}" "${stealer_src[@]}" "${mixin_src[@]}"
+    "$host" "${extra_src[@]}" "${hud_src[@]}" "${world_src[@]}" "${combat_src[@]}" "${scaffold_src[@]}" "${stealer_src[@]}" "${invmanager_src[@]}" "${mixin_src[@]}"
 mixins=''
 if [[ -f $host_dir/mixins.json ]]; then
     cp "$host_dir/mixins.json" "$work/classes/nocturne.mixins.json"

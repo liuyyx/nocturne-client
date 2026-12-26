@@ -1,0 +1,29 @@
+ack: '1 ad1f9957-dc59-4e63-9c43-430f12133bf5 killAura 21 true\nactive 54380628471986'
+[19:11:34] [Render thread/INFO]: [System] [CHAT] Successfully filled 24 block(s)
+[19:11:39] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura enabled=true
+[19:11:39] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[19:11:47] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=paused:screen
+[19:11:49] [Render thread/INFO]: [System] [CHAT] Summoned new Zombie
+[19:11:49] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=active
+[19:11:49] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=369 category=MONSTER health=20.0 distance=1.699999988079071 candidates=1 esp=CIRCLE
+[19:11:49] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=20.0 after=20.0
+[19:11:49] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=369 health=19.06
+[19:11:49] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=19.06 after=19.06
+[19:11:49] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=19.06 after=19.06
+[19:11:49] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=19.06 after=19.06
+[19:11:49] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=19.06 after=19.06
+[19:11:49] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=19.06 after=19.06
+[19:11:49] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=19.06 after=19.06
+[19:11:49] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=369 health=18.688799
+[19:11:50] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=18.688799 after=18.688799
+[19:11:50] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=18.688799 after=18.688799
+[19:11:50] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=369 health=18.511421
+[19:11:50] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=369
+[19:11:50] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=369 health=17.511421
+[19:11:51] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=369 health=16.511421
+[19:11:52] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=369 category=MONSTER health=16.511421 distance=3.910530587037404 candidates=1 esp=CIRCLE
+[19:11:52] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=16.511421 after=16.511421
+[19:11:52] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura damage id=369 health=15.571422
+[19:11:52] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=15.571422 after=15.571422
+[19:11:52] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=15.571422 after=15.571422
+[19:11:52] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=369 before=15.571422 after=15.571422

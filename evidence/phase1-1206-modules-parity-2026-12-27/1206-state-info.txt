@@ -1,0 +1,33 @@
+inv-ack: ['idle']
+[04:04:57] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=disabled
+[04:04:57] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[04:06:21] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=373 category=MONSTER health=20.0 distance=1.699999988079071 candidates=1 esp=CIRCLE
+[04:06:21] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura attack id=373 before=20.0 after=20.0
+[04:06:22] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=373
+[04:06:24] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=373 category=MONSTER health=18.688799 distance=3.988655587037405 candidates=1 esp=CIRCLE
+[04:06:27] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=373
+[04:06:27] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=373 category=MONSTER health=14.406398 distance=3.9387966460651818 candidates=1 esp=CIRCLE
+[04:06:33] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=373
+[04:06:33] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=373 category=MONSTER health=8.643999 distance=3.9795718213765 candidates=1 esp=CIRCLE
+[04:06:35] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=373
+[04:06:36] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target id=373 category=MONSTER health=6.301599 distance=3.970996081829071 candidates=1 esp=CIRCLE
+[04:06:37] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura target cleared id=373
+[04:06:37] [Render thread/INFO]: [STDOUT]: [Nocturne] killaura state=disabled
+[04:06:49] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=0 y=99 z=1 slot=0 before=16 after=15 ok=true placed=1
+[04:07:06] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[04:07:10] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=0 y=99 z=1 slot=0 before=15 after=14 ok=true placed=1
+[04:07:14] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[04:07:34] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=1 invCount=14
+[04:07:34] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=1
+[04:07:34] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=0 invCount=15
+[04:07:47] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=false
+[04:08:22] [Render thread/INFO]: [STDOUT]: [Nocturne] invmanager enabled=false
+ack: '1 757f8602-6813-4b20-86cc-ee3630f5eba4 invManager 34 false\n86571026661603'
+session 757f8602-6813-4b20-86cc-ee3630f5eba4
+lines=542
+no tick/render: True
+product exc: []
+HEAD Test instance: /tmp/tmp.wfOYgpfvNq
+HEAD [04:04:52] [main/INFO]: Loading Minecraft 1.20.6 with Fabric Loader 0.20.1
+workdir /tmp/tmp.wfOYgpfvNq frames? False
+workdir /tmp/tmp.POY3rbyew8 frames? False

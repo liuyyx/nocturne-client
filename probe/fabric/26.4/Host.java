@@ -21,6 +21,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private GuiGraphicsExtractor gui;
     private FrameLog frameLog;
     private HudOverlay hud;
+    private WorldOverlay worldOverlay;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
@@ -34,6 +35,7 @@ public final class Host extends Markers implements ClientModInitializer {
         }
         if (settings != null) {
             hud = new HudOverlay(settings);
+            worldOverlay = new WorldOverlay(settings, this);
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!client.hasSingleplayerServer() || client.level == null || client.player == null) {
                     settings.leaveWorld(client.level == null || client.player == null
@@ -88,6 +90,11 @@ public final class Host extends Markers implements ClientModInitializer {
                     first = false;
                 }
                 frameLog.commit();
+                if (worldOverlay != null) {
+                    worldOverlay.render(game, width, height, fov,
+                            cameraPosition.x, cameraPosition.y, cameraPosition.z,
+                            yaw, pitch, t);
+                }
                 if (hud != null) {
                     hud.render(context, game, width, height);
                 }
@@ -114,6 +121,15 @@ public final class Host extends Markers implements ClientModInitializer {
 
     void outline(int x, int y, int w, int h, int color) {
         gui.outline(x, y, w, h, (color & 0xffffff) | 0x4c000000);
+    }
+
+    void fill(int x, int y, int w, int h, int color) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        // 26.4 fill 参数为 x1,y1,x2,y2（1.21.11 为 x,y,w,h），需转换为右下角。
+        // 26.4 fill takes x1,y1,x2,y2 (unlike 1.21.11 x,y,w,h); convert to right/bottom.
+        gui.fill(x, y, x + w, y + h, color);
     }
 
     private float nameScaleFactor() {

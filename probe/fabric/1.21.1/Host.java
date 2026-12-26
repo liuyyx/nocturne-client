@@ -156,10 +156,13 @@ public final class Host extends Markers implements ClientModInitializer {
     }
 
     void outline(int x, int y, int w, int h, int color) {
-        gui.method_25294(x, y, x + w, y + 1, color);
-        gui.method_25294(x, y + h - 1, x + w, y + h, color);
-        gui.method_25294(x, y, x + 1, y + h, color);
-        gui.method_25294(x + w - 1, y, x + w, y + h, color);
+        // 1.21.1 DrawContext.fill 使用 ARGB；产品颜色常量多为 0xRRGGBB（alpha=0），需补 0x4c alpha。
+        // 1.21.1 DrawContext.fill uses ARGB; product color constants are 0xRRGGBB (alpha=0), so add 0x4c alpha.
+        int argb = (color & 0xffffff) | 0x4c000000;
+        gui.method_25294(x, y, x + w, y + 1, argb);
+        gui.method_25294(x, y + h - 1, x + w, y + h, argb);
+        gui.method_25294(x, y, x + 1, y + h, argb);
+        gui.method_25294(x + w - 1, y, x + w, y + h, argb);
     }
 
     private float nameScaleFactor() {

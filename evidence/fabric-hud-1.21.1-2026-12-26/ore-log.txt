@@ -1,0 +1,4 @@
+[18:35:52] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=true
+[18:35:52] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=1 [-9,75,10=diamond]
+[18:36:10] [Render thread/INFO]: [STDOUT]: [Nocturne] ores filter=all marks=0
+[18:36:12] [Render thread/INFO]: [STDOUT]: [Nocturne] world feature ore=false cleared

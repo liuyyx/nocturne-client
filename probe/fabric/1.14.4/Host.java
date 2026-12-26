@@ -29,6 +29,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private FrameLog log;
     private WorldOverlay worldOverlay;
     private KillAuraOverlay killAuraOverlay;
+    private ScaffoldOverlay scaffoldOverlay;
     private HudOverlay hud;
     private Object world;
     private long generation;
@@ -45,6 +46,7 @@ public final class Host extends Markers implements ClientModInitializer {
             if (settings != null) {
                 worldOverlay = new WorldOverlay(settings, this);
                 killAuraOverlay = new KillAuraOverlay(settings, this);
+                scaffoldOverlay = new ScaffoldOverlay(settings);
                 hud = new HudOverlay(settings);
             }
         } catch (ReflectiveOperationException | IOException error) {
@@ -56,6 +58,9 @@ public final class Host extends Markers implements ClientModInitializer {
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
                 if (killAuraOverlay != null) {
                     killAuraOverlay.tick(client);
+                }
+                if (scaffoldOverlay != null) {
+                    scaffoldOverlay.tick(client);
                 }
             });
         }

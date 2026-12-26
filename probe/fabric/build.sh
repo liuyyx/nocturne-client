@@ -87,10 +87,11 @@ if [[ -n $world_source || -f $host_dir/WorldBindings.java ]]; then
         "$src/../world/Trajectory.java" "$src/../world/VisibleOres.java"
         "$src/../world/OreCatalog.java")
 fi
-if [[ -f $host_dir/WorldBindings.java || -f $host_dir/HudBindings.java || -f $host_dir/KillAuraBindings.java ]]; then
+if [[ -f $host_dir/WorldBindings.java || -f $host_dir/HudBindings.java || -f $host_dir/KillAuraBindings.java || -f $host_dir/ScaffoldBindings.java ]]; then
     host_src=("$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java"
         "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java"
-        "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java")
+        "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java"
+        "$src/../host/ScaffoldCapabilities.java" "$src/../host/ScaffoldPresenter.java")
 fi
 if [[ -f $host_dir/WorldBindings.java ]]; then
     extra_src+=("$host_dir/WorldBindings.java")
@@ -114,7 +115,12 @@ fi
 scaffold_source=$(overlay_source ScaffoldOverlay)
 if [[ -n $scaffold_source ]]; then
     extra_src+=("$scaffold_source")
+fi
+if [[ -n $scaffold_source || -f $host_dir/ScaffoldBindings.java ]]; then
     scaffold_src=("$src/../movement/Scaffold.java")
+fi
+if [[ -f $host_dir/ScaffoldBindings.java ]]; then
+    extra_src+=("$host_dir/ScaffoldBindings.java")
 fi
 stealer_source=$(overlay_source StealerOverlay)
 if [[ -n $stealer_source ]]; then

@@ -1,0 +1,26 @@
+session c5134b0a-869c-4646-8ed1-c38a576b1b8f
+ack '1 c5134b0a-869c-4646-8ed1-c38a576b1b8f scaffold 19 false\n80878223181802'
+lines=409
+no tick/render: True
+product exc: []
+HEAD Test instance: /tmp/tmp.X8jeZUkzkZ
+HEAD [02:31:41] [main/INFO]: Loading Minecraft 1.21.2 with Fabric Loader 0.20.1
+[02:31:56] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[02:32:49] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[02:32:49] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[02:32:53] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[02:32:57] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[02:33:00] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=no_material
+[02:33:04] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=5 y=79 z=-9 slot=0 before=16 after=15 ok=true placed=1
+[02:33:11] [Server thread/INFO]: [Not Secure] [NocturneTest] placed_stone
+[02:33:11] [Render thread/INFO]: [System] [CHAT] [NocturneTest] placed_stone
+[02:33:20] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[02:33:20] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+[02:33:21] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=true
+[02:33:25] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold place x=5 y=79 z=-9 slot=0 before=15 after=14 ok=true placed=1
+[02:33:29] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold enabled=false
+[02:33:29] [Render thread/INFO]: [STDOUT]: [Nocturne] scaffold state=disabled
+workdir /tmp/tmp.X8jeZUkzkZ frames? False
+workdir /tmp/tmp.XEcx61Q47o frames? False
+workdir /tmp/tmp.3nSJ2U9U9T frames? False
+workdir /tmp/tmp.G7lb6cfCfn frames? False

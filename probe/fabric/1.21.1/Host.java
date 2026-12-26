@@ -24,7 +24,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private HudPresenter hud;
     private WorldPresenter worldPresenter;
     private KillAuraPresenter killAura;
-    private ScaffoldOverlay scaffoldOverlay;
+    private ScaffoldPresenter scaffold;
     private StealerOverlay stealerOverlay;
     private InvManagerOverlay invManagerOverlay;
     private Object world;
@@ -52,15 +52,15 @@ public final class Host extends Markers implements ClientModInitializer {
             hud = new HudPresenter(new HudBindings(this, game, settings));
             worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
             killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
-            scaffoldOverlay = new ScaffoldOverlay(settings);
+            scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
             stealerOverlay = new StealerOverlay(settings);
             invManagerOverlay = new InvManagerOverlay(settings);
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
                 if (killAura != null) {
                     killAura.tick();
                 }
-                if (scaffoldOverlay != null) {
-                    scaffoldOverlay.tick(client);
+                if (scaffold != null) {
+                    scaffold.tick();
                 }
                 if (stealerOverlay != null) {
                     stealerOverlay.tick(client);

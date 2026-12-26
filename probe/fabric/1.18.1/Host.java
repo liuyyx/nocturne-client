@@ -20,17 +20,23 @@ public final class Host extends Markers implements ClientModInitializer {
     private class_243 origin;
     private Method fovMethod;
     private FrameLog log;
-    private WorldOverlay worldOverlay;
-    private KillAuraOverlay killAuraOverlay;
-    private ScaffoldOverlay scaffoldOverlay;
-    private StealerOverlay stealerOverlay;
-    private InvManagerOverlay invManagerOverlay;
-    private HudOverlay hud;
+    private WorldPresenter worldPresenter;
+    private KillAuraPresenter killAura;
+    private ScaffoldPresenter scaffold;
+    private StealerPresenter stealer;
+    private InvManagerPresenter invManager;
+    private HudPresenter hud;
     private Object world;
     private long generation;
     private long frame;
     private boolean fixtureHeld;
     private int reportedScale = -1;
+    private float renderFov;
+    private float renderYaw;
+    private float renderPitch;
+    private int renderWidth;
+    private int renderHeight;
+    private float renderPartial;
 
     public void onInitializeClient() {
         try {
@@ -42,24 +48,24 @@ public final class Host extends Markers implements ClientModInitializer {
             throw new IllegalStateException(error);
         }
         if (settings != null) {
-            worldOverlay = new WorldOverlay(settings, this);
-            killAuraOverlay = new KillAuraOverlay(settings, this);
-            scaffoldOverlay = new ScaffoldOverlay(settings);
-            stealerOverlay = new StealerOverlay(settings);
-            invManagerOverlay = new InvManagerOverlay(settings);
-            hud = new HudOverlay(settings);
+            worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
+            killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
+            scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
+            stealer = new StealerPresenter(new StealerBindings(game, settings));
+            invManager = new InvManagerPresenter(new InvManagerBindings(game, settings));
+            hud = new HudPresenter(new HudBindings(this, game, settings));
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
-                if (killAuraOverlay != null) {
-                    killAuraOverlay.tick(client);
+                if (killAura != null) {
+                    killAura.tick();
                 }
-                if (scaffoldOverlay != null) {
-                    scaffoldOverlay.tick(client);
+                if (scaffold != null) {
+                    scaffold.tick();
                 }
-                if (stealerOverlay != null) {
-                    stealerOverlay.tick(client);
+                if (stealer != null) {
+                    stealer.tick();
                 }
-                if (invManagerOverlay != null) {
-                    invManagerOverlay.tick(client);
+                if (invManager != null) {
+                    invManager.tick();
                 }
             });
         }
@@ -121,6 +127,12 @@ public final class Host extends Markers implements ClientModInitializer {
         projection.method_22670(inverse);
         float yaw = camera.method_19330();
         float pitch = camera.method_19329();
+        renderFov = fov;
+        renderYaw = yaw;
+        renderPitch = pitch;
+        renderWidth = width;
+        renderHeight = height;
+        renderPartial = partial;
         class_5498 perspective = game.field_1690.method_31044();
         CameraView view = perspective == class_5498.field_26664 ? CameraView.FIRST_PERSON
                 : perspective == class_5498.field_26665 ? CameraView.THIRD_PERSON_BACK
@@ -158,18 +170,14 @@ public final class Host extends Markers implements ClientModInitializer {
                 first = false;
             }
             log.commit();
-            if (worldOverlay != null) {
-                worldOverlay.render(game, width, height, fov,
-                        origin.field_1352, origin.field_1351, origin.field_1350,
-                        yaw, pitch, partial);
+            if (worldPresenter != null) {
+                worldPresenter.render(width, height, partial);
             }
-            if (killAuraOverlay != null) {
-                killAuraOverlay.renderEsp(game, width, height, fov,
-                        origin.field_1352, origin.field_1351, origin.field_1350,
-                        yaw, pitch, partial);
+            if (killAura != null) {
+                killAura.renderEsp();
             }
             if (hud != null) {
-                hud.render(stack, game, width, height);
+                hud.render(width, height);
             }
         } finally {
             matrices = null;
@@ -189,10 +197,20 @@ public final class Host extends Markers implements ClientModInitializer {
     }
 
     void outline(int x, int y, int w, int h, int color) {
-        class_332.method_25294(matrices, x, y, x + w, y + 1, color);
-        class_332.method_25294(matrices, x, y + h - 1, x + w, y + h, color);
-        class_332.method_25294(matrices, x, y, x + 1, y + h, color);
-        class_332.method_25294(matrices, x + w - 1, y, x + w, y + h, color);
+        // 1.18.1 旧世界层以不透明 alpha 绘制框;共享 Presenter 传 0xRRGGBB,这里补 0xFF。
+        // 1.18.1 legacy world layer drew opaque boxes; shared presenter passes 0xRRGGBB, so force 0xFF alpha.
+        int argb = (color & 0xffffff) | 0xFF000000;
+        class_332.method_25294(matrices, x, y, x + w, y + 1, argb);
+        class_332.method_25294(matrices, x, y + h - 1, x + w, y + h, argb);
+        class_332.method_25294(matrices, x, y, x + 1, y + h, argb);
+        class_332.method_25294(matrices, x + w - 1, y, x + w, y + h, argb);
+    }
+
+    void fill(int x, int y, int w, int h, int color) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        class_332.method_25294(matrices, x, y, x + w, y + h, color);
     }
 
     private float nameScaleFactor() {
@@ -203,13 +221,62 @@ public final class Host extends Markers implements ClientModInitializer {
         return Math.max(1, Math.round(game.field_1772.field_2000 * nameScaleFactor()));
     }
 
+    void text(String value, int x, int y, int color) {
+        if (value == null || value.isEmpty()) {
+            return;
+        }
+        game.field_1772.method_1720(matrices, value, x, y, color | 0xFF000000);
+    }
+
     void centered(String text, int x, int y, int color) {
         float factor = nameScaleFactor();
         matrices.method_22903();
         matrices.method_22904(x, y - fontHeight(), 0);
         matrices.method_22905(factor, factor, 1);
+        // 产品颜色常量 alpha=0 时文字会透明,强制不透明以匹配旧世界层。
+        // Product color constants with alpha=0 render transparent; force opaque to match legacy world layer.
         game.field_1772.method_1720(matrices, text, -game.field_1772.method_1727(text) / 2,
-                0, color);
+                0, (color & 0xffffff) | 0xFF000000);
         matrices.method_22909();
+    }
+
+    double originX() {
+        return origin == null ? 0.0 : origin.field_1352;
+    }
+
+    double originY() {
+        return origin == null ? 0.0 : origin.field_1351;
+    }
+
+    double originZ() {
+        return origin == null ? 0.0 : origin.field_1350;
+    }
+
+    float currentFov() {
+        return renderFov;
+    }
+
+    float currentYaw() {
+        return renderYaw;
+    }
+
+    float currentPitch() {
+        return renderPitch;
+    }
+
+    int currentWidth() {
+        return renderWidth;
+    }
+
+    int currentHeight() {
+        return renderHeight;
+    }
+
+    float currentPartial() {
+        return renderPartial;
+    }
+
+    long generation() {
+        return generation;
     }
 }

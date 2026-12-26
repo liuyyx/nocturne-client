@@ -1,0 +1,42 @@
+(05:27:49) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=disabled
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/block/scaffold/place1.ogg does not exist, cannot add it to event minecraft:block.scaffolding.break
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/block/scaffold/place2.ogg does not exist, cannot add it to event minecraft:block.scaffolding.break
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/block/scaffold/place3.ogg does not exist, cannot add it to event minecraft:block.scaffolding.break
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/block/scaffold/place4.ogg does not exist, cannot add it to event minecraft:block.scaffolding.break
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold1.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold2.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold3.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold4.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold5.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold6.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold7.ogg does not exist, cannot add it to event minecraft:block.scaffolding.fall
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold1.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold2.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold3.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold4.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold5.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold6.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold7.ogg does not exist, cannot add it to event minecraft:block.scaffolding.hit
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/block/scaffold/place1.ogg does not exist, cannot add it to event minecraft:block.scaffolding.place
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/block/scaffold/place2.ogg does not exist, cannot add it to event minecraft:block.scaffolding.place
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/block/scaffold/place3.ogg does not exist, cannot add it to event minecraft:block.scaffolding.place
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/block/scaffold/place4.ogg does not exist, cannot add it to event minecraft:block.scaffolding.place
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold1.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold2.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold3.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold4.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold5.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold6.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:27:50) (Worker-Main-26/WARN): File minecraft:sounds/step/scaffold7.ogg does not exist, cannot add it to event minecraft:block.scaffolding.step
+(05:29:04) (Render thread/INFO): (STDOUT): (Nocturne) scaffold world changed
+(05:32:06) (Render thread/INFO): (STDOUT): (Nocturne) scaffold enabled=true
+(05:32:06) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=no_material
+(05:32:10) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=paused:screen
+(05:32:11) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=active
+(05:32:11) (Render thread/INFO): (STDOUT): (Nocturne) scaffold place x=1 y=82 z=1 slot=0 before=16 after=15 ok=true placed=1
+(05:32:17) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=paused:screen
+(05:32:18) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=active
+(05:32:18) (Server thread/INFO): (NocturneTest) SCAFFOLD_STONE_OK
+(05:32:18) (Render thread/INFO): (CHAT) (NocturneTest) SCAFFOLD_STONE_OK
+(05:32:19) (Render thread/INFO): (STDOUT): (Nocturne) scaffold enabled=false
+(05:32:19) (Render thread/INFO): (STDOUT): (Nocturne) scaffold state=disabled

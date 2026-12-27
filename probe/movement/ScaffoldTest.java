@@ -25,6 +25,11 @@ public final class ScaffoldTest {
         check(scaffold.blacklisted("tile.air"), "blacklist tile air");
         check(scaffold.blacklisted("TNT"), "blacklist case insensitive");
         check(!scaffold.blacklisted("stone"), "stone allowed");
+        check(scaffold.blacklisted("chest") && scaffold.blacklisted("glass_pane")
+                        && scaffold.blacklisted("tnt"),
+                "default blacklist matches P11.3 baseline blocks");
+        check(!scaffold.blacklisted("obsidian") && !scaffold.blacklisted("bedrock"),
+                "obsidian/bedrock allowed per P11.3 baseline blacklist");
 
         check(scaffold.nextDelayTicks(0) == 1, "delay base");
         check(scaffold.nextDelayTicks(1) == 2, "delay range");
@@ -71,6 +76,16 @@ public final class ScaffoldTest {
                 "fixed two tick delay blocks");
         check(scaffold.step(1100, true, true, true, true, candidate) == Scaffold.Action.PLACE,
                 "fixed two tick delay allows");
+        config.placeDelayTicks = 6;
+        config.placeDelayRandom = 0;
+        scaffold.reset();
+        check(scaffold.nextDelayTicks(123) == 6, "fixed six tick delay ignores random");
+        check(scaffold.step(1000, true, true, true, true, candidate) == Scaffold.Action.PLACE,
+                "six tick delay first placement");
+        check(scaffold.step(1299, true, true, true, true, candidate) == Scaffold.Action.NONE,
+                "six tick delay blocks before 300ms");
+        check(scaffold.step(1300, true, true, true, true, candidate) == Scaffold.Action.PLACE,
+                "six tick delay allows at exact 300ms boundary");
         System.out.println("ScaffoldTest passed: " + checks + " checks");
     }
 }

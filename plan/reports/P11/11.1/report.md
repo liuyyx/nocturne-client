@@ -78,3 +78,9 @@
 - 真机 PASS（`evidence/forge189-villagers-2026-12-27/`）：GUI Combat `Target villagers` 默认 off；默认关闭时开启 Kill Aura 无 VILLAGER target；GUI 开启后 `category=VILLAGER` target/attack/damage、ack `killAuraVillagers 30 true`、ESP 截图；关闭后 `target cleared`/`disabled`，`gui.conf` 恢复 `killAuraVillagers false`；无异常；与 Fabric 26.3 `evidence/phase1-263-villagers-2026-12-27/` 一致。
 - 离线审查/单测：Forge 1.8.9 `EntityVillager`（混淆 `wi`）分类 VILLAGER，`KillAuraOverlay.syncConfig` 读取 `killAuraVillagers` 默认 false；Fabric 1.14.4–1.21.11 `class_1646`（VillagerEntity）、26.3 `Villager`、26.4 复用 26.3 bindings 一致；`KillAuraTest` 强化 `villagers=false` 排除/`true` 选中且类型 VILLAGER（保持 26 checks）；`gui/src/settings.rs` 补 Toggle 保存/加载断言（`cargo test` 49）；Java 8 probe 编译、SettingsTest、HudTest 130、WorldFeaturesTest 129、benchmark self-test、13 Fabric build PASS（日志 `/tmp/nocturne-villagers-audit/`）。
 - 未覆盖/限制：WanderingTrader（`AbstractVillager`/`class_3989`）不归类为 VILLAGER；其余 Fabric 版本/子场景未逐版本真机；P12.3/P15.2 仍非 PASS。
+
+## 2026-12-27 Scaffold 6 tick 边界与默认黑名单单测补充
+
+- 单测（`probe/movement/ScaffoldTest.java`，37 checks）：`placeDelayTicks=6, placeDelayRandom=0` 精确边界 `step(1000)=PLACE`、`step(1299)=NONE`、`step(1300)=PLACE`（6 tick=300ms）；默认黑名单包含 `chest`/`glass_pane`/`tnt`，`obsidian`/`bedrock` 不在默认黑名单（按 P11.3 基准为允许材料，非缺陷/漏项）。
+- 验证：Java 8 probe 编译、ScaffoldTest 37、HudTest 130、WorldFeaturesTest 129、benchmark self-test PASS（日志 `/tmp/nocturne-scaffold-edge-tests/`）。
+- 未覆盖/限制：真机仍仅秒级间隔测量（`delay=6` 约 2s，受聊天/清目标耗时限制），未做毫秒级真机时序；其余 Fabric 版本/子场景未逐版本真机；P12.3/P15.2 仍非 PASS。

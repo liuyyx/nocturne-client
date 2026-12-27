@@ -16,7 +16,12 @@
 ## 2026-12-27 H04 F8 编辑器真机复测（PASS）
 
 - `hud-keybinds.conf` 写入 `bind editor HUD editor F8`，启动日志 `hud editor key=F8 code=66`，Keybinds 面板显示 `HUD editor F8`；F8 打开编辑器，拖动/缩放 Keybinds 面板保存 `hud.conf`（`keybinds` `72 92 96 54`→`72 92 128 80`），退出重启布局保持；`bind editor HUD editor none` 重启后 F8 不打开、F7 回退打开；已恢复 `editor F8` 配置。
-- 未覆盖：仅 Keybinds 面板；其他 6 组件、G/R/[/]/方向键/Ctrl+S、缺失 editor 行未逐项验证；GUI overlay 交互未测；证据 `evidence/hud-editor-f8-2026-12-27/`。
+- 后续边界复测（见下）已覆盖缺失 editor 行、非法 `INVALID` 回退 F7、非 Keybinds 组件 Target HUD 拖动缩放/Ctrl+S/Esc 取消；仍保留 R/G/层序/方向键/其他非法值/其他组件未覆盖；GUI overlay 交互未测；首轮证据 `evidence/hud-editor-f8-2026-12-27/`。
+
+## 2026-12-27 HUD 编辑器边界复测（PASS）
+
+- 证据 `evidence/hud-editor-f8-edges-2026-12-27/`：缺失 editor 行时 F8 不打开/F7 打开；非法 `INVALID` 日志 `hud editor key invalid=INVALID fallback=F7`，F7 打开；Target HUD（非 Keybinds 组件）拖动+缩放 `8 8 116 30 → 40 28 140 44`，Ctrl+S 与 F7 保存 `hud saved`，Esc 取消 `hud editor cancelled` 且无 `hud.conf`（附带原版暂停菜单已记录）；无 `frames.jsonl`/异常。
+- 未覆盖/限制：本轮未逐一验证 R/G/层序/方向键/其他非法值/其他组件；GUI overlay 交互未测；P12.3/P15.2 仍非 PASS。
 
 ## 09.2 PASS · Target HUD
 

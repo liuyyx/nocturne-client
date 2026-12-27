@@ -109,13 +109,13 @@
 - 无 Probe 对照（`evidence/p14-long-control-2026-12-26/summary.md`）：不加载 `nocturne-probe.jar` 的 Forge 1.8.9 同存档 10 次世界重进（`TEST_SAVE=... ./probe/forge189/run.sh`，临时 gameDir 无 mods），Netty 线程 9→37（约 2.8/次）、线程总数 61→91、RSS 1831→2015 MB（+10.04%）、FD 179→180 稳定；方向/量级与 Probe 组长稳一致，确认 **Netty 线程累积为 Forge 1.8.9/Minecraft 上游行为，非 Probe 引入**；Probe 组幅度更大包含多 10 次世界重进、100 次 GUI 操作与 10 次 GUI 重启。
 - 源码根因：Forge 1.8.9 `NetworkSystem` 静态 `NioEventLoopGroup`（`Netty Server IO #%d`）与 `NetworkManager` 静态 `LocalEventLoopGroup`（`Netty Local Client IO #%d`）使用 `nThreads=0`（默认 2×CPU；本机 20 CPU → 每组 40 上限）；`NetworkSystem.b()` 只关闭 channel、不调用 `shutdownGracefully`；`Minecraft.loadWorld(null)` 的 `initiateShutdown`/server 线程退出 `stopServer` 不关闭静态组，每个新世界 local channel 轮询下一个 event loop，约 +2 线程/世界直至上限。
 - Probe/Overlay 清理：`Probe.previousWorld`、`WorldOverlay.collisionWorld`/`cachedCollision`/`serverTracked`（同步清空、删无用 `level`）、`KillAuraOverlay`/`ScaffoldOverlay` unsupported 清理、`StealerOverlay.lastLower`（含 null 保护）、`InvManagerOverlay.lastScreen`；`HudOverlay.worldRef`/`lastTargetEntity` 原已清；无订阅泄漏。清理避免额外世界/屏幕引用，但无法安全消除上游静态 Netty 线程组（反射 `shutdownGracefully` 会破坏后续单机/网络连接，禁止）；`-Dio.netty.eventLoopThreads=2` 仅可选 JVM 限流、需另行验证。
-- 结论：**FAIL**（上游 Forge 1.8.9 Netty 线程累积；RSS 超过 15% 告警阈值）。需用户决定接受该上游限制，或更换锚点/调整计划；清理后真机复测待 Test Agent。证据：`evidence/p14-long-2026-12-26/`、`evidence/p14-long-control-2026-12-26/`。
+- 结论：**FAIL**（上游 Forge 1.8.9 Netty 线程累积；RSS 超过 15% 告警阈值）。需用户决定接受该上游限制，或更换锚点/调整计划；2026-12-27 清理后复测已完成并仍 **FAIL**（RSS +32.71%、线程 57→97/Netty 46；`evidence/p14-long-rerun-2026-12-27/`）；Fabric 26.3 替代锚点亦 **FAIL**，无 Probe 对照确认上游 Netty/RSS 累积（`evidence/p14-long-26.3-2026-12-27/`）。历史证据：`evidence/p14-long-2026-12-26/`、`evidence/p14-long-control-2026-12-26/`。
 
 ## 场景差异与缺口
 
 - HUD 轮次与 all-off 已对齐同一存档/固定相机/第一人称静止场景（非同时间段，跨时段波动约 2-3ms）；HUD 增量按同场景 all-off 20.186ms 计算为 -2.560ms/-12.7%，早期 18.79ms 为不同场景采样。
 - 原游戏状态（不加载探针 jar）仍缺精确帧时间基线：2026-12-27 审计确认本机无 `mangohud`/`PresentMon`/`apitrace`/`intel_gpu_top`/`perf`/`vkcapture`/`vkbasalt`/`fpsmon`/`dstat`，仅有 `nvtop`/`nvidia-smi`/`vkcube`/`vulkaninfo`/`glxgears`/`glxinfo`（均无 Minecraft 帧时间采集能力）；最小解锁条件为安装 MangoHud/PresentMon 或允许最小外部帧采样，否则无法精确测不加载 probe 的原游戏帧时间，亦无法计算相对原游戏的 5%/0.5ms 增量判定。
-- 四锚点均有三轮基线：1.8.9（all-off 20.186ms、同场景 HUD 17.626ms、GUI 17.072ms/最差 18.519ms；固定原存档/1248×743）；1.21.11 Fabric（P95 中位数 36.448ms、最差 36.682ms、约 30fps、416×248、reference 场景）；26.3 Fabric（P95 中位数 35.313ms、最差 35.740ms、约 30fps、416×248、同场景升级副本、准备 21s/90 verified）；1.16.5 Fabric（P95 中位数 16.770ms、最差 24.991ms、新建世界树顶/624×372、准备 167s、Round2 抖动 112 帧 >50ms 原因未定位）。四锚点场景/分辨率/负载不同，不可直接比较；1.8.9 有 all-off/HUD/GUI 三态三轮，其他锚点仅单状态三轮；14.1 保持 PARTIAL（原游戏基线缺外部帧采样工具、四锚点不可直接比较、1.16.5 Round2 抖动待查）。
+- 四锚点均有三轮基线：1.8.9（all-off 20.186ms、同场景 HUD 17.626ms、GUI 17.072ms/最差 18.519ms；固定原存档/1248×743）；1.21.11 Fabric（P95 中位数 36.448ms、最差 36.682ms、约 30fps、416×248、reference 场景）；26.3 Fabric（P95 中位数 35.313ms、最差 35.740ms、约 30fps、416×248、同场景升级副本、准备 21s/90 verified）；1.16.5 Fabric（原基线 P95 中位数 16.770ms、最差 24.991ms、新建世界树顶/624×372、准备 167s、Round2 抖动 112 帧 >50ms；2026-12-27 三轮复测未复现：P95 26.54/25.44/26.28ms，Round2 max 49.70ms/0 帧>50ms，`evidence/p14-anchor-1.16.5-rerun-2026-12-27/`）。四锚点场景/分辨率/负载不同，不可直接比较；1.8.9 有 all-off/HUD/GUI 三态三轮，其他锚点仅单状态三轮；14.1 保持 PARTIAL（原游戏基线缺外部帧采样工具、四锚点不可直接比较、原最小 jar 未留存）。
 
 ## 2026-12-27 外部帧采样工具审计
 
@@ -127,5 +127,5 @@
 ## 待执行
 
 - 为四个锚点分别固定场景与相机路线；1.8.9、1.21.11、26.3、1.16.5 均已完成三轮基线（场景/分辨率不同，不可直接比较）。
-- 剩余状态：原游戏基线（需 MangoHud/PresentMon 或最小外部帧采样工具）待补；1.8.9 接入后全部关闭 3 轮、常用 HUD+标签框同场景 3 轮（P95 中位数 17.626ms、最差 19.346ms）、GUI 展开 3 轮（P95 中位数 17.072ms、最差 18.519ms）已完成；1.16.5 Round2 抖动待定位。
-- 原游戏基线工具缺口仍待补；四锚点场景/分辨率差异与 1.16.5 Round2 抖动未解决；14.1 保持 PARTIAL。
+- 剩余状态：原游戏基线（需 MangoHud/PresentMon 或最小外部帧采样工具）待补；1.8.9 接入后全部关闭 3 轮、常用 HUD+标签框同场景 3 轮（P95 中位数 17.626ms、最差 19.346ms）、GUI 展开 3 轮（P95 中位数 17.072ms、最差 18.519ms）已完成；1.16.5 Round2 抖动 2026-12-27 复测未复现（`evidence/p14-anchor-1.16.5-rerun-2026-12-27/`）。
+- 原游戏基线工具缺口仍待补；四锚点场景/分辨率差异与原最小 jar 未留存仍限制直比；1.16.5 Round2 抖动 2026-12-27 复测未复现；14.1 保持 PARTIAL。

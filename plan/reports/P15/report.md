@@ -17,7 +17,7 @@
 ## 15.2 反向检查（PARTIAL）
 
 - 完整反查、旧模块去向、占位/未完成控件、依赖/许可证/分发限制、旧配置迁移/回退审计：[15.2-reverse-check.md](15.2-reverse-check.md)。
-- 结论：23 个必选 ID 中 21 项在 Forge 1.8.9 本机范围有实现与证据（H04 编辑器快捷键已修复：配置绑定生效，默认 F7，经 `KeybindHud.lwjglKeyName` + `Keyboard.getKeyIndex` 映射；Java 8 编译/HudTest 121/LWJGL 键码核对；真机 F8 PASS，`evidence/hud-editor-f8-2026-12-27/`）；C01 跨版本适配 PARTIAL；M02 无实现，BLOCKED。P15.2 仍 PARTIAL。
+- 结论：23 个必选 ID 中 21 项在 Forge 1.8.9 本机范围有实现与证据（H04 编辑器快捷键已修复：配置绑定生效，默认 F7，经 `KeybindHud.lwjglKeyName` + `Keyboard.getKeyIndex` 映射；Java 8 编译/HudTest 121/LWJGL 键码核对；2026-12-27 真机 F8 PASS，`evidence/hud-editor-f8-2026-12-27/`）；C01 跨版本适配 PARTIAL；M02 无实现，BLOCKED。P15.2 仍 PARTIAL。
 - 关键缺口：M02 模型训练版本/分发授权未确认；P12.3 与 P13.2/13.3 未完成；P05/P06 旧控件已与当前 `defs.retain` 对账并披露（历史记录保留，当前保留 31 项/剔除 23 项，见 P05/P06 报告）；仓库无 LICENSE/COPYING/NOTICE，11.2 模型未入库且 eps-plus 无根 LICENSE，系统 GTK4/Noto 字体/证据截图分发边界待用户决定；旧 `modules.json` 仍仅单向部分迁移，缺降级/完整版本迁移链（如实披露、非硬性；`gui.conf` 已支持自动 `.bak` + `--rollback`，P15.1 旧配置升级/回退 CLI PASS；`load_text_compat` 未知设置行警告已修并补单测，但未知行保存仍丢失）；`secondKey` 修饰键传递高风险暂缓。
 - Fabric 1.21.11 HUD 真机验证 2026-12-26 PASS（`evidence/fabric-hud-1.21.11-2026-12-26/summary.md`）：Target HUD、ArrayList、Keybinds、Keystrokes、Inventory 36 格、Notifications PASS；Potions 带效果列表未覆盖（面板显示 "No effects"，`/effect` 虚拟键盘输入失败）；Markers/FrameLog PASS（6064 行、targets=3），无崩溃/异常栈；HUD 编辑器 UI 未接入，其他 Fabric/Forge 版本未接线。
 - 证据：[15.2-reverse-check.md](15.2-reverse-check.md)、[P12/report.md](../P12/report.md)、[P14/report.md](../P14/report.md)、[PROGRESS.md](../../../PROGRESS.md)、[legacy-v1.json](../../../probe/migration/legacy-v1.json)、[import.rs](../../../gui/src/import.rs)、[FutureConfigGuard.java](../../../probe/config/FutureConfigGuard.java)、[fabric-hud-1.21.11-2026-12-26](../../../evidence/fabric-hud-1.21.11-2026-12-26/summary.md)。
@@ -30,9 +30,9 @@ P00–P14 当前状态：
 - P11：BLOCKED（11.2 模型训练版本/分发授权未确认）。
 - P12：ACTIVE/PARTIAL（12.1/12.2/12.4 完成，12.3 未完成；Fabric 1.21.11 HUD 真机 6/7 组件 PASS、Potions 带效果列表未覆盖；vanilla 无入口 BLOCKED，NeoForge UNKNOWN）。
 - P13：ACTIVE（13.1 Linux 本机 PASS；13.2 Windows/13.3 macOS 缺原生环境）。
-- P14：ACTIVE/PARTIAL（14.1 四锚点 1.8.9/1.21.11/26.3/1.16.5 均有基线，1.8.9 有 all-off/HUD/GUI 三态三轮；仍 PARTIAL（原游戏基线缺外部帧采样、四锚点场景/分辨率不同不可直比、1.16.5 Round2 抖动待查）；14.2 PASS 2026-12-26；14.3 **FAIL** 上游 Forge 1.8.9 Netty 线程累积，无 Probe 对照已确认，Probe 引用清理已完成，需用户决定接受限制或更换锚点/调整计划；14.4 PASS 本机范围）。
+- P14：ACTIVE/PARTIAL（14.1 四锚点 1.8.9/1.21.11/26.3/1.16.5 均有基线，1.8.9 有 all-off/HUD/GUI 三态三轮；仍 PARTIAL（原游戏基线缺外部帧采样、四锚点场景/分辨率不同不可直比、原最小 jar 未留存；1.16.5 Round2 抖动 2026-12-27 复测未复现，`evidence/p14-anchor-1.16.5-rerun-2026-12-27/`）；14.2 PASS 2026-12-26；14.3 **FAIL** 上游 Forge 1.8.9 Netty 线程累积，无 Probe 对照已确认；2026-12-27 清理后复测仍 FAIL（RSS +32.71%、线程 57→97/Netty 46），Fabric 26.3 替代锚点亦 FAIL，无 Probe 对照确认上游，需用户决定接受限制或更换锚点/调整计划（`evidence/p14-long-rerun-2026-12-27/`、`evidence/p14-long-26.3-2026-12-27/`）；14.4 PASS 本机范围）。
 
-最小解锁条件：P11.2 确认目标哈希/训练版本/分发授权；P12.3 逐格验收；P13.2/13.3 原生 Windows/macOS；P14 补齐原游戏基线并定位 1.16.5 Round2 抖动（或确认限制），并由用户决定接受 Forge 1.8.9 上游 Netty 线程限制或更换锚点/调整计划（同时完成清理后真机复测）；P15 补齐许可证/分发清单、Windows/macOS 候选产物（首次无存档自定义引导可选；旧 `modules.json` 降级链如实披露/非硬性）。
+最小解锁条件：P11.2 确认目标哈希/训练版本/分发授权；P12.3 逐格验收；P13.2/13.3 原生 Windows/macOS；P14 补齐原游戏基线（外部帧采样工具），并由用户决定接受 Forge 1.8.9 上游 Netty 线程限制或更换锚点/调整计划（清理后真机复测已完成 FAIL，26.3 替代锚点亦 FAIL，`evidence/p14-long-rerun-2026-12-27/`、`evidence/p14-long-26.3-2026-12-27/`）；P15 补齐许可证/分发清单、Windows/macOS 候选产物（首次无存档自定义引导可选；旧 `modules.json` 降级链如实披露/非硬性）。
 
 **结论：当前不得报告 `PROJECT_COMPLETE`。**
 

@@ -187,6 +187,9 @@ public final class Host extends Markers implements ClientModInitializer {
         if (hud != null) {
             hud.render(width, height);
         }
+        if (settings != null) {
+            settings.logLatency(System.currentTimeMillis());
+        }
     }
 
     void project(double x, double y, double z) {

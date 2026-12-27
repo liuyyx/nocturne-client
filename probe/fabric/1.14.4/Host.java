@@ -86,6 +86,9 @@ public final class Host extends Markers implements ClientModInitializer {
     public static void onHud(float partial) {
         if (instance != null) {
             instance.render(partial);
+            if (instance.settings != null) {
+                instance.settings.logLatency(System.currentTimeMillis());
+            }
         }
     }
 

@@ -1,0 +1,168 @@
+{
+  "records": [
+    {
+      "k": 1,
+      "request": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 26 false",
+      "revision": 26,
+      "value": "false",
+      "ack_ok": true,
+      "click_ms": 340.9,
+      "ack": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 26 false | 114195673966327"
+    },
+    {
+      "k": 2,
+      "request": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 27 true",
+      "revision": 27,
+      "value": "true",
+      "ack_ok": true,
+      "click_ms": 340.9,
+      "ack": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 27 true | active 114196091467053"
+    },
+    {
+      "k": 3,
+      "request": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 28 false",
+      "revision": 28,
+      "value": "false",
+      "ack_ok": true,
+      "click_ms": 341.3,
+      "ack": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 28 false | 114196510287524"
+    },
+    {
+      "k": 4,
+      "request": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 29 true",
+      "revision": 29,
+      "value": "true",
+      "ack_ok": true,
+      "click_ms": 340.9,
+      "ack": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 29 true | active 114196930238298"
+    },
+    {
+      "k": 5,
+      "request": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 30 false",
+      "revision": 30,
+      "value": "false",
+      "ack_ok": true,
+      "click_ms": 340.5,
+      "ack": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 30 false | 114197355378706"
+    },
+    {
+      "k": 6,
+      "request": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 31 true",
+      "revision": 31,
+      "value": "true",
+      "ack_ok": true,
+      "click_ms": 340.9,
+      "ack": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 31 true | active 114197772953941"
+    },
+    {
+      "k": 7,
+      "request": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 32 false",
+      "revision": 32,
+      "value": "false",
+      "ack_ok": true,
+      "click_ms": 340.8,
+      "ack": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 32 false | 114198195556940"
+    },
+    {
+      "k": 8,
+      "request": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 33 true",
+      "revision": 33,
+      "value": "true",
+      "ack_ok": true,
+      "click_ms": 341.1,
+      "ack": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 33 true | active 114198616063214"
+    },
+    {
+      "k": 9,
+      "request": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 34 false",
+      "revision": 34,
+      "value": "false",
+      "ack_ok": true,
+      "click_ms": 341.2,
+      "ack": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 34 false | 114199036161707"
+    },
+    {
+      "k": 10,
+      "request": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 35 true",
+      "revision": 35,
+      "value": "true",
+      "ack_ok": true,
+      "click_ms": 340.8,
+      "ack": "1 ecf0706f-e04a-e1e2-9dc0-ace2b131de97 names 35 true | active 114199463894648"
+    }
+  ],
+  "latency": [
+    {
+      "id": "names",
+      "revision": 26,
+      "publishMs": 1798343328405,
+      "frameMs": 1798343328421,
+      "ms": 16
+    },
+    {
+      "id": "names",
+      "revision": 27,
+      "publishMs": 1798343328830,
+      "frameMs": 1798343328839,
+      "ms": 9
+    },
+    {
+      "id": "names",
+      "revision": 28,
+      "publishMs": 1798343329247,
+      "frameMs": 1798343329260,
+      "ms": 13
+    },
+    {
+      "id": "names",
+      "revision": 29,
+      "publishMs": 1798343329670,
+      "frameMs": 1798343329681,
+      "ms": 11
+    },
+    {
+      "id": "names",
+      "revision": 30,
+      "publishMs": 1798343330089,
+      "frameMs": 1798343330106,
+      "ms": 17
+    },
+    {
+      "id": "names",
+      "revision": 31,
+      "publishMs": 1798343330510,
+      "frameMs": 1798343330519,
+      "ms": 9
+    },
+    {
+      "id": "names",
+      "revision": 32,
+      "publishMs": 1798343330930,
+      "frameMs": 1798343330941,
+      "ms": 11
+    },
+    {
+      "id": "names",
+      "revision": 33,
+      "publishMs": 1798343331353,
+      "frameMs": 1798343331363,
+      "ms": 10
+    },
+    {
+      "id": "names",
+      "revision": 34,
+      "publishMs": 1798343331773,
+      "frameMs": 1798343331786,
+      "ms": 13
+    },
+    {
+      "id": "names",
+      "revision": 35,
+      "publishMs": 1798343332201,
+      "frameMs": 1798343332213,
+      "ms": 12
+    }
+  ],
+  "latency_lines": 10,
+  "gui_conf_sha": "d6a443a4718ecb614d1133bc5f0efd567e151f0fbde3768fb28372ee405c7885"
+}

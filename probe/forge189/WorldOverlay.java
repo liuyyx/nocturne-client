@@ -137,6 +137,21 @@ final class WorldOverlay {
     private boolean oreOn;
     private final String[] runtimeTokens = new String[4];
     private final int tagColor;
+    private final NameTagPresenter nameTagPresenter;
+    private final ForgeNameTagEntity nameTagEntity = new ForgeNameTagEntity();
+    private Object nameTagWorld;
+    private long nameTagGeneration;
+    private boolean nameTagInWorld;
+    private Object nameTagPlayer;
+    private Object nameTagCameraEntity;
+    private int nameTagWidth;
+    private int nameTagHeight;
+    private float nameTagFov;
+    private double nameTagCx;
+    private double nameTagCy;
+    private double nameTagCz;
+    private float nameTagYaw;
+    private float nameTagPitch;
     private final VisibleOres visibleOres = new VisibleOres();
     private Set<OreCatalog.Ore> oreFilter = EnumSet.allOf(OreCatalog.Ore.class);
     private String lastOreLog = "";
@@ -502,6 +517,7 @@ final class WorldOverlay {
             System.err.println("[Nocturne] product trajectory unavailable: " + error);
             productTrajAvailable = false;
         }
+        nameTagPresenter = settings == null ? null : new NameTagPresenter(new ForgeNameTagAdapter());
     }
 
     private static Class<?> optionalClass(String name) {
@@ -810,7 +826,14 @@ final class WorldOverlay {
 
     @SubscribeEvent
     public void livingName(RenderLivingEvent.Specials.Pre event) {
-        if (!namesOn || event == null || event.entity == null) {
+        if (event == null || event.entity == null) {
+            return;
+        }
+        if (nameTagPresenter != null) {
+            if (!nameTagPresenter.isEnabled()) {
+                return;
+            }
+        } else if (!namesOn) {
             return;
         }
         try {
@@ -818,7 +841,11 @@ final class WorldOverlay {
                 return;
             }
             String nameValue = (String) name.invoke(event.entity);
-            if (living.isInstance(event.entity) || NameTagStyle.isFixture(nameValue)) {
+            boolean shouldCancel = nameTagPresenter != null
+                    ? nameTagPresenter.shouldCancelVanillaName(
+                            living.isInstance(event.entity), nameValue)
+                    : living.isInstance(event.entity) || NameTagStyle.isFixture(nameValue);
+            if (shouldCancel) {
                 event.setCanceled(true);
             }
         } catch (ReflectiveOperationException error) {
@@ -834,7 +861,9 @@ final class WorldOverlay {
         }
         if (namesOn != next) {
             namesOn = next;
-            System.out.println("[Nocturne] world feature names=" + namesOn);
+            if (settings == null) {
+                System.out.println("[Nocturne] world feature names=" + namesOn);
+            }
         }
     }
 
@@ -905,6 +934,9 @@ final class WorldOverlay {
             Object player = player();
             boolean inWorld = world != null && player != null && (Boolean) local.invoke(game);
             if (settings != null) {
+                syncNameTagWorld(world, inWorld);
+            }
+            if (settings != null) {
                 setNames(settings.flag("names", false));
                 setEsp(settings.flag("worldEsp", false));
                 setTraj(settings.flag("worldTraj", false));
@@ -928,14 +960,15 @@ final class WorldOverlay {
                     System.out.println("[Nocturne] ore filter=" + filterName(oreFilter));
                 }
             }
+            if (nameTagPresenter != null) {
+                nameTagPresenter.tick();
+            }
             if (settings != null) {
                 if (!inWorld) {
-                    reportRuntime(0, "names", null);
                     reportRuntime(1, "worldEsp", null);
                     reportRuntime(2, "worldOre", null);
                     reportRuntime(3, "worldTraj", null);
                 } else {
-                    reportRuntime(0, "names", namesOn ? "active" : null);
                     reportRuntime(1, "worldEsp", espOn ? "active" : null);
                     reportRuntime(2, "worldOre", oreOn ? "active" : null);
                     reportRuntime(3, "worldTraj",
@@ -1496,6 +1529,19 @@ final class WorldOverlay {
             float fov = fovMethod.getParameterCount() == 2
                     ? (Float) fovMethod.invoke(entityRenderer, t, true)
                     : (Float) fovMethod.invoke(entityRenderer, t);
+            if (settings != null) {
+                syncNameTagWorld(world, true);
+                nameTagPlayer = player;
+                nameTagCameraEntity = cameraEntity;
+                nameTagWidth = w;
+                nameTagHeight = h;
+                nameTagFov = fov;
+                nameTagCx = cx;
+                nameTagCy = cy;
+                nameTagCz = cz;
+                nameTagYaw = viewYaw;
+                nameTagPitch = viewPitch;
+            }
             int texture = glGetInteger(GL_TEXTURE_BINDING_2D);
             glPushAttrib(GL_ALL_ATTRIB_BITS);
             glMatrixMode(GL_PROJECTION);
@@ -1514,9 +1560,12 @@ final class WorldOverlay {
                 if (oreOn) {
                     drawOres(w, h, fov, cx, cy, cz, viewYaw, viewPitch);
                 }
-                if (world != null) {
+                if (world != null && (settings == null || espOn || align)) {
                     drawEntities(world, cameraEntity, player, t, w, h, fov, cx, cy, cz,
                             viewYaw, viewPitch, fontHeight);
+                }
+                if (nameTagPresenter != null) {
+                    nameTagPresenter.render(t);
                 }
                 if (settings != null && trajOn && rayAvailable) {
                     updateProductPreview(world, player, playerX, playerY - 0.1, playerZ,
@@ -1631,7 +1680,7 @@ final class WorldOverlay {
                 outline(clip[0], clip[1], clip[2] - clip[0], clip[3] - clip[1],
                         tagColor, ESP_ALPHA, 1);
             }
-            if (namesOn && visibility == Esp2D.Visibility.VISIBLE) {
+            if (settings == null && namesOn && visibility == Esp2D.Visibility.VISIBLE) {
                 int x = (int) Math.round(bounds[4]);
                 int baseline = (int) Math.round(bounds[5] + fontHeight);
                 centered(NameTagStyle.display(label), x, baseline, 0xFF000000 | tagColor,
@@ -1758,6 +1807,265 @@ final class WorldOverlay {
         glVertex2i(x + w, y + h);
         glVertex2i(x, y + h);
         glEnd();
+    }
+
+    private void syncNameTagWorld(Object world, boolean inWorld) {
+        if (world != nameTagWorld) {
+            nameTagWorld = world;
+            nameTagGeneration++;
+        }
+        nameTagInWorld = inWorld;
+    }
+
+    private final class ForgeNameTagAdapter implements NameTagCapabilities.Context,
+            NameTagCapabilities.SettingsView, NameTagCapabilities.WorldView,
+            NameTagCapabilities.Camera, NameTagCapabilities.Entities,
+            NameTagCapabilities.Render, NameTagCapabilities.Runtime,
+            NameTagCapabilities.Log {
+        @Override
+        public NameTagCapabilities.SettingsView settings() {
+            return this;
+        }
+
+        @Override
+        public NameTagCapabilities.WorldView world() {
+            return this;
+        }
+
+        @Override
+        public NameTagCapabilities.Camera camera() {
+            return this;
+        }
+
+        @Override
+        public NameTagCapabilities.Entities entities() {
+            return this;
+        }
+
+        @Override
+        public NameTagCapabilities.Render render() {
+            return this;
+        }
+
+        @Override
+        public NameTagCapabilities.Runtime runtime() {
+            return this;
+        }
+
+        @Override
+        public NameTagCapabilities.Log log() {
+            return this;
+        }
+
+        @Override
+        public boolean namesEnabled() {
+            return settings != null && settings.flag("names", false);
+        }
+
+        @Override
+        public int nameScalePercent() {
+            return settings == null ? 100 : settings.nameScale();
+        }
+
+        @Override
+        public boolean inWorld() {
+            return nameTagInWorld;
+        }
+
+        @Override
+        public long generation() {
+            return nameTagGeneration;
+        }
+
+        @Override
+        public int width() {
+            return nameTagWidth;
+        }
+
+        @Override
+        public int height() {
+            return nameTagHeight;
+        }
+
+        @Override
+        public float fov() {
+            return nameTagFov;
+        }
+
+        @Override
+        public double eyeX() {
+            return nameTagCx;
+        }
+
+        @Override
+        public double eyeY() {
+            return nameTagCy;
+        }
+
+        @Override
+        public double eyeZ() {
+            return nameTagCz;
+        }
+
+        @Override
+        public float viewYaw() {
+            return nameTagYaw;
+        }
+
+        @Override
+        public float viewPitch() {
+            return nameTagPitch;
+        }
+
+        @Override
+        public int baseFontHeight() {
+            return 16;
+        }
+
+        @Override
+        public void forEach(float partial, NameTagCapabilities.EntityVisitor visitor) {
+            Object world = nameTagWorld;
+            if (world == null) {
+                return;
+            }
+            try {
+                for (Object target : (List<?>) entities.get(world)) {
+                    String label = (String) name.invoke(target);
+                    if ((label == null || label.isEmpty()) && entityName != null) {
+                        label = (String) entityName.invoke(target);
+                    }
+                    if (label == null || label.isEmpty()) {
+                        label = "Entity";
+                    }
+                    boolean livingEntity = living.isInstance(target);
+                    boolean fixtureEntity = stand.isInstance(target)
+                            && NameTagStyle.isFixture(label);
+                    if (!livingEntity && !fixtureEntity) {
+                        continue;
+                    }
+                    boolean self = target == nameTagPlayer || target == nameTagCameraEntity;
+                    double tx = position(target, 0, partial);
+                    double ty = position(target, 1, partial);
+                    double tz = position(target, 2, partial);
+                    double entityWidth = width.getFloat(target);
+                    double entityHeight = height.getFloat(target);
+                    boolean visible = false;
+                    if (!self) {
+                        visible = visibility(world, nameTagCx, nameTagCy, nameTagCz,
+                                tx, ty, tz, entityWidth / 2, entityHeight)
+                                == Esp2D.Visibility.VISIBLE;
+                    }
+                    nameTagEntity.set(String.valueOf(id.invoke(target)), label,
+                            livingEntity, fixtureEntity, self,
+                            tx, ty, tz, entityWidth, entityHeight, visible);
+                    visitor.visit(nameTagEntity);
+                }
+            } catch (ReflectiveOperationException error) {
+                disableRay(error);
+            }
+        }
+
+        @Override
+        public void centered(String text, int x, int baseline, int color, float scale) {
+            WorldOverlay.this.centered(text, x, baseline,
+                    0xFF000000 | (color & 0xffffff), scale, true);
+        }
+
+        @Override
+        public void report(String id, String token) {
+            if (settings != null) {
+                settings.runtime(id, token);
+            }
+        }
+
+        @Override
+        public void line(String message) {
+            System.out.println(message);
+        }
+    }
+
+    private static final class ForgeNameTagEntity implements NameTagCapabilities.EntityView {
+        private String id = "";
+        private String name = "";
+        private boolean living;
+        private boolean fixture;
+        private boolean self;
+        private double x;
+        private double y;
+        private double z;
+        private double width;
+        private double height;
+        private boolean visible;
+
+        void set(String id, String name, boolean living, boolean fixture, boolean self,
+                double x, double y, double z, double width, double height, boolean visible) {
+            this.id = id == null ? "" : id;
+            this.name = name == null ? "" : name;
+            this.living = living;
+            this.fixture = fixture;
+            this.self = self;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.width = width;
+            this.height = height;
+            this.visible = visible;
+        }
+
+        @Override
+        public String id() {
+            return id;
+        }
+
+        @Override
+        public String name() {
+            return name;
+        }
+
+        @Override
+        public boolean living() {
+            return living;
+        }
+
+        @Override
+        public boolean fixture() {
+            return fixture;
+        }
+
+        @Override
+        public boolean self() {
+            return self;
+        }
+
+        @Override
+        public double x() {
+            return x;
+        }
+
+        @Override
+        public double y() {
+            return y;
+        }
+
+        @Override
+        public double z() {
+            return z;
+        }
+
+        @Override
+        public double width() {
+            return width;
+        }
+
+        @Override
+        public double height() {
+            return height;
+        }
+
+        @Override
+        public boolean visible() {
+            return visible;
+        }
     }
 
     private void centered(String text, int x, int y, int color, float factor,

@@ -41,7 +41,7 @@ if [[ $mode == --product ]]; then
     if [[ $rebuild == 1 || ! -f $jar ]]; then
         needs_build=1
     elif [[ -n $(find "$src" "$src/../hud" "$src/../world" "$src/../combat" \
-            "$src/../movement" "$src/../player" "$src/../config" \
+            "$src/../movement" "$src/../player" "$src/../config" "$src/../host" \
             -maxdepth 1 -type f -name '*.java' -newer "$jar" -print -quit) ]] \
             || [[ "$src/../Markers.java" -nt $jar \
             || "$src/../OverlayKey.java" -nt $jar \
@@ -57,6 +57,7 @@ if [[ $mode == --product ]]; then
           "$src/Probe.java" "$src/Settings.java" "$src/../OverlayKey.java" \
           "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
           "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
+          "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" \
           "$src/../hud/"*.java "$src/../world/"*.java \
           "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
           "$src/../config/CameraView.java" "$src/../combat/"*.java "$src/../movement/"*.java \
@@ -107,7 +108,8 @@ if [[ $mode == --markers ]]; then
     "$jdk/javac" -proc:none -cp "$cp" -d "$work/classes" "$src/Probe.java" "$src/Settings.java" \
       "$src/../OverlayKey.java" \
       "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
- "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" "$src/../hud/"*.java \
+ "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
+ "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" "$src/../hud/"*.java \
  "$src/../world/"*.java \
  "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
  "$src/../config/CameraView.java" "$src/../combat/"*.java "$src/../movement/"*.java \

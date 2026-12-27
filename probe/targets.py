@@ -66,6 +66,11 @@ def _groups(data):
             raise TargetError(f"invalid source group: {name}")
         if any(not isinstance(item, str) for item in files):
             raise TargetError(f"invalid source group files: {name}")
+        seen = set()
+        for item in files:
+            if item in seen:
+                raise TargetError(f"source_groups.{name}: duplicate file: {item}")
+            seen.add(item)
     return groups
 
 
@@ -116,7 +121,12 @@ def source_list(target, data):
         files.extend(groups[group])
     files.extend(bindings_for(target))
     files.extend(target.get("extra_sources") or [])
-    return sorted(set(files))
+    seen = set()
+    for file in files:
+        if file in seen:
+            raise TargetError(f"duplicate source provider: {file}")
+        seen.add(file)
+    return sorted(files)
 
 
 def _resolution_impl(target):
@@ -258,7 +268,11 @@ def _check_target(key, target, data, root, errors, targets, check_files):
         errors.append(f"{key}: source_groups must be a string list")
         groups = []
     known_groups = _groups(data)
+    seen_groups = set()
     for group in groups:
+        if group in seen_groups:
+            errors.append(f"{key}: duplicate source_group provider/name: {group}")
+        seen_groups.add(group)
         if group not in known_groups:
             errors.append(f"{key}: unknown source group {group}")
     extra = target.get("extra_sources")
@@ -327,7 +341,12 @@ def _check_target(key, target, data, root, errors, targets, check_files):
                 for binding in bindings_for(target):
                     if not _file_exists(root, binding):
                         errors.append(f"{key}: missing binding file: {binding}")
-        for source in source_list(target, data):
+        try:
+            target_sources = source_list(target, data)
+        except TargetError as error:
+            errors.append(f"{key}: {error}")
+            target_sources = []
+        for source in target_sources:
             if not _file_exists(root, source):
                 errors.append(f"{key}: missing source file: {source}")
         for req in requires:
@@ -338,7 +357,12 @@ def _check_target(key, target, data, root, errors, targets, check_files):
     else:
         # blocked/inventory_only may omit source files but still validate declared
         # group names and logical metadata above; existing declared files are not required.
-        for source in source_list(target, data):
+        try:
+            target_sources = source_list(target, data)
+        except TargetError as error:
+            errors.append(f"{key}: {error}")
+            target_sources = []
+        for source in target_sources:
             if isinstance(source, str) and not _file_exists(root, source):
                 # Missing source is explicitly allowed for blocked/inventory.
                 continue

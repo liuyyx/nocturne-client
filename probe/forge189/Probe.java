@@ -378,27 +378,29 @@ public final class Probe extends Markers {
                     : (Float) fovMethod.invoke(entityRenderer, t);
             frameLog.begin(worldGeneration, ++frameNumber, w, h, actualFov, t, cx, cy, cz, y, p,
                     probe.config.CameraView.fromHost(thirdPersonView == null ? null : thirdPersonView.get(options)));
-            boolean first = true;
-            for (Object target : (List<?>) entities.get(level)) {
-                if (!stand.isInstance(target)) {
-                    continue;
+            if (settings == null) {
+                boolean first = true;
+                for (Object target : (List<?>) entities.get(level)) {
+                    if (!stand.isInstance(target)) {
+                        continue;
+                    }
+                    String label = (String) name.invoke(target);
+                    if (!fixture(label)) {
+                        continue;
+                    }
+                    boolean canSee = (Boolean) visible.invoke(camera, target);
+                    double tx = position(target, 0, t);
+                    double ty = position(target, 1, t);
+                    double tz = position(target, 2, t);
+                    double radius = width.getFloat(target) / 2;
+                    double size = height.getFloat(target);
+                    double[] measured = canSee
+                            ? draw(label, tx - cx, ty - baseY, tz - cz, radius, size) : null;
+                    double[] truth = ReferenceProjection.boundsMatrix(w, h, projection, viewMatrix,
+                            tx - cx, ty - baseY, tz - cz, radius, size, fontHeight(), reference);
+                    frameLog.target(first, id.invoke(target).toString(), label, canSee, measured, truth);
+                    first = false;
                 }
-                String label = (String) name.invoke(target);
-                if (!fixture(label)) {
-                    continue;
-                }
-                boolean canSee = (Boolean) visible.invoke(camera, target);
-                double tx = position(target, 0, t);
-                double ty = position(target, 1, t);
-                double tz = position(target, 2, t);
-                double radius = width.getFloat(target) / 2;
-                double size = height.getFloat(target);
-                double[] measured = canSee
-                        ? draw(label, tx - cx, ty - baseY, tz - cz, radius, size) : null;
-                double[] truth = ReferenceProjection.boundsMatrix(w, h, projection, viewMatrix,
-                        tx - cx, ty - baseY, tz - cz, radius, size, fontHeight(), reference);
-                frameLog.target(first, id.invoke(target).toString(), label, canSee, measured, truth);
-                first = false;
             }
             if (killAuraOverlay != null) {
                 killAuraOverlay.renderEsp(camera, w, h, viewMatrix, projection);

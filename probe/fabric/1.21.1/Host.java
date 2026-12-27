@@ -24,6 +24,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private HudPresenter hud;
     private OverlayController overlayController;
     private WorldPresenter worldPresenter;
+    private NameTagPresenter nameTagPresenter;
     private KillAuraPresenter killAura;
     private ScaffoldPresenter scaffold;
     private StealerPresenter stealer;
@@ -58,7 +59,10 @@ public final class Host extends Markers implements ClientModInitializer {
                     },
                     () -> game.field_1729.method_1610(),
                     () -> game.field_1729.method_1612()));
-            worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
+            WorldBindings worldBindings = new WorldBindings(this, game);
+            worldPresenter = new WorldPresenter(settings, worldBindings, false);
+            nameTagPresenter = new NameTagPresenter(
+                    new NameTagBindings(this, game, worldBindings, settings));
             killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
             scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
             stealer = new StealerPresenter(new StealerBindings(game, settings));
@@ -115,6 +119,9 @@ public final class Host extends Markers implements ClientModInitializer {
     private void render(class_332 context, class_9779 tick) {
         float partial = tick.method_60637(false);
         if (!ready()) {
+            if (nameTagPresenter != null) {
+                nameTagPresenter.tick();
+            }
             return;
         }
         int width = context.method_51421();
@@ -172,30 +179,35 @@ public final class Host extends Markers implements ClientModInitializer {
                 origin.field_1352, origin.field_1351, origin.field_1350, yaw, pitch, view);
         gui = context;
         try {
-            boolean first = true;
-            for (class_1297 entity : game.field_1687.method_18112()) {
-                if (!(entity instanceof class_1531) || entity.method_5797() == null) {
-                    continue;
+            if (settings == null) {
+                boolean first = true;
+                for (class_1297 entity : game.field_1687.method_18112()) {
+                    if (!(entity instanceof class_1531) || entity.method_5797() == null) {
+                        continue;
+                    }
+                    String name = entity.method_5797().getString();
+                    if (!fixture(name)) {
+                        continue;
+                    }
+                    boolean visible = game.field_1724.method_6057(entity);
+                    class_243 p = entity.method_30950(partial);
+                    double radius = entity.method_17681() / 2;
+                    double size = entity.method_17682();
+                    double[] measured = visible
+                            ? draw(name, p.field_1352, p.field_1351, p.field_1350, radius, size) : null;
+                    double[] truth = ReferenceProjection.bounds(width, height, fov,
+                            origin.field_1352, origin.field_1351, origin.field_1350, yaw, pitch,
+                            p.field_1352, p.field_1351, p.field_1350, radius, size, fontHeight(), reference);
+                    log.target(first, entity.method_5667().toString(), name, visible, measured, truth);
+                    first = false;
                 }
-                String name = entity.method_5797().getString();
-                if (!fixture(name)) {
-                    continue;
-                }
-                boolean visible = game.field_1724.method_6057(entity);
-                class_243 p = entity.method_30950(partial);
-                double radius = entity.method_17681() / 2;
-                double size = entity.method_17682();
-                double[] measured = visible
-                        ? draw(name, p.field_1352, p.field_1351, p.field_1350, radius, size) : null;
-                double[] truth = ReferenceProjection.bounds(width, height, fov,
-                        origin.field_1352, origin.field_1351, origin.field_1350, yaw, pitch,
-                        p.field_1352, p.field_1351, p.field_1350, radius, size, fontHeight(), reference);
-                log.target(first, entity.method_5667().toString(), name, visible, measured, truth);
-                first = false;
             }
             log.commit();
             if (worldPresenter != null) {
                 worldPresenter.render(width, height, partial);
+            }
+            if (nameTagPresenter != null) {
+                nameTagPresenter.render(partial);
             }
             if (killAura != null) {
                 killAura.renderEsp();
@@ -249,6 +261,17 @@ public final class Host extends Markers implements ClientModInitializer {
         matrices.method_22905(factor, factor, 1);
         // 产品颜色常量 alpha=0 时文字绘制会透明，需补不透明 alpha。
         // Product color constants with alpha=0 render transparent in text drawing, so force opaque alpha.
+        gui.method_25303(game.field_1772, text,
+                -game.field_1772.method_1727(text) / 2, 0, (color & 0xffffff) | 0xFF000000);
+        matrices.method_22909();
+    }
+
+    void centeredScaled(String text, int x, int baseline, int color, float scale) {
+        class_4587 matrices = gui.method_51448();
+        matrices.method_22903();
+        int fontHeight = Math.max(1, Math.round(game.field_1772.field_2000 * scale));
+        matrices.method_22904(x, baseline - fontHeight, 0);
+        matrices.method_22905(scale, scale, 1);
         gui.method_25303(game.field_1772, text,
                 -game.field_1772.method_1727(text) / 2, 0, (color & 0xffffff) | 0xFF000000);
         matrices.method_22909();

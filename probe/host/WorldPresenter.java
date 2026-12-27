@@ -27,6 +27,7 @@ public final class WorldPresenter {
     private final WorldCapabilities.Render render;
     private final WorldCapabilities.Player player;
     private final WorldCapabilities.World world;
+    private final boolean legacyNames;
     private final double[] bounds = new double[6];
     private final Trajectory.Preview preview = new Trajectory.Preview();
     private final VisibleOres visibleOres = new VisibleOres();
@@ -74,6 +75,10 @@ public final class WorldPresenter {
     private boolean rayUnavailableLogged;
 
     public WorldPresenter(Settings settings, WorldCapabilities.Context context) {
+        this(settings, context, true);
+    }
+
+    public WorldPresenter(Settings settings, WorldCapabilities.Context context, boolean legacyNames) {
         this.settings = settings;
         this.camera = context.camera();
         this.entities = context.entities();
@@ -81,14 +86,17 @@ public final class WorldPresenter {
         this.render = context.render();
         this.player = context.player();
         this.world = context.world();
+        this.legacyNames = legacyNames;
     }
 
     public void render(int width, int height, float partial) {
-        boolean namesOn = settings.flag("names", false);
+        boolean namesOn = legacyNames && settings.flag("names", false);
         boolean espOn = settings.flag("worldEsp", false);
         boolean trajOn = settings.flag("worldTraj", false);
         boolean oreOn = settings.flag("worldOre", false);
-        settings.runtime("names", namesOn ? "active" : null);
+        if (legacyNames) {
+            settings.runtime("names", namesOn ? "active" : null);
+        }
         settings.runtime("worldEsp", espOn ? "active" : null);
         settings.runtime("worldOre", oreOn ? "active" : null);
         if (!namesOn && !espOn && !trajOn && !oreOn) {

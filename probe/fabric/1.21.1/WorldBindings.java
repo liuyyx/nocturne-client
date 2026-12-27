@@ -13,6 +13,7 @@ final class WorldBindings implements WorldCapabilities.Context,
         WorldCapabilities.Render, WorldCapabilities.Player, WorldCapabilities.World {
     private final Host host;
     private final class_310 game;
+    private final NameTagEntity nameTagEntity = new NameTagEntity();
 
     WorldBindings(Host host, class_310 game) {
         this.host = host;
@@ -96,14 +97,37 @@ final class WorldBindings implements WorldCapabilities.Context,
 
     @Override
     public List<WorldCapabilities.EntityView> entities(float partial) {
-        List<WorldCapabilities.EntityView> result = new ArrayList<>();
+        final List<WorldCapabilities.EntityView> result = new ArrayList<>();
+        forEachEntity(partial, true, new EntitySink() {
+            @Override
+            public void accept(long id, String name, boolean living, boolean fixture, boolean self,
+                    double x, double y, double z, double width, double height, boolean visible) {
+                result.add(new WorldCapabilities.EntityView(id, name, living, fixture, self,
+                        x, y, z, width, height, visible));
+            }
+        });
+        return result;
+    }
+
+    void forEachNameTagEntity(float partial, final NameTagCapabilities.EntityVisitor visitor) {
+        forEachEntity(partial, false, new EntitySink() {
+            @Override
+            public void accept(long id, String name, boolean living, boolean fixture, boolean self,
+                    double x, double y, double z, double width, double height, boolean visible) {
+                nameTagEntity.set(id, name, living, fixture, self, x, y, z, width, height, visible);
+                visitor.visit(nameTagEntity);
+            }
+        });
+    }
+
+    private void forEachEntity(float partial, boolean skipSelf, EntitySink sink) {
         class_638 world = game.field_1687;
         class_746 player = game.field_1724;
         if (world == null) {
-            return result;
+            return;
         }
         for (class_1297 entity : world.method_18112()) {
-            if (entity == player) {
+            if (skipSelf && entity == player) {
                 continue;
             }
             String rawName = entity.method_5797() == null ? "" : entity.method_5797().getString();
@@ -115,11 +139,100 @@ final class WorldBindings implements WorldCapabilities.Context,
             }
             boolean visible = player != null && player.method_6057(entity);
             class_243 p = entity.method_30950(partial);
-            result.add(new WorldCapabilities.EntityView(entity.method_5628(), rawName,
-                    living, fixture, false, p.field_1352, p.field_1351, p.field_1350,
-                    entity.method_17681(), entity.method_17682(), visible));
+            sink.accept(entity.method_5628(), rawName, living, fixture,
+                    !skipSelf && entity == player,
+                    p.field_1352, p.field_1351, p.field_1350,
+                    entity.method_17681(), entity.method_17682(), visible);
         }
-        return result;
+    }
+
+    private interface EntitySink {
+        void accept(long id, String name, boolean living, boolean fixture, boolean self,
+                double x, double y, double z, double width, double height, boolean visible);
+    }
+
+    private static final class NameTagEntity implements NameTagCapabilities.EntityView {
+        private long id;
+        private String name = "";
+        private boolean living;
+        private boolean fixture;
+        private boolean self;
+        private double x;
+        private double y;
+        private double z;
+        private double width;
+        private double height;
+        private boolean visible;
+
+        void set(long id, String name, boolean living, boolean fixture, boolean self,
+                double x, double y, double z, double width, double height, boolean visible) {
+            this.id = id;
+            this.name = name == null ? "" : name;
+            this.living = living;
+            this.fixture = fixture;
+            this.self = self;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.width = width;
+            this.height = height;
+            this.visible = visible;
+        }
+
+        @Override
+        public String id() {
+            return String.valueOf(id);
+        }
+
+        @Override
+        public String name() {
+            return name;
+        }
+
+        @Override
+        public boolean living() {
+            return living;
+        }
+
+        @Override
+        public boolean fixture() {
+            return fixture;
+        }
+
+        @Override
+        public boolean self() {
+            return self;
+        }
+
+        @Override
+        public double x() {
+            return x;
+        }
+
+        @Override
+        public double y() {
+            return y;
+        }
+
+        @Override
+        public double z() {
+            return z;
+        }
+
+        @Override
+        public double width() {
+            return width;
+        }
+
+        @Override
+        public double height() {
+            return height;
+        }
+
+        @Override
+        public boolean visible() {
+            return visible;
+        }
     }
 
     @Override

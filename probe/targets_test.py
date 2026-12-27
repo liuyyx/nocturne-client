@@ -193,6 +193,48 @@ class TargetsTest(unittest.TestCase):
         self.assertEqual(forge, {"forge:1.8.9"})
         directory = set(targets_mod.affected_targets(self.data, "probe/fabric/1.21.1", ROOT))
         self.assertEqual(directory, HOST_1211_TARGETS)
+        nametag = set(targets_mod.affected_targets(
+            self.data, "probe/host/NameTagPresenter.java", ROOT))
+        self.assertEqual(nametag, HOST_1211_TARGETS | {"forge:1.8.9"})
+
+    def test_rejects_duplicate_source_providers(self):
+        duplicate_group_file = copy.deepcopy(self.data)
+        duplicate_group_file["source_groups"]["core"].append("probe/Markers.java")
+        errors = targets_mod.validate_manifest(duplicate_group_file, ROOT)
+        self.assertTrue(any("duplicate file" in error for error in errors), errors)
+        duplicate_group_name = copy.deepcopy(self.data)
+        duplicate_group_name["targets"]["fabric:1.21.1"]["source_groups"].append("core")
+        errors = targets_mod.validate_manifest(duplicate_group_name, ROOT)
+        self.assertTrue(any("duplicate source_group" in error for error in errors), errors)
+        duplicate_across_groups = copy.deepcopy(self.data)
+        duplicate_across_groups["source_groups"]["hud"].append("probe/Markers.java")
+        errors = targets_mod.validate_manifest(duplicate_across_groups, ROOT)
+        self.assertTrue(any("duplicate source provider" in error for error in errors), errors)
+
+    def test_r1_nametag_source_scope(self):
+        for key in sorted(HOST_1211_TARGETS):
+            inputs = targets_mod.build_input(self.data, key, ROOT)
+            self.assertIn("probe/host/NameTagCapabilities.java", inputs["sources"], key)
+            self.assertIn("probe/host/NameTagPresenter.java", inputs["sources"], key)
+            self.assertIn("probe/fabric/1.21.1/NameTagBindings.java", inputs["sources"], key)
+        for key in ("fabric:1.14.4", "fabric:26.4"):
+            inputs = targets_mod.build_input(self.data, key, ROOT)
+            self.assertNotIn("probe/host/NameTagPresenter.java", inputs["sources"], key)
+            self.assertNotIn("probe/fabric/1.21.1/NameTagBindings.java", inputs["sources"], key)
+        forge = targets_mod.build_input(self.data, "forge:1.8.9", ROOT)
+        self.assertIn("probe/host/NameTagCapabilities.java", forge["sources"])
+        self.assertIn("probe/host/NameTagPresenter.java", forge["sources"])
+        forge_probe = [
+            target for key, target in self.data["targets"].items()
+            if key.startswith("forge:") and target["status"] == "probe_only"
+        ]
+        self.assertEqual(len(forge_probe), 28)
+        self.assertTrue(all(target["source_groups"] == ["core"] for target in forge_probe))
+        for key, target in self.data["targets"].items():
+            if key.startswith("forge:") and target["status"] == "probe_only":
+                inputs = targets_mod.build_input(self.data, key, ROOT)
+                self.assertIn("probe/Markers.java", inputs["sources"], key)
+                self.assertIn("probe/forge189/Settings.java", inputs["sources"], key)
 
     def test_build_input_ready_sources_exist(self):
         ready = [

@@ -93,6 +93,10 @@
     ],
     "invmanager": [
       "probe/player/InvManager.java"
+    ],
+    "nametag": [
+      "probe/host/NameTagCapabilities.java",
+      "probe/host/NameTagPresenter.java"
     ]
   },
   "targets": {
@@ -2156,9 +2160,12 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.1/NameTagBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -2223,9 +2230,12 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.1/NameTagBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -2424,9 +2434,12 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.1/NameTagBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -2492,9 +2505,12 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.1/NameTagBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -2559,9 +2575,12 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.1/NameTagBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -2626,9 +2645,12 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.1/NameTagBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -3278,7 +3300,9 @@
       "entry": "probe/forge110/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3314,7 +3338,9 @@
       "entry": "probe/forge1102/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3350,7 +3376,9 @@
       "entry": "probe/forge111/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3386,7 +3414,9 @@
       "entry": "probe/forge1112/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3422,7 +3452,9 @@
       "entry": "probe/forge112/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3458,7 +3490,9 @@
       "entry": "probe/forge1121/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3494,7 +3528,9 @@
       "entry": "probe/forge1122/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3530,7 +3566,9 @@
       "entry": "probe/forge1132/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3566,7 +3604,9 @@
       "entry": "probe/forge1142/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3636,7 +3676,9 @@
       "entry": "probe/forge1144/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3672,7 +3714,9 @@
       "entry": "probe/forge115/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3776,7 +3820,9 @@
       "entry": "probe/forge1161/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3812,7 +3858,9 @@
       "entry": "probe/forge1162/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -3950,7 +3998,9 @@
       "entry": "probe/forge1171/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 16,
@@ -3986,7 +4036,9 @@
       "entry": "probe/forge118/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 17,
@@ -4090,7 +4142,9 @@
       "entry": "probe/forge119/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 17,
@@ -4126,7 +4180,9 @@
       "entry": "probe/forge1191/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 17,
@@ -4196,7 +4252,9 @@
       "entry": "probe/forge1193/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 17,
@@ -4266,7 +4324,9 @@
       "entry": "probe/forge120/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 17,
@@ -4438,7 +4498,9 @@
       "entry": "probe/forge1206/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 21,
@@ -4610,7 +4672,9 @@
       "entry": "probe/forge1213/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 21,
@@ -4714,7 +4778,9 @@
       "entry": "probe/forge1216/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 21,
@@ -4818,7 +4884,9 @@
       "entry": "probe/forge1219/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 21,
@@ -4868,7 +4936,8 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag"
       ],
       "extra_sources": [],
       "jdk": 8,
@@ -4907,7 +4976,9 @@
       "entry": "probe/forge19/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -4943,7 +5014,9 @@
       "entry": "probe/forge194/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 8,
       "release": 8,
@@ -4979,7 +5052,9 @@
       "entry": "probe/forge26_1/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 25,
@@ -5117,7 +5192,9 @@
       "entry": "probe/forge26_3/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 25,
@@ -5153,7 +5230,9 @@
       "entry": "probe/forge26_4/Probe.java",
       "bindings_dir": null,
       "modules": [],
-      "source_groups": [],
+      "source_groups": [
+        "core"
+      ],
       "extra_sources": [],
       "jdk": 25,
       "release": 25,

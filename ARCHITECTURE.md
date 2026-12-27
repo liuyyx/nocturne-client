@@ -6,6 +6,13 @@
 - 标准库 CLI `probe/targets.py`: `validate --all|<target>`、`resolve <target>`、`list`、`affected <path>`(共享源/入口/绑定/版本数据,支持目录,排序)、`build-input <target>`。`probe/fabric/build.sh` 从 `build-input` 读取源列表/entry/bindings/mixins/fabric-api/mapped/JDK/release 规则编译,不再保留 `26.4`/`1.21.2`/旧 Overlay 硬编码分支;`probe/fabric/run.sh`、`probe/forge189/run.sh`、`client.sh` 启动前 `validate` 对应目标。
 - 清单边界: Fabric 49 目录(13 真机代表 ready/product,含 26.4 复用 26.3 Bindings、1.21.2 复用 1.21.1、1.14.4 HudMixin/mixins.json;6 个 Host-only P00 与 30 个 alias 标 probe_only;1.21.3/4/5 adapter 与清单直接指向 1.21.1);Forge 54 版本(1.8.9 ready/product;其余 28 probe_only + 25 inventory_only,不重写)。验证命令: `python3 -B probe/targets.py validate --all`、`python3 -m unittest probe/targets_test.py`。
 
+## R1 共享 NameTags 最小执行路径(2026-12-27)
+
+- 共享纯 Java 8 `probe/host/NameTagCapabilities.java` + `NameTagPresenter.java`: `SettingsView`/`WorldView`/`Camera`/`Entities`(回调+可复用只读 `EntityView`)/`Render`(显式 scale)/`Runtime`/可选 `Log`;无 MC 类型、`Settings` import、加载器/版本判断。禁用时零相机/实体/绘制访问，runtime/log 去重；generation 变化/离世清状态写 runtime null；`shouldCancelVanillaName(living, rawName)`。
+- Fabric 1.21.1(含复用 1.21.1 的 1.21/1.21.2/1.21.3/1.21.4/1.21.5): `WorldPresenter(..., false)` 关闭旧 names runtime/draw；`Host` 产品路径构造 `NameTagPresenter` + `NameTagBindings`(复用 `WorldBindings` 实体/相机；`centeredScaled` 显式 scale)，fixture/`settings==null` 保留原 Markers/FrameLog；其他 Fabric ready 不含新源、旧路径默认不变(1.21.2 复用 1.21.1 Host 随实现族)。
+- Forge 1.8.9: `WorldOverlay` 产品路径用共享 `NameTagPresenter` 适配器(反射实体/9 点 `visibility`/相机/`centered(..., scale, true)`/runtime/log；`livingName` 由 `shouldCancelVanillaName` 驱动)；关闭旧 product names draw/runtime，保留 ESP/traj/ore/align；`Probe` 产品路径跳过 fixture marker 绘制，fixture/`settings==null` 保留旧行为；`setNames` 保留 `labelFailed(false)` off->on。
+- R0 维护: `targets.json` 新增 `nametag` source group，仅 1.21.1 实现族与 Forge 1.8.9 包含；Forge 28 个 `probe_only` 补 `["core"]`；`targets.py` 拒绝重复 `source_groups`/组内/跨组重复源文件。
+
 ## Runtime layers
 
 1. `gui/` (Rust/egui) — formal external GUI.

@@ -37,6 +37,12 @@
 - 三次固定场景均为确定性样例，10 次首次碰撞面与末位置完全一致，误差均 ≤ 0.5 格；预览可见 [13-traj-wall-preview.png](13-traj-wall-preview.png)。
 - 提前取消 10 轮：`B` 关闭轨迹后同一帧记录 `world feature traj=false preview cleared`；再开 `traj=true` 后于下一预览就绪帧重新计算。 [world-combined.log](world-combined.log) 实际记录 `traj=false preview cleared` 10 次、`world feature traj=true` 10 次、`traj preview` 11 次（初始 1 次 + 10 次重算）；关闭画面见 [switch-traj-off.png](switch-traj-off.png)。`Trajectory.Preview.cancel()` 的 10 轮纯测试断言 `active=false`、`result=null`、`kind=null`（[world-tests.log](world-tests.log)）。
 
+### Fabric 多步轨迹补充（2026-12-27）
+
+- Fabric 26.3（`evidence/phase1-263-traj-fix-2026-12-27/`）：MISS 过滤修复后雪球 `ticks=5`、`ticks=0` 0 次、终点框、cleared；worldOre 遮挡回归 marks 4→3→4；KillAura/HUD names 回归 PASS。
+- Fabric 1.21.1（`evidence/phase1-1211-traj-fix-2026-12-27/`）：雪球 `ticks=5`、`ticks=0` 0 次、终点框、cleared；worldOre marks 1→0→1；无异常。
+- 未覆盖：其余 Fabric 版本未逐版本真机、弓+箭未单独测。
+
 ## 10.4 PASS · 可见矿物
 
 - 1.8.9 矿物目录：煤、铁、金、钻石、红石（含点燃变种 block id 74）、青金石、绿宝石、下界石英，共 8 项；`OreCatalog.ore(54)` 箱子、`173` 煤炭块、`41` 金块返回 null，容器/非矿物不进入验收（[OreCatalog.java](../../../probe/world/OreCatalog.java)、`WorldFeaturesTest.ores()`）。

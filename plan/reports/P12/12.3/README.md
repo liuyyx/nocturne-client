@@ -28,7 +28,7 @@
 
 ## 仍缺子场景与外部阻塞（P12.3 非 PASS）
 
-- 仍缺子场景：自然实体、ESP 遮挡、KillAura 玩家/CPS、Scaffold yaw0 精确坐标/毫秒级延迟/obsidian/bedrock 黑名单、Stealer 满包/末影箱实际物品、InvManager 自动穿甲未移植（预期）、原生新建世界、弓箭轨迹、其余 Fabric 版本逐版本真机回归；1.14.4/1.19.2 ArrayList 直接可见、Fabric Host overlay-key/latency.jsonl、26.3 ore 遮挡/KillAura 类别与 ESP off/Stealer 单箱/大箱/末影箱开关/killAuraVillagers/多步轨迹/Scaffold 四象限延迟黑名单/InvManager creative 与盔甲药水已补 PASS（见下）。
+- 仍缺子场景：自然实体、ESP 遮挡、KillAura 玩家/CPS、Scaffold yaw0 精确坐标/毫秒级延迟/obsidian/bedrock 黑名单、Stealer 满包/末影箱实际物品、InvManager 自动穿甲未移植（预期）、原生新建世界、弓箭轨迹、其余 Fabric 版本 MISS 未逐版本真机回归；1.14.4/1.19.2 ArrayList 直接可见、Fabric Host overlay-key/latency.jsonl、26.3 ore 遮挡/KillAura 类别与 ESP off/Stealer 单箱/大箱/末影箱开关/killAuraVillagers/多步轨迹/Scaffold 四象限延迟黑名单/InvManager creative 与盔甲药水、1.21.1 多步轨迹/ore 回归已补 PASS（见下）。
 - 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证；旧 `modules.json` 降级导出/完整版本迁移链未实现（如实披露/非硬性）；`gui.conf` 升级/回退 CLI 已 PASS；P15.1 Linux 本机四锚点（Forge 1.8.9 + Fabric 26.3/1.21.11/1.16.5）干净复现 PASS；首次无存档标题正常、无自定义引导（vanilla 手动 Create New World 可用，自定义引导为可选缺口）；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT PASS，1.21.x 等其余 Fabric 版本未逐一 GUI IPC 真机。
 - 结论：P12.3 仍 **非 PASS**，不得报告 `PROJECT_COMPLETE`。
 
@@ -677,3 +677,9 @@
 - Scaffold（`evidence/phase1-263-scaffold-inv-2026-12-27/`）：四象限 yaw90/180/270 精确落 `(-1,99,0)`/`(0,99,-1)`/`(1,99,0)`；yaw0 方向 +z 但落 `(-1,99,1)`（`/tp` 后 `/data get entity @s Pos` 读回 `[-0.4144,100.0,0.0800]`，测试场景偏移）；delay=6 两次 place 日志间隔约 2s，受聊天清目标耗时限制，仅确认 >=300ms 下限，无法精确测 6 tick/毫秒级；默认黑名单 glass_pane 被跳过选 slot1 石料（固定黑名单，无产品设置；obsidian/bedrock 未列入/未覆盖）；关闭恢复原槽位 2。
 - InvManager（同上证据）：creative 打开创造背包无 `invmanager menu open`/plan/move 日志、无异常（按预期不处理）；生存盔甲/药水 plan moves=4 clicks=8、一次 clean、热键栏 dirt×5 不变、主槽排序，盔甲未自动穿（符合 P11.5 仅整理主背包规格）；无异常。
 - 未覆盖：yaw0 精确坐标、毫秒级延迟/精确 6 tick、obsidian/bedrock 黑名单、自动穿甲未移植/预期；P12.3 仍非 PASS。
+
+## 2026-12-27 H04 F8 编辑器与 1.21.1 MISS 回归
+
+- Forge 1.8.9 H04 F8 编辑器真机 PASS（`evidence/hud-editor-f8-2026-12-27/`）：`bind editor HUD editor F8` -> `hud editor key=F8 code=66`，F8 打开/拖动缩放 Keybinds 保存/重启保持，`editor none` 回退 F7/F8 不打开；仅 Keybinds 面板，G/R/Ctrl+S/缺失行/其他组件未覆盖。
+- Fabric 1.21.1 MISS 修复后多步轨迹真机 PASS（`evidence/phase1-1211-traj-fix-2026-12-27/`）：雪球 `ticks=5`、`ticks=0` 0 次、终点框/cleared；ore marks 1→0→1；无异常；其余 Fabric 版本未逐版本真机、弓+箭未单独测。
+- P12.3 仍非 PASS。

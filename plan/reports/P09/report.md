@@ -13,6 +13,11 @@
 - 编辑后保存与冷重启：`11-corner-resize-editor.png`、`12-corner-saved.png`，落盘 [corner-hud.conf](09.1/corner-hud.conf)（target_hud `24 308 192 56`，viewport `624 372`）与 [corner-keybinds.conf](09.1/corner-keybinds.conf)。冷启动同缩放（scale 2）[13-restart-s2.png](09.1/13-restart-s2.png)、scale 1 [14-restart-s1.png](09.1/14-restart-s1.png)、更小逻辑视口 scale 3 [15-restart-s3-clamped.png](09.1/15-restart-s3-clamped.png)；日志 `hud layout loaded .../hud.conf`（[restart-s2.log](09.1/restart-s2.log)、[restart-s1.log](09.1/restart-s1.log)、[restart-s3.log](09.1/restart-s3.log)）。渲染直接使用持久化 x/y/w/h，保存后锚点偏差 0 逻辑像素；scale 3 下自动夹紧进视口，不永久移出屏幕。
 - 复位/取消实测日志：[restart-s3.log](09.1/restart-s3.log) 记录 `hud editor open` → `hud layout reset` → `hud editor cancelled`；未覆盖已保存布局。适配层在 `HudOverlay`，布局模型 `HudLayout` 的 `beginEdit/cancelEdit/commitEdit/move/resize/raise/lower/ensure/clamp` 由 `HudTest` 覆盖（109 项含取消、网格吸附、四边夹紧、重启后边界内）。
 
+## 2026-12-27 H04 F8 编辑器真机复测（PASS）
+
+- `hud-keybinds.conf` 写入 `bind editor HUD editor F8`，启动日志 `hud editor key=F8 code=66`，Keybinds 面板显示 `HUD editor F8`；F8 打开编辑器，拖动/缩放 Keybinds 面板保存 `hud.conf`（`keybinds` `72 92 96 54`→`72 92 128 80`），退出重启布局保持；`bind editor HUD editor none` 重启后 F8 不打开、F7 回退打开；已恢复 `editor F8` 配置。
+- 未覆盖：仅 Keybinds 面板；其他 6 组件、G/R/[/]/方向键/Ctrl+S、缺失 editor 行未逐项验证；GUI overlay 交互未测；证据 `evidence/hud-editor-f8-2026-12-27/`。
+
 ## 09.2 PASS · Target HUD
 
 - 固定角色 A/B：`09.2/normal.png`（Aria 14/20，头像 A）、`09.2/target-b.png`（BartholomewLongName 0/40，头像 B、长名截断）。`normal.log` 记录 `hud target B`、`hud target none`、`hud target A`（F10 切换）。

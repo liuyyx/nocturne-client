@@ -97,6 +97,11 @@
     "nametag": [
       "probe/host/NameTagCapabilities.java",
       "probe/host/NameTagPresenter.java"
+    ],
+    "inventory": [
+      "probe/host/InventoryCapabilities.java",
+      "probe/host/InventoryRuntime.java",
+      "probe/host/InventoryTickRunner.java"
     ]
   },
   "targets": {
@@ -2161,10 +2166,12 @@
         "scaffold",
         "stealer",
         "invmanager",
-        "nametag"
+        "nametag",
+        "inventory"
       ],
       "extra_sources": [
-        "probe/fabric/1.21.1/NameTagBindings.java"
+        "probe/fabric/1.21.1/NameTagBindings.java",
+        "probe/fabric/1.21.1/InventoryBindings.java"
       ],
       "jdk": 25,
       "release": 21,
@@ -2231,10 +2238,12 @@
         "scaffold",
         "stealer",
         "invmanager",
-        "nametag"
+        "nametag",
+        "inventory"
       ],
       "extra_sources": [
-        "probe/fabric/1.21.1/NameTagBindings.java"
+        "probe/fabric/1.21.1/NameTagBindings.java",
+        "probe/fabric/1.21.1/InventoryBindings.java"
       ],
       "jdk": 25,
       "release": 21,
@@ -2435,10 +2444,12 @@
         "scaffold",
         "stealer",
         "invmanager",
-        "nametag"
+        "nametag",
+        "inventory"
       ],
       "extra_sources": [
-        "probe/fabric/1.21.1/NameTagBindings.java"
+        "probe/fabric/1.21.1/NameTagBindings.java",
+        "probe/fabric/1.21.1/InventoryBindings.java"
       ],
       "jdk": 25,
       "release": 21,
@@ -2506,10 +2517,12 @@
         "scaffold",
         "stealer",
         "invmanager",
-        "nametag"
+        "nametag",
+        "inventory"
       ],
       "extra_sources": [
-        "probe/fabric/1.21.1/NameTagBindings.java"
+        "probe/fabric/1.21.1/NameTagBindings.java",
+        "probe/fabric/1.21.1/InventoryBindings.java"
       ],
       "jdk": 25,
       "release": 21,
@@ -2576,10 +2589,12 @@
         "scaffold",
         "stealer",
         "invmanager",
-        "nametag"
+        "nametag",
+        "inventory"
       ],
       "extra_sources": [
-        "probe/fabric/1.21.1/NameTagBindings.java"
+        "probe/fabric/1.21.1/NameTagBindings.java",
+        "probe/fabric/1.21.1/InventoryBindings.java"
       ],
       "jdk": 25,
       "release": 21,
@@ -2646,10 +2661,12 @@
         "scaffold",
         "stealer",
         "invmanager",
-        "nametag"
+        "nametag",
+        "inventory"
       ],
       "extra_sources": [
-        "probe/fabric/1.21.1/NameTagBindings.java"
+        "probe/fabric/1.21.1/NameTagBindings.java",
+        "probe/fabric/1.21.1/InventoryBindings.java"
       ],
       "jdk": 25,
       "release": 21,
@@ -4937,9 +4954,12 @@
         "scaffold",
         "stealer",
         "invmanager",
-        "nametag"
+        "nametag",
+        "inventory"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/forge189/InventoryBindings.java"
+      ],
       "jdk": 8,
       "release": 8,
       "version_data": {

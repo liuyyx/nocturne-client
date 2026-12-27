@@ -1,5 +1,11 @@
 # P11.5 InvManager · Forge 1.8.9 离线两轮
 
+## R2 共享物品栏运行时接入（2026-12-27，已提交）
+
+- 纯模型 `InvManager.java` 未改业务规则；Forge 1.8.9 与 Fabric 1.21.1 的产品路径接入共享 `InventoryRuntime`/`InventoryTickRunner`：窗口 generation、单一写入权（Stealer 优先）、`Move.expected`/多 click 精确最终状态确认、合法前缀 WAIT、超时/非法立即失败清 plan、HUD 确认快照、模块故障隔离（FAULT 显式 `module-failed`，仅显式 recover 或新窗口/世界恢复；GUI 显示“模块失败，请重新打开窗口或重进世界重试”）。
+- 真机已 PASS：`evidence/r2-inventory-fix-2026-12-27/`、`evidence/r2-inventory-final-2026-12-27/`、`evidence/r2-inventory-final2-2026-12-27/` 中 Forge 1.8.9 与 Fabric 1.21.1 的 InvManager 排序（`plan moves=3 clicks=7`、热键栏不变、HUD 确认快照 `5 | 20 3 5`）、Forge 快速关闭 `moves=0` 无写入、关闭 disabled 无后续写入，final2 双宿主 PASS 且无 confirm-mismatch；首轮差异见 `evidence/r2-inventory-1211-2026-12-27/`、`evidence/r2-inventory-forge-2026-12-27/`。
+- 未覆盖/缺失：A→B 双箱快速切换、计划执行中手动改槽、故障 GUI 状态真机（无 fault UI 真机）；其余 Fabric 版本未接入 R2。
+
 日期：2026-12-21
 范围：Linux Niri 隔离桌面、Forge 1.8.9（11.15.1.2318）、Java 8、离线单人世界，自建箱子测试位与可恢复测试背包；两轮同时注册 Stealer 与 InvManager 验证组合行为。
 

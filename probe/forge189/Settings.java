@@ -424,6 +424,9 @@ final class Settings {
         }
         String token = runtimeFor(requestIntent.id);
         if (token != null) {
+            if ("fault".equals(token) || "module-failed".equals(token)) {
+                return "module-failed ";
+            }
             return token + " ";
         }
         if (requestIntent.id.equals("worldTraj")

@@ -2,6 +2,8 @@ package nocturne;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -29,6 +31,10 @@ public final class Host extends Markers implements ClientModInitializer {
     private ScaffoldPresenter scaffold;
     private StealerPresenter stealer;
     private InvManagerPresenter invManager;
+    private InventoryBindings inventoryBindings;
+    private InventoryRuntime inventoryRuntime;
+    private InventoryTickRunner tickRunner;
+    private List<InventoryTickRunner.Task> tickTasks;
     private Object world;
     private long generation;
     private long frame;
@@ -51,7 +57,34 @@ public final class Host extends Markers implements ClientModInitializer {
             throw new IllegalStateException(error);
         }
         if (settings != null) {
-            hud = new HudPresenter(new HudBindings(this, game, settings));
+            inventoryBindings = new InventoryBindings(game);
+            final InventoryRuntime runtime = new InventoryRuntime(inventoryBindings,
+                    new InventoryCapabilities.Sink() {
+                        @Override
+                        public void runtime(String id, String token) {
+                            settings.runtime(id, token);
+                        }
+
+                        @Override
+                        public void log(String message) {
+                            System.out.println(message);
+                        }
+                    });
+            inventoryRuntime = runtime;
+            hud = new HudPresenter(new HudBindings(this, game, settings, runtime),
+                    new HudCapabilities.InventoryGuard() {
+                        @Override
+                        public boolean inventoryFaulted() {
+                            return runtime.isFaulted(
+                                    InventoryRuntime.Module.HUD_INVENTORY);
+                        }
+
+                        @Override
+                        public void inventoryFault(RuntimeException error) {
+                            runtime.fault(InventoryRuntime.Module.HUD_INVENTORY,
+                                    error, null);
+                        }
+                    });
             overlayController = new OverlayController(settings, new OverlayFocusGuard(
                     () -> game.field_1690.field_1837,
                     value -> {
@@ -65,25 +98,126 @@ public final class Host extends Markers implements ClientModInitializer {
                     new NameTagBindings(this, game, worldBindings, settings));
             killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
             scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
-            stealer = new StealerPresenter(new StealerBindings(game, settings));
-            invManager = new InvManagerPresenter(new InvManagerBindings(game, settings));
+            stealer = new StealerPresenter(new StealerBindings(game, settings, runtime),
+                    new StealerCapabilities.RuntimeBridge() {
+                        @Override
+                        public long generation() {
+                            return runtime.generation();
+                        }
+
+                        @Override
+                        public boolean pendingConfirmation() {
+                            return runtime.pendingConfirmation();
+                        }
+
+                        @Override
+                        public boolean take(int slot, long expectedGeneration) {
+                            return runtime.submit(InventoryRuntime.Owner.STEALER,
+                                    expectedGeneration, InventoryRuntime.WriteAction.TAKE,
+                                    slot, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
+                        }
+
+                        @Override
+                        public boolean close(long expectedGeneration) {
+                            return runtime.submit(InventoryRuntime.Owner.STEALER,
+                                    expectedGeneration, InventoryRuntime.WriteAction.CLOSE,
+                                    -1, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
+                        }
+
+                        @Override
+                        public void state(String token) {
+                            runtime.reportModuleToken(
+                                    InventoryRuntime.Module.STEALER, token);
+                        }
+                    });
+            invManager = new InvManagerPresenter(
+                    new InvManagerBindings(game, settings, runtime),
+                    new InvManagerCapabilities.RuntimeBridge() {
+                        @Override
+                        public long generation() {
+                            return runtime.generation();
+                        }
+
+                        @Override
+                        public boolean pendingConfirmation() {
+                            return runtime.pendingConfirmation();
+                        }
+
+                        @Override
+                        public boolean click(int slot, int button, int mode,
+                                long expectedGeneration) {
+                            return runtime.submit(InventoryRuntime.Owner.INV_MANAGER,
+                                    expectedGeneration, InventoryRuntime.WriteAction.CLICK,
+                                    slot, button, mode)
+                                    == InventoryRuntime.WriteResult.ACCEPTED;
+                        }
+
+                        @Override
+                        public boolean click(int slot, int button, int mode,
+                                long expectedGeneration,
+                                nocturne.player.InvManager.Stack[] expectedPlayer) {
+                            return runtime.submit(InventoryRuntime.Owner.INV_MANAGER,
+                                    expectedGeneration, InventoryRuntime.WriteAction.CLICK,
+                                    slot, button, mode, expectedPlayer)
+                                    == InventoryRuntime.WriteResult.ACCEPTED;
+                        }
+
+                        @Override
+                        public void state(String token) {
+                            runtime.reportModuleToken(
+                                    InventoryRuntime.Module.INV_MANAGER, token);
+                        }
+                    });
+            runtime.registerReset(InventoryRuntime.Module.STEALER, stealer::resetAfterFault);
+            runtime.registerReset(InventoryRuntime.Module.INV_MANAGER, invManager::resetAfterFault);
+            runtime.registerReset(InventoryRuntime.Module.HUD_INVENTORY, hud::clearInventory);
+            tickRunner = new InventoryTickRunner(runtime);
+            List<InventoryTickRunner.Task> tasks =
+                    new ArrayList<InventoryTickRunner.Task>();
+            tasks.add(InventoryTickRunner.Task.guarded("killAura",
+                    () -> {
+                        if (killAura != null) {
+                            killAura.tick();
+                        }
+                    }));
+            tasks.add(InventoryTickRunner.Task.guarded("scaffold",
+                    () -> {
+                        if (scaffold != null) {
+                            scaffold.tick();
+                        }
+                    }));
+            tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.STEALER,
+                    () -> {
+                        if (stealer != null) {
+                            stealer.tick();
+                        }
+                    }, () -> {
+                        if (stealer != null) {
+                            stealer.resetAfterFault();
+                        }
+                    }));
+            tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.INV_MANAGER,
+                    () -> {
+                        if (invManager != null) {
+                            invManager.tick();
+                        }
+                    }, () -> {
+                        if (invManager != null) {
+                            invManager.resetAfterFault();
+                        }
+                    }));
+            tickTasks = tasks;
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
-                if (killAura != null) {
-                    killAura.tick();
+                if (ready()) {
+                    // Apply queued intents before the shared inventory/overlay tick; also
+                    // idempotent with Markers.begin fallback when render is skipped.
+                    settings.apply();
                 }
-                if (scaffold != null) {
-                    scaffold.tick();
-                }
-                if (stealer != null) {
-                    stealer.tick();
-                }
-                if (invManager != null) {
-                    invManager.tick();
-                }
-                tickOverlay();
+                tickRunner.tick(inventoryBindings, tickTasks, this::tickOverlay);
             });
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!ready()) {
+                    runtime.invalidateAll("not-ready");
                     world = null;
                     fixtureHeld = false;
                     settings.leaveWorld(client.field_1687 == null || client.field_1724 == null

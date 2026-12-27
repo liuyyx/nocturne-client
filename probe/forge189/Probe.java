@@ -19,6 +19,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.lwjgl.opengl.GL11.GL_ALL_ATTRIB_BITS;
@@ -104,6 +105,8 @@ public final class Probe extends Markers {
     private boolean previousVsync = true;
     private volatile boolean overlayFpsRelaxed;
     private volatile int previousLimitFramerate = -1;
+    private boolean overlayPauseOverridden;
+    private boolean overlayMouseReleased;
     private Method releaseMouse;
     private Method grabMouse;
     private Method id;
@@ -115,6 +118,12 @@ public final class Probe extends Markers {
     private Method fovMethod;
     private Object entityRenderer;
     private FrameLog frameLog;
+    private InventoryBindings inventoryBindings;
+    private InventoryRuntime inventoryRuntime;
+    private InventoryTickRunner tickRunner;
+    private List<InventoryTickRunner.Task> tickTasks;
+    private StealerOverlay stealerOverlay;
+    private InvManagerOverlay invManagerOverlay;
     private HudOverlay hudOverlay;
     private WorldOverlay worldOverlay;
     private KillAuraOverlay killAuraOverlay;
@@ -192,9 +201,24 @@ public final class Probe extends Markers {
         id = entity.getMethod("func_110124_au");
         eyeHeight = entity.getMethod("func_70047_e");
         frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
+        inventoryBindings = new InventoryBindings(game, world, player, screenOpen, local);
+        inventoryRuntime = new InventoryRuntime(inventoryBindings,
+                new InventoryCapabilities.Sink() {
+                    @Override
+                    public void runtime(String id, String token) {
+                        if (settings != null) {
+                            settings.runtime(id, token);
+                        }
+                    }
+
+                    @Override
+                    public void log(String message) {
+                        System.out.println(message);
+                    }
+                });
         if (settings != null || "1".equals(System.getenv("NOCTURNE_HUD"))) {
             hudOverlay = new HudOverlay(game, font.get(game), draw, textWidth, resetColor,
-                player, world, local, screenOpen, settings);
+                player, world, local, screenOpen, settings, inventoryRuntime);
             MinecraftForge.EVENT_BUS.register(hudOverlay);
             System.out.println("[Nocturne] hud enabled");
         }
@@ -214,14 +238,37 @@ public final class Probe extends Markers {
             System.out.println("[Nocturne] scaffold registered");
         }
         if (settings != null || "1".equals(System.getenv("NOCTURNE_STEALER"))) {
-            MinecraftForge.EVENT_BUS.register(new StealerOverlay(game, player, screenOpen, settings, local));
+            stealerOverlay = new StealerOverlay(inventoryRuntime, settings);
+            inventoryRuntime.registerReset(InventoryRuntime.Module.STEALER,
+                    stealerOverlay::resetAfterFault);
             System.out.println("[Nocturne] stealer registered");
         }
         if (settings != null || "1".equals(System.getenv("NOCTURNE_INVMANAGER"))) {
-            MinecraftForge.EVENT_BUS.register(new InvManagerOverlay(game, player, screenOpen, settings, local));
+            invManagerOverlay = new InvManagerOverlay(inventoryRuntime, settings);
+            inventoryRuntime.registerReset(InventoryRuntime.Module.INV_MANAGER,
+                    invManagerOverlay::resetAfterFault);
             System.out.println("[Nocturne] invmanager registered");
         }
+        tickRunner = new InventoryTickRunner(inventoryRuntime);
+        List<InventoryTickRunner.Task> tasks = new ArrayList<InventoryTickRunner.Task>();
+        if (stealerOverlay != null) {
+            tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.STEALER,
+                    stealerOverlay::tickRuntime, stealerOverlay::resetAfterFault));
+        }
+        if (invManagerOverlay != null) {
+            tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.INV_MANAGER,
+                    invManagerOverlay::tickRuntime, invManagerOverlay::resetAfterFault));
+        }
+        tickTasks = tasks;
         MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public void inventoryFrame(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.START || tickRunner == null) {
+            return;
+        }
+        tickRunner.tick(inventoryBindings, tickTasks, this::tickOverlayFocus);
     }
 
     private double position(Object e, int axis, float t) throws IllegalAccessException {
@@ -256,34 +303,48 @@ public final class Probe extends Markers {
     }
 
     @SubscribeEvent
-    public void tick(TickEvent.ClientTickEvent event) throws ReflectiveOperationException {
+    public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
-        if (world.get(game) == null) {
-            previousWorld = null;
+        try {
+            if (world.get(game) == null) {
+                previousWorld = null;
+            }
+            boolean fixtureDown = Keyboard.isKeyDown(Keyboard.KEY_F8)
+                    && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
+            if (fixtureDown && !fixtureHeld && world.get(game) != null) {
+                fixtureCommand.invoke(player.get(game), "/tp @p 0.5 4 0.5 0 0");
+                System.out.println("[Nocturne] Fixture reset requested");
+            }
+            fixtureHeld = fixtureDown;
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            fixtureHeld = false;
+            releaseOverlayOnFault(error);
         }
-        boolean fixtureDown = Keyboard.isKeyDown(Keyboard.KEY_F8)
-                && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
-        if (fixtureDown && !fixtureHeld && world.get(game) != null) {
-            fixtureCommand.invoke(player.get(game), "/tp @p 0.5 4 0.5 0 0");
-            System.out.println("[Nocturne] Fixture reset requested");
-        }
-        fixtureHeld = fixtureDown;
+    }
+
+    private void tickOverlayFocus() {
         if (settings == null) {
             return;
         }
+        try {
+            tickOverlayFocusChecked();
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            releaseOverlayOnFault(error);
+        }
+    }
+
+    private void tickOverlayFocusChecked() throws ReflectiveOperationException {
         boolean inWorld = world.get(game) != null;
-        boolean singleplayer = inWorld && (Boolean) local.invoke(game);
+        boolean singleplayer = inWorld && Boolean.TRUE.equals(local.invoke(game));
         if (!singleplayer) {
             previousWorld = null;
         }
-        if (settings != null) {
-            String requested = settings.overlayKey();
-            if (!requested.equals(overlayKey)) {
-                overlayKey = requested;
-                overlayKeyBinding = OverlayKey.parse(requested);
-            }
+        String requested = settings.overlayKey();
+        if (!requested.equals(overlayKey)) {
+            overlayKey = requested;
+            overlayKeyBinding = OverlayKey.parse(requested);
         }
         boolean focus = Display.isActive();
         boolean down = overlayDown(overlayKeyBinding);
@@ -293,16 +354,22 @@ public final class Probe extends Markers {
         }
         if (opening && (!eligible || (focus && (!down || transferred)))) {
             settings.overlay(false);
-            pauseOnFocusLoss.setBoolean(options, previousPause);
+            if (overlayPauseOverridden) {
+                pauseOnFocusLoss.setBoolean(options, previousPause);
+                overlayPauseOverridden = false;
+            }
             restoreOverlayFramerate();
             if (focus && eligible) {
                 grabMouse.invoke(game);
             }
+            overlayMouseReleased = false;
             opening = false;
             transferred = false;
         } else if (!opening && focus && eligible && down && !shift) {
             releaseMouse.invoke(game);
+            overlayMouseReleased = true;
             previousPause = pauseOnFocusLoss.getBoolean(options);
+            overlayPauseOverridden = true;
             pauseOnFocusLoss.setBoolean(options, false);
             relaxOverlayFramerate();
             settings.overlay(true);
@@ -320,6 +387,50 @@ public final class Probe extends Markers {
                         + " eligible=" + eligible + " clicks=" + gameClicks);
             }
         }
+    }
+
+    private void releaseOverlayOnFault(Throwable error) {
+        boolean active = opening || overlayPauseOverridden || overlayMouseReleased
+                || overlayFpsRelaxed;
+        if (active && settings != null) {
+            try {
+                settings.overlay(false);
+            } catch (RuntimeException ignored) {
+                // Keep restoring focus even if the hold marker write fails.
+            }
+        }
+        if (overlayPauseOverridden) {
+            try {
+                pauseOnFocusLoss.setBoolean(options, previousPause);
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                // Focus restore failure must not mask the original tick fault.
+            }
+            overlayPauseOverridden = false;
+        }
+        restoreOverlayFramerate();
+        if (overlayMouseReleased) {
+            boolean focus = Display.isActive();
+            boolean eligible = false;
+            try {
+                Object level = world.get(game);
+                eligible = level != null && Boolean.TRUE.equals(local.invoke(game))
+                        && screenOpen.get(game) == null;
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                eligible = false;
+            }
+            if (focus && eligible) {
+                try {
+                    grabMouse.invoke(game);
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    // Mouse restore failure must not mask the original tick fault.
+                }
+            }
+            overlayMouseReleased = false;
+        }
+        opening = false;
+        transferred = false;
+        shift = false;
+        System.err.println("[Nocturne] probe tick fault: " + error);
     }
 
     @SubscribeEvent

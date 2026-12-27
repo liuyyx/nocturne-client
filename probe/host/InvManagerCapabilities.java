@@ -1,5 +1,7 @@
 package nocturne;
 
+import nocturne.player.InvManager;
+
 /** Host-independent InvManager capabilities and pure data transfer objects. */
 public final class InvManagerCapabilities {
     private InvManagerCapabilities() {
@@ -78,6 +80,25 @@ public final class InvManagerCapabilities {
 
     public interface RuntimeReporter {
         void runtime(String id, String token);
+    }
+
+    /**
+     * Optional shared inventory runtime integration used by hosts that adopt R2.
+     * Implementations are supplied only by the injected runtime host adapters.
+     */
+    public interface RuntimeBridge {
+        long generation();
+
+        boolean pendingConfirmation();
+
+        boolean click(int slot, int button, int mode, long expectedGeneration);
+
+        default boolean click(int slot, int button, int mode, long expectedGeneration,
+                InvManager.Stack[] expectedPlayer) {
+            return click(slot, button, mode, expectedGeneration);
+        }
+
+        void state(String token);
     }
 
     public interface Log {

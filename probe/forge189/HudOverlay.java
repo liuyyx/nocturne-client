@@ -80,6 +80,7 @@ public final class HudOverlay {
     private final Method local;
     private final Field screenOpen;
     private final Settings settings;
+    private final InventoryRuntime runtime;
     private final Method setUnicodeFlag;
     private final Path stateDir;
 
@@ -111,12 +112,8 @@ public final class HudOverlay {
     private int dragStartW;
     private int dragStartH;
     private boolean mouseWasDown;
-    private boolean inventoryReflectionTried;
-    private boolean inventoryReflectionOk;
-    private Field inventoryField;
-    private Field mainInventoryField;
-    private Field stackSizeField;
     private boolean loggedLoad;
+    private boolean loggedInventoryBound;
     private int lastPotionCount = -1;
     private int lastInventoryOccupied = -1;
     private int lastInventoryTotal = -1;
@@ -158,7 +155,7 @@ public final class HudOverlay {
 
     public HudOverlay(Object game, Object font, Method drawString, Method textWidth, Method resetColor,
                       Field playerField, Field worldField, Method local, Field screenOpen,
-                      Settings settings) {
+                      Settings settings, InventoryRuntime runtime) {
         this.game = game;
         this.font = font;
         this.drawString = drawString;
@@ -169,6 +166,7 @@ public final class HudOverlay {
         this.local = local;
         this.screenOpen = screenOpen;
         this.settings = settings;
+        this.runtime = runtime;
         Method unicode = null;
         try {
             unicode = font.getClass().getMethod("func_78264_a", boolean.class);
@@ -380,7 +378,7 @@ public final class HudOverlay {
         updateModules();
         updatePotions(player);
         updateTarget(player);
-        updateInventory(player);
+        updateInventoryIsolated(player);
         targetHud.update(0.05f);
         int noticesBefore = notices.active();
         notices.tick(0.05f);
@@ -433,10 +431,14 @@ public final class HudOverlay {
     }
 
     private void reportHudRuntime(int slot, boolean enabled) {
+        String token = enabled ? "active" : null;
+        if (slot == 6 && runtime != null) {
+            runtime.reportModuleToken(InventoryRuntime.Module.HUD_INVENTORY, token);
+            return;
+        }
         if (settings == null) {
             return;
         }
-        String token = enabled ? "active" : null;
         String previous = runtimeTokens[slot];
         if (token == null ? previous == null : token.equals(previous)) {
             return;
@@ -446,13 +448,15 @@ public final class HudOverlay {
     }
 
     private void clearHudRuntime() {
-        if (settings == null) {
-            return;
+        if (runtime != null) {
+            runtime.reportModuleToken(InventoryRuntime.Module.HUD_INVENTORY, null);
         }
         for (int i = 0; i < runtimeTokens.length; i++) {
             if (runtimeTokens[i] != null) {
                 runtimeTokens[i] = null;
-                settings.runtime(RUNTIME_IDS[i], null);
+                if (!(i == 6 && runtime != null) && settings != null) {
+                    settings.runtime(RUNTIME_IDS[i], null);
+                }
             }
         }
     }
@@ -815,86 +819,51 @@ public final class HudOverlay {
         }
     }
 
-    private void updateInventory(Object player) {
-        if (!inventoryReflectionTried) {
-            inventoryReflectionTried = true;
-            try {
-                Class<?> cls = player.getClass();
-                Field inv = null;
-                while (cls != null && inv == null) {
-                    for (Field field : cls.getDeclaredFields()) {
-                        if ("field_71071_by".equals(field.getName())) {
-                            inv = field;
-                            break;
-                        }
-                    }
-                    cls = cls.getSuperclass();
-                }
-                if (inv != null) {
-                    inv.setAccessible(true);
-                    Object invObj = inv.get(player);
-                    if (invObj != null) {
-                        Field main = invObj.getClass().getDeclaredField("field_70462_a");
-                        main.setAccessible(true);
-                        Object array = main.get(invObj);
-                        if (array != null && array.getClass().isArray()
-                                && java.lang.reflect.Array.getLength(array) == 36) {
-                            Field size = null;
-                            Object first = java.lang.reflect.Array.get(array, 0);
-                            Class<?> stackClass = array.getClass().getComponentType();
-                            try {
-                                size = stackClass.getDeclaredField("field_77994_a");
-                            } catch (NoSuchFieldException ignored) {
-                                for (Field field : stackClass.getDeclaredFields()) {
-                                    if (field.getType() == int.class) {
-                                        size = field;
-                                        break;
-                                    }
-                                }
-                            }
-                            if (size != null) {
-                                size.setAccessible(true);
-                                inventoryField = inv;
-                                mainInventoryField = main;
-                                stackSizeField = size;
-                                inventoryReflectionOk = true;
-                                System.out.println("[Nocturne] hud inventory bound");
-                            }
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                System.out.println("[Nocturne] hud inventory unavailable: " + e);
-            }
-        }
-        if (!inventoryReflectionOk) {
+    private void updateInventoryIsolated(Object player) {
+        if (runtime == null || runtime.isFaulted(InventoryRuntime.Module.HUD_INVENTORY)) {
             return;
         }
         try {
-            Object invObj = inventoryField.get(player);
-            Object array = mainInventoryField.get(invObj);
-            List<InventoryHud.Slot> slots = new ArrayList<>();
-            for (int i = 0; i < 36; i++) {
-                Object stack = java.lang.reflect.Array.get(array, i);
-                if (stack == null) {
-                    slots.add(new InventoryHud.Slot("", 0));
-                } else {
-                    int count = stackSizeField.getInt(stack);
-                    slots.add(new InventoryHud.Slot("i" + System.identityHashCode(stack), count));
-                }
-            }
-            inventory.setInventory(slots);
-            int occupied = inventory.occupied();
-            int total = inventory.totalItems();
-            if (occupied != lastInventoryOccupied || total != lastInventoryTotal) {
-                lastInventoryOccupied = occupied;
-                lastInventoryTotal = total;
-                System.out.println("[Nocturne] hud inventory occupied=" + occupied + " total=" + total);
-            }
-        } catch (Exception e) {
-            inventoryReflectionOk = false;
-            System.out.println("[Nocturne] hud inventory read stopped: " + e);
+            updateInventory(player);
+        } catch (RuntimeException error) {
+            runtime.fault(InventoryRuntime.Module.HUD_INVENTORY, error,
+                    this::resetInventoryState);
         }
+    }
+
+    private void updateInventory(Object player) {
+        if (runtime == null) {
+            return;
+        }
+        if (!loggedInventoryBound) {
+            loggedInventoryBound = true;
+            System.out.println("[Nocturne] hud inventory bound");
+        }
+        InventoryRuntime.ConfirmedView confirmed = runtime.confirmed();
+        boolean available = confirmed.available();
+        List<InventoryHud.Slot> slots = new ArrayList<>();
+        for (int i = 0; i < InventoryHud.SLOTS; i++) {
+            InventoryCapabilities.Item item = available ? confirmed.slot(i) : null;
+            if (item == null || item.empty || item.count <= 0) {
+                slots.add(new InventoryHud.Slot("", 0));
+            } else {
+                slots.add(new InventoryHud.Slot(item.display, item.count));
+            }
+        }
+        inventory.setInventory(slots);
+        int occupied = inventory.occupied();
+        int total = inventory.totalItems();
+        if (occupied != lastInventoryOccupied || total != lastInventoryTotal) {
+            lastInventoryOccupied = occupied;
+            lastInventoryTotal = total;
+            System.out.println("[Nocturne] hud inventory occupied=" + occupied + " total=" + total);
+        }
+    }
+
+    private void resetInventoryState() {
+        inventory.clear();
+        lastInventoryOccupied = -1;
+        lastInventoryTotal = -1;
     }
 
     private boolean pressed(int key) {
@@ -1189,7 +1158,14 @@ public final class HudOverlay {
         } else if ("notifications".equals(item.id)) {
             drawNotifications(item);
         } else if ("inventory_hud".equals(item.id)) {
-            drawInventory(item);
+            if (runtime == null || !runtime.isFaulted(InventoryRuntime.Module.HUD_INVENTORY)) {
+                try {
+                    drawInventory(item);
+                } catch (RuntimeException error) {
+                    runtime.fault(InventoryRuntime.Module.HUD_INVENTORY, error,
+                            this::resetInventoryState);
+                }
+            }
         }
     }
 

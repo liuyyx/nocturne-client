@@ -65,9 +65,16 @@ public final class InvManager {
 
     public static final class Move {
         public final List<Click> clicks;
+        /** Expected logical inventory state after this move was fully applied. */
+        public final Stack[] expected;
 
         public Move(List<Click> clicks) {
+            this(clicks, null);
+        }
+
+        public Move(List<Click> clicks, Stack[] expected) {
             this.clicks = Collections.unmodifiableList(clicks);
+            this.expected = expected;
         }
     }
 
@@ -141,7 +148,7 @@ public final class InvManager {
                     moveClicks.add(new Click(j, 0, 0));
                     sim[j] = new Stack(source.key, remaining, source.maxStack, source.category);
                 }
-                moves.add(new Move(moveClicks));
+                moves.add(new Move(moveClicks, snapshotStacks(sim)));
             }
         }
 
@@ -201,9 +208,15 @@ public final class InvManager {
                 sim[i] = sim[source];
                 sim[source] = old;
             }
-            moves.add(new Move(moveClicks));
+            moves.add(new Move(moveClicks, snapshotStacks(sim)));
         }
         return new Plan(moves, sim);
+    }
+
+    private static Stack[] snapshotStacks(Stack[] source) {
+        Stack[] copy = new Stack[source.length];
+        System.arraycopy(source, 0, copy, 0, source.length);
+        return copy;
     }
 
     public boolean sorted(Stack[] slots) {

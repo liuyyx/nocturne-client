@@ -150,4 +150,14 @@ public final class HudCapabilities {
     public interface RuntimeReporter {
         void runtime(String id, String token);
     }
+
+    /**
+     * Optional inventory-only fault gate. Implementations mark only the HUD
+     * inventory component unavailable; other HUD components keep rendering.
+     */
+    public interface InventoryGuard {
+        boolean inventoryFaulted();
+
+        void inventoryFault(RuntimeException error);
+    }
 }

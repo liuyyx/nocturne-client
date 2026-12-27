@@ -3,6 +3,7 @@
 日期：2026-12-21（2026-12-27 更新）
 状态：**未完成（P12.3 非 PASS）**。当前事实：Forge 1.8.9 产品路径六模块、World/Hud/FrameLog 与配置 IPC 已有真机证据；Fabric 1.14.4、1.15.2、1.16.5、1.18.1、1.19.2、1.19.4、1.20.6、1.21.1、1.21.2、1.21.6、1.21.11、26.3、26.4 均已迁移共享 Presenter/Bindings 且 6 模块真机 parity PASS；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT 真机 PASS（`evidence/recovery-ipc-fabric-26.3-2026-12-27/`），其余 Fabric 版本未逐一 GUI IPC 真机，Forge 1.8.9 已有真机 PASS；26.3 末影箱实际取物与 Scaffold yaw0 精确坐标真机 PASS（`evidence/phase1-263-enderchest-yaw0-2026-12-27/`，见文末）；Fabric 1.14.4 MISS 修复回归真机 PASS（`evidence/phase1-1144-traj-fix-2026-12-27/`，见文末）；Forge 1.8.9 killAuraVillagers 真机 PASS（`evidence/forge189-villagers-2026-12-27/`，见文末）；原版、NeoForge 及其他加载器仍 UNKNOWN/BLOCKED。不新增伪造 PASS，不把 P12.2 的 P00 短测当作 ACCEPTANCE C。
 > 说明（2026-12-27）：文中带日期历史段为当时状态；当前状态以文末/最新日期段为准（不改历史内容）。
+> R2 补充（2026-12-27，已提交）：Forge 1.8.9 与 Fabric 1.21.1 产品路径接入共享 `InventoryRuntime`/`InventoryTickRunner`；真机已 PASS 范围见 `evidence/r2-inventory-{1211,forge,fix,final,final2}-2026-12-27/`（Stealer apple+sword、InvManager 排序、HUD 确认快照、Forge 快速关闭无写入、NameTags/1211 离世重进；final2 双宿主 PASS：Fabric apple/InvManager/START apply 无 confirm-mismatch，Forge apple/InvManager 无 confirm-mismatch）；缺失：A→B 双箱切换/计划中手动改槽真机、故障 GUI `module-failed` 真机（无 fault UI 真机）、Fabric 其余版本。P12.3 仍非 PASS。
 
 ## 验收前置
 

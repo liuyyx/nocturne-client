@@ -53,6 +53,7 @@ public final class HudPresenter {
     private final HudCapabilities.KeyState keyState;
     private final HudCapabilities.Render render;
     private final HudCapabilities.RuntimeReporter runtime;
+    private final HudCapabilities.InventoryGuard inventoryGuard;
     private final HudLayout layout = new HudLayout(640, 360);
     private final TargetHud targetHud = new TargetHud();
     private final ArrayListHud arrayHud = new ArrayListHud();
@@ -84,6 +85,11 @@ public final class HudPresenter {
     private long lastNanos;
 
     public HudPresenter(HudCapabilities.Context context) {
+        this(context, null);
+    }
+
+    public HudPresenter(HudCapabilities.Context context,
+            HudCapabilities.InventoryGuard inventoryGuard) {
         this.context = context;
         this.settings = context.settings();
         this.stateDir = context.stateDir();
@@ -94,11 +100,17 @@ public final class HudPresenter {
         this.keyState = context.keys();
         this.render = context.render();
         this.runtime = context.runtime();
+        this.inventoryGuard = inventoryGuard;
         this.chinese = settings != null && settings.chinese();
         this.arrayHud.setChinese(chinese);
         loadKeybinds();
         ensureDefaultKeybinds();
         notices.push("hud-ready", "Nocturne HUD ready", "info", false, 3.5f);
+    }
+
+    /** Clears the cached inventory display after a runtime fault. */
+    public void clearInventory() {
+        inventory.clear();
     }
 
     private void loadKeybinds() {
@@ -246,17 +258,32 @@ public final class HudPresenter {
                     effect.infinite);
         }
 
-        List<HudCapabilities.Slot> source = inventoryView.slots();
-        List<InventoryHud.Slot> slots = new ArrayList<InventoryHud.Slot>(InventoryHud.SLOTS);
-        for (int i = 0; i < InventoryHud.SLOTS; i++) {
-            if (source == null || i >= source.size() || source.get(i) == null) {
-                slots.add(new InventoryHud.Slot("", 0));
-            } else {
-                HudCapabilities.Slot slot = source.get(i);
-                slots.add(new InventoryHud.Slot(slot.item, slot.count));
-            }
+        updateInventory();
+    }
+
+    private void updateInventory() {
+        if (inventoryGuard != null && inventoryGuard.inventoryFaulted()) {
+            return;
         }
-        inventory.setInventory(slots);
+        try {
+            List<HudCapabilities.Slot> source = inventoryView.slots();
+            List<InventoryHud.Slot> slots = new ArrayList<InventoryHud.Slot>(InventoryHud.SLOTS);
+            for (int i = 0; i < InventoryHud.SLOTS; i++) {
+                if (source == null || i >= source.size() || source.get(i) == null) {
+                    slots.add(new InventoryHud.Slot("", 0));
+                } else {
+                    HudCapabilities.Slot slot = source.get(i);
+                    slots.add(new InventoryHud.Slot(slot.item, slot.count));
+                }
+            }
+            inventory.setInventory(slots);
+        } catch (RuntimeException error) {
+            if (inventoryGuard == null) {
+                throw error;
+            }
+            inventory.clear();
+            inventoryGuard.inventoryFault(error);
+        }
     }
 
     private void updateKeystrokes() {
@@ -522,6 +549,21 @@ public final class HudPresenter {
     }
 
     private void drawInventory(HudLayout.Item item) {
+        if (inventoryGuard != null && inventoryGuard.inventoryFaulted()) {
+            return;
+        }
+        try {
+            drawInventoryComponent(item);
+        } catch (RuntimeException error) {
+            if (inventoryGuard == null) {
+                throw error;
+            }
+            inventory.clear();
+            inventoryGuard.inventoryFault(error);
+        }
+    }
+
+    private void drawInventoryComponent(HudLayout.Item item) {
         int cell = Math.min((item.w - 8) / 9, (item.h - 8) / 4);
         if (cell < 4) {
             return;

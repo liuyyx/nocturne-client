@@ -186,6 +186,14 @@ public class SettingsTest {
         assert waitForStatus(runtimeState, stealer, "idle", 3000) != null;
         runtime.runtime("stealer", "active");
         assert waitForStatus(runtimeState, stealer, "active", 3000) != null;
+        runtime.runtime("stealer", "module-failed");
+        assert waitForStatus(runtimeState, stealer, "module-failed", 3000) != null
+                : "explicit module-failed must not collapse to idle";
+        runtime.runtime("stealer", "fault");
+        assert waitForStatus(runtimeState, stealer, "module-failed", 3000) != null
+                : "legacy fault token normalizes to module-failed";
+        runtime.runtime("stealer", "idle");
+        assert waitForStatus(runtimeState, stealer, "idle", 3000) != null;
 
         String names = "1 " + runtimeSession + " names " + revision++ + " true";
         runtime.receive(names);

@@ -16,16 +16,23 @@ public final class StealerPresenter {
     private final StealerCapabilities.WorldView world;
     private final StealerCapabilities.RuntimeReporter runtime;
     private final StealerCapabilities.Log log;
+    private final StealerCapabilities.RuntimeBridge bridge;
     private final Stealer model = new Stealer(new Stealer.Config());
     private boolean enabled;
     private boolean wasOpen;
     private String runtimeState;
     private int lastMenuKey = -1;
+    private long lastGeneration = Long.MIN_VALUE;
     private StealerCapabilities.ContainerView lastContainer;
     private int lastSize;
     private List<StealerCapabilities.ItemView> tickInventory;
 
     public StealerPresenter(StealerCapabilities.Context context) {
+        this(context, null);
+    }
+
+    public StealerPresenter(StealerCapabilities.Context context,
+            StealerCapabilities.RuntimeBridge bridge) {
         this.settings = context.settings();
         this.player = context.player();
         this.inventory = context.inventory();
@@ -33,6 +40,7 @@ public final class StealerPresenter {
         this.world = context.world();
         this.runtime = context.runtime();
         this.log = context.log();
+        this.bridge = bridge;
         this.enabled = settings.flag("stealer", false);
         syncConfig();
     }
@@ -47,6 +55,11 @@ public final class StealerPresenter {
     }
 
     private void reportRuntime(String token) {
+        if (bridge != null) {
+            runtimeState = token;
+            bridge.state(token);
+            return;
+        }
         if (token == null ? runtimeState == null : token.equals(runtimeState)) {
             return;
         }
@@ -54,8 +67,27 @@ public final class StealerPresenter {
         runtime.runtime("stealer", token);
     }
 
+    /** Clears retained model/plan state after a runtime fault or denial. */
+    public void resetAfterFault() {
+        model.reset();
+        lastContainer = null;
+        lastSize = 0;
+        lastMenuKey = -1;
+        wasOpen = false;
+        tickInventory = null;
+    }
+
     public void tick() {
         tickInventory = null;
+        if (bridge != null) {
+            long generation = bridge.generation();
+            if (generation != lastGeneration) {
+                lastGeneration = generation;
+                model.reset();
+                lastMenuKey = -1;
+                tickInventory = null;
+            }
+        }
         boolean playerPresent = player.present();
         boolean single = playerPresent && world.singleplayer();
         if (playerPresent && !single) {
@@ -125,6 +157,9 @@ public final class StealerPresenter {
             return;
         }
         reportRuntime("active");
+        if (bridge != null && bridge.pendingConfirmation()) {
+            return;
+        }
         int menuKey = container.identity();
         if (menuKey != lastMenuKey) {
             lastMenuKey = menuKey;
@@ -164,15 +199,30 @@ public final class StealerPresenter {
             String name = stack == null || stack.empty
                     ? "?" : normalize(stack.rawName);
             int count = stack == null || stack.empty ? 0 : stack.count;
-            container.take(decision.slot);
+            if (bridge != null) {
+                if (!bridge.take(decision.slot, lastGeneration)) {
+                    log("stealer stop reason=write_rejected slot=" + decision.slot);
+                    model.reset();
+                    return;
+                }
+            } else {
+                container.take(decision.slot);
+            }
             log("stealer take slot=" + decision.slot + " item=" + name
                     + " name=" + name + " count=" + count + " window=" + container.windowId());
         } else if (decision.action == Stealer.Action.CLOSE) {
+            if (bridge != null && !bridge.close(lastGeneration)) {
+                log("stealer stop reason=write_rejected close");
+                model.reset();
+                return;
+            }
             log("stealer close reason=" + decision.reason
                     + " chestCount=" + chestCount(container, size)
                     + " invCount=" + inventoryCount());
             logChest(container, size, "stealer chest-after");
-            screen.close();
+            if (bridge == null) {
+                screen.close();
+            }
             model.reset();
             wasOpen = false;
             lastContainer = null;
@@ -249,7 +299,8 @@ public final class StealerPresenter {
             if (slot == null || slot.empty) {
                 return true;
             }
-            if (slot.itemKey == item) {
+            if (slot.itemKey == item
+                    || slot.itemKey != null && slot.itemKey.equals(item)) {
                 if (slot.count < slot.maxStack) {
                     return true;
                 }
@@ -279,7 +330,7 @@ public final class StealerPresenter {
         return best;
     }
 
-    private static Stealer.Kind kindOf(String name) {
+    static Stealer.Kind kindOf(String name) {
         if (name.endsWith("helmet") || name.endsWith("chestplate")
                 || name.endsWith("leggings") || name.endsWith("boots")) {
             return Stealer.Kind.ARMOR;
@@ -326,7 +377,7 @@ public final class StealerPresenter {
                 || "fishing_rod".equals(name);
     }
 
-    private static boolean foodOrPotion(String name) {
+    static boolean foodOrPotion(String name) {
         return name.contains("potion") || name.endsWith("_apple") || "apple".equals(name)
                 || "bread".equals(name) || name.contains("cooked_")
                 || name.contains("stew") || name.contains("carrot")
@@ -338,21 +389,38 @@ public final class StealerPresenter {
                 || "honey_bottle".equals(name) || "golden_apple".equals(name);
     }
 
-    private static String normalize(String raw) {
+    static String normalize(String raw) {
         if (raw == null) {
             return "";
         }
-        String name = raw.toLowerCase(Locale.ROOT);
-        if (name.startsWith("item.")) {
-            name = name.substring(5);
-        } else if (name.startsWith("block.")) {
-            name = name.substring(6);
-        } else if (name.startsWith("tile.")) {
-            name = name.substring(5);
+        String name = raw.trim().toLowerCase(Locale.ROOT);
+        boolean translated = false;
+        while (true) {
+            if (name.startsWith("item.")) {
+                name = name.substring(5);
+                translated = true;
+            } else if (name.startsWith("block.")) {
+                name = name.substring(6);
+                translated = true;
+            } else if (name.startsWith("tile.")) {
+                name = name.substring(5);
+                translated = true;
+            } else {
+                break;
+            }
         }
         int colon = name.indexOf(':');
         if (colon >= 0) {
             name = name.substring(colon + 1);
+            translated = true;
+        }
+        if (name.startsWith("minecraft.")) {
+            name = name.substring(10);
+        } else if (translated) {
+            int dot = name.indexOf('.');
+            if (dot > 0) {
+                name = name.substring(dot + 1);
+            }
         }
         return name;
     }

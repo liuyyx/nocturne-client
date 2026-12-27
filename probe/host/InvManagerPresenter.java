@@ -12,18 +12,26 @@ public final class InvManagerPresenter {
     private final InvManagerCapabilities.WorldView world;
     private final InvManagerCapabilities.RuntimeReporter runtime;
     private final InvManagerCapabilities.Log log;
+    private final InvManagerCapabilities.RuntimeBridge bridge;
     private final InvManager model = new InvManager(new InvManager.Config());
     private InvManager.Plan plan;
     private int moveIndex;
     private long nextActionAt;
     private long nextCheckAt;
     private Object lastScreen;
+    private long openedGeneration = Long.MIN_VALUE;
+    private long planGeneration;
     private boolean wasOpen;
     private boolean cleanLogged;
     private boolean enabled;
     private String runtimeState;
 
     public InvManagerPresenter(InvManagerCapabilities.Context context) {
+        this(context, null);
+    }
+
+    public InvManagerPresenter(InvManagerCapabilities.Context context,
+            InvManagerCapabilities.RuntimeBridge bridge) {
         this.settings = context.settings();
         this.player = context.player();
         this.inventory = context.inventory();
@@ -31,6 +39,7 @@ public final class InvManagerPresenter {
         this.world = context.world();
         this.runtime = context.runtime();
         this.log = context.log();
+        this.bridge = bridge;
         this.enabled = settings.flag("invManager", false);
         syncConfig();
     }
@@ -46,11 +55,26 @@ public final class InvManagerPresenter {
     }
 
     private void reportRuntime(String token) {
+        if (bridge != null) {
+            runtimeState = token;
+            bridge.state(token);
+            return;
+        }
         if (token == null ? runtimeState == null : token.equals(runtimeState)) {
             return;
         }
         runtimeState = token;
         runtime.runtime("invManager", token);
+    }
+
+    /** Clears retained plan/screen state after a runtime fault or denial. */
+    public void resetAfterFault() {
+        plan = null;
+        moveIndex = 0;
+        lastScreen = null;
+        openedGeneration = Long.MIN_VALUE;
+        wasOpen = false;
+        cleanLogged = false;
     }
 
     public void tick() {
@@ -81,6 +105,7 @@ public final class InvManagerPresenter {
                 plan = null;
             }
             lastScreen = null;
+            openedGeneration = Long.MIN_VALUE;
             return;
         }
         if (!enabled) {
@@ -90,6 +115,7 @@ public final class InvManagerPresenter {
                 plan = null;
             }
             lastScreen = null;
+            openedGeneration = Long.MIN_VALUE;
             return;
         }
         syncConfig();
@@ -99,17 +125,33 @@ public final class InvManagerPresenter {
             return;
         }
         long now = System.currentTimeMillis();
-        Object screenObject = screen.screenObject();
-        if (screenObject != lastScreen) {
-            lastScreen = screenObject;
+        long generation = bridge != null ? bridge.generation() : 0L;
+        boolean opened;
+        if (bridge != null) {
+            opened = generation != openedGeneration;
+            if (opened) {
+                openedGeneration = generation;
+            }
+        } else {
+            Object screenObject = screen.screenObject();
+            opened = screenObject != lastScreen;
+            if (opened) {
+                lastScreen = screenObject;
+            }
+        }
+        if (opened) {
             wasOpen = true;
             cleanLogged = false;
             plan = null;
             moveIndex = 0;
+            planGeneration = generation;
             nextActionAt = now + InvManager.delayFor(model.config(), 0);
             nextCheckAt = nextActionAt;
             log("invmanager menu open invCount=" + inventory.count());
             logSnapshot("invmanager before", snapshot(menu));
+        }
+        if (bridge != null && bridge.pendingConfirmation()) {
+            return;
         }
         if (plan != null) {
             if (now < nextActionAt) {
@@ -123,7 +165,19 @@ public final class InvManagerPresenter {
             InvManager.Move move = plan.moves.get(moveIndex);
             StringBuilder slots = new StringBuilder();
             for (InvManager.Click click : move.clicks) {
-                menu.click(click.slot, click.button, click.mode);
+                boolean accepted = bridge != null
+                        ? bridge.click(click.slot, click.button, click.mode, planGeneration,
+                                move.expected)
+                        : true;
+                if (bridge == null) {
+                    menu.click(click.slot, click.button, click.mode);
+                }
+                if (!accepted) {
+                    plan = null;
+                    moveIndex = 0;
+                    log("invmanager stop reason=write_rejected");
+                    return;
+                }
                 if (slots.length() > 0) {
                     slots.append(",");
                 }
@@ -157,6 +211,7 @@ public final class InvManagerPresenter {
         }
         plan = candidate;
         moveIndex = 0;
+        planGeneration = generation;
         nextActionAt = now + InvManager.delayFor(model.config(), 0);
         nextCheckAt = nextActionAt;
         log("invmanager plan moves=" + plan.moves.size() + " clicks=" + plan.clicks.size()
@@ -220,21 +275,38 @@ public final class InvManagerPresenter {
                 || "honey_bottle".equals(name) || "golden_apple".equals(name);
     }
 
-    private static String normalize(String raw) {
+    static String normalize(String raw) {
         if (raw == null) {
             return "";
         }
-        String name = raw.toLowerCase(Locale.ROOT);
-        if (name.startsWith("item.")) {
-            name = name.substring(5);
-        } else if (name.startsWith("block.")) {
-            name = name.substring(6);
-        } else if (name.startsWith("tile.")) {
-            name = name.substring(5);
+        String name = raw.trim().toLowerCase(Locale.ROOT);
+        boolean translated = false;
+        while (true) {
+            if (name.startsWith("item.")) {
+                name = name.substring(5);
+                translated = true;
+            } else if (name.startsWith("block.")) {
+                name = name.substring(6);
+                translated = true;
+            } else if (name.startsWith("tile.")) {
+                name = name.substring(5);
+                translated = true;
+            } else {
+                break;
+            }
         }
         int colon = name.indexOf(':');
         if (colon >= 0) {
             name = name.substring(colon + 1);
+            translated = true;
+        }
+        if (name.startsWith("minecraft.")) {
+            name = name.substring(10);
+        } else if (translated) {
+            int dot = name.indexOf('.');
+            if (dot > 0) {
+                name = name.substring(dot + 1);
+            }
         }
         return name;
     }

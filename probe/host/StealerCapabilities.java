@@ -90,6 +90,22 @@ public final class StealerCapabilities {
         void runtime(String id, String token);
     }
 
+    /**
+     * Optional shared inventory runtime integration used by hosts that adopt R2.
+     * Implementations are supplied only by the injected runtime host adapters.
+     */
+    public interface RuntimeBridge {
+        long generation();
+
+        boolean pendingConfirmation();
+
+        boolean take(int slot, long expectedGeneration);
+
+        boolean close(long expectedGeneration);
+
+        void state(String token);
+    }
+
     public interface Log {
         void info(String message);
     }

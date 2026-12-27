@@ -30,6 +30,7 @@ pub enum HostStatus {
     Unsupported,
     UnsupportedModule,
     Failed,
+    ModuleFailed,
     Active,
     Idle,
     PausedScreen,
@@ -59,6 +60,12 @@ impl HostStatus {
                 "Saved · label drawing failed; disable and enable to retry"
             }
             (HostStatus::Failed, Lang::Zh) => "已保存 · 标签绘制失败，关闭再开启重试",
+            (HostStatus::ModuleFailed, Lang::En) => {
+                "Saved · module failed; reopen the window or re-enter the world to retry"
+            }
+            (HostStatus::ModuleFailed, Lang::Zh) => {
+                "已保存 · 模块失败，请重新打开窗口或重进世界重试"
+            },
             (HostStatus::Active, Lang::En) => "Saved · running in game",
             (HostStatus::Active, Lang::Zh) => "已保存 · 游戏中运行",
             (HostStatus::Idle, Lang::En) => "Saved · waiting for trigger",
@@ -99,6 +106,7 @@ fn applied_status(response: &str, request: &str) -> Option<HostStatus> {
     tick.parse::<i64>().ok()?;
     match kind {
         "failed" => Some(HostStatus::Failed),
+        "module-failed" => Some(HostStatus::ModuleFailed),
         "not-ready" => Some(HostStatus::NotReady),
         "unsupported" => Some(HostStatus::Unsupported),
         "unsupported-module" => Some(HostStatus::UnsupportedModule),
@@ -575,6 +583,7 @@ mod tests {
         let request = "1 00000000-0000-0000-0000-000000000001 names 1 true";
         for (token, expected) in [
             ("failed", HostStatus::Failed),
+            ("module-failed", HostStatus::ModuleFailed),
             ("not-ready", HostStatus::NotReady),
             ("unsupported", HostStatus::Unsupported),
             ("unsupported-module", HostStatus::UnsupportedModule),
@@ -727,6 +736,11 @@ mod tests {
                 HostStatus::Failed,
                 "Saved · label drawing failed; disable and enable to retry",
                 "已保存 · 标签绘制失败，关闭再开启重试",
+            ),
+            (
+                HostStatus::ModuleFailed,
+                "Saved · module failed; reopen the window or re-enter the world to retry",
+                "已保存 · 模块失败，请重新打开窗口或重进世界重试",
             ),
             (
                 HostStatus::Active,

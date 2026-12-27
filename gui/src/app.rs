@@ -392,7 +392,7 @@ impl App {
         if let Some(status) = self.host_status {
             let color = match status {
                 HostStatus::Active => palette.accent,
-                HostStatus::Failed => palette.danger,
+                HostStatus::Failed | HostStatus::ModuleFailed => palette.danger,
                 HostStatus::Unsupported => palette.warn,
                 _ => palette.text_muted,
             };

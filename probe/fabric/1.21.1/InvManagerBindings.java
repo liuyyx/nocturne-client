@@ -10,14 +10,14 @@ final class InvManagerBindings implements InvManagerCapabilities.Context,
         InvManagerCapabilities.Log {
     private final class_310 game;
     private final Settings settings;
-    private class_1723 lastMenu;
-    private class_636 lastController;
-    private class_746 lastPlayer;
-    private MenuBinding lastBinding;
+    private final InventoryRuntime runtime;
+    private final MenuBinding menuBinding;
 
-    InvManagerBindings(class_310 game, Settings settings) {
+    InvManagerBindings(class_310 game, Settings settings, InventoryRuntime runtime) {
         this.game = game;
         this.settings = settings;
+        this.runtime = runtime;
+        this.menuBinding = new MenuBinding(runtime);
     }
 
     @Override
@@ -67,29 +67,19 @@ final class InvManagerBindings implements InvManagerCapabilities.Context,
 
     @Override
     public boolean present() {
-        return game.field_1724 != null;
+        return runtime.playerPresent();
     }
 
     @Override
     public int count() {
-        class_746 player = game.field_1724;
-        if (player == null) {
-            return 0;
-        }
-        class_1661 inventory = player.method_31548();
-        int total = 0;
-        for (int i = 0; i < 36; i++) {
-            class_1799 stack = inventory.method_5438(i);
-            if (stack != null && !stack.method_7960()) {
-                total += stack.method_7947();
-            }
-        }
-        return total;
+        return runtime.observedPlayerCount();
     }
 
     @Override
     public boolean inventoryScreen() {
-        return game.field_1755 instanceof class_490;
+        InventoryRuntime.WindowView window = runtime.window();
+        return window != null
+                && window.kind() == InventoryCapabilities.WindowKind.INVENTORY;
     }
 
     @Override
@@ -99,43 +89,32 @@ final class InvManagerBindings implements InvManagerCapabilities.Context,
 
     @Override
     public Object screenObject() {
-        return game.field_1755;
+        InventoryRuntime.WindowView window = runtime.window();
+        return window == null ? null : window.identity();
     }
 
     @Override
     public InvManagerCapabilities.MenuView menu() {
-        class_437 screen = game.field_1755;
-        if (!(screen instanceof class_490)) {
+        InventoryRuntime.WindowView window = runtime.window();
+        if (window == null
+                || window.kind() != InventoryCapabilities.WindowKind.INVENTORY) {
             return null;
         }
-        class_1723 menu = (class_1723) ((class_490) screen).method_17577();
-        if (menu == null) {
-            return null;
-        }
-        class_746 player = game.field_1724;
-        class_636 controller = game.field_1761;
-        if (player == null || controller == null) {
-            return null;
-        }
-        if (menu == lastMenu && controller == lastController && player == lastPlayer
-                && lastBinding != null) {
-            return lastBinding;
-        }
-        lastMenu = menu;
-        lastController = controller;
-        lastPlayer = player;
-        lastBinding = new MenuBinding(menu, controller, player);
-        return lastBinding;
+        return menuBinding;
     }
 
     @Override
     public boolean singleplayer() {
-        return game.method_1542();
+        return runtime.singleplayer();
     }
 
     @Override
     public void runtime(String id, String token) {
-        settings.runtime(id, token);
+        if ("invManager".equals(id)) {
+            runtime.reportModuleToken(InventoryRuntime.Module.INV_MANAGER, token);
+        } else {
+            settings.runtime(id, token);
+        }
     }
 
     @Override
@@ -143,57 +122,35 @@ final class InvManagerBindings implements InvManagerCapabilities.Context,
         System.out.println(message);
     }
 
-    private static class_1713 clickType(int mode) {
-        switch (mode) {
-            case 1:
-                return class_1713.field_7794;
-            case 2:
-                return class_1713.field_7791;
-            case 3:
-                return class_1713.field_7796;
-            case 4:
-                return class_1713.field_7795;
-            case 5:
-                return class_1713.field_7789;
-            case 6:
-                return class_1713.field_7793;
-            default:
-                return class_1713.field_7790;
-        }
-    }
-
     private static final class MenuBinding implements InvManagerCapabilities.MenuView {
-        private final class_1723 menu;
-        private final class_636 controller;
-        private final class_746 player;
+        private final InventoryRuntime runtime;
 
-        MenuBinding(class_1723 menu, class_636 controller, class_746 player) {
-            this.menu = menu;
-            this.controller = controller;
-            this.player = player;
+        MenuBinding(InventoryRuntime runtime) {
+            this.runtime = runtime;
         }
 
         @Override
         public int windowId() {
-            return menu.field_7763;
+            InventoryRuntime.WindowView window = runtime.window();
+            return window == null ? -1 : window.windowId();
         }
 
         @Override
         public InvManagerCapabilities.SlotView slot(int menuSlot) {
-            class_1735 slot = menu.method_7611(menuSlot);
-            class_1799 stack = slot == null ? null : slot.method_7677();
-            if (stack == null || stack.method_7960() || stack.method_7947() <= 0) {
+            int logical = menuSlot >= 36 && menuSlot <= 44 ? menuSlot - 36 : menuSlot;
+            InventoryCapabilities.Item item = runtime.observedPlayerSlot(logical);
+            if (item == null || item.empty || item.count <= 0) {
                 return new InvManagerCapabilities.SlotView(true, 0, 1, "", 0, false);
             }
-            class_1792 item = stack.method_7909();
-            return new InvManagerCapabilities.SlotView(false, stack.method_7947(),
-                    stack.method_7914(), item.method_7876(), stack.method_7919(),
-                    item instanceof class_1747);
+            return new InvManagerCapabilities.SlotView(false, item.count, item.maxStack,
+                    item.name, item.damage, item.blockItem);
         }
 
         @Override
         public void click(int slot, int button, int mode) {
-            controller.method_2906(menu.field_7763, slot, button, clickType(mode), player);
+            int logical = slot >= 36 && slot <= 44 ? slot - 36 : slot;
+            runtime.submit(InventoryRuntime.Owner.INV_MANAGER,
+                    InventoryRuntime.WriteAction.CLICK, logical, button, mode);
         }
     }
 }

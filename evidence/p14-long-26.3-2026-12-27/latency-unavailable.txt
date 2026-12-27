@@ -1,0 +1,1 @@
+Fabric 26.3 Host does not call Settings.logLatency; no latency.jsonl written. Per-click request->ack latency recorded in events.jsonl ack_ms.

@@ -1,0 +1,15 @@
+11:36:13 game pid 2072807; warmup 60s
+11:37:14 baseline rss=3042288 threads=72 fds=244 netty=3
+11:37:24 reentry 1 ok=True dur=10.31 rss=3235672 thr=91
+11:37:34 reentry 2 ok=True dur=10.03 rss=3303880 thr=88
+11:37:44 reentry 3 ok=True dur=9.9 rss=3310016 thr=90
+11:37:54 reentry 4 ok=True dur=9.87 rss=3323216 thr=92
+11:38:03 reentry 5 ok=True dur=9.79 rss=3332024 thr=98
+11:38:14 reentry 6 ok=True dur=10.08 rss=3385668 thr=98
+11:38:23 reentry 7 ok=True dur=9.87 rss=3392268 thr=99
+11:38:33 reentry 8 ok=True dur=10.08 rss=3416044 thr=103
+11:38:43 reentry 9 ok=True dur=9.88 rss=3433140 thr=111
+11:38:53 reentry 10 ok=True dur=9.87 rss=3478908 thr=108
+11:38:53 settle 60s
+11:39:54 final rss=3504724 threads=103 fds=245 netty=33
+11:39:54 DONE

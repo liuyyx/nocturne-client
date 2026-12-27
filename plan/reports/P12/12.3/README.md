@@ -28,7 +28,7 @@
 
 ## 仍缺子场景与外部阻塞（P12.3 非 PASS）
 
-- 仍缺子场景：多步轨迹、矿石遮挡、自然实体、ESP 遮挡、KillAura 玩家/动物/CPS、Scaffold 延迟/四象限/黑名单、Stealer 末影箱/大箱/满包、InvManager 创造/盔甲/药水、原生新建世界；1.14.4/1.19.2 ArrayList 直拍。
+- 仍缺子场景：多步轨迹、矿石遮挡、自然实体、ESP 遮挡、KillAura 玩家/动物/CPS、Scaffold 延迟/四象限/黑名单、Stealer 末影箱/大箱/满包、InvManager 创造/盔甲/药水、原生新建世界；1.14.4/1.19.2 ArrayList 直拍；Fabric Host overlay-key 轮询与 `latency.jsonl` 产品差距（26.3 实测，见下）。
 - 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证与配置回退流程；Fabric 配置/IPC 仅 `request`/`ack` 直写，GUI 连续修改/断线仅 Forge 1.8.9 PASS。
 - 结论：P12.3 仍 **非 PASS**，不得报告 `PROJECT_COMPLETE`。
 
@@ -638,3 +638,8 @@
 
 - 优化版 `1.16.5/probe.jar`（sha256 `a32d009a0471e2374c42f8b14f60eaff0f5926f173738bb323792acb42c5547b`，186624B）六模块 parity 全部 PASS：HUD（全关无 runtime 残留、重开恢复）、World（names/worldEsp/worldOre/worldTraj）、KillAura、Scaffold、Stealer、InvManager（重测）；未设 `NOCTURNE_FRAMES`/`NOCTURNE_FIXTURE`，工作目录无 `frames.jsonl`，无产品异常/崩溃；证据 `evidence/phase1-1165-opt-parity-2026-12-27/`。
 - 同版 P14.1 基准见 `evidence/p14-anchor-1.16.5-opt-2026-12-27/`：P95 中位 26.416ms（优化前 26.276ms，基本持平略差；无 Full GC）。P12.3 矩阵结论不变（仍非 PASS）。
+
+## 2026-12-27 Fabric 26.3 长稳与 Host 产品差距（P12.3 缺口）
+
+- 26.3 替代锚点长稳 FAIL（`evidence/p14-long-26.3-2026-12-27/summary.md`）：世界 20/20、GUI 100/100、IPC 重连 10/10 完成，无崩溃/死锁/卡输入/配置损坏；RSS 1,658→3,470 MB（+109.27%）、线程 78→107（+37.18%，Netty Local IO 40）、FD 238 稳定、配置 sha 稳定。无 Probe 对照（`evidence/p14-long-26.3-control-2026-12-27/summary.md`）10/10 世界重进：RSS 2,971→3,423 MB（+15.20%）、线程 72→103（+43.06%）、Netty Local IO 3→33、FGC 0，确认 26.3 上游 Fabric/Minecraft 同样累积 Netty 线程与 RSS、非 Probe 引入。
+- 产品差距：26.3 Host 无 Right Shift overlay-key 轮询（未调用 `settings.overlay()`，物理 RShift 不能唤起覆盖界面，本轮用共享桥 `hold` 文件注入验证 GUI/IPC）；Host 未调用 `Settings.logLatency`，state 无 `latency.jsonl`（测试改用 ack/sha）。证据收尾截断已在 summary 说明。P12.3 仍非 PASS。

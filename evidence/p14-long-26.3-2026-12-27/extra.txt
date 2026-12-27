@@ -1,0 +1,120 @@
+=== milestones ===
+0 baseline rss 1658 MB thr 78 fd 238 cpu None gpu 12.0 vram 1442.0 gui_rss 329 gui_thr 48
+300 loop rss 2526 MB thr 62 fd 238 cpu 186.7 gpu 12.0 vram 1104.0 gui_rss 537 gui_thr 48
+600 loop rss 2925 MB thr 93 fd 238 cpu 211.4 gpu 8.0 vram 1290.0 gui_rss 538 gui_thr 48
+900 loop rss 2650 MB thr 100 fd 239 cpu 143.1 gpu 6.0 vram 1408.0 gui_rss 476 gui_thr 48
+1200 loop rss 3081 MB thr 77 fd 238 cpu 174.3 gpu 12.0 vram 1095.0 gui_rss 537 gui_thr 48
+1500 loop rss 3222 MB thr 108 fd 238 cpu 204.4 gpu 25.0 vram 1095.0 gui_rss 537 gui_thr 48
+1800 loop rss 3323 MB thr 113 fd 239 cpu 187.4 gpu 25.0 vram 1085.0 gui_rss 537 gui_thr 48
+2100 loop rss 3369 MB thr 107 fd 238 cpu 114.0 gpu 18.0 vram 1085.0 gui_rss 537 gui_thr 48
+2400 loop rss 3390 MB thr 112 fd 238 cpu 211.5 gpu 30.0 vram 1085.0 gui_rss 537 gui_thr 48
+2700 loop rss 3434 MB thr 113 fd 239 cpu 141.5 gpu 11.0 vram 1085.0 gui_rss 537 gui_thr 48
+3000 loop rss 3466 MB thr 107 fd 238 cpu 112.8 gpu 13.0 vram 1085.0 gui_rss 537 gui_thr 48
+3300 loop rss 3472 MB thr 112 fd 238 cpu 207.4 gpu 24.0 vram 1087.0 gui_rss 537 gui_thr 48
+3600 loop rss 3469 MB thr 107 fd 238 cpu 118.3 gpu 17.0 vram 1047.0 gui_rss 537 gui_thr 48
+3660 final rss 3470 MB thr 107 fd 238 cpu 119.9 gpu 30.0 vram 1047.0 gui_rss 537 gui_thr 48
+=== threads full names ===
+named 103 total lines 951
+1 Attach Listener
+1 C1 CompilerThread0
+1 C2 CompilerThread0
+1 Common-Cleaner
+1 Fabric event invoker generator
+1 Finalizer
+1 G1 Conc#0
+1 G1 Conc#1
+1 G1 Conc#2
+1 G1 Conc#3
+1 G1 Main Marker
+1 G1 Refine#0
+1 G1 Service
+1 GC Thread#0
+1 GC Thread#1
+1 GC Thread#10
+1 GC Thread#11
+1 GC Thread#12
+1 GC Thread#13
+1 GC Thread#14
+1 GC Thread#2
+1 GC Thread#3
+1 GC Thread#4
+1 GC Thread#5
+1 GC Thread#6
+1 GC Thread#7
+1 GC Thread#8
+1 GC Thread#9
+1 IO-Worker-95
+1 IO-Worker-96
+1 JNA Cleaner
+1 Minecraft Services Discovery
+1 Monitor Deflation Thread
+1 Netty Local IO #0
+1 Netty Local IO #1
+1 Netty Local IO #10
+1 Netty Local IO #11
+1 Netty Local IO #12
+1 Netty Local IO #13
+1 Netty Local IO #14
+1 Netty Local IO #15
+1 Netty Local IO #16
+1 Netty Local IO #17
+1 Netty Local IO #18
+1 Netty Local IO #19
+1 Netty Local IO #2
+1 Netty Local IO #20
+1 Netty Local IO #21
+1 Netty Local IO #22
+1 Netty Local IO #23
+1 Netty Local IO #24
+1 Netty Local IO #25
+1 Netty Local IO #26
+1 Netty Local IO #27
+1 Netty Local IO #28
+1 Netty Local IO #29
+1 Netty Local IO #3
+1 Netty Local IO #30
+1 Netty Local IO #31
+1 Netty Local IO #32
+1 Netty Local IO #33
+1 Netty Local IO #34
+1 Netty Local IO #35
+1 Netty Local IO #36
+1 Netty Local IO #37
+1 Netty Local IO #38
+1 Netty Local IO #39
+1 Netty Local IO #4
+1 Netty Local IO #5
+1 Netty Local IO #6
+1 Netty Local IO #7
+1 Netty Local IO #8
+1 Netty Local IO #9
+1 Nocturne settings
+1 Notification Thread
+1 Reference Handler
+1 Render thread
+1 Server thread
+1 Service Thread
+1 Signal Dispatcher
+1 Sound engine
+1 Timer hack thread
+1 VM Periodic Task Thread
+1 VM Thread
+1 Worker-Main-210
+1 Worker-Main-211
+1 Worker-Main-212
+1 Worker-Main-213
+1 Worker-Main-214
+1 Worker-Main-215
+1 Worker-Main-216
+1 Worker-Main-217
+1 Worker-Main-218
+1 Worker-Main-219
+1 Worker-Main-220
+1 Worker-Main-221
+1 Worker-Main-222
+1 Worker-Main-223
+1 Worker-Main-224
+1 Worker-Main-225
+1 Worker-Main-226
+1 Worker-Main-227
+1 Worker-Main-228

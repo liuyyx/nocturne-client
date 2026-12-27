@@ -1,0 +1,44 @@
+EVENTS 40
+world_reentry total 20 ok 20 fail 0
+gui_batch total 10 ok 10 fail 0
+gui_reconnect total 10 ok 10 fail 0
+world reentry durations min/max/avg 6.87 11.97 8.5
+gui batch ops/ack 100 ack_ms n 100
+ack_ms p50/p95/max 341.3 372.7 430.0
+latency_available any False
+gui reconnect conv [0.0, 0.0, 0.1, 0.0, 0.0, 0.0, 0.05, 0.05, 0.05, 0.05]
+RESOURCES 121
+baseline {'rss_kb': 1698128, 'threads': 78, 'fds': 238, 'cpu_pct': None, 'gpu_util': 12.0, 'vram_mb': 1442.0, 'gui_rss_kb': 336812, 'gui_threads': 48, 'gui_conf_sha': 'd6a443a4718e', 'req_rev': 35, 'ack_ok': True}
+final {'rss_kb': 3553728, 'threads': 107, 'fds': 238, 'cpu_pct': 119.9, 'gpu_util': 30.0, 'vram_mb': 1047.0, 'gui_rss_kb': 550100, 'gui_threads': 48, 'gui_conf_sha': 'd6a443a4718e', 'req_rev': 25, 'ack_ok': True}
+rss_kb min/max/avg (658264, 3555512, 3159192.9)
+threads min/max/avg (59, 114, 99.5)
+fds min/max/avg (238, 239, 238.2)
+cpu_pct min/max/avg (92.2, 230.3, 164.2)
+gpu_util min/max/avg (6.0, 39.0, 17.0)
+vram_mb min/max/avg (931.0, 1495.0, 1130.7)
+gui_rss_kb min/max/avg (334852, 550740, 526065.1)
+gui_threads min/max/avg (48, 48, 48.0)
+rss delta 1855600 pct 109.27
+threads delta 29 pct 37.18
+fds delta 0
+vram delta -395.0 pct -27.39
+gui sha unique ['d6a443a4718e']
+ack_ok all True
+req_ids Counter({'hudInventory': 99, 'names': 22})
+threads.txt names count 103
+netty count 40 [('Netty Local IO #0', 1), ('Netty Local IO #1', 1), ('Netty Local IO #2', 1), ('Netty Local IO #3', 1), ('Netty Local IO #4', 1)]
+top thread groups [('Render thread', 1), ('Reference Handler', 1), ('Finalizer', 1), ('Signal Dispatcher', 1), ('Service Thread', 1), ('Monitor Deflation Thread', 1), ('C2 CompilerThread0', 1), ('C1 CompilerThread0', 1), ('Notification Thread', 1), ('Common-Cleaner', 1), ('JNA Cleaner', 1), ('Timer hack thread', 1), ('Minecraft Services Discovery', 1), ('Fabric event invoker generator', 1), ('Nocturne settings', 1)]
+gui-conf-sha baseline d6a443a4718ecb614d1133bc5f0efd567e151f0fbde3768fb28372ee405c7885 | final d6a443a4718ecb614d1133bc5f0efd567e151f0fbde3768fb28372ee405c7885
+latency file exists False latency note True
+log world tick unavailable 0
+log world render unavailable 0
+log product trajectory read failed 0
+log Exception 37
+log ERROR 11
+log FATAL 0
+log fell out of the world 0
+log Stopping server 22
+log joined the game 23
+log Saving and pausing game 37
+log lines 1326 gui.log bytes 1540
+files ['events.jsonl', 'game.log', 'gui-conf-sha.txt', 'gui.conf.baseline', 'gui.conf.final', 'gui.log', 'hashes.txt', 'heap-info.txt', 'jstat-final.txt', 'latency-unavailable.txt', 'resources.jsonl', 'runner.log', 'save-level.dat.bak', 'threads.txt']

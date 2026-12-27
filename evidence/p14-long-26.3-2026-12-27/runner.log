@@ -1,0 +1,43 @@
+baseline sha d6a443a4718ecb614d1133bc5f0efd567e151f0fbde3768fb28372ee405c7885
+10:28:11 loop start (warmup >=60s in fixed world)
+10:28:20 event world_reentry_1 ok=True at t=9.5
+10:29:07 event gui_batch_1 ok=True at t=56.8
+10:30:05 event gui_reconnect_1 ok=True at t=114.2
+10:31:20 event world_reentry_2 ok=True at t=189.6
+10:32:06 event gui_batch_2 ok=True at t=236.0
+10:33:03 event gui_reconnect_2 ok=True at t=292.5
+10:34:21 event world_reentry_3 ok=True at t=370.2
+10:35:07 event gui_batch_3 ok=True at t=416.3
+10:36:03 event gui_reconnect_3 ok=True at t=472.4
+10:37:20 event world_reentry_4 ok=True at t=549.5
+10:38:07 event gui_batch_4 ok=True at t=596.1
+10:39:02 event gui_reconnect_4 ok=True at t=651.8
+10:40:21 event world_reentry_5 ok=True at t=730.1
+10:41:07 event gui_batch_5 ok=True at t=776.6
+10:42:04 event gui_reconnect_5 ok=True at t=834.1
+10:43:22 event world_reentry_6 ok=True at t=912.0
+10:44:07 event gui_batch_6 ok=True at t=956.8
+10:45:04 event gui_reconnect_6 ok=True at t=1013.3
+10:46:20 event world_reentry_7 ok=True at t=1089.6
+10:47:07 event gui_batch_7 ok=True at t=1136.5
+10:48:03 event gui_reconnect_7 ok=True at t=1192.4
+10:49:20 event world_reentry_8 ok=True at t=1269.4
+10:50:07 event gui_batch_8 ok=True at t=1316.2
+10:51:02 event gui_reconnect_8 ok=True at t=1372.0
+10:52:20 event world_reentry_9 ok=True at t=1449.2
+10:53:07 event gui_batch_9 ok=True at t=1496.2
+10:54:03 event gui_reconnect_9 ok=True at t=1552.1
+10:55:20 event world_reentry_10 ok=True at t=1629.2
+10:56:07 event gui_batch_10 ok=True at t=1676.2
+10:57:02 event gui_reconnect_10 ok=True at t=1732.0
+10:58:20 event world_reentry_11 ok=True at t=1809.3
+11:01:18 event world_reentry_12 ok=True at t=1987.1
+11:04:18 event world_reentry_13 ok=True at t=2167.2
+11:07:18 event world_reentry_14 ok=True at t=2347.1
+11:10:18 event world_reentry_15 ok=True at t=2527.2
+11:13:17 event world_reentry_16 ok=True at t=2707.0
+11:16:18 event world_reentry_17 ok=True at t=2887.2
+11:19:18 event world_reentry_18 ok=True at t=3067.2
+11:22:18 event world_reentry_19 ok=True at t=3247.1
+11:25:17 event world_reentry_20 ok=True at t=3426.9
+11:29:11 DONE loop 3661.0 s

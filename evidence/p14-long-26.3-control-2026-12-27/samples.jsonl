@@ -1,0 +1,12 @@
+{"t": 1798342633.2665534, "pid": 2072807, "rss_kb": 3042288, "threads": 72, "fds": 244, "gpu_util": 22.0, "vram_mb": 899.0, "phase": "baseline"}
+{"t": 1798342644.3187761, "pid": 2072807, "rss_kb": 3235672, "threads": 91, "fds": 247, "gpu_util": 45.0, "vram_mb": 1056.0, "phase": "reentry_1"}
+{"t": 1798342654.3477829, "pid": 2072807, "rss_kb": 3303880, "threads": 88, "fds": 246, "gpu_util": 19.0, "vram_mb": 1056.0, "phase": "reentry_2"}
+{"t": 1798342664.2463384, "pid": 2072807, "rss_kb": 3310016, "threads": 90, "fds": 246, "gpu_util": 16.0, "vram_mb": 1058.0, "phase": "reentry_3"}
+{"t": 1798342674.133521, "pid": 2072807, "rss_kb": 3323216, "threads": 92, "fds": 246, "gpu_util": 46.0, "vram_mb": 1058.0, "phase": "reentry_4"}
+{"t": 1798342683.9128528, "pid": 2072807, "rss_kb": 3332024, "threads": 98, "fds": 246, "gpu_util": 10.0, "vram_mb": 1058.0, "phase": "reentry_5"}
+{"t": 1798342693.9990404, "pid": 2072807, "rss_kb": 3385668, "threads": 98, "fds": 246, "gpu_util": 25.0, "vram_mb": 1058.0, "phase": "reentry_6"}
+{"t": 1798342703.874896, "pid": 2072807, "rss_kb": 3392268, "threads": 99, "fds": 246, "gpu_util": 5.0, "vram_mb": 1058.0, "phase": "reentry_7"}
+{"t": 1798342713.944602, "pid": 2072807, "rss_kb": 3416044, "threads": 103, "fds": 246, "gpu_util": 15.0, "vram_mb": 1058.0, "phase": "reentry_8"}
+{"t": 1798342723.8268983, "pid": 2072807, "rss_kb": 3433140, "threads": 111, "fds": 246, "gpu_util": 10.0, "vram_mb": 1058.0, "phase": "reentry_9"}
+{"t": 1798342733.7051253, "pid": 2072807, "rss_kb": 3478908, "threads": 108, "fds": 246, "gpu_util": 26.0, "vram_mb": 1058.0, "phase": "reentry_10"}
+{"t": 1798342793.7343616, "pid": 2072807, "rss_kb": 3504724, "threads": 103, "fds": 245, "gpu_util": 31.0, "vram_mb": 1058.0, "phase": "final"}

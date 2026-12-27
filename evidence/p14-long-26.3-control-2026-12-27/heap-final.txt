@@ -1,0 +1,3 @@
+2072807:
+garbage-first heap   total reserved 3145728K, committed 2107392K, used 1508654K [0x0000000740000000, 0x0000000800000000)
+ region size 2048K, 301 young (616448K), 26 survivors (53248K)

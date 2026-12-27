@@ -66,6 +66,48 @@ public final class StealerTest {
         check(!Stealer.acceptsTitle("container.chestDouble", "大箱子", 3, false),
                 "large chest key wrong rows rejected");
 
+        check(Stealer.acceptsTitle("箱子", 3, false, "箱子", "大箱子", "末影箱"),
+                "localized chinese chest accepted");
+        check(Stealer.acceptsTitle("大箱子", 6, false, "箱子", "大箱子", "末影箱"),
+                "localized chinese large chest accepted");
+        check(!Stealer.acceptsTitle("末影箱", 3, false, "箱子", "大箱子", "末影箱"),
+                "localized chinese ender chest off");
+        check(Stealer.acceptsTitle("末影箱", 3, true, "箱子", "大箱子", "末影箱"),
+                "localized chinese ender chest accepted");
+        check(Stealer.acceptsTitle("Chest", 3, false, "Chest", "Large Chest", "Ender Chest"),
+                "localized english chest accepted");
+        check(Stealer.acceptsTitle("Large Chest", 6, false, "Chest", "Large Chest", "Ender Chest"),
+                "localized english large chest accepted");
+        check(!Stealer.acceptsTitle("我的箱子", 3, false, "箱子", "大箱子", "末影箱"),
+                "localized custom name rejected");
+        check(!Stealer.acceptsTitle("My Chest", 3, false, "箱子", "大箱子", "末影箱"),
+                "localized english custom name rejected");
+        check(!Stealer.acceptsTitle("Chest", 3, false, "箱子", "大箱子", "末影箱"),
+                "english title rejected on chinese locale");
+        check(!Stealer.acceptsTitle("大箱子", 3, false, "箱子", "大箱子", "末影箱"),
+                "localized row mismatch large chest rejected");
+        check(!Stealer.acceptsTitle("箱子", 6, false, "箱子", "大箱子", "末影箱"),
+                "localized row mismatch chest rejected");
+        check(!Stealer.acceptsTitle("", 3, false, "箱子", "大箱子", "末影箱"),
+                "localized empty title rejected");
+        check(!Stealer.acceptsTitle((String) null, 3, false, "箱子", "大箱子", "末影箱"),
+                "localized null title rejected");
+        check(Stealer.acceptsTitle("Chest", 3, false, null, null, null),
+                "unavailable localization english fallback");
+        check(Stealer.acceptsTitle("container.chest", "箱子", 3, false, "箱子", "大箱子", "末影箱"),
+                "localized key precedence");
+        check(!Stealer.acceptsTitle("custom.chest", "箱子", 3, false, "箱子", "大箱子", "末影箱"),
+                "localized custom key rejected");
+        check("container.chest".equals(Stealer.keyForLocalizedTitle("箱子", 3, false,
+                        "箱子", "大箱子", "末影箱")),
+                "localized key derivation chest");
+        check("container.chestDouble".equals(Stealer.keyForLocalizedTitle("大箱子", 6, false,
+                        "箱子", "大箱子", "末影箱")),
+                "localized key derivation large chest");
+        check("container.enderchest".equals(Stealer.keyForLocalizedTitle("末影箱", 3, true,
+                        "箱子", "大箱子", "末影箱")),
+                "localized key derivation ender chest");
+
         check(Stealer.delayFor(config, 0) == 110, "delay min");
         check(Stealer.delayFor(config, 30) == 140, "delay max");
         int sampled = Stealer.delayFor(config, 1000);

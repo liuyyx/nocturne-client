@@ -28,15 +28,16 @@
 - 装备比较按材质档位（4/3/2/1），未精算耐久/附魔/保护；箱子格按槽位升序确定性选择，未复刻随机洗牌。
 - 仅 Forge 1.8.9；未覆盖其他版本/加载器与公共服务器。
 
-## 2026-12-27 Stealer 本地化标题修复（离线验证 PASS，中文真机进行中）
+## 2026-12-27 Stealer 本地化标题修复（Forge 中文真机 PASS；Fabric 26.3 zh_cn 环境缺资产，英文回退 PASS）
 
 - 问题：原仅按 `getTitle().getString()` 本地化显示名匹配英文 `Chest`/`Large Chest`/`Ender Chest`，中文客户端会判 `not_chest`。
-- 修复：`StealerCapabilities.ContainerView` 增加 `titleKey()`；`Stealer.acceptsTitle(key,title,rows,pick)` 优先按翻译键（`container.chest`/`container.chestDouble`/`container.enderchest`，兼容 `container.enderChest`）判断，key 为 null 时保留英文显示名兜底，自定义名/非箱子 key 拒绝。11 个 Fabric `StealerBindings` 提取翻译键（1.14.4/1.15.2 `Screen.getTitle()`→`class_2588.method_11022()`；1.16.5/1.18.1 `method_25440()` 判 `class_2588`；1.19.2–1.21.11 `method_10851()` contents 判 `class_2588`；26.3/26.4 `Component.getContents() instanceof TranslatableContents`→`getKey()`；1.21.2 复用 1.21.1）；Forge 1.8.9 `StealerOverlay` 反射 `ChatComponentTranslation.func_150268_i()`；`StealerPresenter` 传入 key；共享层无 MC 依赖。
-- 验证：`StealerTest` 53 checks（中文标题+key、自定义名拒绝、null key 英文兜底、非箱子/行数不匹配拒绝）、Java 8 probe 编译、SettingsTest、HudTest 130、WorldFeaturesTest 129、InvManager 86、FrameLog、ReferenceProjection 5/6、benchmark self-test、13 Fabric build、`bash -n` 113、`common.sha256` 17/17 PASS（日志 `/tmp/nocturne-stealer-locale/`）；中文客户端真机验证进行中。
+- 修复：Fabric 保留 `StealerCapabilities.ContainerView.titleKey()` 与 key 优先 `Stealer.acceptsTitle(key,title,rows,pick)`（11 个 `StealerBindings` 提取翻译键：1.14.4/1.15.2 `Screen.getTitle()`→`class_2588.method_11022()`；1.16.5/1.18.1 `method_25440()` 判 `class_2588`；1.19.2–1.21.11 `method_10851()` contents 判 `class_2588`；26.3/26.4 `Component.getContents() instanceof TranslatableContents`→`getKey()`；1.21.2 复用 1.21.1）。Forge 1.8.9 最终修复：`StealerOverlay` 优先 `IInventory.getName()`（`func_70005_c_`）匹配 `container.*`，再以 `StatCollector.translateToLocal`（`func_74838_a`）取当前语言 `container.chest`/`container.chestDouble`/`container.enderchest` 标准标题与屏幕 title 匹配，自定义名不等于标准标题拒绝，本地化不可用时英文兜底；`Stealer.keyForLocalizedTitle`/本地化 `acceptsTitle` 重载，保留 `ChatComponentTranslation.func_150268_i` 兜底；日志含 `title`/`key`；共享层无 MC 依赖。失败历史证据保留 `evidence/forge189-stealer-locale-2026-12-27/`、`evidence/forge189-stealer-locale-fix-2026-12-27/`。
+- 验证：`StealerTest` 72 checks；Java 8 probe 编译、SettingsTest、HudTest 130、WorldFeaturesTest 129、InvManager 86、13 Fabric build、`common.sha256` 17/17 PASS（日志 `/tmp/nocturne-stealer-locale-fix2/`）；Forge 中文真机 PASS（`evidence/forge189-stealer-locale-fix2-2026-12-27/`：普通箱 `title=箱子 key=container.chest` take apple/close；大箱 `rows=6 title=大型箱子 key=container.chestDouble` take；末影箱 `key=container.enderchest` take；`not_chest` 0、无异常）；Fabric 26.3 `zh_cn` 资产缺失（translations 加载失败，界面回退英文），英文回退 PASS（`evidence/phase1-263-stealer-locale-2026-12-27/`：普通/大/末影箱英文标题 take/close，`not_chest` 0）。
+- 未覆盖/限制：自定义名真机、GUI 改 stealer、其他物品、其他语言、其余 Fabric 中文未覆盖；Fabric 26.3 中文资产缺失属环境限制；P12.3/P15.2 仍非 PASS。
 
 ## 2026-12-27 Fabric 26.3 Stealer 多物品/部分容量/末影箱多物品（真机 PASS）
 
 - 证据 `evidence/phase1-263-stealer-multi-2026-12-27/`（未启动 GUI，游戏直连 state/request；test agent 验证）：
 - 单箱多物品/部分堆叠/部分容量 PASS：箱 98 件、背包 2208 件（1 空位）；取 sword×1、dirt×64（仅 32 补满 dirt×32，余 32 留箱槽），无空间后 `close no_eligible`；`98+2208=2306`、`65+2241=2306` 守恒，无复制/丢失。
 - 末影箱多物品/部分容量 PASS：背包 35 格 dirt×64 + 1 空位（2240），末影箱 98 件；仅取 sword×1，余物保留，`close no_eligible`；`98+2240=2338`、`97+2241=2338` 守恒。
-- 未覆盖/限制：末影箱场景未验证部分堆叠合并（单箱已验证）；仅单次样本、未测多空位/更多物品类型/空箱重开；中文客户端真机验证进行中；P12.3/P15.2 仍非 PASS。
+- 未覆盖/限制：末影箱场景未验证部分堆叠合并（单箱已验证）；仅单次样本、未测多空位/更多物品类型/空箱重开；中文客户端 Forge PASS，Fabric 26.3 zh_cn 环境缺资产（英文回退 PASS）；P12.3/P15.2 仍非 PASS。

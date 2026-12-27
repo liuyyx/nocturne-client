@@ -34,10 +34,12 @@ public final class StealerOverlay {
     private final Method getUnlocalizedName;
     private final Method getStackInSlot;
     private final Method getSizeInventory;
+    private final Method getInventoryName;
     private final Method getDisplayName;
     private final Method getUnformatted;
     private final Class<?> translationChatClass;
     private final Method getTranslationKey;
+    private final Method translateToLocal;
     private final Method windowClick;
     private final Method closeScreen;
     private final Class<?> guiChestClass;
@@ -88,11 +90,13 @@ public final class StealerOverlay {
         Class<?> inventoryInterface = Class.forName("net.minecraft.inventory.IInventory");
         this.getStackInSlot = inventoryInterface.getMethod("func_70301_a", int.class);
         this.getSizeInventory = inventoryInterface.getMethod("func_70302_i_");
+        this.getInventoryName = inventoryInterface.getMethod("func_70005_c_");
         this.getDisplayName = inventoryInterface.getMethod("func_145748_c_");
         Class<?> chatClass = Class.forName("net.minecraft.util.IChatComponent");
         this.getUnformatted = chatClass.getMethod("func_150260_c");
         this.translationChatClass = Class.forName("net.minecraft.util.ChatComponentTranslation");
         this.getTranslationKey = translationChatClass.getMethod("func_150268_i");
+        this.translateToLocal = findTranslateToLocal();
         Class<?> controllerClass = Class.forName("net.minecraft.client.multiplayer.PlayerControllerMP");
         this.windowClick = controllerClass.getMethod("func_78753_a", int.class, int.class,
                 int.class, int.class, playerClass);
@@ -116,6 +120,28 @@ public final class StealerOverlay {
             return;
         }
         model.config().pickEnderChest = settings.flag("stealerEnderChest", model.config().pickEnderChest);
+    }
+
+    private static Method findTranslateToLocal() {
+        try {
+            Class<?> statCollector = Class.forName("net.minecraft.util.StatCollector");
+            return statCollector.getMethod("func_74838_a", String.class);
+        } catch (ReflectiveOperationException ignored) {
+            // 缺少本地化 API 时退回组件 key / 英文显示名兜底。
+            // Without the localization API, fall back to component key / English title.
+            return null;
+        }
+    }
+
+    private String translate(String key) {
+        if (translateToLocal == null) {
+            return null;
+        }
+        try {
+            return (String) translateToLocal.invoke(null, key);
+        } catch (ReflectiveOperationException ignored) {
+            return null;
+        }
     }
 
     private static Field field(Class<?> type, String name) throws NoSuchFieldException {
@@ -215,10 +241,25 @@ public final class StealerOverlay {
         int rows = size / 9;
         Object chat = getDisplayName.invoke(lower);
         String title = (String) getUnformatted.invoke(chat);
-        String titleKey = translationChatClass.isInstance(chat)
-                ? (String) getTranslationKey.invoke(chat) : null;
+        Object rawName = getInventoryName.invoke(lower);
+        String titleKey = null;
+        if (rawName instanceof String) {
+            String candidate = ((String) rawName).trim();
+            if (candidate.startsWith("container.") || candidate.startsWith("minecraft:container.")) {
+                titleKey = candidate;
+            }
+        }
+        if (titleKey == null && translationChatClass.isInstance(chat)) {
+            titleKey = (String) getTranslationKey.invoke(chat);
+        }
+        String localizedChest = translate("container.chest");
+        String localizedLarge = translate("container.chestDouble");
+        String localizedEnder = translate("container.enderchest");
+        String localizedKey = Stealer.keyForLocalizedTitle(title, rows,
+                model.config().pickEnderChest, localizedChest, localizedLarge, localizedEnder);
+        String resolvedKey = titleKey != null ? titleKey : localizedKey;
         if (size % 9 != 0 || !Stealer.acceptsTitle(titleKey, title, rows,
-                model.config().pickEnderChest)) {
+                model.config().pickEnderChest, localizedChest, localizedLarge, localizedEnder)) {
             if (wasOpen) {
                 logStop("not_chest", player);
             }
@@ -237,6 +278,7 @@ public final class StealerOverlay {
             lastSize = size;
             wasOpen = true;
             log("stealer menu open rows=" + rows + " title=" + title
+                    + " key=" + (resolvedKey == null ? "?" : resolvedKey)
                     + " chestCount=" + chestCount(lower, size) + " invCount=" + inventoryCount(player));
             logChest(lower, size, "stealer chest");
         }

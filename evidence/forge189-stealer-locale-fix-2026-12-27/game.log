@@ -1,0 +1,159 @@
+[15:57:25] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[15:57:25] [main/INFO]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[15:57:25] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[15:57:26] [main/INFO]: Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[15:57:26] [main/INFO]: Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.4.0-3-cachyos, installed at /usr/lib/jvm/java-8-openjdk/jre
+[15:57:26] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[15:57:26] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[15:57:26] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[15:57:26] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[15:57:26] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[15:57:27] [main/INFO]: Found valid fingerprint for Minecraft. Certificate fingerprint cd99959656f753dc28d863b46769f7f8fbaefcfc
+[15:57:27] [main/ERROR]: FML appears to be missing any signature data. This is not a good thing
+[15:57:27] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[15:57:27] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[15:57:28] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[15:57:28] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[15:57:28] [main/INFO]: Launching wrapped minecraft {net.minecraft.client.main.Main}
+[15:57:30] [Client thread/INFO]: Setting user: NocturneTest
+[15:57:32] [Client thread/INFO]: LWJGL Version: 2.9.4
+[15:57:33] [Client thread/INFO]: Could not load splash.properties, will create a default one
+[15:57:33] [Client thread/INFO]: [net.minecraftforge.fml.client.SplashProgress:start:246]: ---- Minecraft Crash Report ----
+// This doesn't make any sense!
+
+Time: 26-12-27 下午3:57
+Description: Loading screen debug info
+
+This is just a prompt for computer specs to be printed. THIS IS NOT A ERROR
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.8.9
+	Operating System: Linux (amd64) version 7.4.0-3-cachyos
+	Java Version: 1.8.0_514, Arch Linux
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Arch Linux
+	Memory: 479904256 bytes (457 MB) / 811073536 bytes (773 MB) up to 1908932608 bytes (1820 MB)
+	JVM Flags: 1 total; -Xmx2G
+	IntCache: cache: 0, tcache: 0, allocated: 0, tallocated: 0
+	FML: 
+	Loaded coremods (and transformers): 
+	GL info: ' Vendor: 'Mesa' Version: '4.6 (Compatibility Profile) Mesa 26.3.3-arch3.1' Renderer: 'llvmpipe (LLVM 23.1.7, 256 bits)'
+[15:57:33] [Client thread/INFO]: MinecraftForge v11.15.1.2318 Initialized
+[15:57:33] [Client thread/INFO]: Replaced 229 ore recipies
+[15:57:33] [Client thread/INFO]: Found 0 mods from the command line. Injecting into mod discoverer
+[15:57:33] [Client thread/INFO]: Searching /tmp/forge189-stealer-locale-fix/game/mods for mods
+[15:57:34] [Client thread/INFO]: Mod nocturneprobe is missing the required element 'name'. Substituting nocturneprobe
+[15:57:34] [Client thread/INFO]: Forge Mod Loader has identified 4 mods to load
+[15:57:35] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at CLIENT
+[15:57:35] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at SERVER
+[15:57:35] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[15:57:35] [Client thread/INFO]: Processing ObjectHolder annotations
+[15:57:35] [Client thread/INFO]: Found 384 ObjectHolder annotations
+[15:57:35] [Client thread/INFO]: Identifying ItemStackHolder annotations
+[15:57:35] [Client thread/INFO]: Found 0 ItemStackHolder annotations
+[15:57:35] [Client thread/INFO]: Configured a dormant chunk cache size of 0
+[15:57:35] [Client thread/INFO]: Applying holder lookups
+[15:57:35] [Forge Version Check/INFO]: [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[15:57:35] [Client thread/INFO]: Holder lookups applied
+[15:57:35] [Client thread/INFO]: Injecting itemstacks
+[15:57:35] [Client thread/INFO]: Itemstack injection complete
+[15:57:35] [Client thread/INFO]: [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[15:57:35] [Client thread/ERROR]: Couldn't initialize twitch stream
+[15:57:35] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[15:57:36] [Thread-7/INFO]: Initializing LWJGL OpenAL
+[15:57:36] [Thread-7/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[15:57:36] [Thread-7/INFO]: OpenAL initialized.
+[15:57:36] [Sound Library Loader/INFO]: Sound engine started
+[15:57:38] [Client thread/INFO]: Max texture size: 16384
+[15:57:38] [Client thread/INFO]: Created: 16x16 textures-atlas
+[15:57:39] [Client thread/INFO]: [nocturne.Probe:init:155]: [Nocturne] originalHitBoxes=true
+[15:57:39] [Client thread/INFO]: [nocturne.HudOverlay:setupScenario:262]: [Nocturne] hud product mode target=real-player
+[15:57:39] [Client thread/INFO]: [nocturne.Probe:init:199]: [Nocturne] hud enabled
+[15:57:39] [Client thread/INFO]: [nocturne.Probe:init:205]: [Nocturne] world overlay registered
+[15:57:39] [Client thread/INFO]: [nocturne.Probe:init:210]: [Nocturne] killaura registered
+[15:57:39] [Client thread/INFO]: [nocturne.Probe:init:214]: [Nocturne] scaffold registered
+[15:57:39] [Client thread/INFO]: [nocturne.Probe:init:218]: [Nocturne] stealer registered
+[15:57:39] [Client thread/INFO]: [nocturne.Probe:init:222]: [Nocturne] invmanager registered
+[15:57:39] [Client thread/INFO]: Injecting itemstacks
+[15:57:39] [Client thread/INFO]: Itemstack injection complete
+[15:57:39] [Client thread/INFO]: Forge Mod Loader has successfully loaded 4 mods
+[15:57:39] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[15:57:39] [Client thread/INFO]: SoundSystem shutting down...
+[15:57:39] [Client thread/WARN]: Author: Paul Lamb, www.paulscode.com
+[15:57:39] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[15:57:40] [Thread-9/INFO]: Initializing LWJGL OpenAL
+[15:57:40] [Thread-9/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+Failed to create secure directory (/tmp/niri-cua-yfeitms_/run/pulse): 符号链接的层数过多
+[15:57:40] [Thread-9/INFO]: OpenAL initialized.
+[15:57:40] [Sound Library Loader/INFO]: Sound engine started
+[15:57:41] [Client thread/INFO]: Max texture size: 16384
+[15:57:41] [Client thread/INFO]: Created: 512x512 textures-atlas
+[15:57:42] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=disabled
+[15:57:42] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[15:57:47] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[15:57:47] [Server thread/INFO]: Generating keypair
+[15:57:48] [Server thread/ERROR]: This world was saved with mod ias which appears to be missing, things may not work well
+[15:57:48] [Server thread/ERROR]: This world was saved with mod viaforge which appears to be missing, things may not work well
+[15:57:48] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[15:57:48] [Server thread/INFO]: Applying holder lookups
+[15:57:48] [Server thread/INFO]: Holder lookups applied
+[15:57:48] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@4b6e7418)
+[15:57:48] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@4b6e7418)
+[15:57:48] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@4b6e7418)
+[15:57:48] [Server thread/INFO]: Preparing start region for level 0
+[15:57:49] [Server thread/INFO]: Changing view distance to 12, from 10
+[15:57:51] [Netty Local Client IO #0/INFO]: Server protocol version 2
+[15:57:51] [Netty Server IO #1/INFO]: Client protocol version 2
+[15:57:51] [Netty Server IO #1/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[15:57:51] [Netty Local Client IO #0/INFO]: [Netty Local Client IO #0] Client side modded connection established
+[15:57:51] [Server thread/INFO]: [Server thread] Server side modded connection established
+[15:57:51] [Server thread/INFO]: NocturneTest[local:E:2366c1ec] logged in with entity id 151 at (-454.1087329360798, 29.0, -1333.4564871694868)
+[15:57:51] [Server thread/INFO]: NocturneTest 加入了游戏
+[15:57:52] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:348]: [Nocturne] killaura world changed
+[15:57:52] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[15:57:52] [Client thread/INFO]: [nocturne.HudOverlay:updatePotions:565]: [Nocturne] hud potions active=0
+[15:57:52] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:861]: [Nocturne] hud inventory bound
+[15:57:52] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[15:57:52] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[15:57:52] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[15:57:52] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[15:57:52] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[15:57:52] [Client thread/INFO]: [nocturne.WorldOverlay:tick:970]: [Nocturne] world enabled features=names,esp,traj,ore scale=125 color=22ffdd
+[15:57:52] [Client thread/INFO]: [nocturne.HudOverlay:render:1055]: [Nocturne] hud layout loaded defaults
+[15:57:52] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[15:57:52] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=3 total=3
+[15:57:53] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[15:58:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:140]: [Nocturne] stealer enabled=true
+[15:58:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[15:58:13] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[15:58:13] [Server thread/INFO]: [NocturneTest: 清除了NocturneTest的物品栏，删除了3个物品]
+[15:58:13] [Client thread/INFO]: [CHAT] 清除了NocturneTest的物品栏，删除了3个物品
+[15:58:13] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[15:58:14] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[15:58:15] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[15:58:15] [Server thread/INFO]: [NocturneTest: 9个方块已填充]
+[15:58:15] [Client thread/INFO]: [CHAT] 9个方块已填充
+[15:58:15] [Client thread/INFO]: [nocturne.HudOverlay:tick:388]: [Nocturne] hud notices active=0 pending=0
+[15:58:15] [Client thread/INFO]: [nocturne.HudOverlay:tick:391]: [Nocturne] hud notices cleared
+[15:58:16] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[15:58:17] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[15:58:17] [Server thread/INFO]: [NocturneTest: 将 NocturneTest 传送到 -454.5，101.0，-1333.5]
+[15:58:17] [Client thread/INFO]: [CHAT] 将 NocturneTest 传送到 -454.5，101.0，-1333.5
+[15:58:18] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[15:58:19] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[15:58:19] [Server thread/INFO]: [NocturneTest: 方块已放置]
+[15:58:19] [Client thread/INFO]: [CHAT] 方块已放置
+[15:58:20] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[15:58:21] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[15:58:21] [Server thread/INFO]: [NocturneTest: 将0号物品栏的物品替换为了1 * [苹果]]
+[15:58:21] [Client thread/INFO]: [CHAT] 将0号物品栏的物品替换为了1 * [苹果]
+[15:58:23] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[15:59:53] [Client thread/INFO]: [nocturne.StealerOverlay:log:140]: [Nocturne] stealer enabled=false
+[15:59:54] [Client thread/INFO]: [nocturne.StealerOverlay:log:140]: [Nocturne] stealer enabled=true
+[15:59:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:388]: [Nocturne] hud notices active=0 pending=0
+[15:59:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:391]: [Nocturne] hud notices cleared
+[16:00:10] [Client thread/INFO]: [nocturne.StealerOverlay:log:140]: [Nocturne] stealer enabled=false

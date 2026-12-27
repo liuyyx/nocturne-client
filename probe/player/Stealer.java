@@ -92,14 +92,7 @@ public final class Stealer {
                                        boolean pickEnderChest) {
         String key = normalizeKey(titleKey);
         if (key != null) {
-            if (rows == 6) {
-                return "container.chestDouble".equals(key);
-            }
-            if (rows != 3) {
-                return false;
-            }
-            return "container.chest".equals(key)
-                    || pickEnderChest && isEnderChestKey(key);
+            return acceptsKey(key, rows, pickEnderChest);
         }
         if (title == null) {
             return false;
@@ -114,6 +107,93 @@ public final class Stealer {
         return "Chest".equals(name) || "container.chest".equals(name)
                 || pickEnderChest && ("Ender Chest".equals(name)
                         || isEnderChestKey(name));
+    }
+
+    public static String keyForLocalizedTitle(String title, int rows, boolean pickEnderChest,
+                                              String localizedChest, String localizedLarge,
+                                              String localizedEnder) {
+        if (title == null) {
+            return null;
+        }
+        String name = title.trim();
+        if (name.isEmpty()) {
+            return null;
+        }
+        if (rows == 6) {
+            if (matchesLocalized(name, localizedLarge)) {
+                return "container.chestDouble";
+            }
+            if (!isLocalized(localizedLarge) && "Large Chest".equals(name)) {
+                return "container.chestDouble";
+            }
+            return null;
+        }
+        if (rows != 3) {
+            return null;
+        }
+        if (matchesLocalized(name, localizedChest)) {
+            return "container.chest";
+        }
+        if (!isLocalized(localizedChest) && "Chest".equals(name)) {
+            return "container.chest";
+        }
+        if (pickEnderChest) {
+            if (matchesLocalized(name, localizedEnder)) {
+                return "container.enderchest";
+            }
+            if (!isLocalized(localizedEnder) && "Ender Chest".equals(name)) {
+                return "container.enderchest";
+            }
+        }
+        return null;
+    }
+
+    public static boolean acceptsTitle(String title, int rows, boolean pickEnderChest,
+                                       String localizedChest, String localizedLarge,
+                                       String localizedEnder) {
+        return acceptsTitle(null, title, rows, pickEnderChest,
+                localizedChest, localizedLarge, localizedEnder);
+    }
+
+    public static boolean acceptsTitle(String titleKey, String title, int rows,
+                                       boolean pickEnderChest, String localizedChest,
+                                       String localizedLarge, String localizedEnder) {
+        String key = normalizeKey(titleKey);
+        if (key != null) {
+            return acceptsKey(key, rows, pickEnderChest);
+        }
+        if (keyForLocalizedTitle(title, rows, pickEnderChest,
+                localizedChest, localizedLarge, localizedEnder) != null) {
+            return true;
+        }
+        if (!isLocalized(localizedChest) && !isLocalized(localizedLarge)
+                && !isLocalized(localizedEnder)) {
+            return acceptsTitle(title, rows, pickEnderChest);
+        }
+        return false;
+    }
+
+    private static boolean acceptsKey(String key, int rows, boolean pickEnderChest) {
+        if (rows == 6) {
+            return "container.chestDouble".equals(key);
+        }
+        if (rows != 3) {
+            return false;
+        }
+        return "container.chest".equals(key)
+                || pickEnderChest && isEnderChestKey(key);
+    }
+
+    private static boolean matchesLocalized(String name, String localized) {
+        return isLocalized(localized) && name.equals(localized.trim());
+    }
+
+    private static boolean isLocalized(String text) {
+        if (text == null) {
+            return false;
+        }
+        String value = text.trim();
+        return !value.isEmpty() && !value.startsWith("container.");
     }
 
     private static String normalizeKey(String titleKey) {

@@ -1,0 +1,52 @@
+$ NOCTURNE_GUI_STATE=... ./gui/target/debug/nocturne-gui --import-v1 /home/liuyyx/项目/nocturne-client/evidence/p15.1-config-upgrade-2026-12-27/state/legacy-v1.json
+Preview
+mapped: modules.NameTags.enabled -> names
+converted: modules.NameTags.values.scale -> nameScale (x100 -> 150%, target 150%)
+excluded: modules.NameTags.bind=82 (legacy module hotkey not migrated)
+excluded: modules.NameTags.values.showOwn=false (no equivalent target setting)
+unrecognized: modules.TargetHud={"bind":0,"enabled":false,"values":{}}
+unrecognized: profile="sanitized-sample"
+unrecognized: modules.NameTags.values.rainbow=true
+change: nameScale: 125 -> 150
+preview only; no files written
+[exit=0]
+---
+$ NOCTURNE_GUI_STATE=... ./gui/target/debug/nocturne-gui --import-v1 /home/liuyyx/项目/nocturne-client/evidence/p15.1-config-upgrade-2026-12-27/state/legacy-v1.json --apply
+Apply
+mapped: modules.NameTags.enabled -> names
+converted: modules.NameTags.values.scale -> nameScale (x100 -> 150%, target 150%)
+excluded: modules.NameTags.bind=82 (legacy module hotkey not migrated)
+excluded: modules.NameTags.values.showOwn=false (no equivalent target setting)
+unrecognized: modules.TargetHud={"bind":0,"enabled":false,"values":{}}
+unrecognized: profile="sanitized-sample"
+unrecognized: modules.NameTags.values.rainbow=true
+change: nameScale: 125 -> 150
+wrote /home/liuyyx/项目/nocturne-client/evidence/p15.1-config-upgrade-2026-12-27/state/gui.conf
+[exit=0]
+---
+$ NOCTURNE_GUI_STATE=... ./gui/target/debug/nocturne-gui --import-v1 /home/liuyyx/项目/nocturne-client/evidence/p15.1-config-upgrade-2026-12-27/state/legacy-v1.json --apply
+Apply
+mapped: modules.NameTags.enabled -> names
+converted: modules.NameTags.values.scale -> nameScale (x100 -> 150%, target 150%)
+excluded: modules.NameTags.bind=82 (legacy module hotkey not migrated)
+excluded: modules.NameTags.values.showOwn=false (no equivalent target setting)
+unrecognized: modules.TargetHud={"bind":0,"enabled":false,"values":{}}
+unrecognized: profile="sanitized-sample"
+unrecognized: modules.NameTags.values.rainbow=true
+no changes
+[exit=0]
+---
+$ NOCTURNE_GUI_STATE=... ./gui/target/debug/nocturne-gui --import-v1 /home/liuyyx/项目/nocturne-client/evidence/p15.1-config-upgrade-2026-12-27/state/legacy-change.json --apply
+Apply
+mapped: modules.NameTags.enabled -> names
+converted: modules.NameTags.values.scale -> nameScale (x100 -> 100%, target 100%)
+excluded: modules.NameTags.bind=82 (legacy module hotkey not migrated)
+excluded: modules.NameTags.values.showOwn=false (no equivalent target setting)
+unrecognized: modules.TargetHud={"bind":0,"enabled":false,"values":{}}
+unrecognized: profile="sanitized-sample"
+unrecognized: modules.NameTags.values.rainbow=true
+change: names: true -> false
+change: nameScale: 150 -> 100
+wrote /home/liuyyx/项目/nocturne-client/evidence/p15.1-config-upgrade-2026-12-27/state/gui.conf
+[exit=0]
+---

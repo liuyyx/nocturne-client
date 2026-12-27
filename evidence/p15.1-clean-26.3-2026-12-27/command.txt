@@ -1,0 +1,15 @@
+# P15.1 clean reproduction (Linux / Fabric 26.3, isolated desktop XWayland :3)
+# Clean state: /tmp/p15.1-clean-263/state (empty before launch)
+# Temp save copy: /tmp/p15.1-clean-263/game/saves/Reference (copied from /tmp/p14-263/save)
+# GUI:
+cd /home/liuyyx/项目/nocturne-client
+exec env -u WAYLAND_DISPLAY DISPLAY=:3 XAUTHORITY=/tmp/niri-cua-5ggwq8j_/Xauthority \
+  NOCTURNE_STATE=/tmp/p15.1-clean-263/state NOCTURNE_GUI_STATE=/tmp/p15.1-clean-263/state \
+  gui/target/debug/nocturne-gui --overlay > /tmp/p15.1-clean-263/state/gui.log 2>&1
+# Game (no NOCTURNE_FRAMES / NOCTURNE_FIXTURE):
+cd /home/liuyyx/项目/nocturne-client
+env -u WAYLAND_DISPLAY DISPLAY=:3 XAUTHORITY=/tmp/niri-cua-5ggwq8j_/Xauthority \
+  NOCTURNE_STATE=/tmp/p15.1-clean-263/state NOCTURNE_GUI_STATE=/tmp/p15.1-clean-263/state \
+  TEST_SAVE=/tmp/p15.1-clean-263/game/saves/Reference \
+  PROBE_JAR=/home/liuyyx/.cache/nocturne-fabric-p00/26.3/probe.jar PROBE_QUICKPLAY=1 \
+  bash probe/fabric/run.sh /home/liuyyx/.cache/nocturne-fabric-p00/26.3

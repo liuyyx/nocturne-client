@@ -29,7 +29,7 @@
 ## 仍缺子场景与外部阻塞（P12.3 非 PASS）
 
 - 仍缺子场景：多步轨迹、矿石遮挡、自然实体、ESP 遮挡、KillAura 玩家/动物/CPS、Scaffold 延迟/四象限/黑名单、Stealer 末影箱/大箱/满包、InvManager 创造/盔甲/药水、原生新建世界；1.14.4/1.19.2 ArrayList 直接可见已补 PASS（见下）；Fabric Host overlay-key 与 latency.jsonl 已补并真机 PASS（见下）。
-- 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证与配置回退流程；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT PASS，1.21.x 等其余 Fabric 版本未逐一 GUI IPC 真机。
+- 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证与旧 `modules.json` 降级/完整版本迁移链（`gui.conf` 升级/回退 CLI 已 PASS）；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT PASS，1.21.x 等其余 Fabric 版本未逐一 GUI IPC 真机。
 - 结论：P12.3 仍 **非 PASS**，不得报告 `PROJECT_COMPLETE`。
 
 ## 解除条件

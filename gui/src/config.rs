@@ -5,16 +5,21 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
+fn temp_path(path: &Path) -> io::Result<PathBuf> {
     let parent = path.parent().unwrap_or(Path::new("."));
-    fs::create_dir_all(parent)?;
     let file_name = path
         .file_name()
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "missing file name"))?;
     let mut temp_name = file_name.to_os_string();
     temp_name.push(".new");
-    let temp = parent.join(temp_name);
-    let result = (|| {
+    Ok(parent.join(temp_name))
+}
+
+fn prepare_temp(path: &Path, bytes: &[u8]) -> io::Result<PathBuf> {
+    let temp = temp_path(path)?;
+    let parent = path.parent().unwrap_or(Path::new("."));
+    fs::create_dir_all(parent)?;
+    let result: io::Result<()> = (|| {
         let mut file = fs::OpenOptions::new()
             .write(true)
             .create(true)
@@ -23,16 +28,32 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
         file.write_all(bytes)?;
         file.sync_all()?;
         drop(file);
-        fs::rename(&temp, path)?;
+        Ok(())
+    })();
+    if let Err(error) = result {
+        let _ = fs::remove_file(&temp);
+        return Err(error);
+    }
+    Ok(temp)
+}
+
+fn replace_temp(temp: &Path, path: &Path) -> io::Result<()> {
+    fs::rename(temp, path)?;
+    if let Some(parent) = path.parent() {
         if let Ok(directory) = fs::File::open(parent) {
             let _ = directory.sync_all();
         }
-        Ok(())
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(&temp);
     }
-    result
+    Ok(())
+}
+
+pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let temp = prepare_temp(path, bytes)?;
+    if let Err(error) = replace_temp(&temp, path) {
+        let _ = fs::remove_file(&temp);
+        return Err(error);
+    }
+    Ok(())
 }
 
 pub struct ConfigFile {
@@ -48,6 +69,12 @@ impl ConfigFile {
 
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    pub fn backup_path(&self) -> PathBuf {
+        let mut backup = self.path.clone().into_os_string();
+        backup.push(".bak");
+        PathBuf::from(backup)
     }
 
     pub fn load(&self) -> (Store, Option<String>) {
@@ -71,7 +98,82 @@ impl ConfigFile {
     }
 
     pub fn save(&self, store: &Store) -> io::Result<()> {
-        write_atomic(&self.path, store.save_text().as_bytes())
+        let new_bytes = store.save_text().into_bytes();
+        let current = match fs::read(&self.path) {
+            Ok(bytes) => Some(bytes),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+            Err(error) => return Err(error),
+        };
+        // 先准备新文件临时内容，失败时不触碰当前文件和旧备份。
+        // Prepare the new temp first so failures leave current file and backup untouched.
+        let new_temp = prepare_temp(&self.path, &new_bytes)?;
+        let Some(old_bytes) = current else {
+            if let Err(error) = replace_temp(&new_temp, &self.path) {
+                let _ = fs::remove_file(&new_temp);
+                return Err(error);
+            }
+            return Ok(());
+        };
+        let backup = self.backup_path();
+        let backup_temp = match prepare_temp(&backup, &old_bytes) {
+            Ok(temp) => temp,
+            Err(error) => {
+                let _ = fs::remove_file(&new_temp);
+                return Err(error);
+            }
+        };
+        let previous_backup = match fs::read(&backup) {
+            Ok(bytes) => Some(bytes),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+            Err(error) => {
+                let _ = fs::remove_file(&new_temp);
+                let _ = fs::remove_file(&backup_temp);
+                return Err(error);
+            }
+        };
+        if let Err(error) = replace_temp(&backup_temp, &backup) {
+            let _ = fs::remove_file(&new_temp);
+            let _ = fs::remove_file(&backup_temp);
+            return Err(error);
+        }
+        if let Err(error) = replace_temp(&new_temp, &self.path) {
+            match previous_backup {
+                Some(bytes) => {
+                    let _ = write_atomic(&backup, &bytes);
+                }
+                None => {
+                    let _ = fs::remove_file(&backup);
+                }
+            }
+            let _ = fs::remove_file(&new_temp);
+            return Err(error);
+        }
+        Ok(())
+    }
+
+    pub fn rollback(&self) -> io::Result<()> {
+        let backup = self.backup_path();
+        let text = fs::read_to_string(&backup).map_err(|error| {
+            if error.kind() == io::ErrorKind::NotFound {
+                io::Error::new(
+                    io::ErrorKind::NotFound,
+                    format!("backup not found: {}", backup.display()),
+                )
+            } else {
+                io::Error::new(
+                    error.kind(),
+                    format!("cannot read backup {}: {error}", backup.display()),
+                )
+            }
+        })?;
+        let mut store = Store::demo(Lang::En);
+        if let Err(error) = store.load_text_compat(&text) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("invalid backup {}: {error}", backup.display()),
+            ));
+        }
+        write_atomic(&self.path, text.as_bytes())
     }
 }
 
@@ -235,6 +337,95 @@ mod tests {
             ConfigFile::new(&dir).load().0.get("nameScale"),
             Some(&Value::Int(125))
         );
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn first_save_has_no_backup_and_later_saves_rotate_previous_content() {
+        let dir = temp_dir();
+        let config = ConfigFile::new(&dir);
+        assert_eq!(config.backup_path(), dir.join("gui.conf.bak"));
+        let mut store = Store::demo(Lang::En);
+        store.set("nameScale", Value::Int(150)).unwrap();
+        config.save(&store).unwrap();
+        assert!(!config.backup_path().exists());
+        let first = fs::read_to_string(config.path()).unwrap();
+        store.set("nameScale", Value::Int(175)).unwrap();
+        config.save(&store).unwrap();
+        assert_eq!(fs::read_to_string(config.backup_path()).unwrap(), first);
+        let second = fs::read_to_string(config.path()).unwrap();
+        assert!(second.contains("nameScale 175"));
+        store.set("nameScale", Value::Int(200)).unwrap();
+        config.save(&store).unwrap();
+        assert_eq!(fs::read_to_string(config.backup_path()).unwrap(), second);
+        assert!(fs::read_to_string(config.path()).unwrap().contains("nameScale 200"));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn rollback_restores_previous_config_and_keeps_backup() {
+        let dir = temp_dir();
+        let config = ConfigFile::new(&dir);
+        let mut store = Store::demo(Lang::En);
+        store.set("nameScale", Value::Int(150)).unwrap();
+        config.save(&store).unwrap();
+        store.set("nameScale", Value::Int(175)).unwrap();
+        config.save(&store).unwrap();
+        let backup_before = fs::read(config.backup_path()).unwrap();
+        config.rollback().unwrap();
+        let (loaded, error) = config.load();
+        assert!(error.is_none());
+        assert_eq!(loaded.get("nameScale"), Some(&Value::Int(150)));
+        assert_eq!(fs::read(config.path()).unwrap(), backup_before);
+        assert_eq!(fs::read(config.backup_path()).unwrap(), backup_before);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn rollback_missing_or_invalid_backup_preserves_current_file() {
+        let dir = temp_dir();
+        let config = ConfigFile::new(&dir);
+        let mut store = Store::demo(Lang::En);
+        store.set("nameScale", Value::Int(150)).unwrap();
+        config.save(&store).unwrap();
+        let before = fs::read(config.path()).unwrap();
+        let error = config.rollback().unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::NotFound);
+        assert!(error.to_string().contains("backup"));
+        assert_eq!(fs::read(config.path()).unwrap(), before);
+        fs::write(config.backup_path(), "nocturne-ui 1\nnameScale 999\n").unwrap();
+        let error = config.rollback().unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+        assert!(error.to_string().contains("invalid backup"));
+        assert_eq!(fs::read(config.path()).unwrap(), before);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn failed_save_preserves_current_file_and_backup() {
+        let dir = temp_dir();
+        let config = ConfigFile::new(&dir);
+        let mut store = Store::demo(Lang::En);
+        store.set("nameScale", Value::Int(150)).unwrap();
+        config.save(&store).unwrap();
+        store.set("nameScale", Value::Int(175)).unwrap();
+        config.save(&store).unwrap();
+        let current_before = fs::read(config.path()).unwrap();
+        let backup_before = fs::read(config.backup_path()).unwrap();
+        let new_temp = dir.join("gui.conf.new");
+        fs::create_dir(&new_temp).unwrap();
+        store.set("nameScale", Value::Int(200)).unwrap();
+        assert!(config.save(&store).is_err());
+        assert_eq!(fs::read(config.path()).unwrap(), current_before);
+        assert_eq!(fs::read(config.backup_path()).unwrap(), backup_before);
+        fs::remove_dir(&new_temp).unwrap();
+        let backup_temp = dir.join("gui.conf.bak.new");
+        fs::create_dir(&backup_temp).unwrap();
+        assert!(config.save(&store).is_err());
+        assert_eq!(fs::read(config.path()).unwrap(), current_before);
+        assert_eq!(fs::read(config.backup_path()).unwrap(), backup_before);
+        assert!(!new_temp.exists());
+        fs::remove_dir(&backup_temp).unwrap();
         let _ = fs::remove_dir_all(dir);
     }
 

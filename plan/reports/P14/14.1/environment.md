@@ -114,8 +114,15 @@
 ## 场景差异与缺口
 
 - HUD 轮次与 all-off 已对齐同一存档/固定相机/第一人称静止场景（非同时间段，跨时段波动约 2-3ms）；HUD 增量按同场景 all-off 20.186ms 计算为 -2.560ms/-12.7%，早期 18.79ms 为不同场景采样。
-- 原游戏状态（不加载探针 jar）仍缺精确帧时间基线：外部帧计时工具检查 `mangohud`/`vkcapture`/`vkbasalt`/`apitrace`/`fpsmon`/`dstat`/`perf` 均不可用，仅 `nvtop`（GPU 利用率/显存，非帧时间）与 `glxinfo`（信息查询）可用；最小解锁条件为安装 MangoHud/PresentMon 或允许最小外部帧采样，否则无法精确测不加载 probe 的原游戏帧时间，亦无法计算相对原游戏的 5%/0.5ms 增量判定。
+- 原游戏状态（不加载探针 jar）仍缺精确帧时间基线：2026-12-27 审计确认本机无 `mangohud`/`PresentMon`/`apitrace`/`intel_gpu_top`/`perf`/`vkcapture`/`vkbasalt`/`fpsmon`/`dstat`，仅有 `nvtop`/`nvidia-smi`/`vkcube`/`vulkaninfo`/`glxgears`/`glxinfo`（均无 Minecraft 帧时间采集能力）；最小解锁条件为安装 MangoHud/PresentMon 或允许最小外部帧采样，否则无法精确测不加载 probe 的原游戏帧时间，亦无法计算相对原游戏的 5%/0.5ms 增量判定。
 - 四锚点均有三轮基线：1.8.9（all-off 20.186ms、同场景 HUD 17.626ms、GUI 17.072ms/最差 18.519ms；固定原存档/1248×743）；1.21.11 Fabric（P95 中位数 36.448ms、最差 36.682ms、约 30fps、416×248、reference 场景）；26.3 Fabric（P95 中位数 35.313ms、最差 35.740ms、约 30fps、416×248、同场景升级副本、准备 21s/90 verified）；1.16.5 Fabric（P95 中位数 16.770ms、最差 24.991ms、新建世界树顶/624×372、准备 167s、Round2 抖动 112 帧 >50ms 原因未定位）。四锚点场景/分辨率/负载不同，不可直接比较；1.8.9 有 all-off/HUD/GUI 三态三轮，其他锚点仅单状态三轮；14.1 保持 PARTIAL（原游戏基线缺外部帧采样工具、四锚点不可直接比较、1.16.5 Round2 抖动待查）。
+
+## 2026-12-27 外部帧采样工具审计
+
+- 缺失工具（全部 `command -v` 不可用）：`mangohud`、`PresentMon`、`apitrace`、`intel_gpu_top`、`perf`、`vkcapture`、`vkbasalt`、`fpsmon`、`dstat`。
+- 现有工具：`nvtop`、`nvidia-smi`、`vkcube`、`vulkaninfo`、`glxgears`、`glxinfo`；其中 `nvtop`/`nvidia-smi` 仅 GPU 利用率/显存，`vkcube`/`vulkaninfo`/`glxgears`/`glxinfo` 为探测/信息工具，均无 Minecraft 帧时间采集。
+- `probe/forge189/run.sh` 默认临时 gameDir 不加载 mods（无 Probe）；无 Probe 的 Forge 1.8.9 可复用存档/相机运行。若安装 `mangohud` 可采集原游戏帧时间，但安装需要网络/root，当前为外部阻塞；原最小 jar 未留存，无法直比。
+- 结论：P14.1 原游戏外部帧采样仍缺，14.1 保持 PARTIAL。
 
 ## 待执行
 

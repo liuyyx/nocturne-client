@@ -187,6 +187,8 @@ Forge 1.8.9 product integration: GUI settings -> persisted `gui.conf` -> Bridge 
 - 恢复扩展门槛清单：**已满足（全部恢复门槛，含 26.4 6 模块真机 parity）** 全部受支持版本共享 Presenter/Bindings、无整份复制 Overlay、正式 F8/FrameLog gate、1.21.x/26.3/26.4/1.20.6/1.21.6/1.16.5/1.18.1/1.19.x/1.14.4/1.15.2 真机 parity、IPC 合并/上限单测、架构记录（`ARCHITECTURE.md`/`DECISIONS.md`）、缺失模块显式 unsupported-module 语义、多模块 runtime 顺序/并发验证、同帧漏绘/错绘反例测试、IPC 真机连续修改/无响应合并/断线重连验证（`evidence/recovery-ipc-2026-12-27/`）。P15.2 仍 PARTIAL / 15.3 仍 BLOCKED；剩余缺口：M02 模型授权 BLOCKED、P12.3 跨版本逐格/其他加载环境、P13 Windows/macOS、P14 长稳/基准、许可证/配置回退；不得报告 `PROJECT_COMPLETE`。
 - 结论：26.4 已迁入共享架构并完成真机 parity PASS；P12.3 仍 BLOCKED，P15.2 仍 PARTIAL、15.3 仍 BLOCKED，不得报告 `PROJECT_COMPLETE`。
 
+- P14.1 外部帧采样工具审计（2026-12-27）：本机无 `mangohud`/`PresentMon`/`apitrace`/`intel_gpu_top`/`perf`/`vkcapture`/`vkbasalt`/`fpsmon`/`dstat`，仅有 `nvtop`/`nvidia-smi`/`vkcube`/`vulkaninfo`/`glxgears`/`glxinfo`（无 Minecraft 帧时间采集）；`probe/forge189/run.sh` 默认临时 gameDir 不加载 mods，无 Probe 的 Forge 1.8.9 可复用存档/相机运行；安装 `mangohud` 可采原游戏帧时间但需网络/root（当前外部阻塞）；原最小 jar 未留存；P14.1 仍 PARTIAL。
+
 ## Next
 
 1. P14.1 原游戏基线（四锚点 1.8.9/1.21.11/26.3/1.16.5 均有三轮基线；1.8.9 有 all-off/HUD/GUI 三态三轮；1.16.5 Round2 抖动复测未复现；热路径优化版 P95 中位 26.416ms 基本持平、无 Full GC、六模块 parity PASS；旧架构 A/B 26.509ms vs 26.416ms（+0.35%）证明共享架构无性能回归，旧架构较原最小 jar 16.770ms 已高约 58.1%，原最小 jar 未留存不可直比；仍 PARTIAL：原游戏基线缺外部帧采样、四锚点场景/分辨率不同不可直比、原最小 jar 未留存）；P14.2 已 PASS。

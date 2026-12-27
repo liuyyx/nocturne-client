@@ -50,3 +50,9 @@
 - 缺口修复：`KillAura.Config.villagers` 默认 false，但 Settings/GUI/Presenter/Forge Overlay 未映射；已新增 `killAuraVillagers` 布尔（默认 false）到 `probe/forge189/Settings.java`、`plan/reports/P04/common.sha256`、`probe/host/KillAuraPresenter.java`、`probe/forge189/KillAuraOverlay.java`、`gui/src/settings.rs`（`HOST_SETTINGS` 与 Combat 定义 `Target villagers`/`目标村民`，Animals 后，`defs.retain` 可见）及测试。
 - 验证：`SettingsTest` 覆盖默认 false/接受 true/false/拒绝非法；GUI `cargo test` 49 PASS、`cargo build` PASS；Java 8 probe 编译、SettingsTest/FrameLogTest/HudTest 130/WorldFeaturesTest 129/KillAuraTest 26/ReferenceProjection 5/Near 6、13 Fabric build、sha256 17/17 PASS；日志 `/tmp/nocturne-killaura-villagers/`。
 - 真机 26.3（`evidence/phase1-263-villagers-2026-12-27/`）：GUI Combat 开关默认 false，无 VILLAGER target；开启后 `category=VILLAGER` target/attack/damage+ESP；关闭 cleared/disabled，`gui.conf` 恢复默认；无异常。
+
+## 2026-12-27 Fabric MISS 过滤修复与 26.3 回归
+
+- 全部 11 个 Fabric `WorldBindings` 过滤 `HitResult.Type.MISS`（1.14.4–1.21.11：`hit.method_17783() == class_239.class_240.field_1333`；26.3/26.4：`hit.getType() == BlockHitResult.Type.MISS`）；`WorldCapabilities.BlockRay` 明确 null=未命中；`WorldPresenter`/`Trajectory` 按 null 继续轨迹，Forge `rayTraceBlocks` 无 MISS 当命中问题。
+- 26.3 真机 PASS（`evidence/phase1-263-traj-fix-2026-12-27/`）：雪球多步 `ticks=5`、`ticks=0` 0 次；ore 遮挡 marks 4→3→4；KillAura 5 次真实伤害；HUD names ack；无异常。Stealer 大箱 `rows=6`/`take slot=0` PASS、末影箱开关 PASS（空箱未测实际 take）；修复前 FAIL 证据 `evidence/phase1-263-subscenarios2-2026-12-27/` 保留。
+- 验证：Java 8 probe 编译、WorldFeaturesTest 129、ReferenceProjection 5/Near 6、13 Fabric build PASS（日志 `/tmp/nocturne-world-raycast/`）；仍缺 Scaffold 延迟/四象限/黑名单、InvManager 创造/盔甲/药水、Stealer 满包/末影箱实际物品、弓箭轨迹、其余 Fabric 版本逐版本真机回归。

@@ -134,7 +134,7 @@ final class WorldBindings implements WorldCapabilities.Context,
                 class_3959.class_3960.field_17558,
                 class_3959.class_242.field_1348,
                 class_3726.method_16194()));
-        if (hit == null) {
+        if (hit == null || hit.method_17783() == class_239.class_240.field_1333) {
             return null;
         }
         class_243 p = hit.method_17784();

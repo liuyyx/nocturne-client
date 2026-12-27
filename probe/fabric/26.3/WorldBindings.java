@@ -152,7 +152,7 @@ final class WorldBindings implements WorldCapabilities.Context,
         BlockHitResult hit = world.clip(new ClipContext(
                 new Vec3(x0, y0, z0), new Vec3(x1, y1, z1),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        if (hit == null) {
+        if (hit == null || hit.getType() == BlockHitResult.Type.MISS) {
             return null;
         }
         BlockPos pos = hit.getBlockPos();

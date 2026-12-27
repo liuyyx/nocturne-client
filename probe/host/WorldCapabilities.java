@@ -119,6 +119,7 @@ public final class WorldCapabilities {
     }
 
     public interface BlockRay {
+        /** Raycast from start to end; null means clear/no hit (including HitResult MISS). */
         RayHit raycast(Object world, double x0, double y0, double z0,
                 double x1, double y1, double z1);
 

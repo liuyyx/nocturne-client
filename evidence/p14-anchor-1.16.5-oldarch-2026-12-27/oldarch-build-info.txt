@@ -1,0 +1,15 @@
+Old 1.16.5 probe build (offline, temp only)
+commit: 796fedbf66653047e86df12e84bdcd1cc38f3d56
+commit_date: 2026-12-27 01:19:24 +0800
+commit_subject: fix: 隔离正式运行测试诊断并修正IPC队列与HUD状态
+source_export: git archive 796fedbf probe | tar -x -C /tmp/nocturne-old-1165
+old_tree_files: probe/fabric/1.16.5/{Host,HudOverlay,WorldOverlay,KillAuraOverlay,ScaffoldOverlay,StealerOverlay,InvManagerOverlay}.java (no probe/host presenters)
+temp_patch: /tmp/nocturne-old-1165/probe/fabric/build.sh line 100 changed jar output from "$cache/probe.jar" to "/tmp/nocturne-old-1165/probe.jar" (avoid overwriting current cache jar)
+build_command: bash /tmp/nocturne-old-1165/probe/fabric/build.sh /home/liuyyx/.cache/nocturne-fabric-p00/1.16.5 /tmp/tmp.9c9W4wto8O
+build_log: /tmp/nocturne-old-1165/build.log (exit=0; only obsolete source/target 8 warnings)
+jar_path: /tmp/nocturne-old-1165/probe.jar
+jar_size: 131518
+jar_sha256: cb03e991c0ef58163db0b690add488e19f78604dc1905e5f9edf242c46c511b9
+jar_entries: 93; contains nocturne/{Host,HudOverlay,WorldOverlay,KillAuraOverlay,ScaffoldOverlay,StealerOverlay,InvManagerOverlay}.class; no HudPresenter/WorldPresenter
+current_cache_jar: /home/liuyyx/.cache/nocturne-fabric-p00/1.16.5/probe.jar size=186624 sha256=a32d009a0471e2374c42f8b14f60eaff0f5926f173738bb323792acb42c5547b (unchanged)
+risk: built jar is pre-shared-architecture Host+old Overlays (131518B), NOT the lost 12-26 11:31 minimal jar (22608B); commit 796fedbf is the latest 1.16.5-touching commit before shared Presenter migration and matches pre-migration 1.16.5 sources (84fad316^ has identical 1.16.5 sources). For same-round A/B, use this jar as old-architecture candidate and current cache jar as current; do not label it as the lost 22608B minimal jar.

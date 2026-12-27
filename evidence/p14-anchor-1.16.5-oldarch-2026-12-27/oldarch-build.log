@@ -1,0 +1,6 @@
+$ bash /tmp/nocturne-old-1165/probe/fabric/build.sh /home/liuyyx/.cache/nocturne-fabric-p00/1.16.5 /tmp/tmp.9c9W4wto8O
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+exit=0

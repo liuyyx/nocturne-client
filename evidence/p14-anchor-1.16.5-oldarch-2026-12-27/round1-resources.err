@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/liuyyx/项目/nocturne-client/probe/benchmark.py", line 223, in <module>
+    main()
+    ~~~~^^
+  File "/home/liuyyx/项目/nocturne-client/probe/benchmark.py", line 203, in main
+    result = resource_stats(args.pid, args.duration, args.interval)
+  File "/home/liuyyx/项目/nocturne-client/probe/benchmark.py", line 149, in resource_stats
+    now = proc_sample(pid)
+  File "/home/liuyyx/项目/nocturne-client/probe/benchmark.py", line 125, in proc_sample
+    with open(f"/proc/{pid}/status", encoding="utf8") as stream:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/1900140/status'

@@ -67,3 +67,8 @@
 - Scaffold（`evidence/phase1-263-scaffold-inv-2026-12-27/`）：yaw90/180/270 精确落 `(-1,99,0)`/`(0,99,-1)`/`(1,99,0)`；yaw0 方向 +z 但落 `(-1,99,1)`（`/tp` 后 Pos 读回 `[-0.4144,100.0,0.0800]`，测试场景偏移）；delay=6 两次 place 日志间隔约 2s，仅确认 >=300ms 下限，无法精确测 6 tick/毫秒级；默认黑名单 glass_pane 被跳过选 slot1 石料（obsidian/bedrock 未列入/未覆盖）；关闭恢复槽位 2。
 - InvManager（同上证据）：creative 打开创造背包无 menu/plan/move 日志、无异常（按预期不处理）；生存盔甲/药水 plan moves=4 clicks=8、一次 clean、热键栏不变、主槽排序，盔甲未自动穿（符合 P11.5 仅整理主背包规格）；无异常。
 - 未覆盖：yaw0 精确坐标、毫秒级延迟/精确 6 tick、obsidian/bedrock 黑名单、自动穿甲未移植/预期。
+
+## 2026-12-27 Fabric 26.3 末影箱实际物品与 Scaffold yaw0 精确坐标
+
+- 证据 `evidence/phase1-263-enderchest-yaw0-2026-12-27/`（未启动 GUI，游戏直连 state/request）：**Stealer 末影箱实际物品 PASS**（`/item replace entity @s enderchest.0` diamond_sword → `menu open rows=3 title=Ender Chest chestCount=1 invCount=0` → `take slot=0 count=1 window=1` → `close no_eligible`，背包 `HAS_SWORD`、末影箱空；重开空箱 `no_eligible`；仅单件，未测多物品/满末影箱/开关切换）；**Scaffold yaw0 精确坐标 PASS**（首次 `/tp @s 0.5 100 0.5 0 0` 后 `(0,100,0)` 实体方块碰撞将玩家推到 `[-0.4144,100.0,0.0800]` 且稳定；`/setblock 0 100 0 air` 后 Pos `[0.5,100.0,0.5]`、Rotation `[0.0,0.0]`，`scaffold place x=0 y=99 z=1 slot=0 before=64 after=64 ok=true placed=1`，`placed_yaw0` 确认 stone，关闭恢复槽位 2；根因为测试场景碰撞，不是 Scaffold 逻辑缺陷）。
+- 仍缺：Scaffold 毫秒级 delay/精确 6 tick、obsidian/bedrock 黑名单；Stealer 末影箱仅单件/未测多物品与开关切换；本次未启动 GUI；其余 Fabric 版本逐版本真机回归。

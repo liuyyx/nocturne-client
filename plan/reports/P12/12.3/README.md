@@ -1,7 +1,7 @@
 # P12.3 · ACCEPTANCE C 逐格验收准入与阻塞矩阵（未完成，P12.3 非 PASS）
 
 日期：2026-12-21（2026-12-27 更新）
-状态：**未完成（P12.3 非 PASS）**。当前事实：Forge 1.8.9 产品路径六模块、World/Hud/FrameLog 与配置 IPC 已有真机证据；Fabric 1.14.4、1.15.2、1.16.5、1.18.1、1.19.2、1.19.4、1.20.6、1.21.1、1.21.2、1.21.6、1.21.11、26.3、26.4 均已迁移共享 Presenter/Bindings 且 6 模块真机 parity PASS；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT 真机 PASS（`evidence/recovery-ipc-fabric-26.3-2026-12-27/`），其余 Fabric 版本未逐一 GUI IPC 真机，Forge 1.8.9 已有真机 PASS；原版、NeoForge 及其他加载器仍 UNKNOWN/BLOCKED。不新增伪造 PASS，不把 P12.2 的 P00 短测当作 ACCEPTANCE C。
+状态：**未完成（P12.3 非 PASS）**。当前事实：Forge 1.8.9 产品路径六模块、World/Hud/FrameLog 与配置 IPC 已有真机证据；Fabric 1.14.4、1.15.2、1.16.5、1.18.1、1.19.2、1.19.4、1.20.6、1.21.1、1.21.2、1.21.6、1.21.11、26.3、26.4 均已迁移共享 Presenter/Bindings 且 6 模块真机 parity PASS；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT 真机 PASS（`evidence/recovery-ipc-fabric-26.3-2026-12-27/`），其余 Fabric 版本未逐一 GUI IPC 真机，Forge 1.8.9 已有真机 PASS；26.3 末影箱实际取物与 Scaffold yaw0 精确坐标真机 PASS（`evidence/phase1-263-enderchest-yaw0-2026-12-27/`，见文末）；原版、NeoForge 及其他加载器仍 UNKNOWN/BLOCKED。不新增伪造 PASS，不把 P12.2 的 P00 短测当作 ACCEPTANCE C。
 > 说明（2026-12-27）：文中带日期历史段为当时状态；当前状态以文末/最新日期段为准（不改历史内容）。
 
 ## 验收前置
@@ -29,7 +29,7 @@
 
 ## 仍缺子场景与外部阻塞（P12.3 非 PASS）
 
-- 仍缺子场景：自然实体、ESP 遮挡、KillAura 玩家/CPS、Scaffold yaw0 精确坐标/毫秒级延迟/obsidian/bedrock 黑名单、Stealer 满包不可堆叠/部分堆叠多物品、末影箱实际物品、InvManager 自动穿甲未移植（预期）、原生新建世界、拉弓/发射消耗箭、其余 Fabric 版本 MISS 未逐版本真机回归；1.14.4/1.19.2 ArrayList 直接可见、Fabric Host overlay-key/latency.jsonl、26.3 ore 遮挡/KillAura 类别与 ESP off/Stealer 单箱/大箱/末影箱开关/满包部分容量/killAuraVillagers/多步轨迹/弓箭轨迹/Scaffold 四象限延迟黑名单/InvManager creative 与盔甲药水、1.21.1 多步轨迹/ore 回归、26.4 多步轨迹/ore/KillAura 回归已补 PASS（见下）。
+- 仍缺子场景：自然实体、ESP 遮挡、KillAura 玩家/CPS、Scaffold 毫秒级 delay/精确 6 tick/obsidian/bedrock 黑名单、Stealer 满包不可堆叠/部分堆叠多物品/末影箱仅单件/未测多物品与开关切换/本次未启动 GUI、InvManager 自动穿甲未移植（预期）、原生新建世界、拉弓/发射消耗箭、其余 Fabric 版本 MISS 未逐版本真机回归；1.14.4/1.19.2 ArrayList 直接可见、Fabric Host overlay-key/latency.jsonl、26.3 ore 遮挡/KillAura 类别与 ESP off/Stealer 单箱/大箱/末影箱开关/末影箱实际物品/满包部分容量/killAuraVillagers/多步轨迹/弓箭轨迹/Scaffold yaw0 精确坐标/四象限延迟黑名单/InvManager creative 与盔甲药水、1.21.1 多步轨迹/ore 回归、26.4 多步轨迹/ore/KillAura 回归已补 PASS（见下）。
 - 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证；旧 `modules.json` 降级导出/完整版本迁移链未实现（如实披露/非硬性）；`gui.conf` 升级/回退 CLI 已 PASS；P15.1 Linux 本机四锚点（Forge 1.8.9 + Fabric 26.3/1.21.11/1.16.5）干净复现 PASS；首次无存档标题正常、无自定义引导（vanilla 手动 Create New World 可用，自定义引导为可选缺口）；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT PASS，1.21.x 等其余 Fabric 版本未逐一 GUI IPC 真机。
 - 结论：P12.3 仍 **非 PASS**，不得报告 `PROJECT_COMPLETE`。
 
@@ -695,3 +695,10 @@
 
 - Fabric 26.4 真机 PASS（`evidence/phase1-264-traj-fix-2026-12-27/`）：雪球 `ticks=5`、`ticks=0` 0 次、终点框/cleared；worldOre marks 4→3→4；KillAura 4 次真实伤害；状态正常；未启动 GUI、未测弓+箭。
 - 已真机确认 1.21.1/26.3/26.4 多步轨迹（1.21.2 复用 1.21.1 bindings、26.4 复用 26.3 bindings）；其余 Fabric 版本未逐版本真机；26.4 Stealer/InvManager 等其余子场景未复测；P12.3 仍非 PASS。
+
+## 2026-12-27 Fabric 26.3 末影箱实际物品与 Scaffold yaw0 精确坐标（真机 PASS）
+
+- 证据 `evidence/phase1-263-enderchest-yaw0-2026-12-27/`（未启动 GUI，游戏直连 state/request；含 `summary.md`、5 张截图、`launch.log`、`request`/`ack`/`runtime`/`latency.jsonl`）。
+- **Stealer 末影箱实际物品 PASS**：`/item replace entity @s enderchest.0 with minecraft:diamond_sword 1` 后开启末影箱，`menu open rows=3 title=Ender Chest chestCount=1 invCount=0` → `take slot=0 item=minecraft.diamond_sword count=1 window=1` → `close reason=no_eligible chestCount=0 invCount=1`；背包 `HAS_SWORD`、末影箱无残留；重开空末影箱 `chestCount=0` → `close no_eligible`。仅验证单件 diamond_sword；未测多物品/满末影箱/关闭末影箱开关切换。
+- **Scaffold yaw0 精确坐标 PASS（清除 y=100 阻挡后）**：首次 `/tp @s 0.5 100 0.5 0 0` 后 Pos 读回 `[-0.4144285483924013,100.0,0.08001883286895536]` 且 0.8s 后一致，根因是 `(0,100,0)` 实体方块碰撞将玩家推出，不是 Scaffold 逻辑缺陷；`/setblock 0 100 0 minecraft:air` 后 Pos `[0.5,100.0,0.5]`、Rotation `[0.0,0.0]`，`scaffold place x=0 y=99 z=1 slot=0 before=64 after=64 ok=true placed=1`，`placed_yaw0` 确认 stone；关闭后 `SelectedItemSlot` 恢复 2。
+- **仍缺/限制**：Scaffold 毫秒级 delay/精确 6 tick、obsidian/bedrock 黑名单；Stealer 仅单件末影箱/未测多物品与开关切换；本次未启动 GUI；其余 Fabric 版本逐版本真机回归等。P12.3 仍非 PASS。

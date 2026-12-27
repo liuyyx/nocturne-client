@@ -189,6 +189,8 @@ Forge 1.8.9 product integration: GUI settings -> persisted `gui.conf` -> Bridge 
 
 - P14.1 外部帧采样工具审计（2026-12-27）：本机无 `mangohud`/`PresentMon`/`apitrace`/`intel_gpu_top`/`perf`/`vkcapture`/`vkbasalt`/`fpsmon`/`dstat`，仅有 `nvtop`/`nvidia-smi`/`vkcube`/`vulkaninfo`/`glxgears`/`glxinfo`（无 Minecraft 帧时间采集）；`probe/forge189/run.sh` 默认临时 gameDir 不加载 mods，无 Probe 的 Forge 1.8.9 可复用存档/相机运行；安装 `mangohud` 可采原游戏帧时间但需网络/root（当前外部阻塞）；原最小 jar 未留存；P14.1 仍 PARTIAL。
 
+- P12.3 Fabric 26.3 末影箱实际物品与 Scaffold yaw0 精确坐标（2026-12-27，证据 `evidence/phase1-263-enderchest-yaw0-2026-12-27/`，未启动 GUI）：Stealer 末影箱实际物品 PASS（`/item replace entity @s enderchest.0` diamond_sword → `menu open rows=3 title=Ender Chest chestCount=1 invCount=0` → `take slot=0 count=1 window=1` → `close no_eligible`，背包有剑/末影箱空；重开空箱 `no_eligible`）；Scaffold yaw0 精确坐标 PASS（根因：首次 `/tp @s 0.5 100 0.5 0 0` 后 `(0,100,0)` 实体方块碰撞把玩家推到 `[-0.4144,100.0,0.0800]` 且稳定；`/setblock 0 100 0 air` 后 Pos `[0.5,100.0,0.5]`，`scaffold place x=0 y=99 z=1 slot=0 before=64 after=64 ok=true placed=1`，`placed_yaw0` 确认 stone，关闭恢复槽位 2；非 Scaffold 逻辑缺陷）；未覆盖 Scaffold 毫秒级 delay/精确 6 tick、obsidian/bedrock 黑名单、末影箱仅单件/多物品/开关切换、本次未启动 GUI、其余 Fabric 版本逐版本真机回归等；P12.3 仍非 PASS。
+
 ## Next
 
 1. P14.1 原游戏基线（四锚点 1.8.9/1.21.11/26.3/1.16.5 均有三轮基线；1.8.9 有 all-off/HUD/GUI 三态三轮；1.16.5 Round2 抖动复测未复现；热路径优化版 P95 中位 26.416ms 基本持平、无 Full GC、六模块 parity PASS；旧架构 A/B 26.509ms vs 26.416ms（+0.35%）证明共享架构无性能回归，旧架构较原最小 jar 16.770ms 已高约 58.1%，原最小 jar 未留存不可直比；仍 PARTIAL：原游戏基线缺外部帧采样、四锚点场景/分辨率不同不可直比、原最小 jar 未留存）；P14.2 已 PASS。

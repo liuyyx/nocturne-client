@@ -91,6 +91,39 @@ public final class WorldPresenter {
         settings.runtime("names", namesOn ? "active" : null);
         settings.runtime("worldEsp", espOn ? "active" : null);
         settings.runtime("worldOre", oreOn ? "active" : null);
+        if (!namesOn && !espOn && !trajOn && !oreOn) {
+            if (!wasTrajOn && !wasOreOn && !preview.active() && lastMarks.isEmpty()
+                    && loggedKind == null && aimKind == null && !clearedLogged
+                    && rayAvailable && !rayFailed && !rayUnavailableLogged) {
+                settings.runtime("worldTraj", null);
+                return;
+            }
+            Object currentWorld = world.worldObject();
+            if (currentWorld != lastWorld) {
+                lastWorld = currentWorld;
+                resetPreview();
+                resetOreState(true);
+            }
+            if (preview.active()) {
+                preview.cancel();
+            }
+            if (wasTrajOn) {
+                System.out.println("[Nocturne] traj preview cleared (disabled)");
+            }
+            wasTrajOn = false;
+            loggedKind = null;
+            aimKind = null;
+            clearedLogged = false;
+            rayAvailable = true;
+            rayFailed = false;
+            rayUnavailableLogged = false;
+            settings.runtime("worldTraj", null);
+            if (wasOreOn || !lastMarks.isEmpty()) {
+                resetOreState(true);
+                wasOreOn = false;
+            }
+            return;
+        }
         Object currentWorld = world.worldObject();
         if (currentWorld != lastWorld) {
             lastWorld = currentWorld;

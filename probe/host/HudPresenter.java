@@ -148,9 +148,26 @@ public final class HudPresenter {
         if (settings == null || !screen.ready() || !world.inWorld()) {
             return;
         }
+        boolean hudTarget = settings.flag("hudTarget", true);
+        boolean hudArrayList = settings.flag("hudArrayList", true);
+        boolean hudKeybinds = settings.flag("hudKeybinds", true);
+        boolean hudKeystrokes = settings.flag("hudKeystrokes", true);
+        boolean hudPotions = settings.flag("hudPotions", true);
+        boolean hudNotifications = settings.flag("hudNotifications", true);
+        boolean hudInventory = settings.flag("hudInventory", true);
         long now = System.nanoTime();
         float dt = lastNanos == 0L ? 0f : Math.min(0.1f, (now - lastNanos) / 1_000_000_000f);
         lastNanos = now;
+        if (!hudTarget && !hudArrayList && !hudKeybinds && !hudKeystrokes
+                && !hudPotions && !hudNotifications && !hudInventory) {
+            // 全部 HUD 关闭时仍需清理模块通知/运行状态，但跳过玩家数据与绘制分配。
+            // All HUD off still cleans module notices/runtime, skipping player data and draw allocations.
+            updateModules();
+            notices.tick(dt);
+            applyToggles(hudTarget, hudArrayList, hudKeybinds, hudKeystrokes,
+                    hudPotions, hudNotifications, hudInventory);
+            return;
+        }
         this.font = context.font();
         updateModules();
         updatePlayer();
@@ -158,7 +175,8 @@ public final class HudPresenter {
         targetHud.update(dt);
         notices.tick(dt);
         ensureLayout(width, height);
-        applyToggles();
+        applyToggles(hudTarget, hudArrayList, hudKeybinds, hudKeystrokes,
+                hudPotions, hudNotifications, hudInventory);
         draw();
     }
 
@@ -297,36 +315,24 @@ public final class HudPresenter {
         }
     }
 
-    private void applyToggles() {
-        boolean[] enabled = {
-            settings.flag("hudTarget", true),
-            settings.flag("hudArrayList", true),
-            settings.flag("hudKeybinds", true),
-            settings.flag("hudKeystrokes", true),
-            settings.flag("hudPotions", true),
-            settings.flag("hudNotifications", true),
-            settings.flag("hudInventory", true)
-        };
-        boolean[] hasContent = {
-            targetHud.current() != null,
-            arrayHud.activeCount() > 0,
-            !keybinds.bindings().isEmpty(),
-            true,
-            potions.size() > 0,
-            notices.active() > 0,
-            true
-        };
-        String[] layoutIds = {
-            "target_hud", "array_list", "keybinds", "keystrokes",
-            "potion_hud", "notifications", "inventory_hud"
-        };
-        for (int i = 0; i < enabled.length; i++) {
-            HudLayout.Item item = layout.item(layoutIds[i]);
-            if (item != null) {
-                item.enabled = enabled[i];
-            }
-            runtime.runtime(RUNTIME_IDS[i], HudLayout.runtimeState(enabled[i], hasContent[i]));
+    private void applyToggles(boolean hudTarget, boolean hudArrayList, boolean hudKeybinds,
+            boolean hudKeystrokes, boolean hudPotions, boolean hudNotifications,
+            boolean hudInventory) {
+        applyToggle(0, hudTarget, targetHud.current() != null);
+        applyToggle(1, hudArrayList, arrayHud.activeCount() > 0);
+        applyToggle(2, hudKeybinds, hudKeybinds && !keybinds.bindings().isEmpty());
+        applyToggle(3, hudKeystrokes, true);
+        applyToggle(4, hudPotions, potions.size() > 0);
+        applyToggle(5, hudNotifications, notices.active() > 0);
+        applyToggle(6, hudInventory, true);
+    }
+
+    private void applyToggle(int index, boolean enabled, boolean hasContent) {
+        HudLayout.Item item = layout.item(HudLayout.IDS[index]);
+        if (item != null) {
+            item.enabled = enabled;
         }
+        runtime.runtime(RUNTIME_IDS[index], HudLayout.runtimeState(enabled, hasContent));
     }
 
     private void draw() {

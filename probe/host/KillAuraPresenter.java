@@ -100,7 +100,6 @@ public final class KillAuraPresenter {
     }
 
     public void tick() {
-        KillAura.Config config = model.config();
         boolean next = settings.flag("killAura", false);
         if (next != enabled) {
             enabled = next;
@@ -108,7 +107,6 @@ public final class KillAuraPresenter {
             clearTarget();
             log.info("[Nocturne] killaura enabled=" + enabled);
         }
-        syncConfig();
         Object level = world.worldObject();
         boolean playerPresent = player.present();
         if (level != null && playerPresent && !world.singleplayer()) {
@@ -134,6 +132,8 @@ public final class KillAuraPresenter {
             transition("disabled");
             return;
         }
+        syncConfig();
+        KillAura.Config config = model.config();
         if (level == null || !playerPresent) {
             transition("idle");
             model.reset();
@@ -247,6 +247,9 @@ public final class KillAuraPresenter {
     }
 
     public void renderEsp() {
+        if (!enabled) {
+            return;
+        }
         KillAura.Config config = model.config();
         if (!config.esp || screen.screenOpen()) {
             return;

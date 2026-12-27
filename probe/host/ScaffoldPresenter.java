@@ -92,7 +92,6 @@ public final class ScaffoldPresenter {
             restoreSlot();
             log.info("[Nocturne] scaffold enabled=" + enabled);
         }
-        syncConfig();
         if (level != lastWorld) {
             lastWorld = level;
             model.reset();
@@ -103,6 +102,7 @@ public final class ScaffoldPresenter {
             transition("disabled");
             return;
         }
+        syncConfig();
         if (level == null || !playerPresent) {
             model.cancel();
             transition("idle");

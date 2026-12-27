@@ -1,0 +1,8 @@
+1798331020.3 opt benchmark start
+1798331060.9 R1 first p14-1165-opt-r1 viewport=[624, 372] pid=1815211 age=4.5
+1798331238.3 R1 stats p95=26.099538 max=63.729386 >50=5 fps=52.195692717484704 rss=2407004-2438228 gc={'samples': 88, 'ygc': 13, 'ygct_s': 0.248, 'ygc_avg_ms': 19.1, 'fgc': 0, 'fgct_s': 0.0, 'gct_s': 0.247, 'old_used_first_mb': 329.5, 'old_used_last_mb': 351.3}
+1798331279.7 R2 first p14-1165-opt-r2 viewport=[624, 372] pid=1820100 age=4.4
+1798331457.5 R2 stats p95=26.415546 max=49.913422 >50=0 fps=48.19221600290965 rss=2480140-2506552 gc={'samples': 88, 'ygc': 12, 'ygct_s': 0.215, 'ygc_avg_ms': 17.9, 'fgc': 0, 'fgct_s': 0.0, 'gct_s': 0.215, 'old_used_first_mb': 359.0, 'old_used_last_mb': 361.6}
+1798331499.4 R3 first p14-1165-opt-r3 viewport=[624, 372] pid=1824394 age=4.4
+1798331677.0 R3 stats p95=26.882433 max=50.680201 >50=1 fps=44.85643183143383 rss=2469052-2488348 gc={'samples': 88, 'ygc': 12, 'ygct_s': 0.274, 'ygc_avg_ms': 22.8, 'fgc': 0, 'fgct_s': 0.0, 'gct_s': 0.273, 'old_used_first_mb': 341.8, 'old_used_last_mb': 344.7}
+1798331678.0 opt benchmark DONE

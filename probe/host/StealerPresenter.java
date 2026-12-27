@@ -72,7 +72,6 @@ public final class StealerPresenter {
             model.reset();
             log("stealer enabled=" + enabled);
         }
-        syncConfig();
         if (!enabled || !single) {
             reportRuntime(null);
         } else {
@@ -98,6 +97,7 @@ public final class StealerPresenter {
             model.reset();
             return;
         }
+        syncConfig();
         StealerCapabilities.ContainerView container = screen.container();
         if (container == null) {
             if (wasOpen) {

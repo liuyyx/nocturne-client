@@ -633,3 +633,8 @@
 
 - 26.4 复用 26.3 的 6 个 Bindings（`probe/fabric/build.sh` `bindings_dir`），`Host` 适配 `HudElementRegistry` `(context) ->` 与 `game.getDeltaTracker().getGameTimeDeltaPartialTick(false)`，保留 `FrameLog.open(settings == null || NOCTURNE_FRAMES != null)` 与 F8 `settings == null || NOCTURNE_FIXTURE=1` gate，含 InvManager；目录仅 `Host.java`。
 - 旧 5 Overlay（`Hud/World/KillAura/Scaffold/StealerOverlay.java`）备份至 `/tmp/nocturne-dedup-backup/26.4-*.java` 并删除；真机 6 模块 parity PASS：HUD、World、KillAura、Scaffold（放置+槽位恢复）、Stealer、InvManager；无 `frames.jsonl`、无产品异常；证据 `evidence/phase1-264-parity-2026-12-27/`。
+
+## 2026-12-27 Fabric 1.16.5 热路径优化版六模块 parity（PASS）
+
+- 优化版 `1.16.5/probe.jar`（sha256 `a32d009a0471e2374c42f8b14f60eaff0f5926f173738bb323792acb42c5547b`，186624B）六模块 parity 全部 PASS：HUD（全关无 runtime 残留、重开恢复）、World（names/worldEsp/worldOre/worldTraj）、KillAura、Scaffold、Stealer、InvManager（重测）；未设 `NOCTURNE_FRAMES`/`NOCTURNE_FIXTURE`，工作目录无 `frames.jsonl`，无产品异常/崩溃；证据 `evidence/phase1-1165-opt-parity-2026-12-27/`。
+- 同版 P14.1 基准见 `evidence/p14-anchor-1.16.5-opt-2026-12-27/`：P95 中位 26.416ms（优化前 26.276ms，基本持平略差；无 Full GC）。P12.3 矩阵结论不变（仍非 PASS）。

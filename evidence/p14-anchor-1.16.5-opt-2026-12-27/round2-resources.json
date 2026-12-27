@@ -1,0 +1,23 @@
+{
+  "samples": 87,
+  "rss_kb_min": 2480140,
+  "rss_kb_max": 2506552,
+  "threads_max": 62,
+  "fds_max": 198,
+  "cpu_percent_max": 226.6,
+  "gpu": {
+    "gpu_util_percent": 12.0,
+    "vram_used_mb": 490.0
+  },
+  "gc": {
+    "samples": 88,
+    "ygc": 12,
+    "ygct_s": 0.215,
+    "ygc_avg_ms": 17.9,
+    "fgc": 0,
+    "fgct_s": 0.0,
+    "gct_s": 0.215,
+    "old_used_first_mb": 359.0,
+    "old_used_last_mb": 361.6
+  }
+}

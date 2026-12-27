@@ -69,7 +69,6 @@ public final class InvManagerPresenter {
             plan = null;
             log("invmanager enabled=" + enabled);
         }
-        syncConfig();
         if (!enabled || !single) {
             reportRuntime(null);
         } else {
@@ -93,6 +92,7 @@ public final class InvManagerPresenter {
             lastScreen = null;
             return;
         }
+        syncConfig();
         reportRuntime("active");
         InvManagerCapabilities.MenuView menu = screen.menu();
         if (menu == null) {

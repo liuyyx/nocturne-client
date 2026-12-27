@@ -1,0 +1,1738 @@
+Built probe jar: /tmp/p14-long-rerun/game/mods/nocturne-probe.jar
+[07:06:04] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[07:06:04] [main/INFO]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[07:06:04] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[07:06:04] [main/INFO]: Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[07:06:04] [main/INFO]: Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.3.9-1-cachyos, installed at /usr/lib/jvm/java-8-openjdk/jre
+[07:06:04] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[07:06:04] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[07:06:04] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[07:06:04] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[07:06:04] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[07:06:05] [main/INFO]: Found valid fingerprint for Minecraft. Certificate fingerprint cd99959656f753dc28d863b46769f7f8fbaefcfc
+[07:06:05] [main/ERROR]: FML appears to be missing any signature data. This is not a good thing
+[07:06:05] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[07:06:05] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[07:06:05] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[07:06:05] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[07:06:05] [main/INFO]: Launching wrapped minecraft {net.minecraft.client.main.Main}
+[07:06:06] [Client thread/INFO]: Setting user: NocturneTest
+[07:06:07] [Client thread/INFO]: LWJGL Version: 2.9.4
+[07:06:07] [Client thread/INFO]: Could not load splash.properties, will create a default one
+[07:06:07] [Client thread/INFO]: [net.minecraftforge.fml.client.SplashProgress:start:246]: ---- Minecraft Crash Report ----
+// Why is it breaking :(
+
+Time: 26-12-27 上午7:06
+Description: Loading screen debug info
+
+This is just a prompt for computer specs to be printed. THIS IS NOT A ERROR
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.8.9
+	Operating System: Linux (amd64) version 7.3.9-1-cachyos
+	Java Version: 1.8.0_514, Arch Linux
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Arch Linux
+	Memory: 623725848 bytes (594 MB) / 776994816 bytes (741 MB) up to 1908932608 bytes (1820 MB)
+	JVM Flags: 1 total; -Xmx2G
+	IntCache: cache: 0, tcache: 0, allocated: 0, tallocated: 0
+	FML: 
+	Loaded coremods (and transformers): 
+	GL info: ' Vendor: 'NVIDIA Corporation' Version: '4.6.0 NVIDIA 620.85.02' Renderer: 'NVIDIA GeForce RTX 5060 Laptop GPU/PCIe/SSE2'
+[07:06:07] [Client thread/INFO]: MinecraftForge v11.15.1.2318 Initialized
+[07:06:07] [Client thread/INFO]: Replaced 229 ore recipies
+[07:06:07] [Client thread/INFO]: Found 0 mods from the command line. Injecting into mod discoverer
+[07:06:07] [Client thread/INFO]: Searching /tmp/p14-long-rerun/game/mods for mods
+[07:06:08] [Client thread/INFO]: Mod nocturneprobe is missing the required element 'name'. Substituting nocturneprobe
+[07:06:08] [Client thread/INFO]: Forge Mod Loader has identified 4 mods to load
+[07:06:08] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at CLIENT
+[07:06:08] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at SERVER
+[07:06:08] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[07:06:08] [Client thread/INFO]: Processing ObjectHolder annotations
+[07:06:08] [Client thread/INFO]: Found 384 ObjectHolder annotations
+[07:06:08] [Client thread/INFO]: Identifying ItemStackHolder annotations
+[07:06:08] [Client thread/INFO]: Found 0 ItemStackHolder annotations
+[07:06:08] [Client thread/INFO]: Configured a dormant chunk cache size of 0
+[07:06:08] [Forge Version Check/INFO]: [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[07:06:08] [Client thread/INFO]: Applying holder lookups
+[07:06:08] [Client thread/INFO]: Holder lookups applied
+[07:06:08] [Client thread/INFO]: Injecting itemstacks
+[07:06:08] [Client thread/INFO]: Itemstack injection complete
+[07:06:08] [Client thread/INFO]: [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[07:06:08] [Client thread/ERROR]: Couldn't initialize twitch stream
+[07:06:08] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[07:06:09] [Thread-7/INFO]: Initializing LWJGL OpenAL
+[07:06:09] [Thread-7/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[07:06:09] [Thread-7/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[07:06:09] [Thread-7/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[07:06:09] [Thread-7/WARN]: ERROR MESSAGE:
+[07:06:09] [Thread-7/INFO]: Could not locate OpenAL library.
+[07:06:09] [Thread-7/WARN]: STACK TRACE:
+[07:06:09] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[07:06:09] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[07:06:09] [Thread-7/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[07:06:09] [Thread-7/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[07:06:09] [Thread-7/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[07:06:09] [Thread-7/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[07:06:09] [Thread-7/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[07:06:09] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[07:06:09] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[07:06:09] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[07:06:09] [Client thread/INFO]: Max texture size: 16384
+[07:06:09] [Client thread/INFO]: Created: 16x16 textures-atlas
+[07:06:09] [Thread-9/INFO]: Switching to No Sound
+[07:06:09] [Thread-9/INFO]: (Silent Mode)
+[07:06:10] [Sound Library Loader/INFO]: Sound engine started
+[07:06:10] [Client thread/INFO]: [nocturne.Probe:init:155]: [Nocturne] originalHitBoxes=true
+[07:06:10] [Client thread/INFO]: [nocturne.HudOverlay:setupScenario:262]: [Nocturne] hud product mode target=real-player
+[07:06:10] [Client thread/INFO]: [nocturne.HudOverlay:refreshEditorKey:254]: [Nocturne] hud editor key=F8 code=66
+[07:06:10] [Client thread/INFO]: [nocturne.Probe:init:199]: [Nocturne] hud enabled
+[07:06:10] [Client thread/INFO]: [nocturne.Probe:init:205]: [Nocturne] world overlay registered
+[07:06:10] [Client thread/INFO]: [nocturne.Probe:init:210]: [Nocturne] killaura registered
+[07:06:10] [Client thread/INFO]: [nocturne.Probe:init:214]: [Nocturne] scaffold registered
+[07:06:10] [Client thread/INFO]: [nocturne.Probe:init:218]: [Nocturne] stealer registered
+[07:06:10] [Client thread/INFO]: [nocturne.Probe:init:222]: [Nocturne] invmanager registered
+[07:06:10] [Client thread/INFO]: Injecting itemstacks
+[07:06:10] [Client thread/INFO]: Itemstack injection complete
+[07:06:10] [Client thread/INFO]: Forge Mod Loader has successfully loaded 4 mods
+[07:06:10] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[07:06:10] [Client thread/INFO]: SoundSystem shutting down...
+[07:06:10] [Client thread/WARN]: Author: Paul Lamb, www.paulscode.com
+[07:06:10] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[07:06:10] [Thread-12/INFO]: Initializing LWJGL OpenAL
+[07:06:10] [Thread-12/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+AL lib: (EE) alsa_open_playback: Could not open playback device 'default': 主机已关闭
+[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)
+[07:06:10] [Thread-12/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[07:06:10] [Thread-12/ERROR]: Unable to initialize OpenAL.  Probable cause: OpenAL not supported.
+[07:06:10] [Thread-12/WARN]: ERROR MESSAGE:
+[07:06:10] [Thread-12/INFO]: Could not locate OpenAL library.
+[07:06:10] [Thread-12/WARN]: STACK TRACE:
+[07:06:10] [Thread-12/INFO]: org.lwjgl.openal.AL.create(AL.java:156)
+[07:06:10] [Thread-12/INFO]: org.lwjgl.openal.AL.create(AL.java:102)
+[07:06:10] [Thread-12/INFO]: org.lwjgl.openal.AL.create(AL.java:206)
+[07:06:10] [Thread-12/INFO]: paulscode.sound.libraries.LibraryLWJGLOpenAL.init(LibraryLWJGLOpenAL.java:164)
+[07:06:10] [Thread-12/INFO]: paulscode.sound.SoundSystem.CommandNewLibrary(SoundSystem.java:1576)
+[07:06:10] [Thread-12/INFO]: paulscode.sound.SoundSystem.CommandQueue(SoundSystem.java:2572)
+[07:06:10] [Thread-12/INFO]: paulscode.sound.CommandThread.run(CommandThread.java:121)
+[07:06:10] [Client thread/INFO]: Max texture size: 16384
+[07:06:11] [Sound Library Loader/WARN]: ERROR MESSAGE:
+[07:06:11] [Sound Library Loader/INFO]: Could not locate OpenAL library.
+[07:06:11] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[07:06:11] [Client thread/INFO]: Created: 512x512 textures-atlas
+[07:06:11] [Thread-14/INFO]: Switching to No Sound
+[07:06:11] [Thread-14/INFO]: (Silent Mode)
+[07:06:11] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:281]: [Nocturne] killaura state=disabled
+[07:06:11] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:06:11] [Sound Library Loader/INFO]: Sound engine started
+[07:06:43] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:06:43] [Server thread/INFO]: Generating keypair
+[07:06:43] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:06:44] [Server thread/INFO]: Applying holder lookups
+[07:06:44] [Server thread/INFO]: Holder lookups applied
+[07:06:44] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@28f8dc68)
+[07:06:44] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@28f8dc68)
+[07:06:44] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@28f8dc68)
+[07:06:44] [Server thread/INFO]: Preparing start region for level 0
+[07:06:44] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:06:46] [Netty Local Client IO #0/INFO]: Server protocol version 2
+[07:06:46] [Netty Server IO #1/INFO]: Client protocol version 2
+[07:06:46] [Netty Server IO #1/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:06:46] [Netty Local Client IO #0/INFO]: [Netty Local Client IO #0] Client side modded connection established
+[07:06:46] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:06:46] [Server thread/INFO]: NocturneTest[local:E:0423c14a] logged in with entity id 321 at (-58.5, 68.0, 289.5)
+[07:06:46] [Server thread/INFO]: NocturneTest joined the game
+[07:06:47] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:06:47] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:06:47] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:06:47] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:06:47] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:06:47] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:06:47] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:06:47] [Client thread/INFO]: [nocturne.HudOverlay:updatePotions:565]: [Nocturne] hud potions active=0
+[07:06:47] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:861]: [Nocturne] hud inventory bound
+[07:06:47] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:06:47] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:06:47] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:06:47] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:06:47] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:06:47] [Client thread/INFO]: [nocturne.WorldOverlay:tick:970]: [Nocturne] world enabled features=names,esp,traj,ore scale=125 color=22ffdd
+[07:06:47] [Client thread/INFO]: [nocturne.HudOverlay:render:1055]: [Nocturne] hud layout loaded /tmp/p14-long-rerun/state/hud.conf
+[07:06:47] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:07:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:07:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:07:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:07:05] [Client thread/INFO]: [CHAT] The entity UUID provided is in an invalid format
+[07:07:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:07:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:07:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:07:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:07:06] [Server thread/INFO]: [NocturneTest: Set the time to 6000]
+[07:07:06] [Client thread/INFO]: [CHAT] Set the time to 6000
+[07:07:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:07:07] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:07:07] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:07:08] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:07:08] [Server thread/INFO]: [NocturneTest: Changing to clear weather]
+[07:07:08] [Client thread/INFO]: [CHAT] Changing to clear weather
+[07:07:08] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:07:08] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:07:08] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:07:09] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:07:09] [Server thread/INFO]: [NocturneTest: Set game difficulty to Peaceful]
+[07:07:09] [Client thread/INFO]: [CHAT] Set game difficulty to Peaceful
+[07:07:09] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:07:35] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:07:35] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:07:36] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:07:36] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to -58.5, 69.62, 289.5]
+[07:07:36] [Client thread/INFO]: [CHAT] Teleported NocturneTest to -58.5, 69.62, 289.5
+[07:07:36] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:07:37] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:07:37] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:07:37] [Server thread/INFO]: Saving and pausing game...
+[07:07:37] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:07:37] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:07:37] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:07:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:07:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:07:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:07:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:07:58] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:07:58] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to -58.5, 69.62, 289.5]
+[07:07:58] [Client thread/INFO]: [CHAT] Teleported NocturneTest to -58.5, 69.62, 289.5
+[07:07:58] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:08:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:08:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:08:12] [Server thread/INFO]: Saving and pausing game...
+[07:08:12] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:08:12] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:08:12] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:09:59] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:09:59] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:10:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:10:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:10:12] [Server thread/INFO]: Saving and pausing game...
+[07:10:12] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:10:12] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:10:12] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:10:15] [Server thread/INFO]: Stopping server
+[07:10:15] [Server thread/INFO]: Saving players
+[07:10:15] [Server thread/INFO]: Saving worlds
+[07:10:15] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:10:15] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:10:15] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:10:15] [Server thread/INFO]: Unloading dimension 0
+[07:10:15] [Server thread/INFO]: Unloading dimension -1
+[07:10:15] [Server thread/INFO]: Unloading dimension 1
+[07:10:15] [Server thread/INFO]: Applying holder lookups
+[07:10:15] [Server thread/INFO]: Holder lookups applied
+[07:10:15] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:10:15] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:10:15] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:10:15] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:10:15] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:10:15] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:10:15] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:10:15] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:10:15] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:10:15] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:10:15] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:10:15] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:10:35] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:10:35] [Server thread/INFO]: Generating keypair
+[07:10:35] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:10:35] [Server thread/INFO]: Applying holder lookups
+[07:10:35] [Server thread/INFO]: Holder lookups applied
+[07:10:35] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@382bf6e3)
+[07:10:35] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@382bf6e3)
+[07:10:35] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@382bf6e3)
+[07:10:35] [Server thread/INFO]: Preparing start region for level 0
+[07:10:35] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:10:35] [Netty Local Client IO #1/INFO]: Server protocol version 2
+[07:10:35] [Netty Server IO #3/INFO]: Client protocol version 2
+[07:10:35] [Netty Server IO #3/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:10:35] [Netty Local Client IO #1/INFO]: [Netty Local Client IO #1] Client side modded connection established
+[07:10:36] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:10:36] [Server thread/INFO]: NocturneTest[local:E:68480141] logged in with entity id 13943 at (-58.5, 68.0, 289.5)
+[07:10:36] [Server thread/INFO]: NocturneTest joined the game
+[07:10:36] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:10:36] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:10:36] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:10:36] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:10:36] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:10:36] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:10:36] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:10:36] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:10:36] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:10:36] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:10:36] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:10:36] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:10:36] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:10:36] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:10:42] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:10:42] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:10:42] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:10:45] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:10:45] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:15:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:15:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:15:04] [Server thread/INFO]: Saving and pausing game...
+[07:15:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:15:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:15:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:15:05] [Server thread/INFO]: Stopping server
+[07:15:05] [Server thread/INFO]: Saving players
+[07:15:05] [Server thread/INFO]: Saving worlds
+[07:15:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:15:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:15:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:15:05] [Server thread/INFO]: Unloading dimension 0
+[07:15:05] [Server thread/INFO]: Unloading dimension -1
+[07:15:05] [Server thread/INFO]: Unloading dimension 1
+[07:15:05] [Server thread/INFO]: Applying holder lookups
+[07:15:06] [Server thread/INFO]: Holder lookups applied
+[07:15:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:15:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:15:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:15:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:15:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:15:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:15:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:15:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:15:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:15:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:15:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:15:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:15:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:15:11] [Server thread/INFO]: Generating keypair
+[07:15:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:15:11] [Server thread/INFO]: Applying holder lookups
+[07:15:11] [Server thread/INFO]: Holder lookups applied
+[07:15:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@69fbfb0a)
+[07:15:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@69fbfb0a)
+[07:15:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@69fbfb0a)
+[07:15:11] [Server thread/INFO]: Preparing start region for level 0
+[07:15:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:15:11] [Netty Local Client IO #2/INFO]: Server protocol version 2
+[07:15:11] [Netty Server IO #5/INFO]: Client protocol version 2
+[07:15:11] [Netty Server IO #5/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:15:11] [Netty Local Client IO #2/INFO]: [Netty Local Client IO #2] Client side modded connection established
+[07:15:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:15:11] [Server thread/INFO]: NocturneTest[local:E:28536758] logged in with entity id 163392 at (-58.5, 68.0, 289.5)
+[07:15:11] [Server thread/INFO]: NocturneTest joined the game
+[07:15:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:15:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:15:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:15:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:15:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:15:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:15:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:15:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:15:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:15:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:15:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:15:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:15:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:15:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:15:54] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:15:54] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:15:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:15:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:15:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:16:56] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:16:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:16:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:16:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:16:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:18:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:18:04] [Server thread/INFO]: Saving and pausing game...
+[07:18:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:18:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:18:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:18:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:18:05] [Server thread/INFO]: Stopping server
+[07:18:05] [Server thread/INFO]: Saving players
+[07:18:05] [Server thread/INFO]: Saving worlds
+[07:18:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:18:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:18:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:18:05] [Server thread/INFO]: Unloading dimension 0
+[07:18:05] [Server thread/INFO]: Unloading dimension -1
+[07:18:05] [Server thread/INFO]: Unloading dimension 1
+[07:18:05] [Server thread/INFO]: Applying holder lookups
+[07:18:05] [Server thread/INFO]: Holder lookups applied
+[07:18:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:18:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:18:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:18:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:18:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:18:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:18:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:18:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:18:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:18:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:18:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:18:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:18:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:18:11] [Server thread/INFO]: Generating keypair
+[07:18:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:18:11] [Server thread/INFO]: Applying holder lookups
+[07:18:11] [Server thread/INFO]: Holder lookups applied
+[07:18:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@38b0c82d)
+[07:18:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@38b0c82d)
+[07:18:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@38b0c82d)
+[07:18:11] [Server thread/INFO]: Preparing start region for level 0
+[07:18:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:18:12] [Netty Local Client IO #3/INFO]: Server protocol version 2
+[07:18:12] [Netty Server IO #7/INFO]: Client protocol version 2
+[07:18:12] [Netty Server IO #7/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:18:12] [Netty Local Client IO #3/INFO]: [Netty Local Client IO #3] Client side modded connection established
+[07:18:12] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:18:12] [Server thread/INFO]: NocturneTest[local:E:5a2737fe] logged in with entity id 259661 at (-58.5, 68.0, 289.5)
+[07:18:12] [Server thread/INFO]: NocturneTest joined the game
+[07:18:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:18:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:18:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:18:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:18:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:18:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:18:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:18:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:18:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:18:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:18:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:18:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:18:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:18:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:18:54] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:18:54] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:18:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:18:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:18:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:19:55] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:19:55] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:19:55] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:19:55] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:19:55] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:21:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:21:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:21:04] [Server thread/INFO]: Saving and pausing game...
+[07:21:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:21:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:21:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:21:05] [Server thread/INFO]: Stopping server
+[07:21:05] [Server thread/INFO]: Saving players
+[07:21:05] [Server thread/INFO]: Saving worlds
+[07:21:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:21:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:21:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:21:05] [Server thread/INFO]: Unloading dimension 0
+[07:21:05] [Server thread/INFO]: Unloading dimension -1
+[07:21:05] [Server thread/INFO]: Unloading dimension 1
+[07:21:05] [Server thread/INFO]: Applying holder lookups
+[07:21:05] [Server thread/INFO]: Holder lookups applied
+[07:21:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:21:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:21:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:21:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:21:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:21:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:21:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:21:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:21:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:21:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:21:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:21:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:21:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:21:11] [Server thread/INFO]: Generating keypair
+[07:21:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:21:11] [Server thread/INFO]: Applying holder lookups
+[07:21:11] [Server thread/INFO]: Holder lookups applied
+[07:21:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@17fb8c4f)
+[07:21:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@17fb8c4f)
+[07:21:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@17fb8c4f)
+[07:21:11] [Server thread/INFO]: Preparing start region for level 0
+[07:21:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:21:11] [Netty Local Client IO #4/INFO]: Server protocol version 2
+[07:21:11] [Netty Server IO #9/INFO]: Client protocol version 2
+[07:21:11] [Netty Server IO #9/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:21:11] [Netty Local Client IO #4/INFO]: [Netty Local Client IO #4] Client side modded connection established
+[07:21:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:21:11] [Server thread/INFO]: NocturneTest[local:E:9f47e766] logged in with entity id 355194 at (-58.5, 68.0, 289.5)
+[07:21:11] [Server thread/INFO]: NocturneTest joined the game
+[07:21:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:21:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:21:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:21:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:21:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:21:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:21:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:21:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:21:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:21:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:21:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:21:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:21:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:21:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:21:54] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:21:54] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:21:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:21:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:21:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:22:56] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:22:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:22:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:22:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:22:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:24:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:24:04] [Server thread/INFO]: Saving and pausing game...
+[07:24:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:24:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:24:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:24:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:24:05] [Server thread/INFO]: Stopping server
+[07:24:05] [Server thread/INFO]: Saving players
+[07:24:05] [Server thread/INFO]: Saving worlds
+[07:24:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:24:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:24:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:24:05] [Server thread/INFO]: Unloading dimension 0
+[07:24:05] [Server thread/INFO]: Unloading dimension -1
+[07:24:05] [Server thread/INFO]: Unloading dimension 1
+[07:24:05] [Server thread/INFO]: Applying holder lookups
+[07:24:05] [Server thread/INFO]: Holder lookups applied
+[07:24:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:24:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:24:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:24:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:24:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:24:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:24:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:24:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:24:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:24:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:24:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:24:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:24:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:24:11] [Server thread/INFO]: Generating keypair
+[07:24:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:24:11] [Server thread/INFO]: Applying holder lookups
+[07:24:11] [Server thread/INFO]: Holder lookups applied
+[07:24:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@4723c308)
+[07:24:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@4723c308)
+[07:24:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@4723c308)
+[07:24:11] [Server thread/INFO]: Preparing start region for level 0
+[07:24:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:24:11] [Netty Local Client IO #5/INFO]: Server protocol version 2
+[07:24:11] [Netty Server IO #11/INFO]: Client protocol version 2
+[07:24:11] [Netty Server IO #11/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:24:11] [Netty Local Client IO #5/INFO]: [Netty Local Client IO #5] Client side modded connection established
+[07:24:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:24:11] [Server thread/INFO]: NocturneTest[local:E:920943fc] logged in with entity id 498424 at (-58.5, 68.0, 289.5)
+[07:24:11] [Server thread/INFO]: NocturneTest joined the game
+[07:24:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:24:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:24:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:24:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:24:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:24:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:24:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:24:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:24:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:24:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:24:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:24:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:24:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:24:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:24:54] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:24:54] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:24:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:24:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:24:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:25:55] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:25:55] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:25:55] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:25:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:25:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:27:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:27:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:27:04] [Server thread/INFO]: Saving and pausing game...
+[07:27:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:27:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:27:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:27:05] [Server thread/INFO]: Stopping server
+[07:27:05] [Server thread/INFO]: Saving players
+[07:27:05] [Server thread/INFO]: Saving worlds
+[07:27:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:27:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:27:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:27:05] [Server thread/INFO]: Unloading dimension 0
+[07:27:05] [Server thread/INFO]: Unloading dimension -1
+[07:27:05] [Server thread/INFO]: Unloading dimension 1
+[07:27:05] [Server thread/INFO]: Applying holder lookups
+[07:27:05] [Server thread/INFO]: Holder lookups applied
+[07:27:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:27:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:27:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:27:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:27:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:27:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:27:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:27:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:27:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:27:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:27:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:27:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:27:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:27:11] [Server thread/INFO]: Generating keypair
+[07:27:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:27:11] [Server thread/INFO]: Applying holder lookups
+[07:27:11] [Server thread/INFO]: Holder lookups applied
+[07:27:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@19a2828e)
+[07:27:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@19a2828e)
+[07:27:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@19a2828e)
+[07:27:11] [Server thread/INFO]: Preparing start region for level 0
+[07:27:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:27:11] [Netty Local Client IO #6/INFO]: Server protocol version 2
+[07:27:11] [Netty Server IO #13/INFO]: Client protocol version 2
+[07:27:11] [Netty Server IO #13/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:27:11] [Netty Local Client IO #6/INFO]: [Netty Local Client IO #6] Client side modded connection established
+[07:27:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:27:11] [Server thread/INFO]: NocturneTest[local:E:3b63daef] logged in with entity id 940930 at (-58.5, 68.0, 289.5)
+[07:27:11] [Server thread/INFO]: NocturneTest joined the game
+[07:27:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:27:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:27:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:27:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:27:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:27:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:27:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:27:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:27:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:27:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:27:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:27:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:27:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:27:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:27:54] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:27:54] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:27:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:27:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:27:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:28:55] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:28:55] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:28:55] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:28:55] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:28:55] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:30:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:30:04] [Server thread/INFO]: Saving and pausing game...
+[07:30:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:30:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:30:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:30:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:30:05] [Server thread/INFO]: Stopping server
+[07:30:05] [Server thread/INFO]: Saving players
+[07:30:05] [Server thread/INFO]: Saving worlds
+[07:30:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:30:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:30:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:30:05] [Server thread/INFO]: Unloading dimension 0
+[07:30:05] [Server thread/INFO]: Unloading dimension -1
+[07:30:05] [Server thread/INFO]: Unloading dimension 1
+[07:30:05] [Server thread/INFO]: Applying holder lookups
+[07:30:05] [Server thread/INFO]: Holder lookups applied
+[07:30:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:30:05] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:30:05] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:30:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:30:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:30:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:30:05] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:30:05] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:30:05] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:30:05] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:30:05] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:30:05] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:30:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:30:11] [Server thread/INFO]: Generating keypair
+[07:30:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:30:11] [Server thread/INFO]: Applying holder lookups
+[07:30:11] [Server thread/INFO]: Holder lookups applied
+[07:30:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@40b80c5b)
+[07:30:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@40b80c5b)
+[07:30:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@40b80c5b)
+[07:30:11] [Server thread/INFO]: Preparing start region for level 0
+[07:30:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:30:11] [Netty Local Client IO #7/INFO]: Server protocol version 2
+[07:30:11] [Netty Server IO #15/INFO]: Client protocol version 2
+[07:30:11] [Netty Server IO #15/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:30:11] [Netty Local Client IO #7/INFO]: [Netty Local Client IO #7] Client side modded connection established
+[07:30:12] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:30:12] [Server thread/INFO]: NocturneTest[local:E:420a302b] logged in with entity id 1381721 at (-58.5, 68.0, 289.5)
+[07:30:12] [Server thread/INFO]: NocturneTest joined the game
+[07:30:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:30:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:30:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:30:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:30:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:30:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:30:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:30:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:30:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:30:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:30:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:30:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:30:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:30:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:30:54] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:30:54] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:30:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:30:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:30:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:31:56] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:31:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:31:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:31:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:31:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:33:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:33:04] [Server thread/INFO]: Saving and pausing game...
+[07:33:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:33:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:33:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:33:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:33:05] [Server thread/INFO]: Stopping server
+[07:33:05] [Server thread/INFO]: Saving players
+[07:33:05] [Server thread/INFO]: Saving worlds
+[07:33:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:33:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:33:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:33:05] [Server thread/INFO]: Unloading dimension 0
+[07:33:05] [Server thread/INFO]: Unloading dimension -1
+[07:33:05] [Server thread/INFO]: Unloading dimension 1
+[07:33:05] [Server thread/INFO]: Applying holder lookups
+[07:33:05] [Server thread/INFO]: Holder lookups applied
+[07:33:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:33:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:33:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:33:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:33:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:33:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:33:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:33:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:33:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:33:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:33:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:33:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:33:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:33:11] [Server thread/INFO]: Generating keypair
+[07:33:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:33:11] [Server thread/INFO]: Applying holder lookups
+[07:33:11] [Server thread/INFO]: Holder lookups applied
+[07:33:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@29da06d8)
+[07:33:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@29da06d8)
+[07:33:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@29da06d8)
+[07:33:11] [Server thread/INFO]: Preparing start region for level 0
+[07:33:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:33:11] [Netty Local Client IO #8/INFO]: Server protocol version 2
+[07:33:11] [Netty Server IO #17/INFO]: Client protocol version 2
+[07:33:11] [Netty Server IO #17/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:33:11] [Netty Local Client IO #8/INFO]: [Netty Local Client IO #8] Client side modded connection established
+[07:33:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:33:11] [Server thread/INFO]: NocturneTest[local:E:32a47f34] logged in with entity id 1822983 at (-58.5, 68.0, 289.5)
+[07:33:11] [Server thread/INFO]: NocturneTest joined the game
+[07:33:11] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:33:11] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:33:11] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:33:11] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:33:11] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:33:11] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:33:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:33:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:33:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:33:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:33:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:33:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:33:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:33:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:33:54] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:33:54] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:33:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:33:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:33:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:34:56] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:34:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:34:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:34:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:34:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:36:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:36:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:36:04] [Server thread/INFO]: Saving and pausing game...
+[07:36:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:36:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:36:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:36:05] [Server thread/INFO]: Stopping server
+[07:36:05] [Server thread/INFO]: Saving players
+[07:36:05] [Server thread/INFO]: Saving worlds
+[07:36:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:36:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:36:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:36:05] [Server thread/INFO]: Unloading dimension 0
+[07:36:05] [Server thread/INFO]: Unloading dimension -1
+[07:36:05] [Server thread/INFO]: Unloading dimension 1
+[07:36:05] [Server thread/INFO]: Applying holder lookups
+[07:36:05] [Server thread/INFO]: Holder lookups applied
+[07:36:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:36:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:36:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:36:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:36:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:36:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:36:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:36:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:36:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:36:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:36:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:36:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:36:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:36:11] [Server thread/INFO]: Generating keypair
+[07:36:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:36:11] [Server thread/INFO]: Applying holder lookups
+[07:36:11] [Server thread/INFO]: Holder lookups applied
+[07:36:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@46b022fd)
+[07:36:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@46b022fd)
+[07:36:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@46b022fd)
+[07:36:11] [Server thread/INFO]: Preparing start region for level 0
+[07:36:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:36:11] [Netty Local Client IO #9/INFO]: Server protocol version 2
+[07:36:11] [Netty Server IO #19/INFO]: Client protocol version 2
+[07:36:11] [Netty Server IO #19/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:36:11] [Netty Local Client IO #9/INFO]: [Netty Local Client IO #9] Client side modded connection established
+[07:36:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:36:11] [Server thread/INFO]: NocturneTest[local:E:d8d5e144] logged in with entity id 2121577 at (-58.5, 68.0, 289.5)
+[07:36:11] [Server thread/INFO]: NocturneTest joined the game
+[07:36:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:36:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:36:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:36:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:36:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:36:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:36:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:36:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:36:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:36:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:36:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:36:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:36:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:36:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:36:54] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:36:54] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:36:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:36:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:36:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:37:56] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:37:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:37:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:37:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:37:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:39:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:39:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:39:04] [Server thread/INFO]: Saving and pausing game...
+[07:39:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:39:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:39:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:39:05] [Server thread/INFO]: Stopping server
+[07:39:05] [Server thread/INFO]: Saving players
+[07:39:05] [Server thread/INFO]: Saving worlds
+[07:39:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:39:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:39:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:39:05] [Server thread/INFO]: Unloading dimension 0
+[07:39:05] [Server thread/INFO]: Unloading dimension -1
+[07:39:05] [Server thread/INFO]: Unloading dimension 1
+[07:39:05] [Server thread/INFO]: Applying holder lookups
+[07:39:05] [Server thread/INFO]: Holder lookups applied
+[07:39:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:39:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:39:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:39:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:39:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:39:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:39:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:39:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:39:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:39:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:39:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:39:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:39:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:39:11] [Server thread/INFO]: Generating keypair
+[07:39:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:39:11] [Server thread/INFO]: Applying holder lookups
+[07:39:11] [Server thread/INFO]: Holder lookups applied
+[07:39:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@11522287)
+[07:39:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@11522287)
+[07:39:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@11522287)
+[07:39:11] [Server thread/INFO]: Preparing start region for level 0
+[07:39:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:39:11] [Netty Local Client IO #10/INFO]: Server protocol version 2
+[07:39:11] [Netty Server IO #21/INFO]: Client protocol version 2
+[07:39:11] [Netty Server IO #21/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:39:11] [Netty Local Client IO #10/INFO]: [Netty Local Client IO #10] Client side modded connection established
+[07:39:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:39:11] [Server thread/INFO]: NocturneTest[local:E:d9e6e6c6] logged in with entity id 2218085 at (-58.5, 68.0, 289.5)
+[07:39:11] [Server thread/INFO]: NocturneTest joined the game
+[07:39:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:39:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:39:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:39:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:39:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:39:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:39:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:39:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:39:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:39:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:39:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:39:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:39:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:39:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:39:54] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:39:54] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:39:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:39:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:39:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:40:55] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:40:55] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:40:55] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:40:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:40:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:42:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:42:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:42:04] [Server thread/INFO]: Saving and pausing game...
+[07:42:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:42:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:42:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:42:05] [Server thread/INFO]: Stopping server
+[07:42:05] [Server thread/INFO]: Saving players
+[07:42:05] [Server thread/INFO]: Saving worlds
+[07:42:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:42:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:42:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:42:05] [Server thread/INFO]: Unloading dimension 0
+[07:42:05] [Server thread/INFO]: Unloading dimension -1
+[07:42:05] [Server thread/INFO]: Unloading dimension 1
+[07:42:05] [Server thread/INFO]: Applying holder lookups
+[07:42:05] [Server thread/INFO]: Holder lookups applied
+[07:42:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:42:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:42:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:42:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:42:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:42:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:42:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:42:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:42:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:42:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:42:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:42:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:42:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:42:11] [Server thread/INFO]: Generating keypair
+[07:42:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:42:11] [Server thread/INFO]: Applying holder lookups
+[07:42:11] [Server thread/INFO]: Holder lookups applied
+[07:42:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@2703e6cd)
+[07:42:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@2703e6cd)
+[07:42:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@2703e6cd)
+[07:42:11] [Server thread/INFO]: Preparing start region for level 0
+[07:42:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:42:11] [Netty Local Client IO #11/INFO]: Server protocol version 2
+[07:42:11] [Netty Server IO #23/INFO]: Client protocol version 2
+[07:42:11] [Netty Server IO #23/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:42:11] [Netty Local Client IO #11/INFO]: [Netty Local Client IO #11] Client side modded connection established
+[07:42:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:42:11] [Server thread/INFO]: NocturneTest[local:E:80ab368f] logged in with entity id 2312708 at (-58.5, 68.0, 289.5)
+[07:42:11] [Server thread/INFO]: NocturneTest joined the game
+[07:42:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:42:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:42:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:42:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:42:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:42:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:42:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:42:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:42:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:42:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:42:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:42:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:42:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:42:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:42:54] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:42:54] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:42:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:42:57] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:42:57] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:43:55] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[07:43:55] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[07:43:55] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:43:56] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:43:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:45:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:45:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:45:04] [Server thread/INFO]: Saving and pausing game...
+[07:45:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:45:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:45:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:45:05] [Server thread/INFO]: Stopping server
+[07:45:05] [Server thread/INFO]: Saving players
+[07:45:05] [Server thread/INFO]: Saving worlds
+[07:45:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:45:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:45:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:45:05] [Server thread/INFO]: Unloading dimension 0
+[07:45:05] [Server thread/INFO]: Unloading dimension -1
+[07:45:05] [Server thread/INFO]: Unloading dimension 1
+[07:45:05] [Server thread/INFO]: Applying holder lookups
+[07:45:05] [Server thread/INFO]: Holder lookups applied
+[07:45:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:45:05] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:45:05] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:45:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:45:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:45:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:45:05] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:45:05] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:45:05] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:45:05] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:45:05] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:45:05] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:45:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:45:11] [Server thread/INFO]: Generating keypair
+[07:45:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:45:11] [Server thread/INFO]: Applying holder lookups
+[07:45:11] [Server thread/INFO]: Holder lookups applied
+[07:45:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@7cf2c998)
+[07:45:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@7cf2c998)
+[07:45:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@7cf2c998)
+[07:45:11] [Server thread/INFO]: Preparing start region for level 0
+[07:45:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:45:11] [Netty Local Client IO #12/INFO]: Server protocol version 2
+[07:45:11] [Netty Server IO #1/INFO]: Client protocol version 2
+[07:45:11] [Netty Server IO #1/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:45:11] [Netty Local Client IO #12/INFO]: [Netty Local Client IO #12] Client side modded connection established
+[07:45:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:45:11] [Server thread/INFO]: NocturneTest[local:E:d85a68a6] logged in with entity id 2408211 at (-58.5, 68.0, 289.5)
+[07:45:11] [Server thread/INFO]: NocturneTest joined the game
+[07:45:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:45:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:45:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:45:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:45:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:45:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:45:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:45:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:45:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:45:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:45:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:45:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:45:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:45:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:48:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:48:04] [Server thread/INFO]: Saving and pausing game...
+[07:48:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:48:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:48:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:48:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:48:05] [Server thread/INFO]: Stopping server
+[07:48:05] [Server thread/INFO]: Saving players
+[07:48:05] [Server thread/INFO]: Saving worlds
+[07:48:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:48:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:48:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:48:05] [Server thread/INFO]: Unloading dimension 0
+[07:48:05] [Server thread/INFO]: Unloading dimension -1
+[07:48:05] [Server thread/INFO]: Unloading dimension 1
+[07:48:05] [Server thread/INFO]: Applying holder lookups
+[07:48:05] [Server thread/INFO]: Holder lookups applied
+[07:48:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:48:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:48:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:48:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:48:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:48:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:48:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:48:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:48:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:48:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:48:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:48:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:48:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:48:11] [Server thread/INFO]: Generating keypair
+[07:48:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:48:11] [Server thread/INFO]: Applying holder lookups
+[07:48:11] [Server thread/INFO]: Holder lookups applied
+[07:48:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@1fc68a96)
+[07:48:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@1fc68a96)
+[07:48:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@1fc68a96)
+[07:48:11] [Server thread/INFO]: Preparing start region for level 0
+[07:48:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:48:11] [Netty Local Client IO #13/INFO]: Server protocol version 2
+[07:48:11] [Netty Server IO #3/INFO]: Client protocol version 2
+[07:48:11] [Netty Server IO #3/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:48:11] [Netty Local Client IO #13/INFO]: [Netty Local Client IO #13] Client side modded connection established
+[07:48:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:48:11] [Server thread/INFO]: NocturneTest[local:E:d1aa3fd3] logged in with entity id 2504120 at (-58.5, 68.0, 289.5)
+[07:48:11] [Server thread/INFO]: NocturneTest joined the game
+[07:48:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:48:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:48:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:48:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:48:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:48:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:48:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:48:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:48:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:48:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:48:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:48:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:48:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:48:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:51:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:51:04] [Server thread/INFO]: Saving and pausing game...
+[07:51:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:51:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:51:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:51:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:51:05] [Server thread/INFO]: Stopping server
+[07:51:05] [Server thread/INFO]: Saving players
+[07:51:05] [Server thread/INFO]: Saving worlds
+[07:51:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:51:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:51:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:51:05] [Server thread/INFO]: Unloading dimension 0
+[07:51:05] [Server thread/INFO]: Unloading dimension -1
+[07:51:05] [Server thread/INFO]: Unloading dimension 1
+[07:51:05] [Server thread/INFO]: Applying holder lookups
+[07:51:05] [Server thread/INFO]: Holder lookups applied
+[07:51:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:51:05] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:51:05] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:51:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:51:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:51:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:51:05] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:51:05] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:51:05] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:51:05] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:51:05] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:51:05] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:51:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:51:11] [Server thread/INFO]: Generating keypair
+[07:51:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:51:11] [Server thread/INFO]: Applying holder lookups
+[07:51:11] [Server thread/INFO]: Holder lookups applied
+[07:51:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@67a9e9a5)
+[07:51:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@67a9e9a5)
+[07:51:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@67a9e9a5)
+[07:51:11] [Server thread/INFO]: Preparing start region for level 0
+[07:51:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:51:11] [Netty Local Client IO #14/INFO]: Server protocol version 2
+[07:51:11] [Netty Server IO #5/INFO]: Client protocol version 2
+[07:51:11] [Netty Server IO #5/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:51:11] [Netty Local Client IO #14/INFO]: [Netty Local Client IO #14] Client side modded connection established
+[07:51:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:51:11] [Server thread/INFO]: NocturneTest[local:E:814180e3] logged in with entity id 2599193 at (-58.5, 68.0, 289.5)
+[07:51:11] [Server thread/INFO]: NocturneTest joined the game
+[07:51:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:51:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:51:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:51:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:51:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:51:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:51:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:51:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:51:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:51:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:51:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:51:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:51:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:51:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:54:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:54:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:54:04] [Server thread/INFO]: Saving and pausing game...
+[07:54:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:54:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:54:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:54:05] [Server thread/INFO]: Stopping server
+[07:54:05] [Server thread/INFO]: Saving players
+[07:54:05] [Server thread/INFO]: Saving worlds
+[07:54:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:54:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:54:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:54:06] [Server thread/INFO]: Unloading dimension 0
+[07:54:06] [Server thread/INFO]: Unloading dimension -1
+[07:54:06] [Server thread/INFO]: Unloading dimension 1
+[07:54:06] [Server thread/INFO]: Applying holder lookups
+[07:54:06] [Server thread/INFO]: Holder lookups applied
+[07:54:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:54:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:54:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:54:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:54:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:54:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:54:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:54:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:54:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:54:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:54:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:54:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:54:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:54:11] [Server thread/INFO]: Generating keypair
+[07:54:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:54:11] [Server thread/INFO]: Applying holder lookups
+[07:54:11] [Server thread/INFO]: Holder lookups applied
+[07:54:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3e46708)
+[07:54:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3e46708)
+[07:54:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3e46708)
+[07:54:11] [Server thread/INFO]: Preparing start region for level 0
+[07:54:12] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:54:12] [Netty Local Client IO #15/INFO]: Server protocol version 2
+[07:54:12] [Netty Server IO #7/INFO]: Client protocol version 2
+[07:54:12] [Netty Server IO #7/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:54:12] [Netty Local Client IO #15/INFO]: [Netty Local Client IO #15] Client side modded connection established
+[07:54:12] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:54:12] [Server thread/INFO]: NocturneTest[local:E:f22f5b62] logged in with entity id 2696290 at (-58.5, 68.0, 289.5)
+[07:54:12] [Server thread/INFO]: NocturneTest joined the game
+[07:54:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:54:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:54:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:54:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:54:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:54:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:54:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:54:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:54:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:54:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:54:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:54:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:54:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:54:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[07:57:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[07:57:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[07:57:04] [Server thread/INFO]: Saving and pausing game...
+[07:57:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:57:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:57:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:57:05] [Server thread/INFO]: Stopping server
+[07:57:05] [Server thread/INFO]: Saving players
+[07:57:05] [Server thread/INFO]: Saving worlds
+[07:57:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[07:57:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[07:57:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[07:57:05] [Server thread/INFO]: Unloading dimension 0
+[07:57:05] [Server thread/INFO]: Unloading dimension -1
+[07:57:05] [Server thread/INFO]: Unloading dimension 1
+[07:57:05] [Server thread/INFO]: Applying holder lookups
+[07:57:05] [Server thread/INFO]: Holder lookups applied
+[07:57:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[07:57:05] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[07:57:05] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:57:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[07:57:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:57:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[07:57:05] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[07:57:05] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[07:57:05] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[07:57:05] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[07:57:05] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[07:57:05] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[07:57:10] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[07:57:10] [Server thread/INFO]: Generating keypair
+[07:57:10] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[07:57:10] [Server thread/INFO]: Applying holder lookups
+[07:57:10] [Server thread/INFO]: Holder lookups applied
+[07:57:10] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3cd176ae)
+[07:57:10] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3cd176ae)
+[07:57:10] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@3cd176ae)
+[07:57:10] [Server thread/INFO]: Preparing start region for level 0
+[07:57:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[07:57:11] [Netty Local Client IO #16/INFO]: Server protocol version 2
+[07:57:11] [Netty Server IO #9/INFO]: Client protocol version 2
+[07:57:11] [Netty Server IO #9/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[07:57:11] [Netty Local Client IO #16/INFO]: [Netty Local Client IO #16] Client side modded connection established
+[07:57:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[07:57:11] [Server thread/INFO]: NocturneTest[local:E:9cff5f1b] logged in with entity id 2792263 at (-58.5, 68.0, 289.5)
+[07:57:11] [Server thread/INFO]: NocturneTest joined the game
+[07:57:11] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[07:57:11] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[07:57:11] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[07:57:11] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[07:57:11] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[07:57:11] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[07:57:11] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[07:57:11] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[07:57:11] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[07:57:11] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[07:57:11] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[07:57:11] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[07:57:11] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[07:57:11] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[08:00:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:00:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[08:00:04] [Server thread/INFO]: Saving and pausing game...
+[08:00:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[08:00:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[08:00:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[08:00:05] [Server thread/INFO]: Stopping server
+[08:00:05] [Server thread/INFO]: Saving players
+[08:00:05] [Server thread/INFO]: Saving worlds
+[08:00:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[08:00:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[08:00:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[08:00:05] [Server thread/INFO]: Unloading dimension 0
+[08:00:05] [Server thread/INFO]: Unloading dimension -1
+[08:00:05] [Server thread/INFO]: Unloading dimension 1
+[08:00:05] [Server thread/INFO]: Applying holder lookups
+[08:00:05] [Server thread/INFO]: Holder lookups applied
+[08:00:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[08:00:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[08:00:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[08:00:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[08:00:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[08:00:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[08:00:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[08:00:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[08:00:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:00:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[08:00:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[08:00:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[08:00:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[08:00:11] [Server thread/INFO]: Generating keypair
+[08:00:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[08:00:11] [Server thread/INFO]: Applying holder lookups
+[08:00:11] [Server thread/INFO]: Holder lookups applied
+[08:00:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@1e0a5412)
+[08:00:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@1e0a5412)
+[08:00:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@1e0a5412)
+[08:00:11] [Server thread/INFO]: Preparing start region for level 0
+[08:00:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[08:00:12] [Netty Local Client IO #17/INFO]: Server protocol version 2
+[08:00:12] [Netty Server IO #11/INFO]: Client protocol version 2
+[08:00:12] [Netty Server IO #11/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[08:00:12] [Netty Local Client IO #17/INFO]: [Netty Local Client IO #17] Client side modded connection established
+[08:00:12] [Server thread/INFO]: [Server thread] Server side modded connection established
+[08:00:12] [Server thread/INFO]: NocturneTest[local:E:69c09e47] logged in with entity id 2887695 at (-58.5, 68.0, 289.5)
+[08:00:12] [Server thread/INFO]: NocturneTest joined the game
+[08:00:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[08:00:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[08:00:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[08:00:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:00:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[08:00:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[08:00:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:00:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[08:00:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:00:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[08:00:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[08:00:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[08:00:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[08:00:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[08:03:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:03:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[08:03:04] [Server thread/INFO]: Saving and pausing game...
+[08:03:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[08:03:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[08:03:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[08:03:05] [Server thread/INFO]: Stopping server
+[08:03:05] [Server thread/INFO]: Saving players
+[08:03:05] [Server thread/INFO]: Saving worlds
+[08:03:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[08:03:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[08:03:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[08:03:05] [Server thread/INFO]: Unloading dimension 0
+[08:03:05] [Server thread/INFO]: Unloading dimension -1
+[08:03:05] [Server thread/INFO]: Unloading dimension 1
+[08:03:05] [Server thread/INFO]: Applying holder lookups
+[08:03:05] [Server thread/INFO]: Holder lookups applied
+[08:03:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[08:03:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[08:03:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[08:03:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[08:03:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[08:03:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[08:03:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[08:03:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[08:03:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:03:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[08:03:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[08:03:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[08:03:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[08:03:11] [Server thread/INFO]: Generating keypair
+[08:03:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[08:03:11] [Server thread/INFO]: Applying holder lookups
+[08:03:11] [Server thread/INFO]: Holder lookups applied
+[08:03:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@19a053e3)
+[08:03:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@19a053e3)
+[08:03:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@19a053e3)
+[08:03:11] [Server thread/INFO]: Preparing start region for level 0
+[08:03:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[08:03:11] [Netty Local Client IO #18/INFO]: Server protocol version 2
+[08:03:11] [Netty Server IO #13/INFO]: Client protocol version 2
+[08:03:11] [Netty Server IO #13/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[08:03:11] [Netty Local Client IO #18/INFO]: [Netty Local Client IO #18] Client side modded connection established
+[08:03:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[08:03:11] [Server thread/INFO]: NocturneTest[local:E:9d34e610] logged in with entity id 3044419 at (-58.5, 68.0, 289.5)
+[08:03:11] [Server thread/INFO]: NocturneTest joined the game
+[08:03:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[08:03:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[08:03:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[08:03:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[08:03:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[08:03:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[08:03:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[08:03:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:03:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[08:03:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[08:03:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[08:03:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[08:03:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:03:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:03:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[08:06:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:06:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[08:06:04] [Server thread/INFO]: Saving and pausing game...
+[08:06:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[08:06:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[08:06:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[08:06:05] [Server thread/INFO]: Stopping server
+[08:06:05] [Server thread/INFO]: Saving players
+[08:06:05] [Server thread/INFO]: Saving worlds
+[08:06:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[08:06:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[08:06:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[08:06:05] [Server thread/INFO]: Unloading dimension 0
+[08:06:05] [Server thread/INFO]: Unloading dimension -1
+[08:06:05] [Server thread/INFO]: Unloading dimension 1
+[08:06:05] [Server thread/INFO]: Applying holder lookups
+[08:06:05] [Server thread/INFO]: Holder lookups applied
+[08:06:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[08:06:05] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[08:06:05] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[08:06:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[08:06:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[08:06:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[08:06:05] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[08:06:05] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[08:06:05] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:06:05] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[08:06:05] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[08:06:05] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[08:06:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[08:06:11] [Server thread/INFO]: Generating keypair
+[08:06:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[08:06:11] [Server thread/INFO]: Applying holder lookups
+[08:06:11] [Server thread/INFO]: Holder lookups applied
+[08:06:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@665fdaf8)
+[08:06:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@665fdaf8)
+[08:06:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@665fdaf8)
+[08:06:11] [Server thread/INFO]: Preparing start region for level 0
+[08:06:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[08:06:11] [Netty Local Client IO #19/INFO]: Server protocol version 2
+[08:06:11] [Netty Server IO #15/INFO]: Client protocol version 2
+[08:06:11] [Netty Server IO #15/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[08:06:11] [Netty Local Client IO #19/INFO]: [Netty Local Client IO #19] Client side modded connection established
+[08:06:11] [Server thread/INFO]: [Server thread] Server side modded connection established
+[08:06:11] [Server thread/INFO]: NocturneTest[local:E:51111379] logged in with entity id 3484405 at (-58.5, 68.0, 289.5)
+[08:06:11] [Server thread/INFO]: NocturneTest joined the game
+[08:06:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[08:06:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[08:06:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[08:06:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:06:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[08:06:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[08:06:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:06:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[08:06:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:06:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[08:06:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[08:06:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[08:06:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[08:06:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[08:09:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:09:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[08:09:04] [Server thread/INFO]: Saving and pausing game...
+[08:09:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[08:09:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[08:09:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[08:09:05] [Server thread/INFO]: Stopping server
+[08:09:05] [Server thread/INFO]: Saving players
+[08:09:05] [Server thread/INFO]: Saving worlds
+[08:09:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[08:09:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[08:09:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[08:09:05] [Server thread/INFO]: Unloading dimension 0
+[08:09:05] [Server thread/INFO]: Unloading dimension -1
+[08:09:05] [Server thread/INFO]: Unloading dimension 1
+[08:09:05] [Server thread/INFO]: Applying holder lookups
+[08:09:05] [Server thread/INFO]: Holder lookups applied
+[08:09:06] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[08:09:06] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[08:09:06] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[08:09:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[08:09:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[08:09:06] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[08:09:06] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[08:09:06] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[08:09:06] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:09:06] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[08:09:06] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[08:09:06] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[08:09:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[08:09:11] [Server thread/INFO]: Generating keypair
+[08:09:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[08:09:11] [Server thread/INFO]: Applying holder lookups
+[08:09:11] [Server thread/INFO]: Holder lookups applied
+[08:09:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@14c15537)
+[08:09:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@14c15537)
+[08:09:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@14c15537)
+[08:09:11] [Server thread/INFO]: Preparing start region for level 0
+[08:09:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[08:09:12] [Netty Local Client IO #20/INFO]: Server protocol version 2
+[08:09:12] [Netty Server IO #17/INFO]: Client protocol version 2
+[08:09:12] [Netty Server IO #17/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[08:09:12] [Netty Local Client IO #20/INFO]: [Netty Local Client IO #20] Client side modded connection established
+[08:09:12] [Server thread/INFO]: [Server thread] Server side modded connection established
+[08:09:12] [Server thread/INFO]: NocturneTest[local:E:ed8811ef] logged in with entity id 3924587 at (-58.5, 68.0, 289.5)
+[08:09:12] [Server thread/INFO]: NocturneTest joined the game
+[08:09:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[08:09:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[08:09:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[08:09:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:09:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[08:09:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[08:09:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:09:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[08:09:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:09:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[08:09:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[08:09:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[08:09:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[08:09:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[08:12:04] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:12:04] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:screen
+[08:12:04] [Server thread/INFO]: Saving and pausing game...
+[08:12:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[08:12:04] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[08:12:04] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[08:12:05] [Server thread/INFO]: Stopping server
+[08:12:05] [Server thread/INFO]: Saving players
+[08:12:05] [Server thread/INFO]: Saving worlds
+[08:12:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[08:12:05] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[08:12:05] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[08:12:05] [Server thread/INFO]: Unloading dimension 0
+[08:12:05] [Server thread/INFO]: Unloading dimension -1
+[08:12:05] [Server thread/INFO]: Unloading dimension 1
+[08:12:05] [Server thread/INFO]: Applying holder lookups
+[08:12:05] [Server thread/INFO]: Holder lookups applied
+[08:12:05] [Client thread/INFO]: [nocturne.HudOverlay:tick:350]: [Nocturne] hud left world: cleared target/inventory
+[08:12:05] [Client thread/INFO]: [nocturne.WorldOverlay:tick:947]: [Nocturne] world left; cleared world features
+[08:12:05] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[08:12:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=false
+[08:12:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[08:12:05] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[08:12:05] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=false
+[08:12:05] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=false
+[08:12:05] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:12:05] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=false
+[08:12:05] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:861]: [Nocturne] world feature traj=false preview cleared
+[08:12:05] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:890]: [Nocturne] world feature ore=false cleared
+[08:12:11] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[08:12:11] [Server thread/INFO]: Generating keypair
+[08:12:11] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[08:12:11] [Server thread/INFO]: Applying holder lookups
+[08:12:11] [Server thread/INFO]: Holder lookups applied
+[08:12:11] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5a432b1)
+[08:12:11] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5a432b1)
+[08:12:11] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5a432b1)
+[08:12:11] [Server thread/INFO]: Preparing start region for level 0
+[08:12:11] [Server thread/INFO]: Changing view distance to 12, from 10
+[08:12:11] [Netty Local Client IO #21/INFO]: Server protocol version 2
+[08:12:11] [Netty Server IO #19/INFO]: Client protocol version 2
+[08:12:11] [Netty Server IO #19/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[08:12:11] [Netty Local Client IO #21/INFO]: [Netty Local Client IO #21] Client side modded connection established
+[08:12:12] [Server thread/INFO]: [Server thread] Server side modded connection established
+[08:12:12] [Server thread/INFO]: NocturneTest[local:E:6ae6a8ee] logged in with entity id 4363918 at (-58.5, 68.0, 289.5)
+[08:12:12] [Server thread/INFO]: NocturneTest joined the game
+[08:12:12] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:347]: [Nocturne] killaura world changed
+[08:12:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:185]: [Nocturne] scaffold enabled=true
+[08:12:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[08:12:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:12:12] [Client thread/INFO]: [nocturne.StealerOverlay:log:132]: [Nocturne] stealer enabled=true
+[08:12:12] [Client thread/INFO]: [nocturne.InvManagerOverlay:log:118]: [Nocturne] invmanager enabled=true
+[08:12:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:12:12] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[08:12:12] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:12:12] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[08:12:12] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[08:12:12] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[08:12:12] [Client thread/INFO]: [nocturne.WorldOverlay:tick:976]: [Nocturne] world entered; marks reset
+[08:12:12] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[08:17:08] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[08:17:08] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[08:17:08] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:17:08] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:08] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:09] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:09] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:09] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:09] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:10] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:10] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:10] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:10] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:11] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:17:11] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:17:12] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[08:17:12] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[08:17:12] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:17:13] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:13] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:13] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:13] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:14] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:14] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:14] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:14] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:14] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:15] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:16] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:17:16] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:17:16] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[08:17:17] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[08:17:17] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:17:17] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:17] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:18] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:18] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:18] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:18] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:18] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:19] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:19] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:19] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:20] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:17:20] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:17:21] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[08:17:21] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[08:17:21] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:17:21] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:22] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:22] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:22] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:22] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:23] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:23] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:23] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:23] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:24] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:25] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:17:25] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:17:25] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[08:17:25] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[08:17:25] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:17:26] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:26] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:26] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:27] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:27] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:27] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:27] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:27] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:28] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:28] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:29] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:17:29] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:17:30] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[08:17:30] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[08:17:30] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:17:30] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:31] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:31] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:31] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:31] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:31] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:32] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:32] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:32] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:32] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:33] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:17:33] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:17:34] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[08:17:34] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[08:17:34] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:17:35] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:35] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:35] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:36] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:36] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:36] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:36] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:36] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:37] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:37] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:38] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:17:38] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:17:39] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[08:17:39] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[08:17:39] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:17:39] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:39] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:40] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:40] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:40] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:40] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:41] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:41] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:41] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:41] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:42] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:17:42] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:17:43] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[08:17:43] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[08:17:43] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:17:44] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:44] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:44] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:44] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:45] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:45] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:45] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:45] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:46] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:46] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:47] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:17:47] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:17:48] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[08:17:48] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=paused:inactive
+[08:17:48] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[08:17:48] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:48] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:49] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:49] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:49] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:49] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:49] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:50] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:50] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=false
+[08:17:50] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[08:17:51] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=no_material
+[08:17:51] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[08:17:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:388]: [Nocturne] hud notices active=0 pending=0
+[08:17:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:391]: [Nocturne] hud notices cleared
+[08:18:03] [Client Shutdown Thread/INFO]: Stopping server
+[08:18:03] [Client Shutdown Thread/INFO]: Saving players

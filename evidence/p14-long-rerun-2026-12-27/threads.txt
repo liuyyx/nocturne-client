@@ -1,0 +1,847 @@
+1752044:
+2026-12-27 08:16:04
+Full thread dump OpenJDK 64-Bit Server VM (25.514-b01 mixed mode):
+
+"Attach Listener" #233 daemon prio=9 os_prio=0 tid=0x000055b082154000 nid=0x1b94d3 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Netty Local Client IO #21" #99 daemon prio=5 os_prio=0 tid=0x00007f42e0714000 nid=0x1b8848 waiting on condition [0x00007f43133fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088888c70> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Server thread" #230 prio=5 os_prio=0 tid=0x00007f42e0704800 nid=0x1b882f waiting on condition [0x00007f4320bfe000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep(Native Method)
+	at net.minecraft.server.MinecraftServer.run(MinecraftServer.java:485)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Snooper Timer" #229 daemon prio=5 os_prio=0 tid=0x00007f4368b10800 nid=0x1b882e in Object.wait() [0x00007f432111c000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(Native Method)
+	at java.util.TimerThread.mainLoop(Timer.java:552)
+	- locked <0x0000000091279f28> (a java.util.TaskQueue)
+	at java.util.TimerThread.run(Timer.java:505)
+
+"Netty Local Client IO #20" #98 daemon prio=5 os_prio=0 tid=0x00007f43686ff000 nid=0x1b7f7b waiting on condition [0x00007f43134fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088889208> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #19" #97 daemon prio=5 os_prio=0 tid=0x00007f4368b4f000 nid=0x1b743e waiting on condition [0x00007f43135fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x00000000888897a0> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #18" #96 daemon prio=5 os_prio=0 tid=0x00007f42e644a800 nid=0x1b6cbe waiting on condition [0x00007f43136fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088889d38> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #17" #95 daemon prio=5 os_prio=0 tid=0x00007f4368c6c800 nid=0x1b658a waiting on condition [0x00007f43137fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x000000008888a2d0> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #16" #94 daemon prio=5 os_prio=0 tid=0x00007f42e6449800 nid=0x1b5e4a waiting on condition [0x00007f43138fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x000000008888a868> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #15" #93 daemon prio=5 os_prio=0 tid=0x00007f42e077b000 nid=0x1b572d waiting on condition [0x00007f4313dfe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x000000008888ae00> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #14" #92 daemon prio=5 os_prio=0 tid=0x00007f42e026b800 nid=0x1b5023 waiting on condition [0x00007f4313afe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x000000008888b398> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #13" #91 daemon prio=5 os_prio=0 tid=0x00007f42e07eb800 nid=0x1b48f9 waiting on condition [0x00007f4313bfe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x000000008888b930> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #12" #90 daemon prio=5 os_prio=0 tid=0x00007f4368b11000 nid=0x1b41ab waiting on condition [0x00007f4313cfe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x000000008888bec8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #23" #77 daemon prio=5 os_prio=0 tid=0x00007f4304009800 nid=0x1b38ca runnable [0x00007f43180fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x000000008875b850> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000887a2e18> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x000000008875b7a8> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #11" #89 daemon prio=5 os_prio=0 tid=0x00007f42e07ea000 nid=0x1b38c9 waiting on condition [0x00007f4313efe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088900d98> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #22" #76 daemon prio=5 os_prio=0 tid=0x00007f4368b56000 nid=0x1b38c8 runnable [0x00007f4313ffe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000887a3770> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000887a57f0> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000887a36d8> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #21" #75 daemon prio=5 os_prio=0 tid=0x00007f431c1d0000 nid=0x1b2756 runnable [0x00007f43181fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000887a6148> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000887a81c8> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000887a60b0> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #10" #88 daemon prio=5 os_prio=0 tid=0x00007f42dfced000 nid=0x1b2755 waiting on condition [0x00007f43183fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088901330> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #20" #74 daemon prio=5 os_prio=0 tid=0x00007f43687f1000 nid=0x1b2754 runnable [0x00007f43182fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000887a8b20> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x0000000088817f60> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000887a8a88> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #19" #73 daemon prio=5 os_prio=0 tid=0x00007f4324008800 nid=0x1b1f70 runnable [0x00007f43186fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000888188b8> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x000000008881a938> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x0000000088818820> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #9" #87 daemon prio=5 os_prio=0 tid=0x00007f4368751800 nid=0x1b1f6f waiting on condition [0x00007f43184fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x00000000889018c8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #18" #72 daemon prio=5 os_prio=0 tid=0x00007f4368750800 nid=0x1b1f6e runnable [0x00007f43185fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x000000008881b290> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x000000008881d310> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x000000008881b1f8> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #17" #71 daemon prio=5 os_prio=0 tid=0x00007f43441dd000 nid=0x1b179b runnable [0x00007f4318cfe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x000000008881dc68> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000888a2d90> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x000000008881dbd0> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #8" #86 daemon prio=5 os_prio=0 tid=0x00007f436b8b0800 nid=0x1b179a waiting on condition [0x00007f43187fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088901e58> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #16" #70 daemon prio=5 os_prio=0 tid=0x00007f42e0968000 nid=0x1b1799 runnable [0x00007f43188fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000888a36e8> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000888a5768> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000888a3650> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #15" #69 daemon prio=5 os_prio=0 tid=0x00007f434157e800 nid=0x1b1017 runnable [0x00007f43189fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000888a60c0> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000888a8140> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000888a6028> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #7" #85 daemon prio=5 os_prio=0 tid=0x00007f43689c1000 nid=0x1b1016 waiting on condition [0x00007f4318afe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x00000000889023e8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #14" #68 daemon prio=5 os_prio=0 tid=0x00007f43689c0000 nid=0x1b1015 runnable [0x00007f4318bfe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000888a8a98> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x000000008893d628> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000888a8a00> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #13" #67 daemon prio=5 os_prio=0 tid=0x00007f43481e0800 nid=0x1b080e runnable [0x00007f4318dfe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x000000008893df80> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x0000000088940000> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x000000008893dee8> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #6" #84 daemon prio=5 os_prio=0 tid=0x00007f4369a6b800 nid=0x1b080d waiting on condition [0x00007f4318ffe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088902978> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #12" #66 daemon prio=5 os_prio=0 tid=0x00007f42df570800 nid=0x1b080c runnable [0x00007f4318efe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x0000000088940958> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000889429d8> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000889408c0> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #11" #65 daemon prio=5 os_prio=0 tid=0x00007f42e095c800 nid=0x1b0054 runnable [0x00007f43192fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x0000000088943330> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000889c5ef0> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x0000000088943298> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #5" #83 daemon prio=5 os_prio=0 tid=0x00007f4368601000 nid=0x1b0053 waiting on condition [0x00007f43190fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088902f08> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #10" #64 daemon prio=5 os_prio=0 tid=0x00007f436913d000 nid=0x1b0052 runnable [0x00007f43191fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000889c6848> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000889c88c8> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000889c67b0> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #9" #63 daemon prio=5 os_prio=0 tid=0x00007f42fc062800 nid=0x1af7c2 runnable [0x00007f43197fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000889c9220> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000889cb2a0> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000889c9188> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #4" #82 daemon prio=5 os_prio=0 tid=0x00007f42e6448000 nid=0x1af7c1 waiting on condition [0x00007f43193fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088903498> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #8" #62 daemon prio=5 os_prio=0 tid=0x00007f436835b000 nid=0x1af7c0 runnable [0x00007f43194fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000889cbbf8> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x0000000088a3eb40> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000889cbb60> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #7" #61 daemon prio=5 os_prio=0 tid=0x00007f42f46c3000 nid=0x1aefb7 runnable [0x00007f4322ffe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x0000000088a3f498> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x0000000088a41518> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x0000000088a3f400> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #3" #81 daemon prio=5 os_prio=0 tid=0x00007f436bff9800 nid=0x1aefb6 waiting on condition [0x00007f43198fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088903a28> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #6" #60 daemon prio=5 os_prio=0 tid=0x00007f436b665800 nid=0x1aefb5 runnable [0x00007f43199fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x0000000088a41e70> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x0000000088a43ef0> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x0000000088a41dd8> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #5" #59 daemon prio=5 os_prio=0 tid=0x00007f433426e000 nid=0x1ae856 runnable [0x00007f43230fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x0000000088a44848> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x0000000088b0ef70> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x0000000088a447b0> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #2" #80 daemon prio=5 os_prio=0 tid=0x00007f436b6e7000 nid=0x1ae855 waiting on condition [0x00007f43232fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088903fb8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #4" #58 daemon prio=5 os_prio=0 tid=0x00007f42e0939800 nid=0x1ae854 runnable [0x00007f43231fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x0000000088b0f8c8> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x0000000088b11948> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x0000000088b0f830> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #3" #57 daemon prio=5 os_prio=0 tid=0x00007f4300a05800 nid=0x1acf33 runnable [0x00007f43233fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x0000000088b122a0> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x0000000088b14320> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x0000000088b12208> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #1" #79 daemon prio=5 os_prio=0 tid=0x00007f43689be800 nid=0x1acf32 waiting on condition [0x00007f43382fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088904548> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #2" #56 daemon prio=5 os_prio=0 tid=0x00007f43689bf800 nid=0x1acf31 runnable [0x00007f4328bfe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x0000000088b14c78> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x0000000088b87d00> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x0000000088b14be0> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"File IO Thread" #106 prio=1 os_prio=0 tid=0x00007f434805c000 nid=0x1ac06e sleeping[0x00007f432915b000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep(Native Method)
+	at net.minecraft.world.storage.ThreadedFileIOBase.func_75736_b(SourceFile:51)
+	at net.minecraft.world.storage.ThreadedFileIOBase.run(SourceFile:30)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #1" #55 daemon prio=5 os_prio=0 tid=0x00007f42fc093800 nid=0x1abe22 runnable [0x00007f432b5dd000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000888e18d0> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000888e18f0> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000888e1888> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Local Client IO #0" #78 daemon prio=5 os_prio=0 tid=0x00007f4369e8a800 nid=0x1abe21 waiting on condition [0x00007f4320dfe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000088c748f0> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2078)
+	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.takeTask(SingleThreadEventExecutor.java:235)
+	at io.netty.channel.local.LocalEventLoop.run(LocalEventLoop.java:31)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Netty Server IO #0" #54 daemon prio=5 os_prio=0 tid=0x00007f436b6ea000 nid=0x1abe20 runnable [0x00007f432925b000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPollArrayWrapper.epollWait(Native Method)
+	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:269)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+	- locked <0x00000000889a9260> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000889ab2e0> (a java.util.Collections$UnmodifiableSet)
+	- locked <0x00000000889a91c8> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:622)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:310)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$2.run(SingleThreadEventExecutor.java:116)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Thread-15" #49 prio=5 os_prio=0 tid=0x00007f4300a26800 nid=0x1abc83 waiting on condition [0x00007f431a1fd000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep(Native Method)
+	at paulscode.sound.SimpleThread.snooze(SimpleThread.java:196)
+	at paulscode.sound.StreamThread.run(StreamThread.java:209)
+
+"Thread-14" #47 prio=5 os_prio=0 tid=0x00007f4354003000 nid=0x1abc80 waiting on condition [0x00007f431b1fd000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep(Native Method)
+	at paulscode.sound.SimpleThread.snooze(SimpleThread.java:196)
+	at paulscode.sound.CommandThread.run(CommandThread.java:133)
+
+"Thread-12" #45 prio=5 os_prio=0 tid=0x00007f4354002000 nid=0x1abc66 waiting on condition [0x00007f43209ed000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep(Native Method)
+	at paulscode.sound.SimpleThread.snooze(SimpleThread.java:196)
+	at paulscode.sound.CommandThread.run(CommandThread.java:133)
+
+"Chunk Batcher 1" #41 daemon prio=5 os_prio=0 tid=0x00007f436817d000 nid=0x1abc60 waiting on condition [0x00007f431bffe000]
+   java.lang.Thread.State: WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000085aa0dd8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+	at java.util.concurrent.ArrayBlockingQueue.take(ArrayBlockingQueue.java:403)
+	at net.minecraft.client.renderer.chunk.ChunkRenderDispatcher.func_178511_d(SourceFile:157)
+	at net.minecraft.client.renderer.chunk.ChunkRenderWorker.run(SourceFile:38)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Chunk Batcher 0" #40 daemon prio=5 os_prio=0 tid=0x00007f436817e000 nid=0x1abc5f waiting on condition [0x00007f43201ea000]
+   java.lang.Thread.State: WAITING (parking)
+	at sun.misc.Unsafe.park(Native Method)
+	- parking to wait for  <0x0000000085aa0dd8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+	at java.util.concurrent.ArrayBlockingQueue.take(ArrayBlockingQueue.java:403)
+	at net.minecraft.client.renderer.chunk.ChunkRenderDispatcher.func_178511_d(SourceFile:157)
+	at net.minecraft.client.renderer.chunk.ChunkRenderWorker.run(SourceFile:38)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Thread-7" #35 prio=5 os_prio=0 tid=0x00007f4348007000 nid=0x1abc54 waiting on condition [0x00007f4320cfe000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep(Native Method)
+	at paulscode.sound.SimpleThread.snooze(SimpleThread.java:196)
+	at paulscode.sound.CommandThread.run(CommandThread.java:133)
+
+"Nocturne settings" #32 daemon prio=5 os_prio=0 tid=0x00007f4369a67000 nid=0x1abc51 waiting on condition [0x00007f432121c000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep(Native Method)
+	at nocturne.Settings.synchronize(Settings.java:332)
+	at nocturne.Settings$$Lambda$27/1644425487.run(Unknown Source)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Timer hack thread" #27 daemon prio=5 os_prio=0 tid=0x00007f4369008800 nid=0x1abc39 waiting on condition [0x00007f43381fe000]
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+	at java.lang.Thread.sleep(Native Method)
+	at net.minecraft.client.Minecraft$2.run(Minecraft.java:667)
+
+"Snooper Timer" #25 daemon prio=5 os_prio=0 tid=0x00007f4368e45000 nid=0x1abc18 in Object.wait() [0x00007f43383fe000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(Native Method)
+	at java.util.TimerThread.mainLoop(Timer.java:552)
+	- locked <0x0000000082b230f0> (a java.util.TaskQueue)
+	at java.util.TimerThread.run(Timer.java:505)
+
+"AWT-XAWT" #23 daemon prio=6 os_prio=0 tid=0x00007f4368daf800 nid=0x1abc17 runnable [0x00007f43384fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.awt.X11.XToolkit.waitForEvents(Native Method)
+	at sun.awt.X11.XToolkit.run(XToolkit.java:570)
+	at sun.awt.X11.XToolkit.run(XToolkit.java:534)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Java2D Disposer" #21 daemon prio=10 os_prio=0 tid=0x00007f4368d95800 nid=0x1abc16 in Object.wait() [0x00007f43385fe000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(Native Method)
+	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:144)
+	- locked <0x00000000823b5e30> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:165)
+	at sun.java2d.Disposer.run(Disposer.java:148)
+	at java.lang.Thread.run(Thread.java:750)
+
+"Service Thread" #17 daemon prio=9 os_prio=0 tid=0x00007f4368104800 nid=0x1abc0d runnable [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C1 CompilerThread11" #16 daemon prio=9 os_prio=0 tid=0x00007f43680f7800 nid=0x1abc0c waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C1 CompilerThread10" #15 daemon prio=9 os_prio=0 tid=0x00007f43680f5000 nid=0x1abc0b waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C1 CompilerThread9" #14 daemon prio=9 os_prio=0 tid=0x00007f43680f3000 nid=0x1abc0a waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C1 CompilerThread8" #13 daemon prio=9 os_prio=0 tid=0x00007f43680f1000 nid=0x1abc09 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread7" #12 daemon prio=9 os_prio=0 tid=0x00007f43680ee800 nid=0x1abc08 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread6" #11 daemon prio=9 os_prio=0 tid=0x00007f43680ec800 nid=0x1abc07 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread5" #10 daemon prio=9 os_prio=0 tid=0x00007f43680ea800 nid=0x1abc06 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread4" #9 daemon prio=9 os_prio=0 tid=0x00007f43680e8000 nid=0x1abc05 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread3" #8 daemon prio=9 os_prio=0 tid=0x00007f43680de000 nid=0x1abc04 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread2" #7 daemon prio=9 os_prio=0 tid=0x00007f43680db800 nid=0x1abc03 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread1" #6 daemon prio=9 os_prio=0 tid=0x00007f43680da000 nid=0x1abc02 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread0" #5 daemon prio=9 os_prio=0 tid=0x00007f43680d7000 nid=0x1abc01 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Signal Dispatcher" #4 daemon prio=9 os_prio=0 tid=0x00007f43680d4000 nid=0x1abc00 runnable [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Finalizer" #3 daemon prio=8 os_prio=0 tid=0x00007f43680a1000 nid=0x1abbff in Object.wait() [0x00007f433b2f2000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(Native Method)
+	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:144)
+	- locked <0x00000000817e4410> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:165)
+	at java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:188)
+
+"Reference Handler" #2 daemon prio=10 os_prio=0 tid=0x00007f436809c800 nid=0x1abbfe in Object.wait() [0x00007f433b3f2000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(Native Method)
+	at java.lang.Object.wait(Object.java:502)
+	at java.lang.ref.Reference.tryHandlePending(Reference.java:191)
+	- locked <0x00000000823e41f0> (a java.lang.ref.Reference$Lock)
+	at java.lang.ref.Reference$ReferenceHandler.run(Reference.java:153)
+
+"Client thread" #1 prio=5 os_prio=0 tid=0x00007f436800c000 nid=0x1abbed runnable [0x00007f43700f5000]
+   java.lang.Thread.State: RUNNABLE
+	at org.lwjgl.opengl.GL13.nglMultiTexCoord2f(Native Method)
+	at org.lwjgl.opengl.GL13.glMultiTexCoord2f(GL13.java:323)
+	at net.minecraft.client.renderer.OpenGlHelper.func_77475_a(OpenGlHelper.java:848)
+	at net.minecraft.client.renderer.entity.RenderManager.func_147936_a(RenderManager.java:330)
+	at net.minecraft.client.renderer.entity.RenderManager.func_147937_a(RenderManager.java:299)
+	at net.minecraft.client.renderer.RenderGlobal.func_180446_a(RenderGlobal.java:652)
+	at net.minecraft.client.renderer.EntityRenderer.func_175068_a(EntityRenderer.java:1316)
+	at net.minecraft.client.renderer.EntityRenderer.func_78471_a(EntityRenderer.java:1230)
+	at net.minecraft.client.renderer.EntityRenderer.func_181560_a(EntityRenderer.java:1058)
+	at net.minecraft.client.Minecraft.func_71411_J(Minecraft.java:1051)
+	at net.minecraft.client.Minecraft.func_99999_d(Minecraft.java:349)
+	at net.minecraft.client.main.Main.main(SourceFile:124)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at net.minecraft.launchwrapper.Launch.launch(Launch.java:135)
+	at net.minecraft.launchwrapper.Launch.main(Launch.java:28)
+
+"VM Thread" os_prio=0 tid=0x00007f4368093000 nid=0x1abbfd runnable 
+
+"GC task thread#0 (ParallelGC)" os_prio=0 tid=0x00007f4368023000 nid=0x1abbee runnable 
+
+"GC task thread#1 (ParallelGC)" os_prio=0 tid=0x00007f4368024800 nid=0x1abbef runnable 
+
+"GC task thread#2 (ParallelGC)" os_prio=0 tid=0x00007f4368026800 nid=0x1abbf0 runnable 
+
+"GC task thread#3 (ParallelGC)" os_prio=0 tid=0x00007f4368028000 nid=0x1abbf1 runnable 
+
+"GC task thread#4 (ParallelGC)" os_prio=0 tid=0x00007f436802a000 nid=0x1abbf2 runnable 
+
+"GC task thread#5 (ParallelGC)" os_prio=0 tid=0x00007f436802b800 nid=0x1abbf3 runnable 
+
+"GC task thread#6 (ParallelGC)" os_prio=0 tid=0x00007f436802d800 nid=0x1abbf4 runnable 
+
+"GC task thread#7 (ParallelGC)" os_prio=0 tid=0x00007f436802f000 nid=0x1abbf5 runnable 
+
+"GC task thread#8 (ParallelGC)" os_prio=0 tid=0x00007f4368031000 nid=0x1abbf6 runnable 
+
+"GC task thread#9 (ParallelGC)" os_prio=0 tid=0x00007f4368033000 nid=0x1abbf7 runnable 
+
+"GC task thread#10 (ParallelGC)" os_prio=0 tid=0x00007f4368034800 nid=0x1abbf8 runnable 
+
+"GC task thread#11 (ParallelGC)" os_prio=0 tid=0x00007f4368036800 nid=0x1abbf9 runnable 
+
+"GC task thread#12 (ParallelGC)" os_prio=0 tid=0x00007f4368038000 nid=0x1abbfa runnable 
+
+"GC task thread#13 (ParallelGC)" os_prio=0 tid=0x00007f436803a000 nid=0x1abbfb runnable 
+
+"GC task thread#14 (ParallelGC)" os_prio=0 tid=0x00007f436803b800 nid=0x1abbfc runnable 
+
+"VM Periodic Task Thread" os_prio=0 tid=0x00007f4368107000 nid=0x1abc0e waiting on condition 
+
+JNI global references: 328
+

@@ -1,0 +1,10 @@
+{"t": 1798330632.0780213, "type": "gui_batch_fix_1", "ok": true, "duration_s": 4.39, "overlay_shown": true, "ops": 10, "latency_delta": 10, "sha_unchanged": true}
+{"t": 1798330636.552352, "type": "gui_batch_fix_2", "ok": true, "duration_s": 4.47, "overlay_shown": true, "ops": 10, "latency_delta": 10, "sha_unchanged": true}
+{"t": 1798330640.9751399, "type": "gui_batch_fix_3", "ok": true, "duration_s": 4.42, "overlay_shown": true, "ops": 10, "latency_delta": 10, "sha_unchanged": true}
+{"t": 1798330645.398709, "type": "gui_batch_fix_4", "ok": true, "duration_s": 4.42, "overlay_shown": true, "ops": 10, "latency_delta": 10, "sha_unchanged": true}
+{"t": 1798330649.759959, "type": "gui_batch_fix_5", "ok": true, "duration_s": 4.36, "overlay_shown": true, "ops": 10, "latency_delta": 10, "sha_unchanged": true}
+{"t": 1798330654.2693257, "type": "gui_batch_fix_6", "ok": true, "duration_s": 4.51, "overlay_shown": true, "ops": 10, "latency_delta": 10, "sha_unchanged": true}
+{"t": 1798330658.6952503, "type": "gui_batch_fix_7", "ok": true, "duration_s": 4.42, "overlay_shown": true, "ops": 10, "latency_delta": 10, "sha_unchanged": true}
+{"t": 1798330663.2288826, "type": "gui_batch_fix_8", "ok": true, "duration_s": 4.53, "overlay_shown": true, "ops": 10, "latency_delta": 10, "sha_unchanged": true}
+{"t": 1798330667.6569858, "type": "gui_batch_fix_9", "ok": true, "duration_s": 4.43, "overlay_shown": true, "ops": 10, "latency_delta": 10, "sha_unchanged": true}
+{"t": 1798330672.0292823, "type": "gui_batch_fix_10", "ok": true, "duration_s": 4.37, "overlay_shown": true, "ops": 10, "latency_delta": 10, "sha_unchanged": true}

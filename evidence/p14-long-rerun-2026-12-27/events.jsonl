@@ -1,0 +1,40 @@
+{"t": 1798326912.6537693, "type": "world_reentry_1", "ok": true, "duration_s": 8.64, "leave_ok": true, "leave_s": 3.05, "enter_ok": true, "enter_s": 5.58}
+{"t": 1798326958.118729, "type": "gui_batch_1", "ok": true, "duration_s": 4.0, "overlay_shown": true, "ops": 10, "sha_unchanged": true}
+{"t": 1798327017.2616258, "type": "gui_reconnect_1", "ok": true, "duration_s": 3.17, "new_pid": 1764453, "shown": true, "frames_ok": true, "ack_changed": true, "ack_conv_s": 1.01}
+{"t": 1798327092.8329275, "type": "world_reentry_2", "ok": true, "duration_s": 8.71, "leave_ok": true, "leave_s": 3.15, "enter_ok": true, "enter_s": 5.56}
+{"t": 1798327138.2230752, "type": "gui_batch_2", "ok": true, "duration_s": 4.04, "overlay_shown": true, "ops": 10, "sha_unchanged": true}
+{"t": 1798327196.279433, "type": "gui_reconnect_2", "ok": true, "duration_s": 2.21, "new_pid": 1766426, "shown": true, "frames_ok": true, "ack_changed": true, "ack_conv_s": 0.0}
+{"t": 1798327272.472776, "type": "world_reentry_3", "ok": true, "duration_s": 8.26, "leave_ok": true, "leave_s": 2.8, "enter_ok": true, "enter_s": 5.46}
+{"t": 1798327317.9539351, "type": "gui_batch_3", "ok": true, "duration_s": 3.9, "overlay_shown": true, "ops": 10, "sha_unchanged": true}
+{"t": 1798327377.4092803, "type": "gui_reconnect_3", "ok": true, "duration_s": 3.2, "new_pid": 1768609, "shown": true, "frames_ok": true, "ack_changed": true, "ack_conv_s": 1.01}
+{"t": 1798327452.4687698, "type": "world_reentry_4", "ok": true, "duration_s": 8.42, "leave_ok": true, "leave_s": 2.99, "enter_ok": true, "enter_s": 5.42}
+{"t": 1798327498.1749923, "type": "gui_batch_4", "ok": true, "duration_s": 3.97, "overlay_shown": true, "ops": 10, "sha_unchanged": true}
+{"t": 1798327556.4055886, "type": "gui_reconnect_4", "ok": true, "duration_s": 2.39, "new_pid": 1770638, "shown": true, "frames_ok": true, "ack_changed": true, "ack_conv_s": 0.0}
+{"t": 1798327632.6650693, "type": "world_reentry_5", "ok": true, "duration_s": 8.54, "leave_ok": true, "leave_s": 3.01, "enter_ok": true, "enter_s": 5.54}
+{"t": 1798327678.2279234, "type": "gui_batch_5", "ok": true, "duration_s": 4.01, "overlay_shown": true, "ops": 10, "sha_unchanged": true}
+{"t": 1798327736.3335805, "type": "gui_reconnect_5", "ok": false, "duration_s": 2.25, "new_pid": 1772725, "shown": true, "frames_ok": false, "ack_changed": true, "ack_conv_s": 0.05}
+{"t": 1798327812.7396772, "type": "world_reentry_6", "ok": true, "duration_s": 8.72, "leave_ok": true, "leave_s": 2.94, "enter_ok": true, "enter_s": 5.78}
+{"t": 1798327858.1899157, "type": "gui_batch_6", "ok": true, "duration_s": 4.1, "overlay_shown": true, "ops": 10, "sha_unchanged": true}
+{"t": 1798327917.4675796, "type": "gui_reconnect_6", "ok": true, "duration_s": 3.43, "new_pid": 1774624, "shown": true, "frames_ok": true, "ack_changed": true, "ack_conv_s": 1.06}
+{"t": 1798327992.3963063, "type": "world_reentry_7", "ok": true, "duration_s": 8.3, "leave_ok": true, "leave_s": 3.07, "enter_ok": true, "enter_s": 5.23}
+{"t": 1798328038.0869207, "type": "gui_batch_7", "ok": true, "duration_s": 3.95, "overlay_shown": true, "ops": 10, "sha_unchanged": true}
+{"t": 1798328097.4597063, "type": "gui_reconnect_7", "ok": true, "duration_s": 3.4, "new_pid": 1776612, "shown": true, "frames_ok": true, "ack_changed": true, "ack_conv_s": 1.06}
+{"t": 1798328172.4318748, "type": "world_reentry_8", "ok": true, "duration_s": 8.3, "leave_ok": true, "leave_s": 2.86, "enter_ok": true, "enter_s": 5.44}
+{"t": 1798328218.1529942, "type": "gui_batch_8", "ok": true, "duration_s": 3.98, "overlay_shown": true, "ops": 10, "sha_unchanged": true}
+{"t": 1798328277.3126776, "type": "gui_reconnect_8", "ok": false, "duration_s": 3.12, "new_pid": 1778602, "shown": true, "frames_ok": false, "ack_changed": true, "ack_conv_s": 0.91}
+{"t": 1798328352.7276132, "type": "world_reentry_9", "ok": true, "duration_s": 8.56, "leave_ok": true, "leave_s": 2.89, "enter_ok": true, "enter_s": 5.67}
+{"t": 1798328398.214888, "type": "gui_batch_9", "ok": true, "duration_s": 4.09, "overlay_shown": true, "ops": 10, "sha_unchanged": true}
+{"t": 1798328456.5447047, "type": "gui_reconnect_9", "ok": false, "duration_s": 2.46, "new_pid": 1783106, "shown": true, "frames_ok": false, "ack_changed": true, "ack_conv_s": 0.05}
+{"t": 1798328532.468839, "type": "world_reentry_10", "ok": true, "duration_s": 8.25, "leave_ok": true, "leave_s": 2.73, "enter_ok": true, "enter_s": 5.52}
+{"t": 1798328577.9438696, "type": "gui_batch_10", "ok": true, "duration_s": 3.92, "overlay_shown": true, "ops": 10, "sha_unchanged": true}
+{"t": 1798328636.417443, "type": "gui_reconnect_10", "ok": false, "duration_s": 2.26, "new_pid": 1785121, "shown": true, "frames_ok": false, "ack_changed": true, "ack_conv_s": 0.1}
+{"t": 1798328712.5315402, "type": "world_reentry_11", "ok": true, "duration_s": 8.47, "leave_ok": true, "leave_s": 2.96, "enter_ok": true, "enter_s": 5.5}
+{"t": 1798328892.6146731, "type": "world_reentry_12", "ok": true, "duration_s": 8.41, "leave_ok": true, "leave_s": 2.94, "enter_ok": true, "enter_s": 5.47}
+{"t": 1798329072.4768033, "type": "world_reentry_13", "ok": true, "duration_s": 8.4, "leave_ok": true, "leave_s": 2.97, "enter_ok": true, "enter_s": 5.44}
+{"t": 1798329253.0268679, "type": "world_reentry_14", "ok": true, "duration_s": 8.87, "leave_ok": true, "leave_s": 3.11, "enter_ok": true, "enter_s": 5.76}
+{"t": 1798329432.1428795, "type": "world_reentry_15", "ok": true, "duration_s": 8.03, "leave_ok": true, "leave_s": 2.63, "enter_ok": true, "enter_s": 5.41}
+{"t": 1798329612.791212, "type": "world_reentry_16", "ok": true, "duration_s": 8.58, "leave_ok": true, "leave_s": 2.98, "enter_ok": true, "enter_s": 5.6}
+{"t": 1798329792.4395497, "type": "world_reentry_17", "ok": true, "duration_s": 8.3, "leave_ok": true, "leave_s": 2.97, "enter_ok": true, "enter_s": 5.33}
+{"t": 1798329972.704903, "type": "world_reentry_18", "ok": true, "duration_s": 8.62, "leave_ok": true, "leave_s": 3.06, "enter_ok": true, "enter_s": 5.57}
+{"t": 1798330152.8635125, "type": "world_reentry_19", "ok": true, "duration_s": 8.73, "leave_ok": true, "leave_s": 3.02, "enter_ok": true, "enter_s": 5.71}
+{"t": 1798330332.711573, "type": "world_reentry_20", "ok": true, "duration_s": 8.57, "leave_ok": true, "leave_s": 2.77, "enter_ok": true, "enter_s": 5.8}

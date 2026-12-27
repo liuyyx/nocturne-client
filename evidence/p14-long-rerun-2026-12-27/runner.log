@@ -1,0 +1,43 @@
+1798326843.9 warmup 60s
+1798326904.0 loop start
+1798326912.7 event world_reentry_1 ok=True t=8.6
+1798326958.1 event gui_batch_1 ok=True t=54.1
+1798327017.3 event gui_reconnect_1 ok=True t=113.2
+1798327092.8 event world_reentry_2 ok=True t=188.8
+1798327138.2 event gui_batch_2 ok=True t=234.2
+1798327196.3 event gui_reconnect_2 ok=True t=292.3
+1798327272.5 event world_reentry_3 ok=True t=368.5
+1798327318.0 event gui_batch_3 ok=True t=413.9
+1798327377.4 event gui_reconnect_3 ok=True t=473.4
+1798327452.5 event world_reentry_4 ok=True t=548.5
+1798327498.2 event gui_batch_4 ok=True t=594.2
+1798327556.4 event gui_reconnect_4 ok=True t=652.4
+1798327632.7 event world_reentry_5 ok=True t=728.6
+1798327678.2 event gui_batch_5 ok=True t=774.2
+1798327736.3 event gui_reconnect_5 ok=False t=832.3
+1798327812.7 event world_reentry_6 ok=True t=908.7
+1798327858.2 event gui_batch_6 ok=True t=954.2
+1798327917.5 event gui_reconnect_6 ok=True t=1013.5
+1798327992.4 event world_reentry_7 ok=True t=1088.4
+1798328038.1 event gui_batch_7 ok=True t=1134.1
+1798328097.5 event gui_reconnect_7 ok=True t=1193.4
+1798328172.4 event world_reentry_8 ok=True t=1268.4
+1798328218.2 event gui_batch_8 ok=True t=1314.1
+1798328277.3 event gui_reconnect_8 ok=False t=1373.3
+1798328352.7 event world_reentry_9 ok=True t=1448.7
+1798328398.2 event gui_batch_9 ok=True t=1494.2
+1798328456.5 event gui_reconnect_9 ok=False t=1552.5
+1798328532.5 event world_reentry_10 ok=True t=1628.5
+1798328577.9 event gui_batch_10 ok=True t=1673.9
+1798328636.4 event gui_reconnect_10 ok=False t=1732.4
+1798328712.5 event world_reentry_11 ok=True t=1808.5
+1798328892.6 event world_reentry_12 ok=True t=1988.6
+1798329072.5 event world_reentry_13 ok=True t=2168.5
+1798329253.0 event world_reentry_14 ok=True t=2349.0
+1798329432.1 event world_reentry_15 ok=True t=2528.1
+1798329612.8 event world_reentry_16 ok=True t=2708.8
+1798329792.4 event world_reentry_17 ok=True t=2888.4
+1798329972.7 event world_reentry_18 ok=True t=3068.7
+1798330152.9 event world_reentry_19 ok=True t=3248.9
+1798330332.7 event world_reentry_20 ok=True t=3428.7
+1798330564.9 DONE loop 3660.9s

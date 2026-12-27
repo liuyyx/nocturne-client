@@ -17,8 +17,8 @@
 ## 15.2 反向检查（PARTIAL）
 
 - 完整反查、旧模块去向、占位/未完成控件、依赖/许可证/分发限制、旧配置迁移/回退审计：[15.2-reverse-check.md](15.2-reverse-check.md)。
-- 结论：23 个必选 ID 中 21 项在 Forge 1.8.9 本机范围有实现与证据（H04 编辑器快捷键已修复：配置绑定生效，默认 F7，经 `KeybindHud.lwjglKeyName` + `Keyboard.getKeyIndex` 映射；Java 8 编译/HudTest 121/LWJGL 键码核对；真机 F8 复测待 Test Agent）；C01 跨版本适配 PARTIAL；M02 无实现，BLOCKED。P15.2 仍 PARTIAL。
-- 关键缺口：M02 模型训练版本/分发授权未确认；P12.3 与 P13.2/13.3 未完成；P05/P06 旧控件证据与当前 `defs.retain` 列表不一致；仓库无 LICENSE/COPYING/NOTICE，11.2 模型未入库且 eps-plus 无根 LICENSE，系统 GTK4/Noto 字体/证据截图分发边界待用户决定；旧 `modules.json` 仍仅单向部分迁移，缺降级/完整版本迁移链（如实披露、非硬性；`gui.conf` 已支持自动 `.bak` + `--rollback`，P15.1 旧配置升级/回退 CLI PASS；`load_text_compat` 未知设置行警告已修并补单测，但未知行保存仍丢失）；`secondKey` 修饰键传递高风险暂缓。
+- 结论：23 个必选 ID 中 21 项在 Forge 1.8.9 本机范围有实现与证据（H04 编辑器快捷键已修复：配置绑定生效，默认 F7，经 `KeybindHud.lwjglKeyName` + `Keyboard.getKeyIndex` 映射；Java 8 编译/HudTest 121/LWJGL 键码核对；真机 F8 PASS，`evidence/hud-editor-f8-2026-12-27/`）；C01 跨版本适配 PARTIAL；M02 无实现，BLOCKED。P15.2 仍 PARTIAL。
+- 关键缺口：M02 模型训练版本/分发授权未确认；P12.3 与 P13.2/13.3 未完成；P05/P06 旧控件已与当前 `defs.retain` 对账并披露（历史记录保留，当前保留 31 项/剔除 23 项，见 P05/P06 报告）；仓库无 LICENSE/COPYING/NOTICE，11.2 模型未入库且 eps-plus 无根 LICENSE，系统 GTK4/Noto 字体/证据截图分发边界待用户决定；旧 `modules.json` 仍仅单向部分迁移，缺降级/完整版本迁移链（如实披露、非硬性；`gui.conf` 已支持自动 `.bak` + `--rollback`，P15.1 旧配置升级/回退 CLI PASS；`load_text_compat` 未知设置行警告已修并补单测，但未知行保存仍丢失）；`secondKey` 修饰键传递高风险暂缓。
 - Fabric 1.21.11 HUD 真机验证 2026-12-26 PASS（`evidence/fabric-hud-1.21.11-2026-12-26/summary.md`）：Target HUD、ArrayList、Keybinds、Keystrokes、Inventory 36 格、Notifications PASS；Potions 带效果列表未覆盖（面板显示 "No effects"，`/effect` 虚拟键盘输入失败）；Markers/FrameLog PASS（6064 行、targets=3），无崩溃/异常栈；HUD 编辑器 UI 未接入，其他 Fabric/Forge 版本未接线。
 - 证据：[15.2-reverse-check.md](15.2-reverse-check.md)、[P12/report.md](../P12/report.md)、[P14/report.md](../P14/report.md)、[PROGRESS.md](../../../PROGRESS.md)、[legacy-v1.json](../../../probe/migration/legacy-v1.json)、[import.rs](../../../gui/src/import.rs)、[FutureConfigGuard.java](../../../probe/config/FutureConfigGuard.java)、[fabric-hud-1.21.11-2026-12-26](../../../evidence/fabric-hud-1.21.11-2026-12-26/summary.md)。
 

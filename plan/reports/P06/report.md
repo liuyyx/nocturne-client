@@ -26,3 +26,11 @@
 
 - `cargo build --manifest-path gui/Cargo.toml` 成功。
 - `cargo test --manifest-path gui/Cargo.toml`：14 passed。
+
+## 2026-12-27 当前 `defs.retain` 对账
+
+- 本节仅对账当前源码，不删除历史 06.1/06.2/06.3 记录，也不改变既有 PASS 范围声明。当前 `gui/src/settings.rs` 的 `demo_defs` 共定义 54 项，经 `defs.retain` 保留 31 项：
+  - 26 个宿主设置：`names`、`nameScale`、`worldEsp`、`worldTraj`、`worldOre`、`killAura`、`killAuraRange`、`killAuraCps`、`killAuraPlayers`、`killAuraMobs`、`killAuraAnimals`、`killAuraVillagers`、`killAuraEsp`、`scaffold`、`scaffoldDelay`、`stealer`、`stealerEnderChest`、`invManager`、`invManagerDelay`、`hudTarget`、`hudArrayList`、`hudKeybinds`、`hudKeystrokes`、`hudPotions`、`hudNotifications`、`hudInventory`。
+  - 5 个界面/预览项：`frameStyle`、`frameParts`、`accent`（仅预览）、`secondKey`（overlay key）、`resetButton`（恢复默认）。
+- 历史 P06 中的 `worldNames`、`FPS 计数器`、`HUD 颜色` 已不在当前 `demo_defs` 中；`Display name`（`displayName`）、`ESP 距离`（`espDistance`）、`语言标签`（`langTag`）已被 `defs.retain` 过滤、当前界面不显示。历史分类项数（12/12/8/5）与 37 个可检索项是当时构建快照，当前保留清单以上述 31 项为准；历史截图/搜索/联动预览记录保留。
+- 当前被剔除的 23 项：`panelOpacity`、`toggleKey`、`displayName`、`serverOnly`、`tracers`、`tracerWidth`、`glow`、`hideBehindWalls`、`corner`、`background`、`espDistance`、`blockEsp`、`chestEsp`、`fullbright`、`noWeather`、`panicKey`、`searchKey`、`autoSprint`、`airJump`、`speedLimit`、`smartMove`、`langTag`、`showBadge`。

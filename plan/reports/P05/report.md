@@ -40,3 +40,11 @@
 - `cargo build --manifest-path gui/Cargo.toml` 成功。
 - `cargo test --manifest-path gui/Cargo.toml`：14 passed（动画 4、配置 4、设置校验 6）。
 - 早期 05.1/05.2 现场图保留；本报告对应的最新构建界面图在 `05.3/`。
+
+## 2026-12-27 当前 `defs.retain` 对账
+
+- 本节仅对账当前源码，不删除历史 05.1/05.2/05.3 记录，也不改变既有 PASS 范围声明。当前 `gui/src/settings.rs` 的 `demo_defs` 共定义 54 项，经 `defs.retain` 保留 31 项：
+  - 26 个宿主设置：`names`、`nameScale`、`worldEsp`、`worldTraj`、`worldOre`、`killAura`、`killAuraRange`、`killAuraCps`、`killAuraPlayers`、`killAuraMobs`、`killAuraAnimals`、`killAuraVillagers`、`killAuraEsp`、`scaffold`、`scaffoldDelay`、`stealer`、`stealerEnderChest`、`invManager`、`invManagerDelay`、`hudTarget`、`hudArrayList`、`hudKeybinds`、`hudKeystrokes`、`hudPotions`、`hudNotifications`、`hudInventory`。
+  - 5 个界面/预览项：`frameStyle`、`frameParts`、`accent`（仅预览）、`secondKey`（overlay key）、`resetButton`（恢复默认）。
+- 历史 P05 中的 `panelOpacity`、`displayName`、`serverOnly`、`toggleKey` 已被 `defs.retain` 过滤、当前界面不显示（`serverOnly` 等定义仍保留但不可见，不是死按钮）；历史控件测试记录保留为历史证据，当前界面保留清单以上述 31 项为准。
+- 当前被剔除的 23 项：`panelOpacity`、`toggleKey`、`displayName`、`serverOnly`、`tracers`、`tracerWidth`、`glow`、`hideBehindWalls`、`corner`、`background`、`espDistance`、`blockEsp`、`chestEsp`、`fullbright`、`noWeather`、`panicKey`、`searchKey`、`autoSprint`、`airJump`、`speedLimit`、`smartMove`、`langTag`、`showBadge`。

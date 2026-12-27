@@ -1,0 +1,87 @@
+{
+  "held": [
+    {
+      "t": 1798345894.852,
+      "hold": null,
+      "overlay": false,
+      "focused": [
+        "Minecraft* 1.21.11 - Singleplayer"
+      ],
+      "frames": 395,
+      "pauses": 0
+    },
+    {
+      "t": 1798345894.875,
+      "hold": "open 116762099482177",
+      "overlay": false,
+      "focused": [
+        "Minecraft* 1.21.11 - Singleplayer"
+      ],
+      "frames": 395,
+      "pauses": 0
+    },
+    {
+      "t": 1798345894.96,
+      "hold": "open 116762099482177",
+      "overlay": true,
+      "focused": [
+        "Nocturne \u00b7 Controls"
+      ],
+      "frames": 395,
+      "pauses": 0
+    },
+    {
+      "t": 1798345896.884,
+      "hold": "open 116762099482177",
+      "overlay": true,
+      "focused": [
+        "Nocturne \u00b7 Controls"
+      ],
+      "frames": 529,
+      "pauses": 0
+    }
+  ],
+  "released": [
+    {
+      "t": 1798345896.931,
+      "hold": "open 116762099482177",
+      "overlay": true,
+      "focused": [
+        "Nocturne \u00b7 Controls"
+      ],
+      "frames": 529,
+      "pauses": 0
+    },
+    {
+      "t": 1798345896.956,
+      "hold": "open 116762099482177",
+      "overlay": false,
+      "focused": [
+        "Minecraft* 1.21.11 - Singleplayer"
+      ],
+      "frames": 529,
+      "pauses": 0
+    },
+    {
+      "t": 1798345897.063,
+      "hold": "closed 116764259016693",
+      "overlay": false,
+      "focused": [
+        "Minecraft* 1.21.11 - Singleplayer"
+      ],
+      "frames": 529,
+      "pauses": 0
+    },
+    {
+      "t": 1798345897.901,
+      "hold": "closed 116764259016693",
+      "overlay": false,
+      "focused": [
+        "Minecraft* 1.21.11 - Singleplayer"
+      ],
+      "frames": 529,
+      "pauses": 0
+    }
+  ],
+  "good": true
+}

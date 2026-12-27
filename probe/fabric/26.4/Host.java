@@ -21,6 +21,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private GuiGraphicsExtractor gui;
     private FrameLog frameLog;
     private HudPresenter hud;
+    private OverlayController overlayController;
     private WorldPresenter worldPresenter;
     private KillAuraPresenter killAura;
     private ScaffoldPresenter scaffold;
@@ -45,6 +46,13 @@ public final class Host extends Markers implements ClientModInitializer {
             frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
             if (settings != null) {
                 hud = new HudPresenter(new HudBindings(this, game, settings));
+                overlayController = new OverlayController(settings, new OverlayFocusGuard(
+                        () -> game.options.pauseOnLostFocus,
+                        value -> {
+                            game.options.pauseOnLostFocus = value;
+                        },
+                        () -> game.mouseHandler.releaseMouse(),
+                        () -> game.mouseHandler.grabMouse()));
                 worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
                 killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
                 scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
@@ -74,6 +82,7 @@ public final class Host extends Markers implements ClientModInitializer {
                 if (invManager != null) {
                     invManager.tick();
                 }
+                tickOverlay();
             });
         }
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("nocturne", "markers"), (context) -> {
@@ -148,6 +157,23 @@ public final class Host extends Markers implements ClientModInitializer {
                 gui = null;
             }
         });
+    }
+
+    private void tickOverlay() {
+        if (overlayController == null) {
+            return;
+        }
+        ByteBuffer keyboard = SDLKeyboard.SDL_GetKeyboardState();
+        int code = OverlayKeyCodes.sdlScancode(overlayController.key());
+        boolean keyDown = keyboard.get(code) != 0;
+        boolean ctrl = keyboard.get(OverlayKeyCodes.SDL_LEFT_CTRL) != 0
+                || keyboard.get(OverlayKeyCodes.SDL_RIGHT_CTRL) != 0;
+        boolean shift = keyboard.get(OverlayKeyCodes.SDL_LEFT_SHIFT) != 0
+                || keyboard.get(OverlayKeyCodes.SDL_RIGHT_SHIFT) != 0;
+        boolean alt = keyboard.get(OverlayKeyCodes.SDL_LEFT_ALT) != 0
+                || keyboard.get(OverlayKeyCodes.SDL_RIGHT_ALT) != 0;
+        overlayController.tick(game.hasSingleplayerServer(), game.gui.screen() != null,
+                game.isWindowActive(), keyDown, ctrl, shift, alt);
     }
 
     private void pollFixtureReset() {

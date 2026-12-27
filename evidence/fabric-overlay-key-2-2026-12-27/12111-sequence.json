@@ -1,0 +1,78 @@
+{
+  "held": [
+    {
+      "t": 1798345270.713,
+      "hold": "open 116137953320693",
+      "overlay": false,
+      "focused": [
+        "Minecraft* 1.21.11 - Singleplayer"
+      ],
+      "pauses": 0
+    },
+    {
+      "t": 1798345270.855,
+      "hold": "open 116137953320693",
+      "overlay": true,
+      "focused": [
+        "Nocturne \u00b7 Controls"
+      ],
+      "pauses": 0
+    },
+    {
+      "t": 1798345271.387,
+      "hold": "open 116137953320693",
+      "overlay": true,
+      "focused": [
+        "Nocturne \u00b7 Controls"
+      ],
+      "pauses": 1
+    },
+    {
+      "t": 1798345271.432,
+      "hold": "closed 116138650842398",
+      "overlay": true,
+      "focused": [
+        "Minecraft* 1.21.11 - Singleplayer"
+      ],
+      "pauses": 1
+    },
+    {
+      "t": 1798345271.508,
+      "hold": "closed 116138650842398",
+      "overlay": false,
+      "focused": [
+        "Minecraft* 1.21.11 - Singleplayer"
+      ],
+      "pauses": 1
+    },
+    {
+      "t": 1798345272.572,
+      "hold": "closed 116138650842398",
+      "overlay": false,
+      "focused": [
+        "Minecraft* 1.21.11 - Singleplayer"
+      ],
+      "pauses": 1
+    }
+  ],
+  "released": [
+    {
+      "t": 1798345272.608,
+      "hold": "closed 116138650842398",
+      "overlay": false,
+      "focused": [
+        "Minecraft* 1.21.11 - Singleplayer"
+      ],
+      "pauses": 1
+    },
+    {
+      "t": 1798345273.46,
+      "hold": "closed 116138650842398",
+      "overlay": false,
+      "focused": [
+        "Minecraft* 1.21.11 - Singleplayer"
+      ],
+      "pauses": 1
+    }
+  ]
+}

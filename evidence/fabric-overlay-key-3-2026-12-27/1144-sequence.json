@@ -1,0 +1,97 @@
+{
+  "held": [
+    {
+      "t": 1798345825.546,
+      "hold": null,
+      "overlay": false,
+      "focused": [
+        "Minecraft 1.14.4"
+      ],
+      "frames": 700,
+      "pauses": 1
+    },
+    {
+      "t": 1798345825.581,
+      "hold": "open 116692816850248",
+      "overlay": false,
+      "focused": [
+        "Minecraft 1.14.4"
+      ],
+      "frames": 700,
+      "pauses": 1
+    },
+    {
+      "t": 1798345825.674,
+      "hold": "open 116692816850248",
+      "overlay": false,
+      "focused": [
+        "Nocturne \u00b7 Controls"
+      ],
+      "frames": 700,
+      "pauses": 1
+    },
+    {
+      "t": 1798345825.722,
+      "hold": "open 116692816850248",
+      "overlay": true,
+      "focused": [
+        "Nocturne \u00b7 Controls"
+      ],
+      "frames": 700,
+      "pauses": 1
+    },
+    {
+      "t": 1798345827.595,
+      "hold": "open 116692816850248",
+      "overlay": true,
+      "focused": [
+        "Nocturne \u00b7 Controls"
+      ],
+      "frames": 700,
+      "pauses": 1
+    }
+  ],
+  "released": [
+    {
+      "t": 1798345827.663,
+      "hold": "open 116692816850248",
+      "overlay": true,
+      "focused": [
+        "Minecraft 1.14.4"
+      ],
+      "frames": 700,
+      "pauses": 1
+    },
+    {
+      "t": 1798345827.727,
+      "hold": "open 116692816850248",
+      "overlay": false,
+      "focused": [
+        "Minecraft 1.14.4"
+      ],
+      "frames": 700,
+      "pauses": 1
+    },
+    {
+      "t": 1798345827.777,
+      "hold": "closed 116694971310487",
+      "overlay": false,
+      "focused": [
+        "Minecraft 1.14.4"
+      ],
+      "frames": 700,
+      "pauses": 1
+    },
+    {
+      "t": 1798345828.627,
+      "hold": "closed 116694971310487",
+      "overlay": false,
+      "focused": [
+        "Minecraft 1.14.4"
+      ],
+      "frames": 700,
+      "pauses": 1
+    }
+  ],
+  "good": false
+}

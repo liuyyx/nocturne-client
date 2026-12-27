@@ -17,6 +17,7 @@ public final class Host extends Markers implements ClientModInitializer {
     private Method fovMethod;
     private FrameLog frameLog;
     private HudPresenter hud;
+    private OverlayController overlayController;
     private WorldPresenter worldPresenter;
     private KillAuraPresenter killAura;
     private ScaffoldPresenter scaffold;
@@ -46,6 +47,13 @@ public final class Host extends Markers implements ClientModInitializer {
             frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
             if (settings != null) {
                 hud = new HudPresenter(new HudBindings(this, game, settings));
+                overlayController = new OverlayController(settings, new OverlayFocusGuard(
+                        () -> game.field_1690.field_1837,
+                        value -> {
+                            game.field_1690.field_1837 = value;
+                        },
+                        () -> game.field_1729.method_1610(),
+                        () -> game.field_1729.method_1612()));
                 worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
                 killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
                 scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
@@ -75,6 +83,7 @@ public final class Host extends Markers implements ClientModInitializer {
                 if (invManager != null) {
                     invManager.tick();
                 }
+                tickOverlay();
             });
         }
         HudElementRegistry.addLast(class_2960.method_60655("nocturne", "markers"), (context, tick) -> {
@@ -152,6 +161,24 @@ public final class Host extends Markers implements ClientModInitializer {
                 gui = null;
             }
         });
+    }
+
+    private void tickOverlay() {
+        if (overlayController == null) {
+            return;
+        }
+        long window = game.method_22683().method_4490();
+        int code = OverlayKeyCodes.glfwKey(overlayController.key());
+        boolean keyDown = GLFW.glfwGetKey(window, code) == GLFW.GLFW_PRESS;
+        boolean ctrl = GLFW.glfwGetKey(window, OverlayKeyCodes.GLFW_LEFT_CONTROL) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, OverlayKeyCodes.GLFW_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
+        boolean shift = GLFW.glfwGetKey(window, OverlayKeyCodes.GLFW_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, OverlayKeyCodes.GLFW_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+        boolean alt = GLFW.glfwGetKey(window, OverlayKeyCodes.GLFW_LEFT_ALT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, OverlayKeyCodes.GLFW_RIGHT_ALT) == GLFW.GLFW_PRESS;
+        boolean focused = GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE;
+        overlayController.tick(game.method_1542(), game.field_1755 != null, focused,
+                keyDown, ctrl, shift, alt);
     }
 
     private float fov(class_4184 camera, float partial) {

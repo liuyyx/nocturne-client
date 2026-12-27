@@ -91,7 +91,9 @@ if [[ -f $bindings_dir/WorldBindings.java || -f $bindings_dir/HudBindings.java |
         "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java"
         "$src/../host/ScaffoldCapabilities.java" "$src/../host/ScaffoldPresenter.java"
         "$src/../host/StealerCapabilities.java" "$src/../host/StealerPresenter.java"
-        "$src/../host/InvManagerCapabilities.java" "$src/../host/InvManagerPresenter.java")
+        "$src/../host/InvManagerCapabilities.java" "$src/../host/InvManagerPresenter.java"
+        "$src/../host/OverlayController.java" "$src/../host/OverlayKeyCodes.java"
+        "$src/../host/OverlayFocusGuard.java")
 fi
 if [[ -f $bindings_dir/WorldBindings.java ]]; then
     extra_src+=("$bindings_dir/WorldBindings.java")
@@ -157,7 +159,7 @@ if [[ -f $host_dir/HudMixin.java ]]; then
 fi
 "$jdk/javac" --release "$major" -proc:none -d "$work/classes" -cp "$cp" \
     "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
-    "$src/../config/CameraView.java" "$src/../forge189/Settings.java" \
+    "$src/../OverlayKey.java" "$src/../config/CameraView.java" "$src/../forge189/Settings.java" \
     "$host" "${extra_src[@]}" "${hud_src[@]}" "${world_src[@]}" "${host_src[@]}" "${combat_src[@]}" "${scaffold_src[@]}" "${stealer_src[@]}" "${invmanager_src[@]}" "${mixin_src[@]}"
 mixins=''
 if [[ -f $host_dir/mixins.json ]]; then

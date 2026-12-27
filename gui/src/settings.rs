@@ -1210,13 +1210,19 @@ mod tests {
     #[test]
     fn kill_aura_villagers_setting_is_exposed_and_defaults_false() {
         assert!(HOST_SETTINGS.contains(&"killAuraVillagers"));
-        let store = Store::demo(Lang::En);
+        let mut store = Store::demo(Lang::En);
         let def = store
             .def("killAuraVillagers")
             .expect("killAuraVillagers must remain visible through defs.retain");
         assert_eq!(def.name_en, "Target villagers");
         assert_eq!(def.name_zh, "目标村民");
         assert_eq!(store.get("killAuraVillagers"), Some(&Value::Bool(false)));
+        store.set("killAuraVillagers", Value::Bool(true)).unwrap();
+        let text = store.save_text();
+        assert!(text.contains("killAuraVillagers true\n"), "{text}");
+        let mut loaded = Store::demo(Lang::En);
+        loaded.load_text(&text).unwrap();
+        assert_eq!(loaded.get("killAuraVillagers"), Some(&Value::Bool(true)));
         let zh = Store::demo(Lang::Zh);
         assert_eq!(zh.def("killAuraVillagers").unwrap().name_zh, "目标村民");
     }

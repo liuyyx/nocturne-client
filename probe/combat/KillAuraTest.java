@@ -42,15 +42,33 @@ public final class KillAuraTest {
                         true, true, false),
                 new KillAura.Target(7, KillAura.Category.PLAYER, 0, 4, 1, 0.6, 1.8, 20,
                         true, false, true));
+        List<KillAura.Target> villagerOnly = Arrays.asList(
+                target(4, KillAura.Category.VILLAGER, 0, 1.5, 20));
         KillAura aura = new KillAura(config);
         List<KillAura.Candidate> visible = aura.select(world, 0.5, 5.62, 0.5, 0, 0);
-        check(visible.size() == 4, "filter category/dead/ally/invisible");
+        boolean visibleHasVillager = false;
+        for (KillAura.Candidate candidate : visible) {
+            visibleHasVillager |= candidate.target.category == KillAura.Category.VILLAGER;
+        }
+        check(visible.size() == 4 && !visibleHasVillager
+                        && new KillAura(config).select(villagerOnly, 0.5, 5.62, 0.5, 0, 0).isEmpty(),
+                "filter category/dead/ally/invisible; villagers=false excludes VILLAGER");
         check(aura.choose(0).id == 1, "default single target order");
 
         config.villagers = true;
         config.searchRange = 6;
         List<KillAura.Candidate> all = aura.select(world, 0.5, 5.62, 0.5, 0, 0);
-        check(all.size() == 5, "villager enabled");
+        boolean allHasVillager = false;
+        for (KillAura.Candidate candidate : all) {
+            allHasVillager |= candidate.target.id == 4
+                    && candidate.target.category == KillAura.Category.VILLAGER;
+        }
+        KillAura villagerAura = new KillAura(config);
+        List<KillAura.Candidate> onlyVillager = villagerAura.select(villagerOnly, 0.5, 5.62, 0.5, 0, 0);
+        check(all.size() == 5 && allHasVillager && onlyVillager.size() == 1
+                        && onlyVillager.get(0).target.category == KillAura.Category.VILLAGER
+                        && villagerAura.choose(0).category == KillAura.Category.VILLAGER,
+                "villagers=true selects VILLAGER category");
         config.priority = KillAura.Priority.HEALTH;
         aura.select(world, 0.5, 5.62, 0.5, 0, 0);
         check(aura.choose(0).id == 2, "health priority");

@@ -1,0 +1,269 @@
+[14:52:26] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[14:52:26] [main/INFO]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[14:52:26] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[14:52:26] [main/INFO]: Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[14:52:26] [main/INFO]: Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.4.0-3-cachyos, installed at /usr/lib/jvm/java-8-openjdk/jre
+[14:52:26] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[14:52:26] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[14:52:26] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[14:52:26] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[14:52:26] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[14:52:27] [main/INFO]: Found valid fingerprint for Minecraft. Certificate fingerprint cd99959656f753dc28d863b46769f7f8fbaefcfc
+[14:52:27] [main/ERROR]: FML appears to be missing any signature data. This is not a good thing
+[14:52:27] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[14:52:27] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[14:52:27] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[14:52:27] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[14:52:27] [main/INFO]: Launching wrapped minecraft {net.minecraft.client.main.Main}
+[14:52:27] [Client thread/INFO]: Setting user: NocturneTest
+[14:52:28] [Client thread/INFO]: LWJGL Version: 2.9.4
+[14:52:28] [Client thread/INFO]: Could not load splash.properties, will create a default one
+[14:52:28] [Client thread/INFO]: [net.minecraftforge.fml.client.SplashProgress:start:246]: ---- Minecraft Crash Report ----
+// Don't be sad, have a hug! <3
+
+Time: 26-12-27 下午2:52
+Description: Loading screen debug info
+
+This is just a prompt for computer specs to be printed. THIS IS NOT A ERROR
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.8.9
+	Operating System: Linux (amd64) version 7.4.0-3-cachyos
+	Java Version: 1.8.0_514, Arch Linux
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Arch Linux
+	Memory: 472148832 bytes (450 MB) / 797966336 bytes (761 MB) up to 1908932608 bytes (1820 MB)
+	JVM Flags: 1 total; -Xmx2G
+	IntCache: cache: 0, tcache: 0, allocated: 0, tallocated: 0
+	FML: 
+	Loaded coremods (and transformers): 
+	GL info: ' Vendor: 'Mesa' Version: '4.6 (Compatibility Profile) Mesa 26.3.3-arch3.1' Renderer: 'llvmpipe (LLVM 23.1.7, 256 bits)'
+[14:52:28] [Client thread/INFO]: MinecraftForge v11.15.1.2318 Initialized
+[14:52:28] [Client thread/INFO]: Replaced 229 ore recipies
+[14:52:28] [Client thread/INFO]: Found 0 mods from the command line. Injecting into mod discoverer
+[14:52:28] [Client thread/INFO]: Searching /tmp/forge189-villagers/game/mods for mods
+[14:52:29] [Client thread/INFO]: Mod nocturneprobe is missing the required element 'name'. Substituting nocturneprobe
+[14:52:29] [Client thread/INFO]: Forge Mod Loader has identified 4 mods to load
+[14:52:29] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at CLIENT
+[14:52:29] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at SERVER
+[14:52:29] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[14:52:29] [Client thread/INFO]: Processing ObjectHolder annotations
+[14:52:29] [Client thread/INFO]: Found 384 ObjectHolder annotations
+[14:52:29] [Client thread/INFO]: Identifying ItemStackHolder annotations
+[14:52:29] [Client thread/INFO]: Found 0 ItemStackHolder annotations
+[14:52:29] [Client thread/INFO]: Configured a dormant chunk cache size of 0
+[14:52:29] [Forge Version Check/INFO]: [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[14:52:29] [Client thread/INFO]: Applying holder lookups
+[14:52:29] [Client thread/INFO]: Holder lookups applied
+[14:52:29] [Client thread/INFO]: Injecting itemstacks
+[14:52:29] [Client thread/INFO]: Itemstack injection complete
+[14:52:29] [Client thread/INFO]: [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[14:52:29] [Client thread/ERROR]: Couldn't initialize twitch stream
+[14:52:29] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[14:52:29] [Thread-7/INFO]: Initializing LWJGL OpenAL
+[14:52:29] [Thread-7/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[14:52:29] [Thread-7/INFO]: OpenAL initialized.
+[14:52:30] [Sound Library Loader/INFO]: Sound engine started
+[14:52:30] [Client thread/INFO]: Max texture size: 16384
+[14:52:30] [Client thread/INFO]: Created: 16x16 textures-atlas
+[14:52:30] [Client thread/INFO]: [nocturne.Probe:init:155]: [Nocturne] originalHitBoxes=true
+[14:52:31] [Client thread/INFO]: [nocturne.HudOverlay:setupScenario:262]: [Nocturne] hud product mode target=real-player
+[14:52:31] [Client thread/INFO]: [nocturne.Probe:init:199]: [Nocturne] hud enabled
+[14:52:31] [Client thread/INFO]: [nocturne.Probe:init:205]: [Nocturne] world overlay registered
+[14:52:31] [Client thread/INFO]: [nocturne.Probe:init:210]: [Nocturne] killaura registered
+[14:52:31] [Client thread/INFO]: [nocturne.Probe:init:214]: [Nocturne] scaffold registered
+[14:52:31] [Client thread/INFO]: [nocturne.Probe:init:218]: [Nocturne] stealer registered
+[14:52:31] [Client thread/INFO]: [nocturne.Probe:init:222]: [Nocturne] invmanager registered
+[14:52:31] [Client thread/INFO]: Injecting itemstacks
+[14:52:31] [Client thread/INFO]: Itemstack injection complete
+[14:52:31] [Client thread/INFO]: Forge Mod Loader has successfully loaded 4 mods
+[14:52:31] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[14:52:31] [Client thread/INFO]: SoundSystem shutting down...
+[14:52:31] [Client thread/WARN]: Author: Paul Lamb, www.paulscode.com
+[14:52:31] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[14:52:31] [Thread-9/INFO]: Initializing LWJGL OpenAL
+[14:52:31] [Thread-9/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+Failed to create secure directory (/tmp/niri-cua-d1qefv6p/run/pulse): 符号链接的层数过多
+[14:52:31] [Thread-9/INFO]: OpenAL initialized.
+[14:52:31] [Client thread/INFO]: Max texture size: 16384
+[14:52:32] [Sound Library Loader/INFO]: Sound engine started
+[14:52:32] [Client thread/INFO]: Created: 512x512 textures-atlas
+[14:52:32] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=disabled
+[14:52:32] [Client thread/INFO]: [nocturne.ScaffoldOverlay:transition:147]: [Nocturne] scaffold state=disabled
+[14:53:22] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[14:53:22] [Server thread/INFO]: Generating keypair
+[14:53:22] [Server thread/ERROR]: This world was saved with mod ias which appears to be missing, things may not work well
+[14:53:22] [Server thread/ERROR]: This world was saved with mod viaforge which appears to be missing, things may not work well
+[14:53:22] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[14:53:22] [Server thread/INFO]: Applying holder lookups
+[14:53:22] [Server thread/INFO]: Holder lookups applied
+[14:53:22] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@523997f0)
+[14:53:22] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@523997f0)
+[14:53:22] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@523997f0)
+[14:53:22] [Server thread/INFO]: Preparing start region for level 0
+[14:53:22] [Server thread/INFO]: Changing view distance to 12, from 10
+[14:53:23] [Netty Local Client IO #0/INFO]: Server protocol version 2
+[14:53:23] [Netty Server IO #1/INFO]: Client protocol version 2
+[14:53:23] [Netty Server IO #1/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[14:53:23] [Netty Local Client IO #0/INFO]: [Netty Local Client IO #0] Client side modded connection established
+[14:53:23] [Server thread/INFO]: [Server thread] Server side modded connection established
+[14:53:23] [Server thread/INFO]: NocturneTest[local:E:9b694ea7] logged in with entity id 151 at (-454.1087329360798, 29.0, -1333.4564871694868)
+[14:53:23] [Server thread/INFO]: NocturneTest joined the game
+[14:53:24] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:348]: [Nocturne] killaura world changed
+[14:53:24] [Client thread/INFO]: [nocturne.ScaffoldOverlay:tick:202]: [Nocturne] scaffold world changed
+[14:53:24] [Client thread/INFO]: [nocturne.HudOverlay:updatePotions:565]: [Nocturne] hud potions active=0
+[14:53:24] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:861]: [Nocturne] hud inventory bound
+[14:53:24] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=0 total=0
+[14:53:24] [Client thread/INFO]: [nocturne.WorldOverlay:setNames:837]: [Nocturne] world feature names=true
+[14:53:24] [Client thread/INFO]: [nocturne.WorldOverlay:setEsp:844]: [Nocturne] world feature esp=true
+[14:53:24] [Client thread/INFO]: [nocturne.WorldOverlay:setTraj:865]: [Nocturne] world feature traj=true
+[14:53:24] [Client thread/INFO]: [nocturne.WorldOverlay:setOre:893]: [Nocturne] world feature ore=true
+[14:53:24] [Client thread/INFO]: [nocturne.WorldOverlay:tick:970]: [Nocturne] world enabled features=names,esp,traj,ore scale=125 color=22ffdd
+[14:53:24] [Client thread/INFO]: [nocturne.HudOverlay:render:1055]: [Nocturne] hud layout loaded defaults
+[14:53:24] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:53:24] [Client thread/INFO]: [nocturne.HudOverlay:updateInventory:892]: [Nocturne] hud inventory occupied=3 total=3
+[14:53:24] [Client thread/INFO]: [nocturne.WorldOverlay:updateOres:1217]: [Nocturne] ores filter=all marks=0
+[14:53:37] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:53:37] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:53:37] [Client thread/INFO]: [CHAT] The entity UUID provided is in an invalid format
+[14:53:38] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:53:39] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:53:39] [Client thread/INFO]: [CHAT] The entity UUID provided is in an invalid format
+[14:53:39] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:53:40] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:53:40] [Client thread/INFO]: [CHAT] '`' is not a valid number
+[14:53:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:53:50] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:53:50] [Client thread/INFO]: [CHAT] Unknown command. Try /help for a list of commands
+[14:53:50] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:53:51] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:53:51] [Client thread/INFO]: [CHAT] Unknown command. Try /help for a list of commands
+[14:53:52] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:53:53] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:53:53] [Client thread/INFO]: [CHAT] The entity UUID provided is in an invalid format
+[14:53:59] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:54:00] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:54:00] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to -454.5, 29.0, -1333.5]
+[14:54:00] [Client thread/INFO]: [CHAT] Teleported NocturneTest to -454.5, 29.0, -1333.5
+[14:54:01] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:54:02] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:54:02] [Server thread/WARN]: Skipping Entity with id villager
+[14:54:02] [Client thread/INFO]: [CHAT] Unable to summon object
+[14:54:19] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:54:20] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:54:20] [Client thread/INFO]: [CHAT] The entity UUID provided is in an invalid format
+[14:54:21] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:54:22] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:54:22] [Server thread/WARN]: Skipping Entity with id villager
+[14:54:22] [Client thread/INFO]: [CHAT] Unable to summon object
+[14:54:33] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:54:34] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:54:34] [Client thread/INFO]: [CHAT] There is no such block with name minecraft:minecraft;stone
+[14:54:36] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:54:37] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:54:37] [Thread-9/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[14:54:37] [Thread-9/ERROR]: Source 'df47e2b3-e90b-499f-849f-7087322dab32' not found in method 'play'
+[14:54:37] [Thread-9/ERROR]: Error in class 'LibraryLWJGLOpenAL'
+[14:54:37] [Thread-9/ERROR]: Source 'df47e2b3-e90b-499f-849f-7087322dab32' not found in method 'play'
+[14:54:37] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to -454.5, 101.0, -1333.5]
+[14:54:37] [Client thread/INFO]: [CHAT] Teleported NocturneTest to -454.5, 101.0, -1333.5
+[14:54:38] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:54:39] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:54:39] [Server thread/WARN]: Skipping Entity with id villager
+[14:54:39] [Client thread/INFO]: [CHAT] Unable to summon object
+[14:54:51] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:54:52] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:54:52] [Server thread/INFO]: [NocturneTest: 9 blocks filled]
+[14:54:52] [Client thread/INFO]: [CHAT] 9 blocks filled
+[14:54:53] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:54:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:54:54] [Server thread/WARN]: Skipping Entity with id pig
+[14:54:54] [Client thread/INFO]: [CHAT] Unable to summon object
+[14:54:55] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:54:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:54:56] [Server thread/WARN]: Skipping Entity with id villager
+[14:54:57] [Client thread/INFO]: [CHAT] Unable to summon object
+[14:55:14] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:55:15] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:55:15] [Server thread/INFO]: <NocturneTest> v
+[14:55:15] [Client thread/INFO]: [CHAT] <NocturneTest> v
+[14:55:26] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:55:27] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:55:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:55:50] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:55:50] [Server thread/WARN]: Skipping Entity with id villager
+[14:55:50] [Client thread/INFO]: [CHAT] Unable to summon object
+[14:56:15] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:56:17] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:56:39] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:56:41] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:56:54] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:56:56] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:56:56] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[14:56:56] [Client thread/INFO]: [CHAT] Object successfully summoned
+[14:57:07] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[14:57:07] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:57:29] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:315]: [Nocturne] killaura enabled=true
+[14:57:29] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=paused:inactive
+[14:57:30] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=active
+[14:57:30] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:57:32] [Client thread/INFO]: [nocturne.HudOverlay:tick:388]: [Nocturne] hud notices active=0 pending=0
+[14:57:32] [Client thread/INFO]: [nocturne.HudOverlay:tick:391]: [Nocturne] hud notices cleared
+[14:57:37] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[14:57:37] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=paused:inactive
+[14:57:37] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:57:39] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=active
+[14:57:39] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:57:49] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:57:49] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=paused:screen
+[14:57:50] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:57:50] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=active
+[14:57:50] [Server thread/INFO]: [NocturneTest: 6 blocks filled]
+[14:57:50] [Client thread/INFO]: [CHAT] 6 blocks filled
+[14:57:51] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:57:51] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=paused:screen
+[14:57:52] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:57:52] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=active
+[14:57:52] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[14:57:52] [Client thread/INFO]: [CHAT] Object successfully summoned
+[14:58:03] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:442]: [Nocturne] killaura target id=965199 category=MONSTER health=20.0 distance=3.878273441261717 candidates=1 esp=CIRCLE
+[14:58:04] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:481]: [Nocturne] killaura attack id=965199 before=20.0 after=20.0
+[14:58:04] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:421]: [Nocturne] killaura damage id=965199 health=19.0
+[14:58:04] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:481]: [Nocturne] killaura attack id=965199 before=19.0 after=19.0
+[14:58:04] [Client thread/INFO]: [nocturne.KillAuraOverlay:clearTarget:291]: [Nocturne] killaura target cleared id=965199
+[14:58:14] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:58:14] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=paused:screen
+[14:58:15] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:58:15] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=active
+[14:58:15] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to -454.5, 101.0, -1333.5]
+[14:58:15] [Client thread/INFO]: [CHAT] Teleported NocturneTest to -454.5, 101.0, -1333.5
+[14:58:15] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:442]: [Nocturne] killaura target id=1155617 category=VILLAGER health=20.0 distance=2.0630018181170495 candidates=2 esp=CIRCLE
+[14:58:15] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:481]: [Nocturne] killaura attack id=1155617 before=20.0 after=20.0
+[14:58:16] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:421]: [Nocturne] killaura damage id=1155617 health=19.0
+[14:58:16] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:481]: [Nocturne] killaura attack id=1155617 before=19.0 after=19.0
+[14:58:16] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:481]: [Nocturne] killaura attack id=1155617 before=19.0 after=19.0
+[14:58:17] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:442]: [Nocturne] killaura target id=1342573 category=VILLAGER health=20.0 distance=1.547402043963021 candidates=1 esp=CIRCLE
+[14:58:17] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:481]: [Nocturne] killaura attack id=1342573 before=20.0 after=20.0
+[14:58:17] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:421]: [Nocturne] killaura damage id=1342573 health=19.0
+[14:58:17] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:481]: [Nocturne] killaura attack id=1342573 before=19.0 after=19.0
+[14:58:17] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:481]: [Nocturne] killaura attack id=1342573 before=19.0 after=19.0
+[14:58:17] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:481]: [Nocturne] killaura attack id=1342573 before=19.0 after=19.0
+[14:58:17] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:481]: [Nocturne] killaura attack id=1342573 before=19.0 after=19.0
+[14:58:18] [Client thread/INFO]: [nocturne.KillAuraOverlay:clearTarget:291]: [Nocturne] killaura target cleared id=1342573
+[14:58:27] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[14:58:27] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=paused:inactive
+[14:58:27] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:58:29] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=active
+[14:58:29] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:58:30] [Client thread/INFO]: [nocturne.Probe:relaxOverlayFramerate:476]: [Nocturne] overlay fps relaxed limit=120->260 vsync=true->false
+[14:58:30] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=paused:inactive
+[14:58:30] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=false
+[14:58:31] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:315]: [Nocturne] killaura enabled=false
+[14:58:31] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=disabled
+[14:58:32] [Client thread/INFO]: [nocturne.HudOverlay:tick:375]: [Nocturne] hud keystrokes focused=true
+[14:58:35] [Client thread/INFO]: [nocturne.HudOverlay:tick:388]: [Nocturne] hud notices active=0 pending=0
+[14:58:35] [Client thread/INFO]: [nocturne.HudOverlay:tick:391]: [Nocturne] hud notices cleared

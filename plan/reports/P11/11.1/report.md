@@ -72,3 +72,9 @@
 
 - 证据 `evidence/phase1-263-enderchest-yaw0-2026-12-27/`（未启动 GUI，游戏直连 state/request）：**Stealer 末影箱实际物品 PASS**（`/item replace entity @s enderchest.0` diamond_sword → `menu open rows=3 title=Ender Chest chestCount=1 invCount=0` → `take slot=0 count=1 window=1` → `close no_eligible`，背包 `HAS_SWORD`、末影箱空；重开空箱 `no_eligible`；仅单件，未测多物品/满末影箱/开关切换）；**Scaffold yaw0 精确坐标 PASS**（首次 `/tp @s 0.5 100 0.5 0 0` 后 `(0,100,0)` 实体方块碰撞将玩家推到 `[-0.4144,100.0,0.0800]` 且稳定；`/setblock 0 100 0 air` 后 Pos `[0.5,100.0,0.5]`、Rotation `[0.0,0.0]`，`scaffold place x=0 y=99 z=1 slot=0 before=64 after=64 ok=true placed=1`，`placed_yaw0` 确认 stone，关闭恢复槽位 2；根因为测试场景碰撞，不是 Scaffold 逻辑缺陷）。
 - 仍缺：Scaffold 毫秒级 delay/精确 6 tick、obsidian/bedrock 黑名单；Stealer 末影箱仅单件/未测多物品与开关切换；本次未启动 GUI；其余 Fabric 版本逐版本真机回归。
+
+## 2026-12-27 Forge 1.8.9 killAuraVillagers 真机与单测补充（PASS）
+
+- 真机 PASS（`evidence/forge189-villagers-2026-12-27/`）：GUI Combat `Target villagers` 默认 off；默认关闭时开启 Kill Aura 无 VILLAGER target；GUI 开启后 `category=VILLAGER` target/attack/damage、ack `killAuraVillagers 30 true`、ESP 截图；关闭后 `target cleared`/`disabled`，`gui.conf` 恢复 `killAuraVillagers false`；无异常；与 Fabric 26.3 `evidence/phase1-263-villagers-2026-12-27/` 一致。
+- 离线审查/单测：Forge 1.8.9 `EntityVillager`（混淆 `wi`）分类 VILLAGER，`KillAuraOverlay.syncConfig` 读取 `killAuraVillagers` 默认 false；Fabric 1.14.4–1.21.11 `class_1646`（VillagerEntity）、26.3 `Villager`、26.4 复用 26.3 bindings 一致；`KillAuraTest` 强化 `villagers=false` 排除/`true` 选中且类型 VILLAGER（保持 26 checks）；`gui/src/settings.rs` 补 Toggle 保存/加载断言（`cargo test` 49）；Java 8 probe 编译、SettingsTest、HudTest 130、WorldFeaturesTest 129、benchmark self-test、13 Fabric build PASS（日志 `/tmp/nocturne-villagers-audit/`）。
+- 未覆盖/限制：WanderingTrader（`AbstractVillager`/`class_3989`）不归类为 VILLAGER；其余 Fabric 版本/子场景未逐版本真机；P12.3/P15.2 仍非 PASS。

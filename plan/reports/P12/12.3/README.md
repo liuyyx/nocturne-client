@@ -1,7 +1,7 @@
 # P12.3 · ACCEPTANCE C 逐格验收准入与阻塞矩阵（未完成，P12.3 非 PASS）
 
 日期：2026-12-21（2026-12-27 更新）
-状态：**未完成（P12.3 非 PASS）**。当前事实：Forge 1.8.9 产品路径六模块、World/Hud/FrameLog 与配置 IPC 已有真机证据；Fabric 1.14.4、1.15.2、1.16.5、1.18.1、1.19.2、1.19.4、1.20.6、1.21.1、1.21.2、1.21.6、1.21.11、26.3、26.4 均已迁移共享 Presenter/Bindings 且 6 模块真机 parity PASS；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT 真机 PASS（`evidence/recovery-ipc-fabric-26.3-2026-12-27/`），其余 Fabric 版本未逐一 GUI IPC 真机，Forge 1.8.9 已有真机 PASS；26.3 末影箱实际取物与 Scaffold yaw0 精确坐标真机 PASS（`evidence/phase1-263-enderchest-yaw0-2026-12-27/`，见文末）；Fabric 1.14.4 MISS 修复回归真机 PASS（`evidence/phase1-1144-traj-fix-2026-12-27/`，见文末）；原版、NeoForge 及其他加载器仍 UNKNOWN/BLOCKED。不新增伪造 PASS，不把 P12.2 的 P00 短测当作 ACCEPTANCE C。
+状态：**未完成（P12.3 非 PASS）**。当前事实：Forge 1.8.9 产品路径六模块、World/Hud/FrameLog 与配置 IPC 已有真机证据；Fabric 1.14.4、1.15.2、1.16.5、1.18.1、1.19.2、1.19.4、1.20.6、1.21.1、1.21.2、1.21.6、1.21.11、26.3、26.4 均已迁移共享 Presenter/Bindings 且 6 模块真机 parity PASS；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT 真机 PASS（`evidence/recovery-ipc-fabric-26.3-2026-12-27/`），其余 Fabric 版本未逐一 GUI IPC 真机，Forge 1.8.9 已有真机 PASS；26.3 末影箱实际取物与 Scaffold yaw0 精确坐标真机 PASS（`evidence/phase1-263-enderchest-yaw0-2026-12-27/`，见文末）；Fabric 1.14.4 MISS 修复回归真机 PASS（`evidence/phase1-1144-traj-fix-2026-12-27/`，见文末）；Forge 1.8.9 killAuraVillagers 真机 PASS（`evidence/forge189-villagers-2026-12-27/`，见文末）；原版、NeoForge 及其他加载器仍 UNKNOWN/BLOCKED。不新增伪造 PASS，不把 P12.2 的 P00 短测当作 ACCEPTANCE C。
 > 说明（2026-12-27）：文中带日期历史段为当时状态；当前状态以文末/最新日期段为准（不改历史内容）。
 
 ## 验收前置
@@ -29,7 +29,7 @@
 
 ## 仍缺子场景与外部阻塞（P12.3 非 PASS）
 
-- 仍缺子场景：自然实体、ESP 遮挡、KillAura 玩家/CPS、Scaffold 毫秒级 delay/精确 6 tick/obsidian/bedrock 黑名单、Stealer 满包不可堆叠/部分堆叠多物品/末影箱仅单件/未测多物品与开关切换/本次未启动 GUI、InvManager 自动穿甲未移植（预期）、原生新建世界、拉弓/发射消耗箭、其余 Fabric 版本 MISS 未逐版本真机回归（MISS 修复已真机覆盖 1.14.4/1.21.1/26.3/26.4；1.21.2 复用 1.21.1、26.4 复用 26.3 bindings；1.14.4 本次未测 KillAura/GUI）；1.14.4/1.19.2 ArrayList 直接可见、Fabric Host overlay-key/latency.jsonl、26.3 ore 遮挡/KillAura 类别与 ESP off/Stealer 单箱/大箱/末影箱开关/末影箱实际物品/满包部分容量/killAuraVillagers/多步轨迹/弓箭轨迹/Scaffold yaw0 精确坐标/四象限延迟黑名单/InvManager creative 与盔甲药水、1.14.4 多步轨迹/ore 回归、1.21.1 多步轨迹/ore 回归、26.4 多步轨迹/ore/KillAura 回归已补 PASS（见下）。
+- 仍缺子场景：自然实体、ESP 遮挡、KillAura 玩家/CPS、Scaffold 毫秒级 delay/精确 6 tick/obsidian/bedrock 黑名单、Stealer 满包不可堆叠/部分堆叠多物品/末影箱仅单件/未测多物品与开关切换/本次未启动 GUI、InvManager 自动穿甲未移植（预期）、原生新建世界、拉弓/发射消耗箭、其余 Fabric 版本 MISS 未逐版本真机回归（MISS 修复已真机覆盖 1.14.4/1.21.1/26.3/26.4；1.21.2 复用 1.21.1、26.4 复用 26.3 bindings；1.14.4 本次未测 KillAura/GUI）、WanderingTrader 不归类为 VILLAGER；1.14.4/1.19.2 ArrayList 直接可见、Fabric Host overlay-key/latency.jsonl、26.3 ore 遮挡/KillAura 类别与 ESP off/Stealer 单箱/大箱/末影箱开关/末影箱实际物品/满包部分容量/killAuraVillagers/多步轨迹/弓箭轨迹/Scaffold yaw0 精确坐标/四象限延迟黑名单/InvManager creative 与盔甲药水、Forge 1.8.9 killAuraVillagers、1.14.4 多步轨迹/ore 回归、1.21.1 多步轨迹/ore 回归、26.4 多步轨迹/ore/KillAura 回归已补 PASS（见下）。
 - 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证；旧 `modules.json` 降级导出/完整版本迁移链未实现（如实披露/非硬性）；`gui.conf` 升级/回退 CLI 已 PASS；P15.1 Linux 本机四锚点（Forge 1.8.9 + Fabric 26.3/1.21.11/1.16.5）干净复现 PASS；首次无存档标题正常、无自定义引导（vanilla 手动 Create New World 可用，自定义引导为可选缺口）；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT PASS，1.21.x 等其余 Fabric 版本未逐一 GUI IPC 真机。
 - 结论：P12.3 仍 **非 PASS**，不得报告 `PROJECT_COMPLETE`。
 
@@ -708,3 +708,9 @@
 - 证据 `evidence/phase1-1144-traj-fix-2026-12-27/`（未启动 GUI，游戏直连 state/request；含 `summary.md`、8 张截图、`launch.log`、`request`/`ack`/`runtime`/`latency.jsonl`）。
 - **1.14.4 真机 PASS**：雪球 `traj preview kind=SNOWBALL axis=z ticks=5`、整份日志 `ticks=0` 0 次、终点框、切空槽/关闭 `cleared`；worldOre marks 1→0→1；HUD names ack（`names 8 false`→`names 9 true`）；无 `frames.jsonl`/无产品异常。
 - MISS 修复已真机覆盖 1.14.4/1.21.1/26.3/26.4（1.21.2 复用 1.21.1、26.4 复用 26.3 bindings）；其余 Fabric 版本未逐版本真机；本次 1.14.4 未测 KillAura/GUI；P12.3 仍非 PASS。
+
+## 2026-12-27 Forge 1.8.9 killAuraVillagers 真机与单测补充（PASS）
+
+- 证据 `evidence/forge189-villagers-2026-12-27/`：GUI Combat `Target villagers` 默认 off；默认关闭时开启 Kill Aura 无 VILLAGER target；GUI 开启后 `category=VILLAGER` target/attack/damage、ack `killAuraVillagers 30 true`、ESP 截图；关闭后 `target cleared`/`disabled`，`gui.conf` 恢复 `killAuraVillagers false`；无异常；与 26.3 `evidence/phase1-263-villagers-2026-12-27/` 一致。
+- 离线审查/单测：Forge 1.8.9 `EntityVillager`（混淆 `wi`）分类 VILLAGER，`KillAuraOverlay.syncConfig` 读取 `killAuraVillagers` 默认 false；Fabric 1.14.4–1.21.11 `class_1646`（VillagerEntity）、26.3 `Villager`、26.4 复用 26.3 bindings 一致；`KillAuraTest` 强化 `villagers=false` 排除/`true` 选中且类型 VILLAGER（保持 26 checks）；`gui/src/settings.rs` 补 Toggle 保存/加载断言（`cargo test` 49）；Java 8 probe 编译、SettingsTest、HudTest 130、WorldFeaturesTest 129、benchmark self-test、13 Fabric build PASS（日志 `/tmp/nocturne-villagers-audit/`）。
+- 未覆盖/限制：WanderingTrader 不归类为 VILLAGER；其余 Fabric 版本/子场景未逐版本真机；P12.3 仍非 PASS。

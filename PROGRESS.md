@@ -193,6 +193,8 @@ Forge 1.8.9 product integration: GUI settings -> persisted `gui.conf` -> Bridge 
 
 - P12.3 Fabric 1.14.4 MISS 修复回归（2026-12-27，证据 `evidence/phase1-1144-traj-fix-2026-12-27/`，未启动 GUI）：Fabric 1.14.4 真机 PASS（雪球 `traj preview kind=SNOWBALL axis=z ticks=5`、`ticks=0` 0 次、终点框、切空槽/关闭 cleared；worldOre marks 1→0→1；HUD names ack；无 `frames.jsonl`/无产品异常）；MISS 修复已真机覆盖 1.14.4/1.21.1/26.3/26.4（1.21.2 复用 1.21.1、26.4 复用 26.3 bindings）；其余 Fabric 版本未逐版本真机、1.14.4 本次未测 KillAura/GUI；P12.3 仍非 PASS。
 
+- Forge 1.8.9 killAuraVillagers 真机 PASS（2026-12-27，`evidence/forge189-villagers-2026-12-27/`）：GUI `Target villagers` 默认 off；关闭时开启 Kill Aura 无 VILLAGER target；开启后 `category=VILLAGER` target/attack/damage、ack `killAuraVillagers 30 true`、ESP 截图；关闭后 `target cleared`/`disabled`，`gui.conf` 恢复 false；无异常；与 26.3 `evidence/phase1-263-villagers-2026-12-27/` 一致。离线审查/单测：Forge 1.8.9 `EntityVillager`（混淆 `wi`）与 Fabric 1.14.4–1.21.11 `class_1646`/26.3 `Villager`/26.4 复用 26.3 bindings 分类一致；`KillAuraTest` 强化 villagers 区分（保持 26 checks）、`gui/src/settings.rs` 补 Toggle 保存/加载（cargo test 49）；Java 8 probe 编译、SettingsTest、HudTest 130、WorldFeaturesTest 129、benchmark self-test、13 Fabric build PASS（日志 `/tmp/nocturne-villagers-audit/`）；WanderingTrader 不归类为 VILLAGER、其余 Fabric 版本/子场景未逐版本真机；P12.3/P15.2 仍非 PASS。
+
 ## Next
 
 1. P14.1 原游戏基线（四锚点 1.8.9/1.21.11/26.3/1.16.5 均有三轮基线；1.8.9 有 all-off/HUD/GUI 三态三轮；1.16.5 Round2 抖动复测未复现；热路径优化版 P95 中位 26.416ms 基本持平、无 Full GC、六模块 parity PASS；旧架构 A/B 26.509ms vs 26.416ms（+0.35%）证明共享架构无性能回归，旧架构较原最小 jar 16.770ms 已高约 58.1%，原最小 jar 未留存不可直比；仍 PARTIAL：原游戏基线缺外部帧采样、四锚点场景/分辨率不同不可直比、原最小 jar 未留存）；P14.2 已 PASS。

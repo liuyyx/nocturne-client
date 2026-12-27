@@ -112,7 +112,8 @@ public final class StealerPresenter {
         int size = container.size();
         int rows = container.rows();
         String title = container.title();
-        if (size % 9 != 0 || !Stealer.acceptsTitle(title, rows,
+        String titleKey = container.titleKey();
+        if (size % 9 != 0 || !Stealer.acceptsTitle(titleKey, title, rows,
                 model.config().pickEnderChest)) {
             if (wasOpen) {
                 logStop("not_chest");

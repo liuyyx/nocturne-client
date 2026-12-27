@@ -36,6 +36,8 @@ public final class StealerOverlay {
     private final Method getSizeInventory;
     private final Method getDisplayName;
     private final Method getUnformatted;
+    private final Class<?> translationChatClass;
+    private final Method getTranslationKey;
     private final Method windowClick;
     private final Method closeScreen;
     private final Class<?> guiChestClass;
@@ -89,6 +91,8 @@ public final class StealerOverlay {
         this.getDisplayName = inventoryInterface.getMethod("func_145748_c_");
         Class<?> chatClass = Class.forName("net.minecraft.util.IChatComponent");
         this.getUnformatted = chatClass.getMethod("func_150260_c");
+        this.translationChatClass = Class.forName("net.minecraft.util.ChatComponentTranslation");
+        this.getTranslationKey = translationChatClass.getMethod("func_150268_i");
         Class<?> controllerClass = Class.forName("net.minecraft.client.multiplayer.PlayerControllerMP");
         this.windowClick = controllerClass.getMethod("func_78753_a", int.class, int.class,
                 int.class, int.class, playerClass);
@@ -211,7 +215,10 @@ public final class StealerOverlay {
         int rows = size / 9;
         Object chat = getDisplayName.invoke(lower);
         String title = (String) getUnformatted.invoke(chat);
-        if (size % 9 != 0 || !Stealer.acceptsTitle(title, rows, model.config().pickEnderChest)) {
+        String titleKey = translationChatClass.isInstance(chat)
+                ? (String) getTranslationKey.invoke(chat) : null;
+        if (size % 9 != 0 || !Stealer.acceptsTitle(titleKey, title, rows,
+                model.config().pickEnderChest)) {
             if (wasOpen) {
                 logStop("not_chest", player);
             }

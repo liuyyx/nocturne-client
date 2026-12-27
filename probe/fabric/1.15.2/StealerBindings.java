@@ -143,6 +143,7 @@ final class StealerBindings implements StealerCapabilities.Context,
         private final int size;
         private final int rows;
         private final String title;
+        private final String titleKey;
 
         ContainerBinding(class_1263 container, class_1707 menu, class_437 screen,
                 class_636 controller, class_746 player) {
@@ -155,7 +156,10 @@ final class StealerBindings implements StealerCapabilities.Context,
             this.rows = menu.method_17388();
             // 1.15.2 Screen.getTitle()（javap 核对；1.16.5 为 method_25440）。
             // 1.15.2 Screen.getTitle() (javap verified; 1.16.5 uses method_25440).
-            this.title = screen.getTitle().getString();
+            class_2561 component = screen.getTitle();
+            this.title = component.getString();
+            this.titleKey = component instanceof class_2588
+                    ? ((class_2588) component).method_11022() : null;
         }
 
         @Override
@@ -171,6 +175,11 @@ final class StealerBindings implements StealerCapabilities.Context,
         @Override
         public String title() {
             return title;
+        }
+
+        @Override
+        public String titleKey() {
+            return titleKey;
         }
 
         @Override

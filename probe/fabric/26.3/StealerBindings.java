@@ -6,6 +6,8 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
@@ -156,6 +158,7 @@ final class StealerBindings implements StealerCapabilities.Context,
         private final int size;
         private final int rows;
         private final String title;
+        private final String titleKey;
 
         ContainerBinding(Container container, ChestMenu menu, Screen screen,
                 MultiPlayerGameMode controller, LocalPlayer player) {
@@ -166,7 +169,11 @@ final class StealerBindings implements StealerCapabilities.Context,
             this.player = player;
             this.size = container.getContainerSize();
             this.rows = menu.getRowCount();
-            this.title = screen.getTitle().getString();
+            Component component = screen.getTitle();
+            this.title = component.getString();
+            Object contents = component.getContents();
+            this.titleKey = contents instanceof TranslatableContents
+                    ? ((TranslatableContents) contents).getKey() : null;
         }
 
         @Override
@@ -182,6 +189,11 @@ final class StealerBindings implements StealerCapabilities.Context,
         @Override
         public String title() {
             return title;
+        }
+
+        @Override
+        public String titleKey() {
+            return titleKey;
         }
 
         @Override

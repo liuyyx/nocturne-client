@@ -5,7 +5,7 @@
 
 ## 实现
 
-- 纯模型：`probe/player/Stealer.java`，测试 `probe/player/StealerTest.java`（40 checks，见 [11.4-tests.log](../11.4-tests.log)）。
+- 纯模型：`probe/player/Stealer.java`，测试 `probe/player/StealerTest.java`（当前 53 checks；初始 40 checks 见 [11.4-tests.log](../11.4-tests.log)）。
 - 宿主：`probe/forge189/StealerOverlay.java`，由 `Probe.java` 在 `NOCTURNE_STEALER=1` 时注册；`L` 键可切换启停（界面外）。
 - 宿主行为：只在打开的 `GuiChest` 中工作；读取 3/6 行箱子标题与槽位；按纯模型筛选有用物品、比较装备档位、检查 36 格主背包容量；通过 `PlayerControllerMP.func_78753_a(windowId, slot, 0, 1, player)` 每次移动一个槽位；每次 take 固定 110 ms 间隔；无可拿项 100 ms 后调用 `EntityPlayerSP.func_71053_j` 自动关闭；界面消失/按 Esc 立即记录 `screen_closed` 并停止。
 - 纯模型默认配置按 eps/Nyx 主基线：`Min Delay=110`、`Max Delay=140`、`Close Delay=100`、`Auto Close=true`、`Pick Ender Chest=false`、`Useful Loot Only=true`；完整筛选规则与差异见 [11.4-behavior-spec.md](../11.4-behavior-spec.md)。
@@ -27,3 +27,16 @@
 - 覆盖空箱、部分物品筛选、满背包、不可容纳剩余、操作中关界面五类场景；未实现来源的 `Instant`、类别开关、`Useful Loot Only` 运行时切换、末影箱开关 UI、carried 物品检查与容器同步校验。
 - 装备比较按材质档位（4/3/2/1），未精算耐久/附魔/保护；箱子格按槽位升序确定性选择，未复刻随机洗牌。
 - 仅 Forge 1.8.9；未覆盖其他版本/加载器与公共服务器。
+
+## 2026-12-27 Stealer 本地化标题修复（离线验证 PASS，中文真机进行中）
+
+- 问题：原仅按 `getTitle().getString()` 本地化显示名匹配英文 `Chest`/`Large Chest`/`Ender Chest`，中文客户端会判 `not_chest`。
+- 修复：`StealerCapabilities.ContainerView` 增加 `titleKey()`；`Stealer.acceptsTitle(key,title,rows,pick)` 优先按翻译键（`container.chest`/`container.chestDouble`/`container.enderchest`，兼容 `container.enderChest`）判断，key 为 null 时保留英文显示名兜底，自定义名/非箱子 key 拒绝。11 个 Fabric `StealerBindings` 提取翻译键（1.14.4/1.15.2 `Screen.getTitle()`→`class_2588.method_11022()`；1.16.5/1.18.1 `method_25440()` 判 `class_2588`；1.19.2–1.21.11 `method_10851()` contents 判 `class_2588`；26.3/26.4 `Component.getContents() instanceof TranslatableContents`→`getKey()`；1.21.2 复用 1.21.1）；Forge 1.8.9 `StealerOverlay` 反射 `ChatComponentTranslation.func_150268_i()`；`StealerPresenter` 传入 key；共享层无 MC 依赖。
+- 验证：`StealerTest` 53 checks（中文标题+key、自定义名拒绝、null key 英文兜底、非箱子/行数不匹配拒绝）、Java 8 probe 编译、SettingsTest、HudTest 130、WorldFeaturesTest 129、InvManager 86、FrameLog、ReferenceProjection 5/6、benchmark self-test、13 Fabric build、`bash -n` 113、`common.sha256` 17/17 PASS（日志 `/tmp/nocturne-stealer-locale/`）；中文客户端真机验证进行中。
+
+## 2026-12-27 Fabric 26.3 Stealer 多物品/部分容量/末影箱多物品（真机 PASS）
+
+- 证据 `evidence/phase1-263-stealer-multi-2026-12-27/`（未启动 GUI，游戏直连 state/request；test agent 验证）：
+- 单箱多物品/部分堆叠/部分容量 PASS：箱 98 件、背包 2208 件（1 空位）；取 sword×1、dirt×64（仅 32 补满 dirt×32，余 32 留箱槽），无空间后 `close no_eligible`；`98+2208=2306`、`65+2241=2306` 守恒，无复制/丢失。
+- 末影箱多物品/部分容量 PASS：背包 35 格 dirt×64 + 1 空位（2240），末影箱 98 件；仅取 sword×1，余物保留，`close no_eligible`；`98+2240=2338`、`97+2241=2338` 守恒。
+- 未覆盖/限制：末影箱场景未验证部分堆叠合并（单箱已验证）；仅单次样本、未测多空位/更多物品类型/空箱重开；中文客户端真机验证进行中；P12.3/P15.2 仍非 PASS。

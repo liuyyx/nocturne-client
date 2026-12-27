@@ -1,0 +1,27 @@
+[15:11:17] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=true
+[15:11:17] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=false
+[15:12:32] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=true
+[15:12:33] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Chest chestCount=98 invCount=2208
+[15:12:33] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=0 item=minecraft.diamond_sword count=1
+[15:12:33] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=1 item=minecraft.dirt count=64
+[15:12:33] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=2 item=minecraft.dirt count=32
+[15:12:33] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=3 item=minecraft.iron_pickaxe count=1
+[15:12:33] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=1
+[15:12:33] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer take slot=1 item=minecraft.dirt name=minecraft.dirt count=64 window=1
+[15:12:33] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=65 invCount=2241
+[15:12:33] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest-after slot=1 item=minecraft.dirt count=32
+[15:12:33] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest-after slot=2 item=minecraft.dirt count=32
+[15:12:33] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest-after slot=3 item=minecraft.iron_pickaxe count=1
+[15:12:51] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=false
+[15:13:02] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=true
+[15:13:02] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer menu open rows=3 title=Ender Chest chestCount=98 invCount=2240
+[15:13:02] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=0 item=minecraft.diamond_sword count=1
+[15:13:02] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=1 item=minecraft.dirt count=64
+[15:13:02] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=2 item=minecraft.dirt count=32
+[15:13:02] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest slot=3 item=minecraft.iron_pickaxe count=1
+[15:13:02] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer take slot=0 item=minecraft.diamond_sword name=minecraft.diamond_sword count=1 window=2
+[15:13:03] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer close reason=no_eligible chestCount=97 invCount=2241
+[15:13:03] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest-after slot=1 item=minecraft.dirt count=64
+[15:13:03] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest-after slot=2 item=minecraft.dirt count=32
+[15:13:03] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer chest-after slot=3 item=minecraft.iron_pickaxe count=1
+[15:13:25] [Render thread/INFO]: [STDOUT]: [Nocturne] stealer enabled=false

@@ -85,6 +85,22 @@ public final class Stealer {
     }
 
     public static boolean acceptsTitle(String title, int rows, boolean pickEnderChest) {
+        return acceptsTitle(null, title, rows, pickEnderChest);
+    }
+
+    public static boolean acceptsTitle(String titleKey, String title, int rows,
+                                       boolean pickEnderChest) {
+        String key = normalizeKey(titleKey);
+        if (key != null) {
+            if (rows == 6) {
+                return "container.chestDouble".equals(key);
+            }
+            if (rows != 3) {
+                return false;
+            }
+            return "container.chest".equals(key)
+                    || pickEnderChest && isEnderChestKey(key);
+        }
         if (title == null) {
             return false;
         }
@@ -96,7 +112,23 @@ public final class Stealer {
             return false;
         }
         return "Chest".equals(name) || "container.chest".equals(name)
-                || pickEnderChest && ("Ender Chest".equals(name) || "container.enderchest".equals(name));
+                || pickEnderChest && ("Ender Chest".equals(name)
+                        || isEnderChestKey(name));
+    }
+
+    private static String normalizeKey(String titleKey) {
+        if (titleKey == null) {
+            return null;
+        }
+        String key = titleKey.trim();
+        if (key.startsWith("minecraft:")) {
+            key = key.substring(10);
+        }
+        return key.isEmpty() ? null : key;
+    }
+
+    private static boolean isEnderChestKey(String key) {
+        return "container.enderchest".equals(key) || "container.enderChest".equals(key);
     }
 
     public static int delayFor(Config config, long random) {

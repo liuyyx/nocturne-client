@@ -39,6 +39,33 @@ public final class StealerTest {
         check(!Stealer.acceptsTitle("Furnace", 3, true), "furnace rejected");
         check(!Stealer.acceptsTitle("Large Chest", 3, false), "row mismatch");
 
+        check(Stealer.acceptsTitle("container.chest", "箱子", 3, false),
+                "localized chest key accepted");
+        check(Stealer.acceptsTitle("container.chestDouble", "大箱子", 6, false),
+                "localized large chest key accepted");
+        check(!Stealer.acceptsTitle("container.enderchest", "末影箱", 3, false),
+                "localized ender chest off");
+        check(Stealer.acceptsTitle("container.enderchest", "末影箱", 3, true),
+                "localized ender chest key accepted");
+        check(Stealer.acceptsTitle("container.enderChest", "末影箱", 3, true),
+                "ender chest key alias accepted");
+        check(!Stealer.acceptsTitle("custom.chest", "Chest", 3, false),
+                "custom name key rejected despite display title");
+        check(!Stealer.acceptsTitle("chat.type.text", "My Chest", 3, false),
+                "non-chest key rejected despite display title");
+        check(!Stealer.acceptsTitle(null, "My Chest", 3, false),
+                "custom display name without key rejected");
+        check(Stealer.acceptsTitle(null, "Chest", 3, false),
+                "null key english chest fallback");
+        check(Stealer.acceptsTitle(null, "Large Chest", 6, false),
+                "null key english large chest fallback");
+        check(!Stealer.acceptsTitle(null, "箱子", 3, false),
+                "localized title without key rejected");
+        check(!Stealer.acceptsTitle("container.chest", "Large Chest", 6, false),
+                "key rows mismatch rejected");
+        check(!Stealer.acceptsTitle("container.chestDouble", "大箱子", 3, false),
+                "large chest key wrong rows rejected");
+
         check(Stealer.delayFor(config, 0) == 110, "delay min");
         check(Stealer.delayFor(config, 30) == 140, "delay max");
         int sampled = Stealer.delayFor(config, 1000);

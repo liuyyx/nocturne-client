@@ -71,6 +71,8 @@ public final class StealerCapabilities {
 
         String title();
 
+        String titleKey();
+
         int identity();
 
         int windowId();

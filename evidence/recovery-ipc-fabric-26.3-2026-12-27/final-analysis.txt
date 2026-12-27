@@ -1,0 +1,25 @@
+latency total 56
+rapid30 names lat count 30 revs 26 55
+rapid30 ms min/median/p95/max 2 13.0 21 24
+stop new latency [{'id': 'names', 'revision': 57, 'publishMs': 1798346178754, 'frameMs': 1798346180268, 'ms': 1514}]
+reconnect latency count 25 ids 25 revs [1, 2, 3] ... [23, 24, 25]
+reconnect ids order ['names', 'nameScale', 'worldEsp', 'worldTraj', 'worldOre', 'killAura', 'killAuraRange', 'killAuraCps', 'killAuraPlayers', 'killAuraMobs', 'killAuraAnimals', 'killAuraEsp', 'scaffold', 'scaffoldDelay', 'stealer', 'stealerEnderChest', 'invManager', 'invManagerDelay', 'hudTarget', 'hudArrayList', 'hudKeybinds', 'hudKeystrokes', 'hudPotions', 'hudNotifications', 'hudInventory']
+reconnect ms min/median/max 1 13 32
+current request '1 afb54508-56e6-fd31-e8a2-6d661d4f24a3 hudInventory 25 true'
+current ack '1 afb54508-56e6-fd31-e8a2-6d661d4f24a3 hudInventory 25 true\nactive 117085088496908'
+current runtime 'afb54508-56e6-fd31-e8a2-6d661d4f24a3'
+current hold 'closed 117051427242371'
+current overlay-key 'RSHIFT'
+gui.conf names ['names true']
+gui.conf sha d6a443a4718ecb614d1133bc5f0efd567e151f0fbde3768fb28372ee405c7885
+log Saving and pausing game 0
+log world tick unavailable 0
+log world render unavailable 0
+log product trajectory read failed 0
+log FATAL 0
+log Exception 33
+log ERROR 9
+log joined the game 1
+gui.log size 0
+gui.log text ''
+frames lines 4317

@@ -1,0 +1,58 @@
+=== rapid30 ===
+span 1.68 click_ms min/median/max 25.4 25.6 32.3
+request transitions 31
+  1 25c7506a-0559-dcc1-95b9-0713ff9c2743 hudInventory 25 true
+  1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 26 false
+  1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 27 true
+  1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 28 false
+  1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 29 true
+ ...
+  1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 53 true
+  1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 54 false
+  1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 55 true
+conf mtime unique 30
+final_req 1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 55 true ack_ok True names true lat 30
+lat total now 56
+names latency count 32 revs first/last 26 1
+names ms min/median/max 2 13.0 1514
+=== stop20 ===
+clicks n 20 min/med/max 25.4 25.65 30.5
+before req 1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 55 true names true lat 30
+while stopped {'t': 1798346180.197, 'hold': 'open 117038891060262', 'overlay': True, 'gui_pids': [2148861], 'req': '1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 57 true', 'ack': '1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 55 true\nactive 117042749153583', 'names': 'true', 'lat': 30, 'elapsed': 4.59}
+after final 1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 57 true ack_ok True names true lat 30 -> 31
+lat_new ['{"id":"names","revision":57,"publishMs":1798346178754,"frameMs":1798346180268,"ms":1514}']
+stop request transitions 3
+  1798346175.652 1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 55 true
+  1798346175.729 1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 56 false
+  1798346178.761 1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 57 true
+stop conf mtime unique 21
+=== reconnect ===
+old [2148861] 25c7506a-0559-dcc1-95b9-0713ff9c2743 new 2150440 afb54508-56e6-fd31-e8a2-6d661d4f24a3
+final_req 1 afb54508-56e6-fd31-e8a2-6d661d4f24a3 hudInventory 25 true ack_ok True conv True lat 31 -> 45
+rshift True open 117050632909542 True True
+lat_new count 14
+  {"id":"names","revision":1,"publishMs":1798346182280,"frameMs":1798346182287,"ms":7}
+  {"id":"nameScale","revision":2,"publishMs":1798346182330,"frameMs":1798346182331,"ms":1}
+  {"id":"worldEsp","revision":3,"publishMs":1798346182353,"frameMs":1798346182366,"ms":13}
+  {"id":"worldTraj","revision":4,"publishMs":1798346182375,"frameMs":1798346182383,"ms":8}
+  {"id":"worldOre","revision":5,"publishMs":1798346182394,"frameMs":1798346182403,"ms":9}
+  {"id":"killAura","revision":6,"publishMs":1798346182415,"frameMs":1798346182425,"ms":10}
+  {"id":"killAuraRange","revision":7,"publishMs":1798346182442,"frameMs":1798346182463,"ms":21}
+  {"id":"killAuraCps","revision":8,"publishMs":1798346182529,"frameMs":1798346182550,"ms":21}
+  {"id":"killAuraPlayers","revision":9,"publishMs":1798346182615,"frameMs":1798346182620,"ms":5}
+  {"id":"killAuraMobs","revision":10,"publishMs":1798346182703,"frameMs":1798346182713,"ms":10}
+  {"id":"killAuraAnimals","revision":11,"publishMs":1798346182791,"frameMs":1798346182801,"ms":10}
+  {"id":"killAuraEsp","revision":12,"publishMs":1798346182877,"frameMs":1798346182891,"ms":14}
+  {"id":"scaffold","revision":13,"publishMs":1798346182963,"frameMs":1798346182981,"ms":18}
+  {"id":"scaffoldDelay","revision":14,"publishMs":1798346183048,"frameMs":1798346183066,"ms":18}
+reconnect request transitions 15
+  1798346181.849 1 25c7506a-0559-dcc1-95b9-0713ff9c2743 names 57 true
+  1798346182.288 1 afb54508-56e6-fd31-e8a2-6d661d4f24a3 names 1 true
+  1798346182.339 1 afb54508-56e6-fd31-e8a2-6d661d4f24a3 nameScale 2 125
+  1798346182.355 1 afb54508-56e6-fd31-e8a2-6d661d4f24a3 worldEsp 3 true
+  1798346182.38 1 afb54508-56e6-fd31-e8a2-6d661d4f24a3 worldTraj 4 true
+ ...
+  1798346182.887 1 afb54508-56e6-fd31-e8a2-6d661d4f24a3 killAuraEsp 12 true
+  1798346182.97 1 afb54508-56e6-fd31-e8a2-6d661d4f24a3 scaffold 13 false
+  1798346183.054 1 afb54508-56e6-fd31-e8a2-6d661d4f24a3 scaffoldDelay 14 1
+reconnect conf mtime unique 1

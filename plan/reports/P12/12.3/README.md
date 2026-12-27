@@ -1,21 +1,21 @@
 # P12.3 · ACCEPTANCE C 逐格验收准入与阻塞矩阵（未完成，P12.3 非 PASS）
 
 日期：2026-12-21（2026-12-27 更新）
-状态：**未完成（P12.3 非 PASS）**。当前事实：Forge 1.8.9 产品路径六模块、World/Hud/FrameLog 与配置 IPC 已有真机证据；Fabric 1.14.4、1.15.2、1.16.5、1.18.1、1.19.2、1.19.4、1.20.6、1.21.1、1.21.2、1.21.6、1.21.11、26.3、26.4 均已迁移共享 Presenter/Bindings 且 6 模块真机 parity PASS；Fabric 配置/IPC 仅 `request`/`ack` 直写，GUI 连续修改/无响应合并/断线重连仅 Forge 1.8.9 真机 PASS；原版、NeoForge 及其他加载器仍 UNKNOWN/BLOCKED。不新增伪造 PASS，不把 P12.2 的 P00 短测当作 ACCEPTANCE C。
+状态：**未完成（P12.3 非 PASS）**。当前事实：Forge 1.8.9 产品路径六模块、World/Hud/FrameLog 与配置 IPC 已有真机证据；Fabric 1.14.4、1.15.2、1.16.5、1.18.1、1.19.2、1.19.4、1.20.6、1.21.1、1.21.2、1.21.6、1.21.11、26.3、26.4 均已迁移共享 Presenter/Bindings 且 6 模块真机 parity PASS；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT 真机 PASS（`evidence/recovery-ipc-fabric-26.3-2026-12-27/`），其余 Fabric 版本未逐一 GUI IPC 真机，Forge 1.8.9 已有真机 PASS；原版、NeoForge 及其他加载器仍 UNKNOWN/BLOCKED。不新增伪造 PASS，不把 P12.2 的 P00 短测当作 ACCEPTANCE C。
 
 ## 验收前置
 
 - 首个原生环境：Linux Niri/XWayland 隔离桌面，RTX 5060，窗口化。
 - P12.3 要求在首个可用原生环境对每个适用版本与加载环境执行 ACCEPTANCE C：真实启动、加载世界、逐项测试（P00/P02/P04 与 P08/P09/P10/P11 功能）。
 - 当前阶段依赖 P07–P11；P11 仍 BLOCKED（仅 11.2 模型资产来源/授权待用户确认；11.1、11.3、11.4、11.5 已完成 Forge 1.8.9 两轮离线验收，见 [P11/report.md](../../P11/report.md)），不能签 P12.3。
-- 当前证据范围：Forge 1.8.9 产品路径六模块（NameTags/World/ESP/Trajectory/Ore/KillAura/Scaffold/Stealer/InvManager/HUD）、World/Hud/FrameLog、配置 IPC 已有真机证据；Fabric 受支持 13 版本（含 26.4）统一共享 `probe/host/` Presenter + 各版本 Bindings（26.4 复用 26.3 Bindings），6 模块真机 parity PASS，证据见 `evidence/phase1-*-parity-2026-12-27/`（26.4 为 `evidence/phase1-264-parity-2026-12-27/`）；Fabric 配置/IPC 仅 `$NOCTURNE_STATE/request`/`ack` 直写，GUI 连续修改/无响应合并/断线重连仅 Forge 1.8.9 PASS（`evidence/recovery-ipc-2026-12-27/`）。
+- 当前证据范围：Forge 1.8.9 产品路径六模块（NameTags/World/ESP/Trajectory/Ore/KillAura/Scaffold/Stealer/InvManager/HUD）、World/Hud/FrameLog、配置 IPC 已有真机证据；Fabric 受支持 13 版本（含 26.4）统一共享 `probe/host/` Presenter + 各版本 Bindings（26.4 复用 26.3 Bindings），6 模块真机 parity PASS，证据见 `evidence/phase1-*-parity-2026-12-27/`（26.4 为 `evidence/phase1-264-parity-2026-12-27/`）；Fabric 配置/IPC 通过 `$NOCTURNE_STATE/request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT PASS（`evidence/recovery-ipc-fabric-26.3-2026-12-27/`），其余 Fabric 版本未逐一 GUI IPC 真机；Forge 1.8.9 配置 IPC/恢复 PASS（`evidence/recovery-ipc-2026-12-27/`）。
 
 ## 现有证据覆盖（Linux）
 
 | 组合 | P00 | P02/P04 | P08 | P09 | P10 | P11 | 结论 |
 |---|---|---|---|---|---|---|---|
 | Forge 1.8.9 | PASS（P00 锚点 + P12.2 短测） | PASS（P02/P04 锚点；配置 IPC 真机证据） | PASS（本机范围；World/Hud/FrameLog 真机证据） | PASS（1.8.9 范围） | PASS（1.8.9 范围） | PASS（11.1/11.3/11.4/11.5 两轮离线验收；11.2 模型授权 BLOCKED） | **PARTIAL**（六模块/World/Hud/FrameLog/配置 IPC 真机证据；P11 11.2 BLOCKED；P12.3 非 PASS） |
-| Fabric 1.14.4/1.15.2/1.16.5/1.18.1/1.19.2/1.19.4/1.20.6/1.21.1/1.21.2/1.21.6/1.21.11/26.3/26.4 | PASS（各版本 P00/缓存准备） | 共享 Presenter/Bindings + 6 模块真机 parity PASS；Fabric 配置/IPC 仅 request/ack 直写 | 6 模块真机 parity PASS（各版本 `evidence/phase1-*-parity-2026-12-27/`；26.4 `evidence/phase1-264-parity-2026-12-27/`） | 同左（子场景见下节） | 同左（子场景见下节） | 同左（Fabric 未接模型/其他加载器） | **PARTIAL**（6 模块 parity PASS；子场景/跨加载环境未全 PASS；P12.3 非 PASS） |
+| Fabric 1.14.4/1.15.2/1.16.5/1.18.1/1.19.2/1.19.4/1.20.6/1.21.1/1.21.2/1.21.6/1.21.11/26.3/26.4 | PASS（各版本 P00/缓存准备） | 共享 Presenter/Bindings + 6 模块真机 parity PASS；Fabric 配置/IPC request/ack 直写，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT 真机 PASS | 6 模块真机 parity PASS（各版本 `evidence/phase1-*-parity-2026-12-27/`；26.4 `evidence/phase1-264-parity-2026-12-27/`） | 同左（子场景见下节） | 同左（子场景见下节） | 同左（Fabric 未接模型/其他加载器） | **PARTIAL**（6 模块 parity PASS；子场景/跨加载环境未全 PASS；P12.3 非 PASS） |
 | 其他 Fabric/Forge 适用版本 | P00 短测 PASS（见 `12.2/*-p00.log`） | 未逐版本跑 P12.3 | 未逐版本 | 未逐版本 | 未逐版本 | BLOCKED | **NOT RUN** |
 | 原版（vanilla） | 无受支持入口 | — | — | — | — | — | **BLOCKED**（201 行） |
 | NeoForge | 官方元数据不可达 | — | — | — | — | — | **UNKNOWN**（201 行） |
@@ -29,7 +29,7 @@
 ## 仍缺子场景与外部阻塞（P12.3 非 PASS）
 
 - 仍缺子场景：多步轨迹、矿石遮挡、自然实体、ESP 遮挡、KillAura 玩家/动物/CPS、Scaffold 延迟/四象限/黑名单、Stealer 末影箱/大箱/满包、InvManager 创造/盔甲/药水、原生新建世界；1.14.4/1.19.2 ArrayList 直接可见已补 PASS（见下）；Fabric Host overlay-key 与 latency.jsonl 已补并真机 PASS（见下）。
-- 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证与配置回退流程；Fabric 配置/IPC 仅 `request`/`ack` 直写，GUI 连续修改/断线仅 Forge 1.8.9 PASS。
+- 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证与配置回退流程；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT PASS，1.21.x 等其余 Fabric 版本未逐一 GUI IPC 真机。
 - 结论：P12.3 仍 **非 PASS**，不得报告 `PROJECT_COMPLETE`。
 
 ## 解除条件
@@ -648,7 +648,11 @@
 
 - **Fabric Host latency.jsonl 已补并 26.3 真机 PASS**：12 个 Fabric Host（1.14.4 在 `onHud`、1.15.2、1.16.5、1.18.1、1.19.2、1.19.4、1.20.6、1.21.1、1.21.6、1.21.11、26.3、26.4；1.21.2 经 adapter 复用 1.21.1）均在 presenter 调用之后调用 `if (settings != null) settings.logLatency(System.currentTimeMillis());`；`Settings.java` 已有包内 `logLatency(long)` 重载（`common.sha256` 匹配）。26.3 真机（`evidence/phase1-263-latency-2026-12-27/`）：10 次 Name tags 切换 revision 26–35，`latency.jsonl` 10 行、全部 `id=names`、`ms` 9–17ms（p50 11.5ms），ack 10/10 收敛，无产品异常。
 - **1.14.4 / 1.19.2 ArrayList 直接可见 PASS**（`evidence/phase1-1144-1192-arraylist-2026-12-27/`）：右上 ArrayList 条目 `Trajectories`、`Name Tags`、`Ore ESP`、`ESP` 可见，无教程 toast 遮挡；1.14.4 以临时 `options.txt` 关闭教程 toast，1.19.2 改用既有 1.8.9 存档升级入世。
-- **仍缺**：Fabric GUI 连续修改/断线重连仅 Forge 1.8.9 验证；26.4 及其他子场景未覆盖；Windows/macOS、原版/NeoForge、M02 授权等 P12.3 阻塞保留。P12.3 仍非 PASS。
+- **仍缺**：1.21.x 等其余 Fabric 版本未逐一 GUI IPC 真机；26.4 及其他子场景未覆盖；Windows/macOS、原版/NeoForge、M02 授权等 P12.3 阻塞保留。P12.3 仍非 PASS。
+
+## 2026-12-27 Fabric 26.3 GUI 连续修改 / 无响应合并 / 断线重连（真机 PASS）
+
+- 证据 `evidence/recovery-ipc-fabric-26.3-2026-12-27/`：物理 RSHIFT 显示/保持覆盖 GUI；连续 30 次 Name tags 点击 request revision 26–55、`latency.jsonl` 30 行（ms 2–24，中位 13/P95 21）、`gui.conf` 收敛；`SIGSTOP` 4.5s 期间 20 次点击合并为 3 条 request（55→56→57），CONT 后仅 rev57 产生 latency +1（1514ms 含 STOP 剩余时间），无过期回放；GUI 重启新 session 重放 25 项设置（rev1–25、latency +25），物理 RSHIFT 再次显示/隐藏；`gui.log` 0 字节、无产品异常。此前 Forge 1.8.9 配置 IPC 证据 `evidence/recovery-ipc-2026-12-27/` 保留。其余 Fabric 版本未逐一 GUI IPC 真机。
 
 ## 2026-12-27 Fabric Host overlay-key 与失焦保护（真机 PASS）
 

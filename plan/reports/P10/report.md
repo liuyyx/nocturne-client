@@ -1,6 +1,6 @@
 # P10 · 与世界同步的显示（本机 Forge 1.8.9 范围 PASS）
 
-范围：Linux Niri/XWayland 1280×800 输出、Forge 1.8.9 离线单人副本、Java 8、原版计分板。纯模型在 `probe/world/`，宿主反射适配与帧内绘制在 `probe/forge189/WorldOverlay.java`。Fabric 1.16.5/1.21.11/26.3、Windows/macOS 未接线，明确列为 UNKNOWN，交 P12；不能把本页当作全线版本通过。
+范围：Linux Niri/XWayland 1280×800 输出、Forge 1.8.9 离线单人副本、Java 8、原版计分板。纯模型在 `probe/world/`，宿主反射适配与帧内绘制在 `probe/forge189/WorldOverlay.java`。Fabric 1.14.4/1.21.1/26.3/26.4 多步轨迹与矿石回归已真机 PASS（见下）；其余 Fabric 版本未逐版本真机、Windows/macOS 未接线，交 P12；不能把本页当作全线版本通过。
 
 ## 构建与复跑
 
@@ -43,7 +43,9 @@
 - Fabric 1.21.1（`evidence/phase1-1211-traj-fix-2026-12-27/`）：雪球 `ticks=5`、`ticks=0` 0 次、终点框、cleared；worldOre marks 1→0→1；无异常。
 - Fabric 26.3 弓+箭（`evidence/phase1-263-fullinv-bow-2026-12-27/`）：持弓 `kind=ARROW ticks=2`、`ticks=0` 0 次、终点框、cleared；未拉弓/未实际发射/不消耗箭。
 - Fabric 26.4（`evidence/phase1-264-traj-fix-2026-12-27/`）：雪球 `ticks=5`、`ticks=0` 0 次、终点框、cleared；worldOre 遮挡 marks 4→3→4；KillAura 4 次真实伤害；未测弓箭/GUI。
-- 未覆盖：其余 Fabric 版本未逐版本真机、26.4 未测弓箭/GUI、拉弓/发射消耗箭。
+- Fabric 1.14.4（`evidence/phase1-1144-traj-fix-2026-12-27/`）：MISS 修复后雪球 `ticks=5`、`ticks=0` 0 次、终点框、cleared；worldOre marks 1→0→1；HUD names ack；无 `frames.jsonl`/无产品异常；未启动 GUI/未测 KillAura。
+- MISS 修复已真机覆盖 1.14.4/1.21.1/26.3/26.4（1.21.2 复用 1.21.1、26.4 复用 26.3 bindings）。
+- 未覆盖：其余 Fabric 版本未逐版本真机、1.14.4 本次未测 KillAura/GUI、26.4 未测弓箭/GUI、拉弓/发射消耗箭。
 
 ## 10.4 PASS · 可见矿物
 

@@ -8,9 +8,11 @@
 - 已有 Linux Forge 1.8.9 正式入口证据：[README.md](../../../README.md)、[launch-status-2026-12-25](../../../evidence/launch-status-2026-12-25/)、[overlay-latency-2026-12-25](../../../evidence/overlay-latency-2026-12-25/)（正式启动、持久 state/game、独立窗口与 `--overlay`、运行状态、延迟测量）。
 - Linux/Fabric 26.3 干净复现 PASS（2026-12-27，`evidence/p15.1-clean-26.3-2026-12-27/`）：干净 state 与临时存档副本、默认 Fatality、物理 RSHIFT 覆盖 GUI、Dropdown 持久、Name tags 保存及重启恢复、无产品异常；仅隔离桌面验证。
 - Linux/Fabric 1.21.11 与 1.16.5 干净复现 PASS（2026-12-27，`evidence/p15.1-clean-1.21.11-1.16.5-2026-12-27/`）：空 state 与临时存档副本、默认 Fatality、物理 RSHIFT 覆盖 GUI、Name tags 保存/重启恢复、正常渲染、无产品异常；严格隔离桌面；1.16.5 使用 `probe/fabric/1.16.5/run.sh`。
-- Linux 本机锚点干净复现覆盖 Forge 1.8.9（既有正式入口证据）+ Fabric 26.3/1.21.11/1.16.5。
+- Linux/Forge 1.8.9 干净复现 PASS（2026-12-27，`evidence/p15.1-clean-forge189-2026-12-27/`）：空 state + save-source 副本，默认 Fatality/物理 RSHIFT/Dropdown 持久/Name tags 保存及重启恢复，无产品异常；严格隔离桌面。
+- 首次无存档启动 PASS（同上证据）：空 saves 标题正常无崩溃、无自定义新建引导（保持 vanilla 标题+隐藏 GUI），vanilla 世界列表为空并可手动 Create New World 进入，默认 Fatality/RSHIFT/设置保存正常；未验证自动创建世界，自定义引导为可选缺口。
+- Linux 本机四锚点干净复现覆盖 Forge 1.8.9 + Fabric 26.3/1.21.11/1.16.5。
 - 旧配置升级/回退离线 CLI PASS（2026-12-27，`evidence/p15.1-config-upgrade-2026-12-27/`）：legacy-v1 preview/apply、重复导入 `no changes`、原文件/副本 sha256 不变、映射 `names`/`nameScale 150` 并报告 `bind`/`showOwn` 排除与未知字段；二次 apply 轮换 `.bak`，`--rollback` 恢复上一版并保留 `.bak`，缺失/无效 `.bak` exit 1 且不改当前。
-- 缺口：Windows/macOS 候选产物、首次无存档引导；旧 `modules.json` 降级导出/完整版本迁移链未实现，已如实披露（非硬性）；P15.1 仍 PARTIAL。
+- 缺口：Windows/macOS 候选产物、首次无存档自定义引导（可选；当前 vanilla 手动 Create New World 可用）；旧 `modules.json` 降级导出/完整版本迁移链未实现，已如实披露（非硬性）；P15.1 仍 PARTIAL。
 
 ## 15.2 反向检查（PARTIAL）
 
@@ -30,13 +32,13 @@ P00–P14 当前状态：
 - P13：ACTIVE（13.1 Linux 本机 PASS；13.2 Windows/13.3 macOS 缺原生环境）。
 - P14：ACTIVE/PARTIAL（14.1 四锚点 1.8.9/1.21.11/26.3/1.16.5 均有基线，1.8.9 有 all-off/HUD/GUI 三态三轮；仍 PARTIAL（原游戏基线缺外部帧采样、四锚点场景/分辨率不同不可直比、1.16.5 Round2 抖动待查）；14.2 PASS 2026-12-26；14.3 **FAIL** 上游 Forge 1.8.9 Netty 线程累积，无 Probe 对照已确认，Probe 引用清理已完成，需用户决定接受限制或更换锚点/调整计划；14.4 PASS 本机范围）。
 
-最小解锁条件：P11.2 确认目标哈希/训练版本/分发授权；P12.3 逐格验收；P13.2/13.3 原生 Windows/macOS；P14 补齐原游戏基线并定位 1.16.5 Round2 抖动（或确认限制），并由用户决定接受 Forge 1.8.9 上游 Netty 线程限制或更换锚点/调整计划（同时完成清理后真机复测）；P15 补齐许可证/分发清单、Windows/macOS 候选产物与首次无存档引导（旧 `modules.json` 降级链如实披露/非硬性）。
+最小解锁条件：P11.2 确认目标哈希/训练版本/分发授权；P12.3 逐格验收；P13.2/13.3 原生 Windows/macOS；P14 补齐原游戏基线并定位 1.16.5 Round2 抖动（或确认限制），并由用户决定接受 Forge 1.8.9 上游 Netty 线程限制或更换锚点/调整计划（同时完成清理后真机复测）；P15 补齐许可证/分发清单、Windows/macOS 候选产物（首次无存档自定义引导可选；旧 `modules.json` 降级链如实披露/非硬性）。
 
 **结论：当前不得报告 `PROJECT_COMPLETE`。**
 
 ## 证据索引
 
-- [evidence/p15.1-clean-26.3-2026-12-27/](../../../evidence/p15.1-clean-26.3-2026-12-27/)、[evidence/p15.1-clean-1.21.11-1.16.5-2026-12-27/](../../../evidence/p15.1-clean-1.21.11-1.16.5-2026-12-27/)、[evidence/p15.1-config-upgrade-2026-12-27/](../../../evidence/p15.1-config-upgrade-2026-12-27/)
+- [evidence/p15.1-clean-forge189-2026-12-27/](../../../evidence/p15.1-clean-forge189-2026-12-27/)、[evidence/p15.1-clean-26.3-2026-12-27/](../../../evidence/p15.1-clean-26.3-2026-12-27/)、[evidence/p15.1-clean-1.21.11-1.16.5-2026-12-27/](../../../evidence/p15.1-clean-1.21.11-1.16.5-2026-12-27/)、[evidence/p15.1-config-upgrade-2026-12-27/](../../../evidence/p15.1-config-upgrade-2026-12-27/)
 - [P14/report.md](../P14/report.md)、[P14/14.1/environment.md](../P14/14.1/environment.md)、[P14/14.4/report.md](../P14/14.4/report.md)
 - [P12/report.md](../P12/report.md)、[P13/report.md](../P13/report.md)、[P11/report.md](../P11/report.md)
 - [evidence/hud-align-2026-12-25/](../../../evidence/hud-align-2026-12-25/)、[evidence/overlay-latency-2026-12-25/](../../../evidence/overlay-latency-2026-12-25/)、[evidence/p14-alloff-2026-12-25/](../../../evidence/p14-alloff-2026-12-25/)、[evidence/p14-hud-2026-12-25/](../../../evidence/p14-hud-2026-12-25/)、[evidence/p14-long-2026-12-26/](../../../evidence/p14-long-2026-12-26/)、[evidence/p14-long-control-2026-12-26/](../../../evidence/p14-long-control-2026-12-26/)、[evidence/p14-anchor-26.3-2026-12-26/](../../../evidence/p14-anchor-26.3-2026-12-26/)、[evidence/p14-anchor-1.16.5-2026-12-26/](../../../evidence/p14-anchor-1.16.5-2026-12-26/)、[evidence/fabric-hud-1.21.11-2026-12-26/](../../../evidence/fabric-hud-1.21.11-2026-12-26/)

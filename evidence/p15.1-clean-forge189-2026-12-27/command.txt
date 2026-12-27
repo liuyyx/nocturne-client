@@ -1,0 +1,9 @@
+# P15.1 Forge 1.8.9 clean reproduction (strictly isolated desktop XWayland :3)
+# Clean state: /tmp/p15.1-clean-forge189/state (empty before launch)
+# Temp game dir with save-source copy: /tmp/p15.1-clean-forge189/game/saves/save-source
+cd /home/liuyyx/项目/nocturne-client
+exec env -u WAYLAND_DISPLAY DISPLAY=:3 XAUTHORITY=/tmp/niri-cua-fa16dyji/Xauthority \
+  NOCTURNE_STATE=/tmp/p15.1-clean-forge189/state \
+  NOCTURNE_GAME_DIR=/tmp/p15.1-clean-forge189/game \
+  ./client.sh --overlay > /home/liuyyx/项目/nocturne-client/evidence/p15.1-clean-forge189-2026-12-27/forge-client1.log 2>&1
+# No NOCTURNE_FRAMES / NOCTURNE_FIXTURE. GUI log: state/gui.log; game log: state/game.log.

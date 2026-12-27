@@ -15,6 +15,7 @@ pub const HOST_SETTINGS: &[&str] = &[
     "killAuraPlayers",
     "killAuraMobs",
     "killAuraAnimals",
+    "killAuraVillagers",
     "killAuraEsp",
     "scaffold",
     "scaffoldDelay",
@@ -953,6 +954,15 @@ pub fn demo_defs() -> Vec<SettingDef> {
             Value::Bool(true),
         ),
         item(
+            "killAuraVillagers",
+            "Combat",
+            "战斗",
+            "Target villagers",
+            "目标村民",
+            Toggle,
+            Value::Bool(false),
+        ),
+        item(
             "killAuraEsp",
             "Combat",
             "战斗",
@@ -1195,6 +1205,20 @@ mod tests {
             assert!(ids.insert(def.id), "duplicate {}", def.id);
             validate(def, &def.default, Lang::En).unwrap_or_else(|e| panic!("{}: {e}", def.id));
         }
+    }
+
+    #[test]
+    fn kill_aura_villagers_setting_is_exposed_and_defaults_false() {
+        assert!(HOST_SETTINGS.contains(&"killAuraVillagers"));
+        let store = Store::demo(Lang::En);
+        let def = store
+            .def("killAuraVillagers")
+            .expect("killAuraVillagers must remain visible through defs.retain");
+        assert_eq!(def.name_en, "Target villagers");
+        assert_eq!(def.name_zh, "目标村民");
+        assert_eq!(store.get("killAuraVillagers"), Some(&Value::Bool(false)));
+        let zh = Store::demo(Lang::Zh);
+        assert_eq!(zh.def("killAuraVillagers").unwrap().name_zh, "目标村民");
     }
 
     #[test]

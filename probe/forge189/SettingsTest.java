@@ -95,6 +95,34 @@ public class SettingsTest {
         assert restartedScale.apply(true);
         assert restartedScale.nameScale() == 200;
 
+        // Kill Aura 村民开关：默认 false，接受 true/false，拒绝非法值且不改已应用状态。
+        // Kill Aura villagers: default false, accepts true/false, rejects invalid values without changing state.
+        Settings villagers = new Settings(Paths.get("."));
+        assert !villagers.flag("killAuraVillagers", false)
+                : "killAuraVillagers must default false";
+        String villagersPrefix = "1 " + UUID.randomUUID() + " killAuraVillagers ";
+        villagers.receive(villagersPrefix + "1 true");
+        assert !villagers.flag("killAuraVillagers", false)
+                : "killAuraVillagers must not apply before a frame";
+        villagers.apply();
+        assert villagers.flag("killAuraVillagers", false)
+                : "killAuraVillagers true not applied";
+        villagers.receive(villagersPrefix + "2 false");
+        villagers.apply();
+        assert !villagers.flag("killAuraVillagers", false)
+                : "killAuraVillagers false not applied";
+        villagers.receive(villagersPrefix + "3 true");
+        villagers.apply();
+        for (String invalid : new String[] {"TRUE", "False", "1", "0", "yes", "", "true extra"}) {
+            try {
+                villagers.receive(villagersPrefix + "4 " + invalid);
+                throw new AssertionError("invalid killAuraVillagers accepted: " + invalid);
+            } catch (IllegalArgumentException expected) {
+                assert villagers.flag("killAuraVillagers", false)
+                        : "invalid input changed applied villager value: " + invalid;
+            }
+        }
+
         // 被拒绝的倒退修订不得把 ack 指向陈旧请求。
         // Rejected stale revisions must not point ack at an old request.
         Path state = Files.createTempDirectory("nocturne-settings-");

@@ -35,7 +35,8 @@ final class Settings {
         for (String id : new String[] {
                 "names", "worldEsp", "worldTraj", "worldOre",
                 "killAura", "killAuraPlayers", "killAuraMobs", "killAuraAnimals",
-                "killAuraEsp", "scaffold", "stealer", "stealerEnderChest", "invManager",
+                "killAuraVillagers", "killAuraEsp", "scaffold", "stealer",
+                "stealerEnderChest", "invManager",
                 "hudTarget", "hudArrayList", "hudKeybinds", "hudKeystrokes",
                 "hudPotions", "hudNotifications", "hudInventory"
         }) {

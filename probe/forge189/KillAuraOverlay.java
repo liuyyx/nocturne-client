@@ -153,6 +153,7 @@ final class KillAuraOverlay {
         config.players = settings.flag("killAuraPlayers", true);
         config.mobs = settings.flag("killAuraMobs", true);
         config.animals = settings.flag("killAuraAnimals", true);
+        config.villagers = settings.flag("killAuraVillagers", false);
         config.esp = settings.flag("killAuraEsp", true);
     }
 

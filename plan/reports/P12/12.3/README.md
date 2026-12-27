@@ -28,7 +28,7 @@
 
 ## 仍缺子场景与外部阻塞（P12.3 非 PASS）
 
-- 仍缺子场景：多步轨迹、矿石遮挡、自然实体、ESP 遮挡、KillAura 玩家/动物/CPS、Scaffold 延迟/四象限/黑名单、Stealer 末影箱/大箱/满包、InvManager 创造/盔甲/药水、原生新建世界；1.14.4/1.19.2 ArrayList 直接可见已补 PASS（见下）；Fabric Host overlay-key 与 latency.jsonl 已补并真机 PASS（见下）。
+- 仍缺子场景：多步轨迹、自然实体、ESP 遮挡、KillAura 玩家/CPS、Scaffold 延迟/四象限/黑名单、Stealer 大箱/末影箱/满包、InvManager 创造/盔甲/药水、原生新建世界；1.14.4/1.19.2 ArrayList 直接可见、Fabric Host overlay-key/latency.jsonl、26.3 ore 遮挡/KillAura 类别与 ESP off/Stealer 单箱/killAuraVillagers 已补 PASS（见下）。
 - 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证；旧 `modules.json` 降级导出/完整版本迁移链未实现（如实披露/非硬性）；`gui.conf` 升级/回退 CLI 已 PASS；P15.1 Linux 本机四锚点（Forge 1.8.9 + Fabric 26.3/1.21.11/1.16.5）干净复现 PASS；首次无存档标题正常、无自定义引导（vanilla 手动 Create New World 可用，自定义引导为可选缺口）；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT PASS，1.21.x 等其余 Fabric 版本未逐一 GUI IPC 真机。
 - 结论：P12.3 仍 **非 PASS**，不得报告 `PROJECT_COMPLETE`。
 
@@ -658,3 +658,9 @@
 
 - 共享实现：`probe/host/OverlayController.java`（解析 overlayKey、Forge transferred 焦点转移/hold 状态机、仅状态变化写 `settings.overlay`）、`OverlayKeyCodes.java`（GLFW/SDL 键码与修饰键）、`OverlayFocusGuard.java`（打开保存 pauseOnFocusLoss=false + 释放鼠标，关闭恢复并在 eligible/focused 时 grab）；12 个 Fabric Host 接入（1.21.2 经 adapter 复用 1.21.1），`settings==null` fixture 不启用；`OverlayControllerTest` 67 checks；13 个 Fabric build PASS。
 - 真机（`evidence/fabric-overlay-key-3-2026-12-27/`）：26.3 两次、1.14.4、1.21.11 默认 RSHIFT hold 稳定约 2s，GUI 可见，游戏不暂停（`Saving and pausing game` delta 0）且帧持续增长，松开写 closed/焦点恢复；26.3 `Shift+Q` Host hold PASS（单按 RSHIFT 不写 open，Shift+Q 写 open，松开 Q 写 closed）。此前失败证据 `evidence/fabric-overlay-key-2026-12-27/`、`evidence/fabric-overlay-key-2-2026-12-27/` 保留。GUI 视觉仍按 RSHIFT guard 限制（未对 Shift+Q 做 GUI 视觉验收）；其余 Fabric 版本未逐一真机，依赖共享逻辑与 13 build PASS。
+
+## 2026-12-27 Fabric 26.3 killAuraVillagers 与子场景补齐
+
+- **killAuraVillagers 真机 PASS**（`evidence/phase1-263-villagers-2026-12-27/`）：`Settings.SPECS`/`common.sha256`/`HOST_SETTINGS`/Combat GUI（`Target villagers`/`目标村民`，默认 false，Animals 后，`defs.retain` 可见）/`KillAuraPresenter`/Forge `KillAuraOverlay` 已接入；GUI 默认 false 无 VILLAGER target；开启后 `category=VILLAGER` target/attack/damage+ESP；关闭 cleared/disabled，`gui.conf` 恢复默认；无异常。单元/GUI 测试、Java 8 编译、13 Fabric build、sha256 17/17 PASS（日志 `/tmp/nocturne-killaura-villagers/`）。
+- **26.3 子场景证据**（`evidence/phase1-263-subscenarios-2026-12-27/`）：worldOre 遮挡 PASS（可见 marks=1/标签框，stone 遮挡 marks=0 清除，移除恢复，关闭 cleared）；KillAura ANIMAL/MONSTER 目标/攻击/伤害与 ESP on/off PASS；Stealer 单箱取物 PASS；该证据中的 VILLAGER FAIL 已由后续 `phase1-263-villagers` PASS 修复。
+- **仍缺**：Stealer 大箱/末影箱/满包、InvManager 创造/盔甲/药水、Scaffold 延迟/四象限/黑名单、多步轨迹等；P12.3 仍非 PASS。

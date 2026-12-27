@@ -44,3 +44,9 @@
 - `Pause On Eat` 按旧 Nocturne 的“正在使用任意物品”近似（`isUsingItem`），不是只判定食物；`Pause On Scaffold` 因 Scaffold 模块尚未实现而保持配置字段。
 - 失焦、死亡、旁观、载具暂停分支已实现但本轮未逐项真机注入；ESP Deobf 的击杀淡出未单独做击杀计时，已测命中标记、超时清理和禁用清理。
 - 未连接公共服务器；未覆盖 Windows/macOS。
+
+## 2026-12-27 killAuraVillagers 补丁（Fabric 26.3 真机 PASS）
+
+- 缺口修复：`KillAura.Config.villagers` 默认 false，但 Settings/GUI/Presenter/Forge Overlay 未映射；已新增 `killAuraVillagers` 布尔（默认 false）到 `probe/forge189/Settings.java`、`plan/reports/P04/common.sha256`、`probe/host/KillAuraPresenter.java`、`probe/forge189/KillAuraOverlay.java`、`gui/src/settings.rs`（`HOST_SETTINGS` 与 Combat 定义 `Target villagers`/`目标村民`，Animals 后，`defs.retain` 可见）及测试。
+- 验证：`SettingsTest` 覆盖默认 false/接受 true/false/拒绝非法；GUI `cargo test` 49 PASS、`cargo build` PASS；Java 8 probe 编译、SettingsTest/FrameLogTest/HudTest 130/WorldFeaturesTest 129/KillAuraTest 26/ReferenceProjection 5/Near 6、13 Fabric build、sha256 17/17 PASS；日志 `/tmp/nocturne-killaura-villagers/`。
+- 真机 26.3（`evidence/phase1-263-villagers-2026-12-27/`）：GUI Combat 开关默认 false，无 VILLAGER target；开启后 `category=VILLAGER` target/attack/damage+ESP；关闭 cleared/disabled，`gui.conf` 恢复默认；无异常。

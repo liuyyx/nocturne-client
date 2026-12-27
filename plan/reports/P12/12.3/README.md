@@ -28,7 +28,7 @@
 
 ## 仍缺子场景与外部阻塞（P12.3 非 PASS）
 
-- 仍缺子场景：自然实体、ESP 遮挡、KillAura 玩家/CPS、Scaffold yaw0 精确坐标/毫秒级延迟/obsidian/bedrock 黑名单、Stealer 满包/末影箱实际物品、InvManager 自动穿甲未移植（预期）、原生新建世界、弓箭轨迹、其余 Fabric 版本 MISS 未逐版本真机回归；1.14.4/1.19.2 ArrayList 直接可见、Fabric Host overlay-key/latency.jsonl、26.3 ore 遮挡/KillAura 类别与 ESP off/Stealer 单箱/大箱/末影箱开关/killAuraVillagers/多步轨迹/Scaffold 四象限延迟黑名单/InvManager creative 与盔甲药水、1.21.1 多步轨迹/ore 回归已补 PASS（见下）。
+- 仍缺子场景：自然实体、ESP 遮挡、KillAura 玩家/CPS、Scaffold yaw0 精确坐标/毫秒级延迟/obsidian/bedrock 黑名单、Stealer 满包不可堆叠/部分堆叠多物品、末影箱实际物品、InvManager 自动穿甲未移植（预期）、原生新建世界、拉弓/发射消耗箭、其余 Fabric 版本 MISS 未逐版本真机回归；1.14.4/1.19.2 ArrayList 直接可见、Fabric Host overlay-key/latency.jsonl、26.3 ore 遮挡/KillAura 类别与 ESP off/Stealer 单箱/大箱/末影箱开关/满包部分容量/killAuraVillagers/多步轨迹/弓箭轨迹/Scaffold 四象限延迟黑名单/InvManager creative 与盔甲药水、1.21.1 多步轨迹/ore 回归已补 PASS（见下）。
 - 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证；旧 `modules.json` 降级导出/完整版本迁移链未实现（如实披露/非硬性）；`gui.conf` 升级/回退 CLI 已 PASS；P15.1 Linux 本机四锚点（Forge 1.8.9 + Fabric 26.3/1.21.11/1.16.5）干净复现 PASS；首次无存档标题正常、无自定义引导（vanilla 手动 Create New World 可用，自定义引导为可选缺口）；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT PASS，1.21.x 等其余 Fabric 版本未逐一 GUI IPC 真机。
 - 结论：P12.3 仍 **非 PASS**，不得报告 `PROJECT_COMPLETE`。
 
@@ -663,14 +663,14 @@
 
 - **killAuraVillagers 真机 PASS**（`evidence/phase1-263-villagers-2026-12-27/`）：`Settings.SPECS`/`common.sha256`/`HOST_SETTINGS`/Combat GUI（`Target villagers`/`目标村民`，默认 false，Animals 后，`defs.retain` 可见）/`KillAuraPresenter`/Forge `KillAuraOverlay` 已接入；GUI 默认 false 无 VILLAGER target；开启后 `category=VILLAGER` target/attack/damage+ESP；关闭 cleared/disabled，`gui.conf` 恢复默认；无异常。单元/GUI 测试、Java 8 编译、13 Fabric build、sha256 17/17 PASS（日志 `/tmp/nocturne-killaura-villagers/`）。
 - **26.3 子场景证据**（`evidence/phase1-263-subscenarios-2026-12-27/`）：worldOre 遮挡 PASS（可见 marks=1/标签框，stone 遮挡 marks=0 清除，移除恢复，关闭 cleared）；KillAura ANIMAL/MONSTER 目标/攻击/伤害与 ESP on/off PASS；Stealer 单箱取物 PASS；该证据中的 VILLAGER FAIL 已由后续 `phase1-263-villagers` PASS 修复。
-- **仍缺**：Stealer 满包/末影箱实际物品、InvManager 创造/盔甲/药水、Scaffold 延迟/四象限/黑名单、弓箭轨迹、其余 Fabric 版本逐版本真机回归等；P12.3 仍非 PASS。
+- **仍缺**：Stealer 满包不可堆叠/部分堆叠多物品、末影箱实际物品、拉弓/发射消耗箭、其余 Fabric 版本逐版本真机回归等；P12.3 仍非 PASS。
 
 ## 2026-12-27 Fabric WorldBindings MISS 过滤修复与 26.3 子场景验证
 
 - 修复：全部 11 个 `probe/fabric/*/WorldBindings.java` 的 `raycast` 过滤 MISS（1.14.4–1.21.11 使用 `hit.method_17783() == class_239.class_240.field_1333`；26.3/26.4 使用 `hit.getType() == BlockHitResult.Type.MISS`；1.21.2 复用 1.21.1、26.4 复用 26.3 bindings）；`WorldCapabilities.BlockRay` 补充 null=未命中契约；`WorldPresenter`/`Trajectory` 按 null 为未命中，Forge `rayTraceBlocks` 无此问题。离线验证 Java 8 probe 编译、WorldFeaturesTest 129、ReferenceProjection 5/Near 6、13 Fabric build PASS（日志 `/tmp/nocturne-world-raycast/`）。
 - 26.3 真机复测 PASS（`evidence/phase1-263-traj-fix-2026-12-27/`）：雪球多步 `ticks=5`、全程 `ticks=0` 0 次；ore 遮挡回归 marks 4→3→4；KillAura 5 次真实伤害；HUD names ack；无异常。修复前多步轨迹 FAIL 证据 `evidence/phase1-263-subscenarios2-2026-12-27/` 保留。
 - 26.3 Stealer 大箱/末影箱（`evidence/phase1-263-subscenarios2-2026-12-27/`）：大箱 `rows=6 title=Large Chest`、`take slot=0` diamond_sword PASS；末影箱开关 PASS（`stealerEnderChest=false` 不操作，true 时 `rows=3 title=Ender Chest` 后 `no_eligible`；空箱未测实际 take）。
-- 仍缺：Scaffold yaw0 精确坐标/毫秒级延迟/精确 6 tick/obsidian/bedrock 黑名单、InvManager 自动穿甲未移植（预期）、Stealer 满包/末影箱实际物品、弓箭轨迹、其余 Fabric 版本逐版本真机回归；P12.3 仍非 PASS。
+- 仍缺：Scaffold yaw0 精确坐标/毫秒级延迟/精确 6 tick/obsidian/bedrock 黑名单、InvManager 自动穿甲未移植（预期）、Stealer 满包不可堆叠/部分堆叠多物品、末影箱实际物品、拉弓/发射消耗箭、其余 Fabric 版本逐版本真机回归；P12.3 仍非 PASS。
 
 ## 2026-12-27 Fabric 26.3 Scaffold 与 InvManager 子场景
 
@@ -681,5 +681,11 @@
 ## 2026-12-27 H04 F8 编辑器与 1.21.1 MISS 回归
 
 - Forge 1.8.9 H04 F8 编辑器真机 PASS（`evidence/hud-editor-f8-2026-12-27/`）：`bind editor HUD editor F8` -> `hud editor key=F8 code=66`，F8 打开/拖动缩放 Keybinds 保存/重启保持，`editor none` 回退 F7/F8 不打开；仅 Keybinds 面板，G/R/Ctrl+S/缺失行/其他组件未覆盖。
-- Fabric 1.21.1 MISS 修复后多步轨迹真机 PASS（`evidence/phase1-1211-traj-fix-2026-12-27/`）：雪球 `ticks=5`、`ticks=0` 0 次、终点框/cleared；ore marks 1→0→1；无异常；其余 Fabric 版本未逐版本真机、弓+箭未单独测。
+- Fabric 1.21.1 MISS 修复后多步轨迹真机 PASS（`evidence/phase1-1211-traj-fix-2026-12-27/`）：雪球 `ticks=5`、`ticks=0` 0 次、终点框/cleared；ore marks 1→0→1；无异常；其余 Fabric 版本未逐版本真机、1.21.1 弓+箭未单独测。
+- P12.3 仍非 PASS。
+
+## 2026-12-27 Fabric 26.3 Stealer 满包与弓箭轨迹
+
+- Stealer 满包/部分容量 PASS（`evidence/phase1-263-fullinv-bow-2026-12-27/`）：36 格全满 invCount=2304 时无 take、箱子 diamond_sword 保留；清 1 格后 take slot=0 window=2、invCount 2240→2241（HAS_SWORD）；空箱 close no_eligible；无异常。未覆盖满包不可堆叠/部分堆叠多物品、末影箱实际物品。
+- 弓+箭多步轨迹 PASS（同上证据）：持弓 `traj preview kind=ARROW axis=z ticks=2`、`ticks=0` 0 次、终点框、切空槽/关闭 cleared；未拉弓/未实际发射/不消耗箭；其余 Fabric 版本未逐版本真机。
 - P12.3 仍非 PASS。

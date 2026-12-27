@@ -41,7 +41,8 @@
 
 - Fabric 26.3（`evidence/phase1-263-traj-fix-2026-12-27/`）：MISS 过滤修复后雪球 `ticks=5`、`ticks=0` 0 次、终点框、cleared；worldOre 遮挡回归 marks 4→3→4；KillAura/HUD names 回归 PASS。
 - Fabric 1.21.1（`evidence/phase1-1211-traj-fix-2026-12-27/`）：雪球 `ticks=5`、`ticks=0` 0 次、终点框、cleared；worldOre marks 1→0→1；无异常。
-- 未覆盖：其余 Fabric 版本未逐版本真机、弓+箭未单独测。
+- Fabric 26.3 弓+箭（`evidence/phase1-263-fullinv-bow-2026-12-27/`）：持弓 `kind=ARROW ticks=2`、`ticks=0` 0 次、终点框、cleared；未拉弓/未实际发射/不消耗箭。
+- 未覆盖：其余 Fabric 版本未逐版本真机、拉弓/发射消耗箭。
 
 ## 10.4 PASS · 可见矿物
 

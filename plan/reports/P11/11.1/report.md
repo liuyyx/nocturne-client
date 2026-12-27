@@ -55,7 +55,12 @@
 
 - 全部 11 个 Fabric `WorldBindings` 过滤 `HitResult.Type.MISS`（1.14.4–1.21.11：`hit.method_17783() == class_239.class_240.field_1333`；26.3/26.4：`hit.getType() == BlockHitResult.Type.MISS`）；`WorldCapabilities.BlockRay` 明确 null=未命中；`WorldPresenter`/`Trajectory` 按 null 继续轨迹，Forge `rayTraceBlocks` 无 MISS 当命中问题。
 - 26.3 真机 PASS（`evidence/phase1-263-traj-fix-2026-12-27/`）：雪球多步 `ticks=5`、`ticks=0` 0 次；ore 遮挡 marks 4→3→4；KillAura 5 次真实伤害；HUD names ack；无异常。Stealer 大箱 `rows=6`/`take slot=0` PASS、末影箱开关 PASS（空箱未测实际 take）；修复前 FAIL 证据 `evidence/phase1-263-subscenarios2-2026-12-27/` 保留。
-- 验证：Java 8 probe 编译、WorldFeaturesTest 129、ReferenceProjection 5/Near 6、13 Fabric build PASS（日志 `/tmp/nocturne-world-raycast/`）；仍缺 Scaffold yaw0 精确坐标/毫秒级延迟/精确 6 tick/obsidian/bedrock 黑名单、InvManager 自动穿甲未移植（预期）、Stealer 满包/末影箱实际物品、弓箭轨迹、其余 Fabric 版本逐版本真机回归。
+- 验证：Java 8 probe 编译、WorldFeaturesTest 129、ReferenceProjection 5/Near 6、13 Fabric build PASS（日志 `/tmp/nocturne-world-raycast/`）；仍缺 Scaffold yaw0 精确坐标/毫秒级延迟/精确 6 tick/obsidian/bedrock 黑名单、InvManager 自动穿甲未移植（预期）、Stealer 满包不可堆叠/部分堆叠多物品、末影箱实际物品、拉弓/发射消耗箭、其余 Fabric 版本逐版本真机回归。
+
+## 2026-12-27 Fabric 26.3 Stealer 满包与弓+箭轨迹
+
+- 证据 `evidence/phase1-263-fullinv-bow-2026-12-27/`：Stealer 满包 invCount=2304 开箱 no_eligible 不取/箱内 sword 保留；清 1 格后 take slot=0 window=2 invCount 2240→2241；空箱 no_eligible；弓+箭 `kind=ARROW ticks=2`、ticks=0 0 次、终点框、cleared；无异常。
+- 未覆盖：满包不可堆叠/部分堆叠多物品、末影箱实际物品、拉弓/发射消耗箭、其余 Fabric 版本/子场景。
 
 ## 2026-12-27 Fabric 26.3 Scaffold/InvManager 子场景补充
 

@@ -57,8 +57,6 @@ public final class NameTagCapabilities {
 
     /** Read-only entity view; adapters may reuse one instance per callback. */
     public interface EntityView {
-        String id();
-
         String name();
 
         boolean living();

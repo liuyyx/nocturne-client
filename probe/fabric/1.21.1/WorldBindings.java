@@ -14,6 +14,24 @@ final class WorldBindings implements WorldCapabilities.Context,
     private final Host host;
     private final class_310 game;
     private final NameTagEntity nameTagEntity = new NameTagEntity();
+    private List<WorldCapabilities.EntityView> entitiesResult;
+    private NameTagCapabilities.EntityVisitor nameTagVisitor;
+    private final EntitySink entitiesSink = new EntitySink() {
+        @Override
+        public void accept(long id, String name, boolean living, boolean fixture, boolean self,
+                double x, double y, double z, double width, double height, boolean visible) {
+            entitiesResult.add(new WorldCapabilities.EntityView(id, name, living, fixture, self,
+                    x, y, z, width, height, visible));
+        }
+    };
+    private final EntitySink nameTagSink = new EntitySink() {
+        @Override
+        public void accept(long id, String name, boolean living, boolean fixture, boolean self,
+                double x, double y, double z, double width, double height, boolean visible) {
+            nameTagEntity.set(name, living, fixture, self, x, y, z, width, height, visible);
+            nameTagVisitor.visit(nameTagEntity);
+        }
+    };
 
     WorldBindings(Host host, class_310 game) {
         this.host = host;
@@ -97,27 +115,23 @@ final class WorldBindings implements WorldCapabilities.Context,
 
     @Override
     public List<WorldCapabilities.EntityView> entities(float partial) {
-        final List<WorldCapabilities.EntityView> result = new ArrayList<>();
-        forEachEntity(partial, true, new EntitySink() {
-            @Override
-            public void accept(long id, String name, boolean living, boolean fixture, boolean self,
-                    double x, double y, double z, double width, double height, boolean visible) {
-                result.add(new WorldCapabilities.EntityView(id, name, living, fixture, self,
-                        x, y, z, width, height, visible));
-            }
-        });
+        List<WorldCapabilities.EntityView> result = new ArrayList<>();
+        entitiesResult = result;
+        try {
+            forEachEntity(partial, true, entitiesSink);
+        } finally {
+            entitiesResult = null;
+        }
         return result;
     }
 
-    void forEachNameTagEntity(float partial, final NameTagCapabilities.EntityVisitor visitor) {
-        forEachEntity(partial, false, new EntitySink() {
-            @Override
-            public void accept(long id, String name, boolean living, boolean fixture, boolean self,
-                    double x, double y, double z, double width, double height, boolean visible) {
-                nameTagEntity.set(id, name, living, fixture, self, x, y, z, width, height, visible);
-                visitor.visit(nameTagEntity);
-            }
-        });
+    void forEachNameTagEntity(float partial, NameTagCapabilities.EntityVisitor visitor) {
+        nameTagVisitor = visitor;
+        try {
+            forEachEntity(partial, false, nameTagSink);
+        } finally {
+            nameTagVisitor = null;
+        }
     }
 
     private void forEachEntity(float partial, boolean skipSelf, EntitySink sink) {
@@ -152,7 +166,6 @@ final class WorldBindings implements WorldCapabilities.Context,
     }
 
     private static final class NameTagEntity implements NameTagCapabilities.EntityView {
-        private long id;
         private String name = "";
         private boolean living;
         private boolean fixture;
@@ -164,9 +177,8 @@ final class WorldBindings implements WorldCapabilities.Context,
         private double height;
         private boolean visible;
 
-        void set(long id, String name, boolean living, boolean fixture, boolean self,
+        void set(String name, boolean living, boolean fixture, boolean self,
                 double x, double y, double z, double width, double height, boolean visible) {
-            this.id = id;
             this.name = name == null ? "" : name;
             this.living = living;
             this.fixture = fixture;
@@ -177,11 +189,6 @@ final class WorldBindings implements WorldCapabilities.Context,
             this.width = width;
             this.height = height;
             this.visible = visible;
-        }
-
-        @Override
-        public String id() {
-            return String.valueOf(id);
         }
 
         @Override

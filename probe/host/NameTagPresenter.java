@@ -199,11 +199,11 @@ public final class NameTagPresenter {
 
     /** Forge RenderLivingEvent cancellation decision; no MC types. */
     public boolean shouldCancelVanillaName(boolean living, String rawName) {
-        return enabled && (living || NameTagStyle.isFixture(rawName));
+        return enabled && lastInWorld && (living || NameTagStyle.isFixture(rawName));
     }
 
     public boolean isEnabled() {
-        return enabled;
+        return enabled && lastInWorld;
     }
 
     public long lastGeneration() {

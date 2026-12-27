@@ -8,10 +8,11 @@
 
 ## R1 共享 NameTags 最小执行路径(2026-12-27)
 
-- 共享纯 Java 8 `probe/host/NameTagCapabilities.java` + `NameTagPresenter.java`: `SettingsView`/`WorldView`/`Camera`/`Entities`(回调+可复用只读 `EntityView`)/`Render`(显式 scale)/`Runtime`/可选 `Log`;无 MC 类型、`Settings` import、加载器/版本判断。禁用时零相机/实体/绘制访问，runtime/log 去重；generation 变化/离世清状态写 runtime null；`shouldCancelVanillaName(living, rawName)`。
-- Fabric 1.21.1(含复用 1.21.1 的 1.21/1.21.2/1.21.3/1.21.4/1.21.5): `WorldPresenter(..., false)` 关闭旧 names runtime/draw；`Host` 产品路径构造 `NameTagPresenter` + `NameTagBindings`(复用 `WorldBindings` 实体/相机；`centeredScaled` 显式 scale)，fixture/`settings==null` 保留原 Markers/FrameLog；其他 Fabric ready 不含新源、旧路径默认不变(1.21.2 复用 1.21.1 Host 随实现族)。
-- Forge 1.8.9: `WorldOverlay` 产品路径用共享 `NameTagPresenter` 适配器(反射实体/9 点 `visibility`/相机/`centered(..., scale, true)`/runtime/log；`livingName` 由 `shouldCancelVanillaName` 驱动)；关闭旧 product names draw/runtime，保留 ESP/traj/ore/align；`Probe` 产品路径跳过 fixture marker 绘制，fixture/`settings==null` 保留旧行为；`setNames` 保留 `labelFailed(false)` off->on。
-- R0 维护: `targets.json` 新增 `nametag` source group，仅 1.21.1 实现族与 Forge 1.8.9 包含；Forge 28 个 `probe_only` 补 `["core"]`；`targets.py` 拒绝重复 `source_groups`/组内/跨组重复源文件。
+- 共享纯 Java 8 `probe/host/NameTagCapabilities.java` + `NameTagPresenter.java`: `SettingsView`/`WorldView`/`Camera`/`Entities`(回调+可复用只读 `EntityView`，无 `id`)/`Render`(显式 scale)/`Runtime`/可选 `Log`;无 MC 类型、`Settings` import、加载器/版本判断。禁用时零相机/实体/绘制访问，runtime/log 去重；generation 变化/离世清状态写 runtime null；`shouldCancelVanillaName`/`isEnabled` 要求 `enabled && lastInWorld`（多人不误取消原版名牌）。
+- Fabric 1.21.1(含复用 1.21.1 的 1.21/1.21.2/1.21.3/1.21.4/1.21.5): `WorldPresenter(..., false)` 关闭旧 names runtime/draw；`Host` 产品路径构造 `NameTagPresenter` + `NameTagBindings`(复用 `WorldBindings` 实体/相机；`centeredScaled` 显式 scale)，`WorldBindings` 复用 `EntitySink`/`NameTagEntity` 字段避免每帧分配，fixture/`settings==null` 保留原 Markers/FrameLog；其他 Fabric ready 不含新源、旧路径默认不变(1.21.2 复用 1.21.1 Host 随实现族)。
+- Forge 1.8.9: `WorldOverlay` 产品路径用共享 `NameTagPresenter` 适配器(反射实体/9 点 `visibility`/相机/`centered(..., scale, true)`/runtime/log；`livingName` 由 `shouldCancelVanillaName` 驱动)；关闭旧 product names draw/runtime，保留 ESP/traj/ore/align；`Probe` 产品路径跳过 fixture marker 绘制，fixture/`settings==null` 保留旧行为；`setNames` 保留 `labelFailed(false)` off->on；适配器移除 `EntityView.id` 的 UUID 反射/String 分配。
+- R0 维护: `targets.json` 新增 `nametag` source group，仅 1.21.1 实现族与 Forge 1.8.9 包含；Forge 28 个 `probe_only` 补 `["core"]`；`targets.py` 拒绝重复 `source_groups`/组内/跨组重复源文件；上述 R0 修复已包含在 `4b669897`。
+- 验证（2026-12-27）：Forge 1.8.9 真机核心 PASS（`evidence/r1-nametag-forge-2026-12-27/`：100/200/50 缩放、相机跟随、names off/on、GUI kill 后 150 生效、离世重进）；Fabric 1.21.1 真机核心 PASS（`evidence/r1-nametag-1211-2026-12-27/`：无 GUI 渲染、fontHeight 18/5/9、相机跟随、off/on/ack active）；`NameTagPresenterTest` 80 checks；未覆盖 custom-name vanilla 取消真机、多人真机、Fabric 离世/非法 scale（补充边缘真机因网关故障未完成，边缘证据未提交）；R2 未开始；P15.2 PARTIAL/P15.3 BLOCKED，不得 `PROJECT_COMPLETE`。
 
 ## Runtime layers
 

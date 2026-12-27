@@ -103,7 +103,6 @@ final class WorldOverlay {
     private final Field[] motion = new Field[3];
     private final Method name;
     private final Method entityName;
-    private final Method id;
     private final Object entityRenderer;
     private final Method fovMethod;
     private Object gameSettings;
@@ -385,7 +384,6 @@ final class WorldOverlay {
             pitch = entity.getField("field_70125_A");
             previousPitch = entity.getField("field_70127_C");
             eyeHeight = entity.getMethod("func_70047_e");
-            id = entity.getMethod("func_110124_au");
             String[] motionNames = {"field_70159_w", "field_70181_x", "field_70179_y"};
             for (int i = 0; i < 3; i++) {
                 try {
@@ -1955,8 +1953,7 @@ final class WorldOverlay {
                                 tx, ty, tz, entityWidth / 2, entityHeight)
                                 == Esp2D.Visibility.VISIBLE;
                     }
-                    nameTagEntity.set(String.valueOf(id.invoke(target)), label,
-                            livingEntity, fixtureEntity, self,
+                    nameTagEntity.set(label, livingEntity, fixtureEntity, self,
                             tx, ty, tz, entityWidth, entityHeight, visible);
                     visitor.visit(nameTagEntity);
                 }
@@ -1985,7 +1982,6 @@ final class WorldOverlay {
     }
 
     private static final class ForgeNameTagEntity implements NameTagCapabilities.EntityView {
-        private String id = "";
         private String name = "";
         private boolean living;
         private boolean fixture;
@@ -1997,9 +1993,8 @@ final class WorldOverlay {
         private double height;
         private boolean visible;
 
-        void set(String id, String name, boolean living, boolean fixture, boolean self,
+        void set(String name, boolean living, boolean fixture, boolean self,
                 double x, double y, double z, double width, double height, boolean visible) {
-            this.id = id == null ? "" : id;
             this.name = name == null ? "" : name;
             this.living = living;
             this.fixture = fixture;
@@ -2010,11 +2005,6 @@ final class WorldOverlay {
             this.width = width;
             this.height = height;
             this.visible = visible;
-        }
-
-        @Override
-        public String id() {
-            return id;
         }
 
         @Override

@@ -112,7 +112,6 @@ public final class NameTagPresenterTest {
     }
 
     private static final class FakeEntity implements NameTagCapabilities.EntityView {
-        String id;
         String name;
         boolean living;
         boolean fixture;
@@ -124,9 +123,8 @@ public final class NameTagPresenterTest {
         double height;
         boolean visible;
 
-        FakeEntity(String id, String name, boolean living, boolean fixture, boolean self,
+        FakeEntity(String name, boolean living, boolean fixture, boolean self,
                 double x, double y, double z, double width, double height, boolean visible) {
-            this.id = id;
             this.name = name;
             this.living = living;
             this.fixture = fixture;
@@ -137,11 +135,6 @@ public final class NameTagPresenterTest {
             this.width = width;
             this.height = height;
             this.visible = visible;
-        }
-
-        @Override
-        public String id() {
-            return id;
         }
 
         @Override
@@ -295,17 +288,17 @@ public final class NameTagPresenterTest {
     private static FakeContext visibleContext() {
         FakeContext context = new FakeContext();
         context.settings.names = false;
-        context.entities.entities.add(new FakeEntity("e1", "Alex", true, false, false,
+        context.entities.entities.add(new FakeEntity("Alex", true, false, false,
                 0, 0, 10, 1, 2, true));
-        context.entities.entities.add(new FakeEntity("e2", "P10:Fixed", false, true, false,
+        context.entities.entities.add(new FakeEntity("P10:Fixed", false, true, false,
                 2, 0, 10, 1, 2, true));
-        context.entities.entities.add(new FakeEntity("e3", "", true, false, false,
+        context.entities.entities.add(new FakeEntity("", true, false, false,
                 -2, 0, 10, 1, 2, true));
-        context.entities.entities.add(new FakeEntity("e4", "Self", true, false, true,
+        context.entities.entities.add(new FakeEntity("Self", true, false, true,
                 0, 0, 8, 1, 2, true));
-        context.entities.entities.add(new FakeEntity("e5", "Hidden", true, false, false,
+        context.entities.entities.add(new FakeEntity("Hidden", true, false, false,
                 0, 0, 10, 1, 2, false));
-        context.entities.entities.add(new FakeEntity("e6", "Item", false, false, false,
+        context.entities.entities.add(new FakeEntity("Item", false, false, false,
                 0, 0, 10, 1, 1, true));
         return context;
     }
@@ -329,6 +322,24 @@ public final class NameTagPresenterTest {
         check(context.log.lines.isEmpty(), "disabled does not log");
         check(presenter.drawn() == 0, "disabled drawn count zero");
         check(!presenter.shouldCancelVanillaName(true, "Alex"), "disabled never cancels vanilla");
+    }
+
+    private static void worldCancelGate() {
+        FakeContext context = visibleContext();
+        NameTagPresenter presenter = new NameTagPresenter(context);
+        context.settings.names = true;
+        presenter.update(true, 1);
+        check(presenter.isEnabled(), "in-world enabled for cancel");
+        check(presenter.shouldCancelVanillaName(true, "Alex"), "in-world cancels living");
+        check(presenter.shouldCancelVanillaName(false, "P10:Fixed"), "in-world cancels fixture");
+        presenter.update(false, 1);
+        check(!presenter.isEnabled(), "out-of-world not enabled for cancel");
+        check(!presenter.shouldCancelVanillaName(true, "Alex"), "out-of-world never cancels living");
+        check(!presenter.shouldCancelVanillaName(false, "P10:Fixed"),
+                "out-of-world never cancels fixture");
+        presenter.update(true, 1);
+        check(presenter.isEnabled(), "re-enter enabled for cancel");
+        check(presenter.shouldCancelVanillaName(true, "Alex"), "re-enter cancels living");
     }
 
     private static void visibleProjectionAndCoordinates() {
@@ -449,6 +460,7 @@ public final class NameTagPresenterTest {
 
     public static void main(String[] args) {
         disabledEarlyExit();
+        worldCancelGate();
         visibleProjectionAndCoordinates();
         scaleCases();
         leaveWorldAndGeneration();

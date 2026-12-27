@@ -28,7 +28,7 @@
 
 ## 仍缺子场景与外部阻塞（P12.3 非 PASS）
 
-- 仍缺子场景：自然实体、ESP 遮挡、KillAura 玩家/CPS、Scaffold yaw0 精确坐标/毫秒级延迟/obsidian/bedrock 黑名单、Stealer 满包不可堆叠/部分堆叠多物品、末影箱实际物品、InvManager 自动穿甲未移植（预期）、原生新建世界、拉弓/发射消耗箭、其余 Fabric 版本 MISS 未逐版本真机回归；1.14.4/1.19.2 ArrayList 直接可见、Fabric Host overlay-key/latency.jsonl、26.3 ore 遮挡/KillAura 类别与 ESP off/Stealer 单箱/大箱/末影箱开关/满包部分容量/killAuraVillagers/多步轨迹/弓箭轨迹/Scaffold 四象限延迟黑名单/InvManager creative 与盔甲药水、1.21.1 多步轨迹/ore 回归已补 PASS（见下）。
+- 仍缺子场景：自然实体、ESP 遮挡、KillAura 玩家/CPS、Scaffold yaw0 精确坐标/毫秒级延迟/obsidian/bedrock 黑名单、Stealer 满包不可堆叠/部分堆叠多物品、末影箱实际物品、InvManager 自动穿甲未移植（预期）、原生新建世界、拉弓/发射消耗箭、其余 Fabric 版本 MISS 未逐版本真机回归；1.14.4/1.19.2 ArrayList 直接可见、Fabric Host overlay-key/latency.jsonl、26.3 ore 遮挡/KillAura 类别与 ESP off/Stealer 单箱/大箱/末影箱开关/满包部分容量/killAuraVillagers/多步轨迹/弓箭轨迹/Scaffold 四象限延迟黑名单/InvManager creative 与盔甲药水、1.21.1 多步轨迹/ore 回归、26.4 多步轨迹/ore/KillAura 回归已补 PASS（见下）。
 - 外部阻塞：Windows/macOS 原生验证、原版/NeoForge/其他加载器、M02 模型授权、许可证；旧 `modules.json` 降级导出/完整版本迁移链未实现（如实披露/非硬性）；`gui.conf` 升级/回退 CLI 已 PASS；P15.1 Linux 本机四锚点（Forge 1.8.9 + Fabric 26.3/1.21.11/1.16.5）干净复现 PASS；首次无存档标题正常、无自定义引导（vanilla 手动 Create New World 可用，自定义引导为可选缺口）；Fabric 配置/IPC 通过 `request`/`ack` 直写验证，26.3 GUI 连续修改/无响应合并/断线重连与物理 RSHIFT PASS，1.21.x 等其余 Fabric 版本未逐一 GUI IPC 真机。
 - 结论：P12.3 仍 **非 PASS**，不得报告 `PROJECT_COMPLETE`。
 
@@ -689,3 +689,8 @@
 - Stealer 满包/部分容量 PASS（`evidence/phase1-263-fullinv-bow-2026-12-27/`）：36 格全满 invCount=2304 时无 take、箱子 diamond_sword 保留；清 1 格后 take slot=0 window=2、invCount 2240→2241（HAS_SWORD）；空箱 close no_eligible；无异常。未覆盖满包不可堆叠/部分堆叠多物品、末影箱实际物品。
 - 弓+箭多步轨迹 PASS（同上证据）：持弓 `traj preview kind=ARROW axis=z ticks=2`、`ticks=0` 0 次、终点框、切空槽/关闭 cleared；未拉弓/未实际发射/不消耗箭；其余 Fabric 版本未逐版本真机。
 - P12.3 仍非 PASS。
+
+## 2026-12-27 Fabric 26.4 MISS 修复回归
+
+- Fabric 26.4 真机 PASS（`evidence/phase1-264-traj-fix-2026-12-27/`）：雪球 `ticks=5`、`ticks=0` 0 次、终点框/cleared；worldOre marks 4→3→4；KillAura 4 次真实伤害；状态正常；未启动 GUI、未测弓+箭。
+- 已真机确认 1.21.1/26.3/26.4 多步轨迹（1.21.2 复用 1.21.1 bindings、26.4 复用 26.3 bindings）；其余 Fabric 版本未逐版本真机；26.4 Stealer/InvManager 等其余子场景未复测；P12.3 仍非 PASS。

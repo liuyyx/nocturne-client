@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Run only inside the isolated Niri desktop. Keep the game directory separate.
 set -euo pipefail
+src=$(dirname "$0")
+python3 -B "$src/../targets.py" validate forge:1.8.9 >/dev/null
 mc=${MC_ROOT:-$HOME/.minecraft}
 version=$mc/versions/1.8.9-Forge
 jdk=${JAVA8_HOME:-/usr/lib/jvm/java-8-openjdk}/bin
@@ -28,7 +30,6 @@ if [[ ${NOCTURNE_SOFTWARE_GL:-0} == 1 ]]; then
 else
     wrapper=(prime-run)
 fi
-src=$(dirname "$0")
 if [[ $mode == --product ]]; then
     game=${NOCTURNE_GAME_DIR:-$HOME/.nocturne/game}
     mkdir -p "$game/mods" "$game/saves" "$state"

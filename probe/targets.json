@@ -1,0 +1,5183 @@
+{
+  "schema_version": 1,
+  "schema": {
+    "description": "Nocturne R0 single manually maintained target manifest. It drives probe/fabric/build.sh and probe/targets.py validation/affected queries; R0 does not rewrite modules or move directories.",
+    "target_key": "fabric:<minecraft-version> | forge:<minecraft-version>",
+    "resolution": {
+      "rule": "resolution.implementation must directly name a concrete implementation target id. Implementation roots name themselves; aliases point to an implementation root, never to another alias (no multi-hop alias chains or cycles). One target references one implementation family.",
+      "alias_fields": "For ready/product/probe_only aliases, entry/bindings_dir/modules/source_groups/extra_sources and version_data.mixins repeat the implementation wiring; version_data target fields, requires/cache_inputs, jdk/release, status/modes/reason/real_device are target-specific."
+    },
+    "statuses": {
+      "ready": "Buildable product+probe representative with real-device verification; all files must exist.",
+      "product": "Synonym for a product-ready target; current representatives use ready.",
+      "probe_only": "Buildable probe-only target without product/real-device claim; source files must exist and reason is required.",
+      "blocked": "Inventory target with no usable build/source; reason required; missing source files allowed.",
+      "inventory_only": "Inventory/alias metadata only, not built or ported in R0; reason required; missing source files allowed."
+    },
+    "fields": {
+      "loader": "fabric or forge; must match the target key prefix.",
+      "version_dir": "Repo-relative directory for target metadata/entry/bindings/mixins.",
+      "resolution": {
+        "implementation": "Direct implementation target id (self for an implementation root)."
+      },
+      "entry": "Repo-relative host/probe entry Java source; null allowed for inventory_only/blocked.",
+      "bindings_dir": "Repo-relative adapter directory; Fabric uses <Module>Bindings.java, Forge uses <Module>Overlay.java; null when modules is empty.",
+      "modules": "Subset of Hud/World/KillAura/Scaffold/Stealer/InvManager; empty when no product modules.",
+      "source_groups": "Names from top-level source_groups catalog.",
+      "extra_sources": "Repo-relative extra mixin/glue sources beyond groups/entry/bindings.",
+      "jdk": "JDK major; jdk_bin is derived as /usr/lib/jvm/java-<jdk>-openjdk/bin.",
+      "release": "javac --release value.",
+      "version_data": "Loader-specific metadata: minecraft, forge, intermediary, mapped_jar, mixins, adapter, fabric_api.",
+      "modes": "Subset of product/probe; ready/product uses both, probe_only uses probe, inventory_only/blocked uses none.",
+      "requires": "Repo-relative required files or logical tokens cache:/mapped:/runtime:.",
+      "cache_inputs": "Logical cache inputs consumed by build/run (cache:... and mapped:...).",
+      "real_device": {
+        "verified": "Boolean real-device verification state.",
+        "notes": "Evidence or explicit unverified explanation."
+      },
+      "reason": "Required non-empty for probe_only/blocked/inventory_only; null for ready/product."
+    },
+    "duplicate_provider": "Duplicate JSON keys, duplicate version_dir providers, and duplicate implementation-root entry paths are rejected."
+  },
+  "source_groups": {
+    "core": [
+      "probe/Markers.java",
+      "probe/ReferenceProjection.java",
+      "probe/FrameLog.java",
+      "probe/OverlayKey.java",
+      "probe/config/CameraView.java",
+      "probe/forge189/Settings.java"
+    ],
+    "hud": [
+      "probe/hud/ArrayListHud.java",
+      "probe/hud/HudLayout.java",
+      "probe/hud/InventoryHud.java",
+      "probe/hud/KeybindHud.java",
+      "probe/hud/KeystrokesHud.java",
+      "probe/hud/NotificationHud.java",
+      "probe/hud/PotionHud.java",
+      "probe/hud/TargetHud.java"
+    ],
+    "world": [
+      "probe/world/Esp2D.java",
+      "probe/world/NameTagStyle.java",
+      "probe/world/Trajectory.java",
+      "probe/world/VisibleOres.java",
+      "probe/world/OreCatalog.java"
+    ],
+    "host": [
+      "probe/host/WorldCapabilities.java",
+      "probe/host/WorldPresenter.java",
+      "probe/host/HudCapabilities.java",
+      "probe/host/HudPresenter.java",
+      "probe/host/KillAuraCapabilities.java",
+      "probe/host/KillAuraPresenter.java",
+      "probe/host/ScaffoldCapabilities.java",
+      "probe/host/ScaffoldPresenter.java",
+      "probe/host/StealerCapabilities.java",
+      "probe/host/StealerPresenter.java",
+      "probe/host/InvManagerCapabilities.java",
+      "probe/host/InvManagerPresenter.java",
+      "probe/host/OverlayController.java",
+      "probe/host/OverlayKeyCodes.java",
+      "probe/host/OverlayFocusGuard.java"
+    ],
+    "combat": [
+      "probe/combat/KillAura.java"
+    ],
+    "scaffold": [
+      "probe/movement/Scaffold.java"
+    ],
+    "stealer": [
+      "probe/player/Stealer.java"
+    ],
+    "invmanager": [
+      "probe/player/InvManager.java"
+    ]
+  },
+  "targets": {
+    "fabric:1.14": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.14",
+      "resolution": {
+        "implementation": "fabric:1.14.4"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.14.4/Host.java",
+      "bindings_dir": "probe/fabric/1.14.4",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [
+        "probe/fabric/1.14.4/HudMixin.java"
+      ],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.14",
+        "forge": null,
+        "intermediary": "probe/fabric/1.14/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.14-0.20.1/client-intermediary.jar",
+        "mixins": "probe/fabric/1.14.4/mixins.json",
+        "adapter": "probe/fabric/1.14/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.14.4/Host.java",
+        "probe/fabric/1.14/intermediary",
+        "probe/fabric/1.14.4/mixins.json",
+        "probe/fabric/1.14/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.14-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.14.4 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.14.4 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.14.1": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.14.1",
+      "resolution": {
+        "implementation": "fabric:1.14.4"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.14.4/Host.java",
+      "bindings_dir": "probe/fabric/1.14.4",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [
+        "probe/fabric/1.14.4/HudMixin.java"
+      ],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.14.1",
+        "forge": null,
+        "intermediary": "probe/fabric/1.14.1/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.14.1-0.20.1/client-intermediary.jar",
+        "mixins": "probe/fabric/1.14.4/mixins.json",
+        "adapter": "probe/fabric/1.14.1/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.14.4/Host.java",
+        "probe/fabric/1.14.1/intermediary",
+        "probe/fabric/1.14.4/mixins.json",
+        "probe/fabric/1.14.1/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.14.1-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.14.4 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.14.4 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.14.2": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.14.2",
+      "resolution": {
+        "implementation": "fabric:1.14.4"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.14.4/Host.java",
+      "bindings_dir": "probe/fabric/1.14.4",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [
+        "probe/fabric/1.14.4/HudMixin.java"
+      ],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.14.2",
+        "forge": null,
+        "intermediary": "probe/fabric/1.14.2/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.14.2-0.20.1/client-intermediary.jar",
+        "mixins": "probe/fabric/1.14.4/mixins.json",
+        "adapter": "probe/fabric/1.14.2/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.14.4/Host.java",
+        "probe/fabric/1.14.2/intermediary",
+        "probe/fabric/1.14.4/mixins.json",
+        "probe/fabric/1.14.2/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.14.2-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.14.4 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.14.4 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.14.3": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.14.3",
+      "resolution": {
+        "implementation": "fabric:1.14.4"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.14.4/Host.java",
+      "bindings_dir": "probe/fabric/1.14.4",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [
+        "probe/fabric/1.14.4/HudMixin.java"
+      ],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.14.3",
+        "forge": null,
+        "intermediary": "probe/fabric/1.14.3/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.14.3-0.20.1/client-intermediary.jar",
+        "mixins": "probe/fabric/1.14.4/mixins.json",
+        "adapter": "probe/fabric/1.14.3/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.14.4/Host.java",
+        "probe/fabric/1.14.3/intermediary",
+        "probe/fabric/1.14.4/mixins.json",
+        "probe/fabric/1.14.3/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.14.3-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.14.4 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.14.4 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.14.4": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.14.4",
+      "resolution": {
+        "implementation": "fabric:1.14.4"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/1.14.4/Host.java",
+      "bindings_dir": "probe/fabric/1.14.4",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [
+        "probe/fabric/1.14.4/HudMixin.java"
+      ],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.14.4",
+        "forge": null,
+        "intermediary": "probe/fabric/1.14.4/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.14.4-0.20.1/client-intermediary.jar",
+        "mixins": "probe/fabric/1.14.4/mixins.json",
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.14.4/Host.java",
+        "probe/fabric/1.14.4/intermediary",
+        "probe/fabric/1.14.4/mixins.json"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.14.4-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "1.14.4 real-device representative parity (evidence/phase1-1144-parity-2026-12-27/)"
+      },
+      "reason": null
+    },
+    "fabric:1.15": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.15",
+      "resolution": {
+        "implementation": "fabric:1.15"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.15/Host.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [
+        "core"
+      ],
+      "extra_sources": [
+        "probe/fabric/1.15/HudMixin.java"
+      ],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.15",
+        "forge": null,
+        "intermediary": "probe/fabric/1.15/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.15-0.20.1/client-intermediary.jar",
+        "mixins": "probe/fabric/1.15/mixins.json",
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.15/Host.java",
+        "probe/fabric/1.15/intermediary",
+        "probe/fabric/1.15/mixins.json"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.15-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "P00 Host-only Fabric probe source; not product/real-device verified"
+      },
+      "reason": "P00 Host-only probe implementation at probe/fabric/1.15; R0 keeps probe_only without rewriting modules"
+    },
+    "fabric:1.15.1": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.15.1",
+      "resolution": {
+        "implementation": "fabric:1.15.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.15.1/Host.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [
+        "core"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.15.1",
+        "forge": null,
+        "intermediary": "probe/fabric/1.15.1/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.15.1-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.15.1/Host.java",
+        "probe/fabric/1.15.1/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.15.1-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "P00 Host-only Fabric probe source; not product/real-device verified"
+      },
+      "reason": "P00 Host-only probe implementation at probe/fabric/1.15.1; R0 keeps probe_only without rewriting modules"
+    },
+    "fabric:1.15.2": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.15.2",
+      "resolution": {
+        "implementation": "fabric:1.15.2"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/1.15.2/Host.java",
+      "bindings_dir": "probe/fabric/1.15.2",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.15.2",
+        "forge": null,
+        "intermediary": "probe/fabric/1.15.2/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.15.2-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.15.2/Host.java",
+        "probe/fabric/1.15.2/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.15.2-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "1.15.2 real-device representative parity (evidence/phase1-1152-parity-2026-12-27/)"
+      },
+      "reason": null
+    },
+    "fabric:1.16": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.16",
+      "resolution": {
+        "implementation": "fabric:1.16"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.16/Host.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [
+        "core"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.16",
+        "forge": null,
+        "intermediary": "probe/fabric/1.16/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.16-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.16/Host.java",
+        "probe/fabric/1.16/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.16-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "P00 Host-only Fabric probe source; not product/real-device verified"
+      },
+      "reason": "P00 Host-only probe implementation at probe/fabric/1.16; R0 keeps probe_only without rewriting modules"
+    },
+    "fabric:1.16.1": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.16.1",
+      "resolution": {
+        "implementation": "fabric:1.16.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.16.1/Host.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [
+        "core"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.16.1",
+        "forge": null,
+        "intermediary": "probe/fabric/1.16.1/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.16.1-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.16.1/Host.java",
+        "probe/fabric/1.16.1/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.16.1-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "P00 Host-only Fabric probe source; not product/real-device verified"
+      },
+      "reason": "P00 Host-only probe implementation at probe/fabric/1.16.1; R0 keeps probe_only without rewriting modules"
+    },
+    "fabric:1.16.2": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.16.2",
+      "resolution": {
+        "implementation": "fabric:1.16.5"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.16.5/Host.java",
+      "bindings_dir": "probe/fabric/1.16.5",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.16.2",
+        "forge": null,
+        "intermediary": "probe/fabric/1.16.2/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.16.2-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.16.2/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.16.5/Host.java",
+        "probe/fabric/1.16.2/intermediary",
+        "probe/fabric/1.16.2/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.16.2-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.16.5 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.16.5 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.16.3": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.16.3",
+      "resolution": {
+        "implementation": "fabric:1.16.5"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.16.5/Host.java",
+      "bindings_dir": "probe/fabric/1.16.5",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.16.3",
+        "forge": null,
+        "intermediary": "probe/fabric/1.16.3/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.16.3-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.16.3/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.16.5/Host.java",
+        "probe/fabric/1.16.3/intermediary",
+        "probe/fabric/1.16.3/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.16.3-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.16.5 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.16.5 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.16.4": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.16.4",
+      "resolution": {
+        "implementation": "fabric:1.16.5"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.16.5/Host.java",
+      "bindings_dir": "probe/fabric/1.16.5",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.16.4",
+        "forge": null,
+        "intermediary": "probe/fabric/1.16.4/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.16.4-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.16.4/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.16.5/Host.java",
+        "probe/fabric/1.16.4/intermediary",
+        "probe/fabric/1.16.4/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.16.4-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.16.5 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.16.5 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.16.5": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.16.5",
+      "resolution": {
+        "implementation": "fabric:1.16.5"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/1.16.5/Host.java",
+      "bindings_dir": "probe/fabric/1.16.5",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.16.5",
+        "forge": null,
+        "intermediary": "probe/fabric/1.16.5/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.16.5-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "mods_glob",
+          "archive": "fabric-api.jar",
+          "mods_glob": "mods/*",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.16.5/Host.java",
+        "probe/fabric/1.16.5/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:mods/*",
+        "mapped:.fabric/remappedJars/minecraft-1.16.5-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "1.16.5 real-device representative parity (evidence/phase1-1165-parity-2026-12-27/)"
+      },
+      "reason": null
+    },
+    "fabric:1.17": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.17",
+      "resolution": {
+        "implementation": "fabric:1.18.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.18.1/Host.java",
+      "bindings_dir": "probe/fabric/1.18.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 16,
+      "version_data": {
+        "minecraft": "1.17",
+        "forge": null,
+        "intermediary": "probe/fabric/1.17/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.17-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.17/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.18.1/Host.java",
+        "probe/fabric/1.17/intermediary",
+        "probe/fabric/1.17/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.17-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.18.1 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.18.1 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.17.1": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.17.1",
+      "resolution": {
+        "implementation": "fabric:1.18.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.18.1/Host.java",
+      "bindings_dir": "probe/fabric/1.18.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 16,
+      "version_data": {
+        "minecraft": "1.17.1",
+        "forge": null,
+        "intermediary": "probe/fabric/1.17.1/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.17.1-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.17.1/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.18.1/Host.java",
+        "probe/fabric/1.17.1/intermediary",
+        "probe/fabric/1.17.1/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.17.1-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.18.1 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.18.1 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.18": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.18",
+      "resolution": {
+        "implementation": "fabric:1.18.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.18.1/Host.java",
+      "bindings_dir": "probe/fabric/1.18.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.18",
+        "forge": null,
+        "intermediary": "probe/fabric/1.18/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.18-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.18/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.18.1/Host.java",
+        "probe/fabric/1.18/intermediary",
+        "probe/fabric/1.18/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.18-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.18.1 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.18.1 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.18.1": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.18.1",
+      "resolution": {
+        "implementation": "fabric:1.18.1"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/1.18.1/Host.java",
+      "bindings_dir": "probe/fabric/1.18.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.18.1",
+        "forge": null,
+        "intermediary": "probe/fabric/1.18.1/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.18.1-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.18.1/Host.java",
+        "probe/fabric/1.18.1/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.18.1-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "1.18.1 real-device representative parity (evidence/phase1-1181-parity-2026-12-27/)"
+      },
+      "reason": null
+    },
+    "fabric:1.18.2": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.18.2",
+      "resolution": {
+        "implementation": "fabric:1.18.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.18.1/Host.java",
+      "bindings_dir": "probe/fabric/1.18.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.18.2",
+        "forge": null,
+        "intermediary": "probe/fabric/1.18.2/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.18.2-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.18.2/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.18.1/Host.java",
+        "probe/fabric/1.18.2/intermediary",
+        "probe/fabric/1.18.2/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.18.2-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.18.1 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.18.1 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.19": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.19",
+      "resolution": {
+        "implementation": "fabric:1.18.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.18.1/Host.java",
+      "bindings_dir": "probe/fabric/1.18.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.19",
+        "forge": null,
+        "intermediary": "probe/fabric/1.19/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.19-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.19/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.18.1/Host.java",
+        "probe/fabric/1.19/intermediary",
+        "probe/fabric/1.19/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.19-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.18.1 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.18.1 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.19.1": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.19.1",
+      "resolution": {
+        "implementation": "fabric:1.19.2"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.19.2/Host.java",
+      "bindings_dir": "probe/fabric/1.19.2",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.19.1",
+        "forge": null,
+        "intermediary": "probe/fabric/1.19.1/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.19.1-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.19.1/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.19.2/Host.java",
+        "probe/fabric/1.19.1/intermediary",
+        "probe/fabric/1.19.1/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.19.1-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.19.2 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.19.2 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.19.2": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.19.2",
+      "resolution": {
+        "implementation": "fabric:1.19.2"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/1.19.2/Host.java",
+      "bindings_dir": "probe/fabric/1.19.2",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.19.2",
+        "forge": null,
+        "intermediary": "probe/fabric/1.19.2/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.19.2-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.19.2/Host.java",
+        "probe/fabric/1.19.2/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.19.2-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "1.19.2 real-device representative parity (evidence/phase1-1192-parity-2026-12-27/)"
+      },
+      "reason": null
+    },
+    "fabric:1.19.3": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.19.3",
+      "resolution": {
+        "implementation": "fabric:1.19.4"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.19.4/Host.java",
+      "bindings_dir": "probe/fabric/1.19.4",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.19.3",
+        "forge": null,
+        "intermediary": "probe/fabric/1.19.3/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.19.3-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.19.3/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.19.4/Host.java",
+        "probe/fabric/1.19.3/intermediary",
+        "probe/fabric/1.19.3/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.19.3-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.19.4 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.19.4 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.19.4": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.19.4",
+      "resolution": {
+        "implementation": "fabric:1.19.4"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/1.19.4/Host.java",
+      "bindings_dir": "probe/fabric/1.19.4",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.19.4",
+        "forge": null,
+        "intermediary": "probe/fabric/1.19.4/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.19.4-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.19.4/Host.java",
+        "probe/fabric/1.19.4/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.19.4-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "1.19.4 real-device representative parity (evidence/phase1-1194-parity-2026-12-27/)"
+      },
+      "reason": null
+    },
+    "fabric:1.20": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.20",
+      "resolution": {
+        "implementation": "fabric:1.20.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.20.6/Host.java",
+      "bindings_dir": "probe/fabric/1.20.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.20",
+        "forge": null,
+        "intermediary": "probe/fabric/1.20/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.20-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.20/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.20.6/Host.java",
+        "probe/fabric/1.20/intermediary",
+        "probe/fabric/1.20/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.20-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.20.6 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.20.6 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.20.1": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.20.1",
+      "resolution": {
+        "implementation": "fabric:1.20.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.20.6/Host.java",
+      "bindings_dir": "probe/fabric/1.20.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.20.1",
+        "forge": null,
+        "intermediary": "probe/fabric/1.20.1/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.20.1-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.20.1/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.20.6/Host.java",
+        "probe/fabric/1.20.1/intermediary",
+        "probe/fabric/1.20.1/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.20.1-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.20.6 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.20.6 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.20.2": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.20.2",
+      "resolution": {
+        "implementation": "fabric:1.20.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.20.6/Host.java",
+      "bindings_dir": "probe/fabric/1.20.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.20.2",
+        "forge": null,
+        "intermediary": "probe/fabric/1.20.2/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.20.2-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.20.2/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.20.6/Host.java",
+        "probe/fabric/1.20.2/intermediary",
+        "probe/fabric/1.20.2/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.20.2-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.20.6 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.20.6 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.20.3": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.20.3",
+      "resolution": {
+        "implementation": "fabric:1.20.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.20.6/Host.java",
+      "bindings_dir": "probe/fabric/1.20.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.20.3",
+        "forge": null,
+        "intermediary": "probe/fabric/1.20.3/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.20.3-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.20.3/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.20.6/Host.java",
+        "probe/fabric/1.20.3/intermediary",
+        "probe/fabric/1.20.3/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.20.3-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.20.6 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.20.6 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.20.4": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.20.4",
+      "resolution": {
+        "implementation": "fabric:1.20.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.20.6/Host.java",
+      "bindings_dir": "probe/fabric/1.20.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.20.4",
+        "forge": null,
+        "intermediary": "probe/fabric/1.20.4/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.20.4-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.20.4/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.20.6/Host.java",
+        "probe/fabric/1.20.4/intermediary",
+        "probe/fabric/1.20.4/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.20.4-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.20.6 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.20.6 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.20.5": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.20.5",
+      "resolution": {
+        "implementation": "fabric:1.20.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.20.6/Host.java",
+      "bindings_dir": "probe/fabric/1.20.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.20.5",
+        "forge": null,
+        "intermediary": "probe/fabric/1.20.5/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.20.5-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.20.5/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.20.6/Host.java",
+        "probe/fabric/1.20.5/intermediary",
+        "probe/fabric/1.20.5/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.20.5-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.20.6 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.20.6 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.20.6": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.20.6",
+      "resolution": {
+        "implementation": "fabric:1.20.6"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/1.20.6/Host.java",
+      "bindings_dir": "probe/fabric/1.20.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.20.6",
+        "forge": null,
+        "intermediary": "probe/fabric/1.20.6/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.20.6-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.20.6/Host.java",
+        "probe/fabric/1.20.6/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.20.6-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "1.20.6 real-device representative parity (evidence/phase1-1206-parity-2026-12-27/)"
+      },
+      "reason": null
+    },
+    "fabric:1.21": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21",
+      "resolution": {
+        "implementation": "fabric:1.21.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.21.1/Host.java",
+      "bindings_dir": "probe/fabric/1.21.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.21/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.1/Host.java",
+        "probe/fabric/1.21/intermediary",
+        "probe/fabric/1.21/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.21.1 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.21.1 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.21.1": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21.1",
+      "resolution": {
+        "implementation": "fabric:1.21.1"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/1.21.1/Host.java",
+      "bindings_dir": "probe/fabric/1.21.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.1",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21.1/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21.1-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.1/Host.java",
+        "probe/fabric/1.21.1/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21.1-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "1.21.1 real-device representative parity (evidence/phase1-hud-parity-2026-12-27/)"
+      },
+      "reason": null
+    },
+    "fabric:1.21.10": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21.10",
+      "resolution": {
+        "implementation": "fabric:1.21.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.21.6/Host.java",
+      "bindings_dir": "probe/fabric/1.21.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.10",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21.10/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21.10-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.21.10/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.6/Host.java",
+        "probe/fabric/1.21.10/intermediary",
+        "probe/fabric/1.21.10/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21.10-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.21.6 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.21.6 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.21.11": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21.11",
+      "resolution": {
+        "implementation": "fabric:1.21.11"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/1.21.11/Host.java",
+      "bindings_dir": "probe/fabric/1.21.11",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.11",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21.11/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21.11-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.11/Host.java",
+        "probe/fabric/1.21.11/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21.11-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "1.21.11 real-device representative parity (evidence/phase1-hud-parity-2026-12-27/12111-*)"
+      },
+      "reason": null
+    },
+    "fabric:1.21.2": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21.2",
+      "resolution": {
+        "implementation": "fabric:1.21.1"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/1.21.1/Host.java",
+      "bindings_dir": "probe/fabric/1.21.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.2",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21.2/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21.2-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.21.2/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.1/Host.java",
+        "probe/fabric/1.21.2/intermediary",
+        "probe/fabric/1.21.2/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21.2-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "1.21.2 real-device representative parity; reuses 1.21.1 implementation/bindings"
+      },
+      "reason": null
+    },
+    "fabric:1.21.3": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21.3",
+      "resolution": {
+        "implementation": "fabric:1.21.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.21.1/Host.java",
+      "bindings_dir": "probe/fabric/1.21.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.3",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21.3/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21.3-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.21.3/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.1/Host.java",
+        "probe/fabric/1.21.3/intermediary",
+        "probe/fabric/1.21.3/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21.3-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.21.1 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.21.1 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.21.4": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21.4",
+      "resolution": {
+        "implementation": "fabric:1.21.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.21.1/Host.java",
+      "bindings_dir": "probe/fabric/1.21.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.4",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21.4/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21.4-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.21.4/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.1/Host.java",
+        "probe/fabric/1.21.4/intermediary",
+        "probe/fabric/1.21.4/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21.4-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.21.1 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.21.1 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.21.5": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21.5",
+      "resolution": {
+        "implementation": "fabric:1.21.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.21.1/Host.java",
+      "bindings_dir": "probe/fabric/1.21.1",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.5",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21.5/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21.5-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.21.5/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.1/Host.java",
+        "probe/fabric/1.21.5/intermediary",
+        "probe/fabric/1.21.5/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21.5-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.21.1 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.21.1 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.21.6": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21.6",
+      "resolution": {
+        "implementation": "fabric:1.21.6"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/1.21.6/Host.java",
+      "bindings_dir": "probe/fabric/1.21.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.6",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21.6/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21.6-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.6/Host.java",
+        "probe/fabric/1.21.6/intermediary"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21.6-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "1.21.6 real-device representative parity (evidence/phase1-*-parity-2026-12-27/)"
+      },
+      "reason": null
+    },
+    "fabric:1.21.7": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21.7",
+      "resolution": {
+        "implementation": "fabric:1.21.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.21.6/Host.java",
+      "bindings_dir": "probe/fabric/1.21.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.7",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21.7/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21.7-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.21.7/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.6/Host.java",
+        "probe/fabric/1.21.7/intermediary",
+        "probe/fabric/1.21.7/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21.7-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.21.6 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.21.6 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.21.8": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21.8",
+      "resolution": {
+        "implementation": "fabric:1.21.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.21.6/Host.java",
+      "bindings_dir": "probe/fabric/1.21.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.8",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21.8/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21.8-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.21.8/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.6/Host.java",
+        "probe/fabric/1.21.8/intermediary",
+        "probe/fabric/1.21.8/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21.8-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.21.6 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.21.6 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:1.21.9": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/1.21.9",
+      "resolution": {
+        "implementation": "fabric:1.21.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/1.21.6/Host.java",
+      "bindings_dir": "probe/fabric/1.21.6",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.9",
+        "forge": null,
+        "intermediary": "probe/fabric/1.21.9/intermediary",
+        "mapped_jar": ".fabric/remappedJars/minecraft-1.21.9-0.20.1/client-intermediary.jar",
+        "mixins": null,
+        "adapter": "probe/fabric/1.21.9/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/1.21.6/Host.java",
+        "probe/fabric/1.21.9/intermediary",
+        "probe/fabric/1.21.9/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar",
+        "mapped:.fabric/remappedJars/minecraft-1.21.9-0.20.1/client-intermediary.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:1.21.6 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:1.21.6 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:26.1": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/26.1",
+      "resolution": {
+        "implementation": "fabric:26.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/26.1/Host.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [
+        "core"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.1",
+        "forge": null,
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/26.1/Host.java"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "P00 Host-only Fabric probe source; not product/real-device verified"
+      },
+      "reason": "P00 Host-only probe implementation at probe/fabric/26.1; R0 keeps probe_only without rewriting modules"
+    },
+    "fabric:26.1.1": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/26.1.1",
+      "resolution": {
+        "implementation": "fabric:26.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/26.1/Host.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [
+        "core"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.1.1",
+        "forge": null,
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/fabric/26.1.1/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/26.1/Host.java",
+        "probe/fabric/26.1.1/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:26.1 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:26.1 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:26.1.2": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/26.1.2",
+      "resolution": {
+        "implementation": "fabric:26.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/26.1/Host.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [
+        "core"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.1.2",
+        "forge": null,
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/fabric/26.1.2/adapter",
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/26.1/Host.java",
+        "probe/fabric/26.1.2/adapter"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "alias-only Fabric target directly resolving to fabric:26.1 implementation; not individually real-device verified"
+      },
+      "reason": "adapter alias directly resolves to fabric:26.1 implementation; not a real-device representative, so probe_only"
+    },
+    "fabric:26.2": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/26.2",
+      "resolution": {
+        "implementation": "fabric:26.2"
+      },
+      "status": "probe_only",
+      "entry": "probe/fabric/26.2/Host.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [
+        "core"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.2",
+        "forge": null,
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/26.2/Host.java"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar"
+      ],
+      "real_device": {
+        "verified": false,
+        "notes": "P00 Host-only Fabric probe source; not product/real-device verified"
+      },
+      "reason": "P00 Host-only probe implementation at probe/fabric/26.2; R0 keeps probe_only without rewriting modules"
+    },
+    "fabric:26.3": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/26.3",
+      "resolution": {
+        "implementation": "fabric:26.3"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/26.3/Host.java",
+      "bindings_dir": "probe/fabric/26.3",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.3",
+        "forge": null,
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/26.3/Host.java"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "26.3 real-device representative parity (evidence/phase1-263-*parity-2026-12-27/)"
+      },
+      "reason": null
+    },
+    "fabric:26.4": {
+      "loader": "fabric",
+      "version_dir": "probe/fabric/26.4",
+      "resolution": {
+        "implementation": "fabric:26.4"
+      },
+      "status": "ready",
+      "entry": "probe/fabric/26.4/Host.java",
+      "bindings_dir": "probe/fabric/26.3",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "host",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.4",
+        "forge": null,
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": {
+          "mode": "extract",
+          "archive": "fabric-api.jar",
+          "modules": [
+            "fabric-rendering-v1",
+            "fabric-lifecycle-events-v1",
+            "fabric-api-base"
+          ]
+        }
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/fabric/26.4/Host.java"
+      ],
+      "cache_inputs": [
+        "cache:game.json",
+        "cache:classpath",
+        "cache:fabric-api.jar"
+      ],
+      "real_device": {
+        "verified": true,
+        "notes": "26.4 real-device representative parity (evidence/phase1-264-parity-2026-12-27/)"
+      },
+      "reason": null
+    },
+    "forge:1.10": {
+      "loader": "forge",
+      "version_dir": "probe/forge110",
+      "resolution": {
+        "implementation": "forge:1.10"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge110/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.10",
+        "forge": "1.10",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge110/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.10 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.10.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge1102",
+      "resolution": {
+        "implementation": "forge:1.10.2"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1102/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.10.2",
+        "forge": "1.10.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1102/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.10.2 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.11": {
+      "loader": "forge",
+      "version_dir": "probe/forge111",
+      "resolution": {
+        "implementation": "forge:1.11"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge111/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.11",
+        "forge": "1.11",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge111/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.11 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.11.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge1112",
+      "resolution": {
+        "implementation": "forge:1.11.2"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1112/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.11.2",
+        "forge": "1.11.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1112/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.11.2 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.12": {
+      "loader": "forge",
+      "version_dir": "probe/forge112",
+      "resolution": {
+        "implementation": "forge:1.12"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge112/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.12",
+        "forge": "1.12",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge112/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.12 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.12.1": {
+      "loader": "forge",
+      "version_dir": "probe/forge1121",
+      "resolution": {
+        "implementation": "forge:1.12.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1121/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.12.1",
+        "forge": "1.12.1",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1121/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.12.1 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.12.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge1122",
+      "resolution": {
+        "implementation": "forge:1.12.2"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1122/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.12.2",
+        "forge": "1.12.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1122/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.12.2 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.13.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge1132",
+      "resolution": {
+        "implementation": "forge:1.13.2"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1132/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.13.2",
+        "forge": "1.13.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1132/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.13.2 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.14.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge1142",
+      "resolution": {
+        "implementation": "forge:1.14.2"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1142/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.14.2",
+        "forge": "1.14.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1142/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.14.2 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.14.3": {
+      "loader": "forge",
+      "version_dir": "probe/forge1143",
+      "resolution": {
+        "implementation": "forge:1.14.2"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.14.3",
+        "forge": "1.14.3",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1143/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1143/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.14.3 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.14.2; R0 does not rewrite/build"
+    },
+    "forge:1.14.4": {
+      "loader": "forge",
+      "version_dir": "probe/forge1144",
+      "resolution": {
+        "implementation": "forge:1.14.4"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1144/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.14.4",
+        "forge": "1.14.4",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1144/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.14.4 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.15": {
+      "loader": "forge",
+      "version_dir": "probe/forge115",
+      "resolution": {
+        "implementation": "forge:1.15"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge115/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.15",
+        "forge": "1.15",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge115/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.15 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.15.1": {
+      "loader": "forge",
+      "version_dir": "probe/forge1151",
+      "resolution": {
+        "implementation": "forge:1.15"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.15.1",
+        "forge": "1.15.1",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1151/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1151/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.15.1 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.15; R0 does not rewrite/build"
+    },
+    "forge:1.15.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge1152",
+      "resolution": {
+        "implementation": "forge:1.15"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.15.2",
+        "forge": "1.15.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1152/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1152/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.15.2 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.15; R0 does not rewrite/build"
+    },
+    "forge:1.16.1": {
+      "loader": "forge",
+      "version_dir": "probe/forge1161",
+      "resolution": {
+        "implementation": "forge:1.16.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1161/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.16.1",
+        "forge": "1.16.1",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1161/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.16.1 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.16.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge1162",
+      "resolution": {
+        "implementation": "forge:1.16.2"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1162/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.16.2",
+        "forge": "1.16.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1162/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.16.2 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.16.3": {
+      "loader": "forge",
+      "version_dir": "probe/forge1163",
+      "resolution": {
+        "implementation": "forge:1.16.2"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.16.3",
+        "forge": "1.16.3",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1163/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1163/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.16.3 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.16.2; R0 does not rewrite/build"
+    },
+    "forge:1.16.4": {
+      "loader": "forge",
+      "version_dir": "probe/forge1164",
+      "resolution": {
+        "implementation": "forge:1.16.2"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.16.4",
+        "forge": "1.16.4",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1164/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1164/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.16.4 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.16.2; R0 does not rewrite/build"
+    },
+    "forge:1.16.5": {
+      "loader": "forge",
+      "version_dir": "probe/forge1165",
+      "resolution": {
+        "implementation": "forge:1.16.2"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.16.5",
+        "forge": "1.16.5",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1165/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1165/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.16.5 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.16.2; R0 does not rewrite/build"
+    },
+    "forge:1.17.1": {
+      "loader": "forge",
+      "version_dir": "probe/forge1171",
+      "resolution": {
+        "implementation": "forge:1.17.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1171/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 16,
+      "version_data": {
+        "minecraft": "1.17.1",
+        "forge": "1.17.1",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1171/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.17.1 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.18": {
+      "loader": "forge",
+      "version_dir": "probe/forge118",
+      "resolution": {
+        "implementation": "forge:1.18"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge118/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.18",
+        "forge": "1.18",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge118/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.18 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.18.1": {
+      "loader": "forge",
+      "version_dir": "probe/forge1181",
+      "resolution": {
+        "implementation": "forge:1.18"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.18.1",
+        "forge": "1.18.1",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1181/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1181/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.18.1 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.18; R0 does not rewrite/build"
+    },
+    "forge:1.18.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge1182",
+      "resolution": {
+        "implementation": "forge:1.18"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.18.2",
+        "forge": "1.18.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1182/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1182/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.18.2 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.18; R0 does not rewrite/build"
+    },
+    "forge:1.19": {
+      "loader": "forge",
+      "version_dir": "probe/forge119",
+      "resolution": {
+        "implementation": "forge:1.19"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge119/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.19",
+        "forge": "1.19",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge119/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.19 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.19.1": {
+      "loader": "forge",
+      "version_dir": "probe/forge1191",
+      "resolution": {
+        "implementation": "forge:1.19.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1191/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.19.1",
+        "forge": "1.19.1",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1191/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.19.1 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.19.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge1192",
+      "resolution": {
+        "implementation": "forge:1.19.1"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.19.2",
+        "forge": "1.19.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1192/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1192/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.19.2 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.19.1; R0 does not rewrite/build"
+    },
+    "forge:1.19.3": {
+      "loader": "forge",
+      "version_dir": "probe/forge1193",
+      "resolution": {
+        "implementation": "forge:1.19.3"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1193/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.19.3",
+        "forge": "1.19.3",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1193/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.19.3 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.19.4": {
+      "loader": "forge",
+      "version_dir": "probe/forge1194",
+      "resolution": {
+        "implementation": "forge:1.19.3"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.19.4",
+        "forge": "1.19.4",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1194/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1194/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.19.4 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.19.3; R0 does not rewrite/build"
+    },
+    "forge:1.20": {
+      "loader": "forge",
+      "version_dir": "probe/forge120",
+      "resolution": {
+        "implementation": "forge:1.20"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge120/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.20",
+        "forge": "1.20",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge120/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.20 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.20.1": {
+      "loader": "forge",
+      "version_dir": "probe/forge1201",
+      "resolution": {
+        "implementation": "forge:1.20"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.20.1",
+        "forge": "1.20.1",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1201/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1201/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.20.1 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.20; R0 does not rewrite/build"
+    },
+    "forge:1.20.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge1202",
+      "resolution": {
+        "implementation": "forge:1.20"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.20.2",
+        "forge": "1.20.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1202/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1202/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.20.2 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.20; R0 does not rewrite/build"
+    },
+    "forge:1.20.3": {
+      "loader": "forge",
+      "version_dir": "probe/forge1203",
+      "resolution": {
+        "implementation": "forge:1.20"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.20.3",
+        "forge": "1.20.3",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1203/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1203/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.20.3 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.20; R0 does not rewrite/build"
+    },
+    "forge:1.20.4": {
+      "loader": "forge",
+      "version_dir": "probe/forge1204",
+      "resolution": {
+        "implementation": "forge:1.20"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 17,
+      "version_data": {
+        "minecraft": "1.20.4",
+        "forge": "1.20.4",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1204/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1204/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.20.4 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.20; R0 does not rewrite/build"
+    },
+    "forge:1.20.6": {
+      "loader": "forge",
+      "version_dir": "probe/forge1206",
+      "resolution": {
+        "implementation": "forge:1.20.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1206/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.20.6",
+        "forge": "1.20.6",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1206/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.20.6 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.21": {
+      "loader": "forge",
+      "version_dir": "probe/forge121",
+      "resolution": {
+        "implementation": "forge:1.20.6"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21",
+        "forge": "1.21",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge121/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge121/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.21 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.20.6; R0 does not rewrite/build"
+    },
+    "forge:1.21.1": {
+      "loader": "forge",
+      "version_dir": "probe/forge1211",
+      "resolution": {
+        "implementation": "forge:1.20.6"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.1",
+        "forge": "1.21.1",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1211/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1211/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.21.1 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.20.6; R0 does not rewrite/build"
+    },
+    "forge:1.21.10": {
+      "loader": "forge",
+      "version_dir": "probe/forge12110",
+      "resolution": {
+        "implementation": "forge:1.21.9"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.10",
+        "forge": "1.21.10",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge12110/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge12110/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.21.10 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.21.9; R0 does not rewrite/build"
+    },
+    "forge:1.21.11": {
+      "loader": "forge",
+      "version_dir": "probe/forge12111",
+      "resolution": {
+        "implementation": "forge:1.21.9"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.11",
+        "forge": "1.21.11",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge12111/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge12111/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.21.11 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.21.9; R0 does not rewrite/build"
+    },
+    "forge:1.21.3": {
+      "loader": "forge",
+      "version_dir": "probe/forge1213",
+      "resolution": {
+        "implementation": "forge:1.21.3"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1213/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.3",
+        "forge": "1.21.3",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1213/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.21.3 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.21.4": {
+      "loader": "forge",
+      "version_dir": "probe/forge1214",
+      "resolution": {
+        "implementation": "forge:1.21.3"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.4",
+        "forge": "1.21.4",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1214/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1214/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.21.4 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.21.3; R0 does not rewrite/build"
+    },
+    "forge:1.21.5": {
+      "loader": "forge",
+      "version_dir": "probe/forge1215",
+      "resolution": {
+        "implementation": "forge:1.21.3"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.5",
+        "forge": "1.21.5",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1215/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1215/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.21.5 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.21.3; R0 does not rewrite/build"
+    },
+    "forge:1.21.6": {
+      "loader": "forge",
+      "version_dir": "probe/forge1216",
+      "resolution": {
+        "implementation": "forge:1.21.6"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1216/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.6",
+        "forge": "1.21.6",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1216/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.21.6 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.21.7": {
+      "loader": "forge",
+      "version_dir": "probe/forge1217",
+      "resolution": {
+        "implementation": "forge:1.21.6"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.7",
+        "forge": "1.21.7",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1217/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1217/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.21.7 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.21.6; R0 does not rewrite/build"
+    },
+    "forge:1.21.8": {
+      "loader": "forge",
+      "version_dir": "probe/forge1218",
+      "resolution": {
+        "implementation": "forge:1.21.6"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.8",
+        "forge": "1.21.8",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge1218/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge1218/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 1.21.8 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:1.21.6; R0 does not rewrite/build"
+    },
+    "forge:1.21.9": {
+      "loader": "forge",
+      "version_dir": "probe/forge1219",
+      "resolution": {
+        "implementation": "forge:1.21.9"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge1219/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 21,
+      "version_data": {
+        "minecraft": "1.21.9",
+        "forge": "1.21.9",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge1219/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.21.9 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.8.9": {
+      "loader": "forge",
+      "version_dir": "probe/forge189",
+      "resolution": {
+        "implementation": "forge:1.8.9"
+      },
+      "status": "ready",
+      "entry": "probe/forge189/Probe.java",
+      "bindings_dir": "probe/forge189",
+      "modules": [
+        "Hud",
+        "World",
+        "KillAura",
+        "Scaffold",
+        "Stealer",
+        "InvManager"
+      ],
+      "source_groups": [
+        "core",
+        "hud",
+        "world",
+        "combat",
+        "scaffold",
+        "stealer",
+        "invmanager"
+      ],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.8.9",
+        "forge": "1.8.9",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "product",
+        "probe"
+      ],
+      "requires": [
+        "probe/forge189/Probe.java",
+        "runtime:MC_ROOT/versions/1.8.9-Forge/1.8.9-Forge.json"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": true,
+        "notes": "Forge 1.8.9 product integration and overlays real-device verified (evidence/launch-status-2026-12-25/, evidence/integration-2026-12-25/)"
+      },
+      "reason": null
+    },
+    "forge:1.9": {
+      "loader": "forge",
+      "version_dir": "probe/forge19",
+      "resolution": {
+        "implementation": "forge:1.9"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge19/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.9",
+        "forge": "1.9",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge19/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.9 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:1.9.4": {
+      "loader": "forge",
+      "version_dir": "probe/forge194",
+      "resolution": {
+        "implementation": "forge:1.9.4"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge194/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 8,
+      "release": 8,
+      "version_data": {
+        "minecraft": "1.9.4",
+        "forge": "1.9.4",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge194/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 1.9.4 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:26.1": {
+      "loader": "forge",
+      "version_dir": "probe/forge26_1",
+      "resolution": {
+        "implementation": "forge:26.1"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge26_1/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.1",
+        "forge": "26.1",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge26_1/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 26.1 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:26.1.1": {
+      "loader": "forge",
+      "version_dir": "probe/forge26_1_1",
+      "resolution": {
+        "implementation": "forge:26.1"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.1.1",
+        "forge": "26.1.1",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge26_1_1/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge26_1_1/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 26.1.1 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:26.1; R0 does not rewrite/build"
+    },
+    "forge:26.1.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge26_1_2",
+      "resolution": {
+        "implementation": "forge:26.1"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.1.2",
+        "forge": "26.1.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge26_1_2/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge26_1_2/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 26.1.2 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:26.1; R0 does not rewrite/build"
+    },
+    "forge:26.2": {
+      "loader": "forge",
+      "version_dir": "probe/forge26_2",
+      "resolution": {
+        "implementation": "forge:26.1"
+      },
+      "status": "inventory_only",
+      "entry": null,
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.2",
+        "forge": "26.2",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": "probe/forge26_2/adapter",
+        "fabric_api": null
+      },
+      "modes": [],
+      "requires": [
+        "probe/forge26_2/adapter"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge 26.2 adapter-only inventory; not built or real-device verified in R0"
+      },
+      "reason": "adapter-only Forge inventory alias; direct implementation forge:26.1; R0 does not rewrite/build"
+    },
+    "forge:26.3": {
+      "loader": "forge",
+      "version_dir": "probe/forge26_3",
+      "resolution": {
+        "implementation": "forge:26.3"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge26_3/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.3",
+        "forge": "26.3",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge26_3/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 26.3 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    },
+    "forge:26.4": {
+      "loader": "forge",
+      "version_dir": "probe/forge26_4",
+      "resolution": {
+        "implementation": "forge:26.4"
+      },
+      "status": "probe_only",
+      "entry": "probe/forge26_4/Probe.java",
+      "bindings_dir": null,
+      "modules": [],
+      "source_groups": [],
+      "extra_sources": [],
+      "jdk": 25,
+      "release": 25,
+      "version_data": {
+        "minecraft": "26.4",
+        "forge": "26.4",
+        "intermediary": null,
+        "mapped_jar": null,
+        "mixins": null,
+        "adapter": null,
+        "fabric_api": null
+      },
+      "modes": [
+        "probe"
+      ],
+      "requires": [
+        "probe/forge26_4/Probe.java"
+      ],
+      "cache_inputs": [],
+      "real_device": {
+        "verified": false,
+        "notes": "Forge P00 Probe.java inventory only; not ported or real-device verified in R0"
+      },
+      "reason": "Forge 26.4 has P00 Probe.java probe source only; R0 inventories without rewrite or product build"
+    }
+  }
+}

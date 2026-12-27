@@ -1,5 +1,11 @@
 # Nocturne Architecture (current source truth)
 
+## R0 目标清单与装配解析(2026-12-27)
+
+- 单一人工维护清单 `probe/targets.json`(自包含 schema)定义目标键 `fabric:<ver>`/`forge:<ver>`、`resolution`(直接实现 id,禁止别名链/多跳/环)、`status`(`ready`/`product`/`probe_only`/`blocked`/`inventory_only`)、`entry`/`bindings_dir`/`modules`/`source_groups`/`extra_sources`、`jdk`/`release`、`version_data`(intermediary/mapped_jar/mixins/adapter/fabric_api)、`modes`、`requires`/`cache_inputs`、`real_device` 与 `reason`。
+- 标准库 CLI `probe/targets.py`: `validate --all|<target>`、`resolve <target>`、`list`、`affected <path>`(共享源/入口/绑定/版本数据,支持目录,排序)、`build-input <target>`。`probe/fabric/build.sh` 从 `build-input` 读取源列表/entry/bindings/mixins/fabric-api/mapped/JDK/release 规则编译,不再保留 `26.4`/`1.21.2`/旧 Overlay 硬编码分支;`probe/fabric/run.sh`、`probe/forge189/run.sh`、`client.sh` 启动前 `validate` 对应目标。
+- 清单边界: Fabric 49 目录(13 真机代表 ready/product,含 26.4 复用 26.3 Bindings、1.21.2 复用 1.21.1、1.14.4 HudMixin/mixins.json;6 个 Host-only P00 与 30 个 alias 标 probe_only;1.21.3/4/5 adapter 与清单直接指向 1.21.1);Forge 54 版本(1.8.9 ready/product;其余 28 probe_only + 25 inventory_only,不重写)。验证命令: `python3 -B probe/targets.py validate --all`、`python3 -m unittest probe/targets_test.py`。
+
 ## Runtime layers
 
 1. `gui/` (Rust/egui) — formal external GUI.

@@ -2,6 +2,8 @@
 set -euo pipefail
 cache=$(realpath "$1")
 version=$(basename "$cache")
+src=$(dirname "$(realpath "$0")")
+python3 -B "$src/../targets.py" validate "fabric:$version" >/dev/null
 major=$(jq -r .javaVersion.majorVersion "$cache/game.json")
 assets=$(jq -r .assetIndex.id "$cache/game.json")
 java=${PROBE_JAVA:-}

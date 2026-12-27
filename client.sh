@@ -60,6 +60,7 @@ if [[ $import_save == 1 ]]; then
     echo "Imported save: $target"
     exit 0
 fi
+python3 -B "$root/probe/targets.py" validate forge:1.8.9 >/dev/null
 gui="$root/gui/target/debug/nocturne-gui"
 if [[ ! -x $gui ]] \
         || [[ -n $(find "$root/gui/src" "$root/gui/Cargo.toml" "$root/gui/Cargo.lock" \

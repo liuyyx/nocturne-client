@@ -5,7 +5,21 @@ import java.util.List;
 
 /** Host-independent HUD capabilities and pure data transfer objects. */
 public final class HudCapabilities {
+    public static final int DEFAULT_PANEL_BACKGROUND = 0xD9111216;
+    public static final int DEFAULT_PANEL_ACCENT = 0xFF26C69C;
+    public static final int DEFAULT_INVENTORY_SLOT = 0xFF212329;
+    public static final int LEGACY_PANEL_BACKGROUND = 0xD1121417;
+    public static final int LEGACY_PANEL_ACCENT = 0xF226C69C;
+    public static final int LEGACY_INVENTORY_SLOT = 0xEB212429;
+
     private HudCapabilities() {
+    }
+
+    public static int legacyInventoryItemColor(int hash) {
+        int r = Math.round((0.35f + ((hash >> 16) & 0x3F) / 100f) * 255f);
+        int g = Math.round((0.35f + ((hash >> 8) & 0x3F) / 100f) * 255f);
+        int b = Math.round((0.35f + (hash & 0x3F) / 100f) * 255f);
+        return 0xF2000000 | (r << 16) | (g << 8) | b;
     }
 
     public interface Context {
@@ -30,6 +44,49 @@ public final class HudCapabilities {
         Render render();
 
         RuntimeReporter runtime();
+
+        /** Host supports the shared HUD editor/layout mutation surface. */
+        default boolean supportsEditor() {
+            return false;
+        }
+
+        /** Forge target HUD shows the compact health line without ARM/FOOD. */
+        default boolean compactTarget() {
+            return false;
+        }
+
+        /** Forge preserves TargetHud empty/fade transitions. */
+        default boolean targetFade() {
+            return false;
+        }
+
+        /** Forge does not create the Fabric-ready notification on startup. */
+        default boolean readyNotice() {
+            return true;
+        }
+
+        /** Fabric reports idle when an enabled HUD has no content; Forge reports active. */
+        default boolean runtimeRequiresContent() {
+            return true;
+        }
+
+        default int panelBackground() {
+            return DEFAULT_PANEL_BACKGROUND;
+        }
+
+        default int panelAccent() {
+            return DEFAULT_PANEL_ACCENT;
+        }
+
+        default int inventorySlotBackground() {
+            return DEFAULT_INVENTORY_SLOT;
+        }
+
+        default int inventoryItemColor(int hash) {
+            return 0xFF000000 | ((0x60 + ((hash >> 16) & 0x5F)) << 16)
+                    | ((0x60 + ((hash >> 8) & 0x5F)) << 8)
+                    | (0x60 + (hash & 0x5F));
+        }
     }
 
     public interface SettingsView {
@@ -135,12 +192,20 @@ public final class HudCapabilities {
         int textWidth(String text);
 
         int fontHeight();
+
+        default int lineHeight() {
+            return Math.max(1, fontHeight()) + 1;
+        }
     }
 
     public interface Render {
         void fill(int x, int y, int w, int h, int color);
 
         void outline(int x, int y, int w, int h, int color);
+
+        default void outline(int x, int y, int w, int h, int color, int width) {
+            outline(x, y, w, h, color);
+        }
 
         void text(String text, int x, int y, int color);
 

@@ -4958,8 +4958,11 @@
         "inventory"
       ],
       "extra_sources": [
+        "probe/forge189/HudBindings.java",
         "probe/forge189/InventoryBindings.java",
         "probe/forge189/WorldBindings.java",
+        "probe/host/HudCapabilities.java",
+        "probe/host/HudPresenter.java",
         "probe/host/WorldCapabilities.java",
         "probe/host/WorldPresenter.java"
       ],

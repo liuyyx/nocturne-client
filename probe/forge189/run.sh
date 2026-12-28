@@ -57,8 +57,9 @@ if [[ $mode == --product ]]; then
           "$src/Probe.java" "$src/Settings.java" "$src/../OverlayKey.java" \
           "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
           "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
-          "$src/InventoryBindings.java" "$src/WorldBindings.java" \
+          "$src/InventoryBindings.java" "$src/WorldBindings.java" "$src/HudBindings.java" \
           "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" \
+          "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java" \
           "$src/../host/InventoryCapabilities.java" "$src/../host/InventoryRuntime.java" \
           "$src/../host/InventoryTickRunner.java" \
           "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
@@ -113,8 +114,9 @@ if [[ $mode == --markers ]]; then
       "$src/../OverlayKey.java" \
       "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
  "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
- "$src/InventoryBindings.java" "$src/WorldBindings.java" \
+ "$src/InventoryBindings.java" "$src/WorldBindings.java" "$src/HudBindings.java" \
  "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" \
+ "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java" \
  "$src/../host/InventoryCapabilities.java" "$src/../host/InventoryRuntime.java" \
  "$src/../host/InventoryTickRunner.java" \
  "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \

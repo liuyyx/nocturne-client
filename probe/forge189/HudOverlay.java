@@ -83,6 +83,9 @@ public final class HudOverlay {
     private final InventoryRuntime runtime;
     private final Method setUnicodeFlag;
     private final Path stateDir;
+    private final boolean productMode;
+    private HudBindings productBindings;
+    private HudPresenter productPresenter;
 
     private final HudLayout layout = new HudLayout(640, 360);
     private final TargetHud targetHud = new TargetHud();
@@ -179,14 +182,45 @@ public final class HudOverlay {
         this.setUnicodeFlag = unicode;
         String dir = System.getenv("NOCTURNE_STATE");
         this.stateDir = Paths.get(dir == null || dir.isEmpty() ? "hud-state" : dir);
-        loadKeybinds();
         String sc = System.getenv("NOCTURNE_HUD_SCENARIO");
         if (sc != null && !sc.isEmpty()) {
             scenario = sc;
         }
         chinese = "zh".equalsIgnoreCase(System.getenv("NOCTURNE_HUD_LANG"));
+        this.productMode = settings != null
+                && System.getenv("NOCTURNE_HUD_SCENARIO") == null
+                && System.getenv("NOCTURNE_HUD_TARGET") == null;
+        if (!productMode) {
+            loadKeybinds();
+        }
         setupScenario();
-        if (settings != null) {
+        if (productMode) {
+            productBindings = new HudBindings(game, font, drawString, textWidth, resetColor,
+                    screenOpen, settings, runtime, stateDir);
+            final HudOverlay self = this;
+            productPresenter = new HudPresenter(productBindings,
+                    new HudCapabilities.InventoryGuard() {
+                        @Override
+                        public boolean inventoryFaulted() {
+                            return runtime != null
+                                    && runtime.isFaulted(InventoryRuntime.Module.HUD_INVENTORY);
+                        }
+
+                        @Override
+                        public void inventoryFault(RuntimeException error) {
+                            if (runtime != null) {
+                                runtime.fault(InventoryRuntime.Module.HUD_INVENTORY, error, () -> {
+                                    if (self.productPresenter != null) {
+                                        self.productPresenter.clearInventory();
+                                    }
+                                    if (self.productBindings != null) {
+                                        self.productBindings.resetInventoryLog();
+                                    }
+                                });
+                            }
+                        }
+                    });
+        } else if (settings != null) {
             ensureDefaultKeybinds();
         }
         refreshEditorKey();
@@ -235,7 +269,9 @@ public final class HudOverlay {
     }
 
     private void refreshEditorKey() {
-        String key = keybinds.keyFor("editor", "F7");
+        String key = productPresenter != null
+                ? productPresenter.keyFor("editor", "F7")
+                : keybinds.keyFor("editor", "F7");
         if (key.equals(editorKeyToken)) {
             return;
         }
@@ -244,11 +280,17 @@ public final class HudOverlay {
         if (code == Keyboard.KEY_NONE) {
             editorKeyCode = Keyboard.KEY_F7;
             editorKeyLabel = "F7";
+            if (productPresenter != null) {
+                productPresenter.setEditorKeyLabel(editorKeyLabel);
+            }
             System.out.println("[Nocturne] hud editor key invalid=" + key + " fallback=F7");
             return;
         }
         editorKeyCode = code;
         editorKeyLabel = key;
+        if (productPresenter != null) {
+            productPresenter.setEditorKeyLabel(editorKeyLabel);
+        }
         System.out.println("[Nocturne] hud editor key=" + key + " code=" + code);
     }
 
@@ -334,6 +376,10 @@ public final class HudOverlay {
         Object player = playerField.get(game);
         boolean inWorld = world != null && player != null;
         boolean single = inWorld && (Boolean) local.invoke(game);
+        if (productMode) {
+            tickProduct(world, player, inWorld, single);
+            return;
+        }
         if (!inWorld || !single) {
             clearHudRuntime();
             keys.setFocused(false);
@@ -399,6 +445,106 @@ public final class HudOverlay {
         handleKeys(single, focused);
         if (editing) {
             handleEditorMouse();
+        }
+    }
+
+    private void tickProduct(Object world, Object player, boolean inWorld, boolean single)
+            throws ReflectiveOperationException {
+        boolean renderable = inWorld && single;
+        productBindings.updateContext(world, player, renderable);
+        boolean focused = renderable && Display.isActive() && screenOpen.get(game) == null;
+        productBindings.setFocused(focused);
+        if (!renderable) {
+            productPresenter.tick();
+            productPresenter.leaveWorld();
+            productBindings.resetInventoryLog();
+            if (worldRef != null) {
+                worldRef = null;
+                hadWorld = false;
+                System.out.println("[Nocturne] hud left world: cleared target/inventory");
+            }
+            return;
+        }
+        if (world != worldRef) {
+            boolean previous = hadWorld;
+            worldRef = world;
+            hadWorld = true;
+            productBindings.resetInventoryLog();
+            if (previous) {
+                System.out.println("[Nocturne] hud world changed: cleared target/inventory");
+            }
+        }
+        productPresenter.tick();
+        handleProductKeys(single, focused);
+        if (productPresenter.editing()) {
+            handleEditorMouse();
+        }
+    }
+
+    private void handleProductKeys(boolean single, boolean focused)
+            throws ReflectiveOperationException {
+        if (pressed(editorKeyCode) && single && screenOpen.get(game) == null) {
+            if (!productPresenter.editing()) {
+                productPresenter.beginEdit();
+                selected = productPresenter.selected();
+                System.out.println("[Nocturne] hud editor open");
+            } else {
+                productPresenter.saveLayout();
+                productPresenter.commitEdit();
+                System.out.println("[Nocturne] hud editor saved");
+            }
+        }
+        if (pressed(Keyboard.KEY_F9) && single) {
+            productBindings.toggleChinese();
+            System.out.println("[Nocturne] hud language "
+                    + (productBindings.chinese() ? "zh" : "en"));
+        }
+        if (pressed(Keyboard.KEY_F12) && single) {
+            productPresenter.pushNotice("burst" + System.nanoTime(),
+                    "Burst notification with readable payload", "info", false, 4f);
+            System.out.println("[Nocturne] hud notice burst visible="
+                    + productPresenter.noticesVisible() + " pending="
+                    + productPresenter.noticesPending());
+        }
+        if (!productPresenter.editing()) {
+            return;
+        }
+        if (pressed(Keyboard.KEY_ESCAPE)) {
+            productPresenter.cancelEdit();
+            dragMode = 0;
+            System.out.println("[Nocturne] hud editor cancelled");
+            return;
+        }
+        if (pressed(Keyboard.KEY_R)) {
+            productPresenter.resetLayout();
+            System.out.println("[Nocturne] hud layout reset");
+        }
+        if (pressed(Keyboard.KEY_G)) {
+            productPresenter.toggleSelected();
+            System.out.println("[Nocturne] hud toggle " + productPresenter.selected()
+                    + "=" + productPresenter.selectedEnabled());
+        }
+        if (pressed(Keyboard.KEY_LBRACKET)) {
+            productPresenter.lowerSelected();
+        }
+        if (pressed(Keyboard.KEY_RBRACKET)) {
+            productPresenter.raiseSelected();
+        }
+        if (pressed(Keyboard.KEY_UP)) {
+            productPresenter.nudgeSelected(0, -4);
+        }
+        if (pressed(Keyboard.KEY_DOWN)) {
+            productPresenter.nudgeSelected(0, 4);
+        }
+        if (pressed(Keyboard.KEY_LEFT)) {
+            productPresenter.nudgeSelected(-4, 0);
+        }
+        if (pressed(Keyboard.KEY_RIGHT)) {
+            productPresenter.nudgeSelected(4, 0);
+        }
+        if ((Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL))
+                && pressed(Keyboard.KEY_S)) {
+            productPresenter.saveLayout();
         }
     }
 
@@ -951,6 +1097,10 @@ public final class HudOverlay {
     }
 
     private void handleEditorMouse() {
+        if (productMode) {
+            handleProductEditorMouse();
+            return;
+        }
         if (scaledW <= 0 || scaledH <= 0 || Display.getWidth() <= 0 || Display.getHeight() <= 0) {
             return;
         }
@@ -990,7 +1140,54 @@ public final class HudOverlay {
         mouseWasDown = down;
     }
 
+    private void handleProductEditorMouse() {
+        if (scaledW <= 0 || scaledH <= 0 || Display.getWidth() <= 0 || Display.getHeight() <= 0) {
+            return;
+        }
+        int mx = Mouse.getX() * scaledW / Display.getWidth();
+        int my = scaledH - 1 - Mouse.getY() * scaledH / Display.getHeight();
+        boolean down = Mouse.isButtonDown(0);
+        if (down && !mouseWasDown) {
+            HudLayout.Item hit = productPresenter.hit(mx, my);
+            if (hit != null) {
+                selected = hit.id;
+                productPresenter.setSelected(selected);
+                productPresenter.raiseItem(selected);
+                dragStartMx = mx;
+                dragStartMy = my;
+                if (mx >= hit.x + hit.w - 8 && my >= hit.y + hit.h - 8) {
+                    dragMode = 2;
+                    dragStartW = hit.w;
+                    dragStartH = hit.h;
+                } else {
+                    dragMode = 1;
+                    dragStartX = hit.x;
+                    dragStartY = hit.y;
+                }
+            } else {
+                dragMode = 0;
+            }
+        } else if (down && dragMode != 0 && selected != null) {
+            int dx = mx - dragStartMx;
+            int dy = my - dragStartMy;
+            if (dragMode == 1) {
+                productPresenter.moveItem(selected, dragStartX + dx, dragStartY + dy);
+            } else {
+                productPresenter.resizeItem(selected, dragStartW + dx, dragStartH + dy);
+            }
+        } else if (!down) {
+            dragMode = 0;
+        }
+        mouseWasDown = down;
+    }
+
     private void saveLayout() {
+        if (productMode) {
+            if (productPresenter != null) {
+                productPresenter.saveLayout();
+            }
+            return;
+        }
         try {
             Files.createDirectories(stateDir);
             layout.save(stateDir.resolve("hud.conf"));
@@ -1013,6 +1210,10 @@ public final class HudOverlay {
         }
         scaledW = sw;
         scaledH = sh;
+        if (productMode) {
+            renderProduct();
+            return;
+        }
         if (!layoutLoaded) {
             layoutLoaded = true;
             Path path = stateDir.resolve("hud.conf");
@@ -1077,6 +1278,33 @@ public final class HudOverlay {
                 unicodeWarned = true;
                 System.out.println("[Nocturne] hud unicode unavailable: " + e);
             }
+        }
+    }
+
+    private void renderProduct() {
+        applyUnicode(productBindings.chinese());
+        glPushAttrib(GL_ALL_ATTRIB_BITS);
+        glMatrixMode(GL_PROJECTION);
+        glPushMatrix();
+        glLoadIdentity();
+        glOrtho(0, scaledW, scaledH, 0, -1, 1);
+        glMatrixMode(GL_MODELVIEW);
+        glPushMatrix();
+        glLoadIdentity();
+        try {
+            glDisable(GL_LIGHTING);
+            glDisable(GL_DEPTH_TEST);
+            glDisable(GL_ALPHA_TEST);
+            glDisable(GL_CULL_FACE);
+            glDepthMask(false);
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            productPresenter.render(scaledW, scaledH);
+        } finally {
+            glPopMatrix();
+            glMatrixMode(GL_PROJECTION);
+            glPopMatrix();
+            glPopAttrib();
         }
     }
 

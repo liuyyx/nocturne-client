@@ -7,6 +7,12 @@
 
 > R3 补充（2026-12-27，未提交）：Forge 1.8.9 与 Fabric 1.21.1 世界层最终真机 PASS 范围见 `evidence/r3-world-final3-2026-12-27/{forge,1211}/summary.md`（Forge 强制重建 289967B/sha `24be4965…`，tick ore 首帧无重复清理、动态 marks 1→0→1、traj 关闭单条 `world feature traj=false preview cleared`、离世重进；Fabric 1.21.1 强制重建 259710B/sha `15f60b12…`，ore/traj smoke、仅旧文案 `traj preview cleared (disabled)`、names ack active；无 FATAL）；未覆盖：Fabric 实际投掷雪球/straj、names/ESP 截图、多实体/长时稳定/align/fixture，Forge 第二轮 F5/straj、隔离桌面第一轮停止根因未定位、多矿/多实体/长时稳定；其余 Fabric 版本未逐版本真机复测；R3 共享 `WorldPresenter`/`WorldBindings` 为代码主体，下一步 R3 迁 HUD/其他模块或 R4 尚未开始。P12.3 仍非 PASS。
 
+> R3 HUD 切片（2026-12-27，未提交）：Forge 1.8.9 产品路径新增 `HudBindings` + 共享 `HudPresenter` 驱动 7 HUD 组件，编辑器/键位/语言/通知/Inventory 确认快照与 fault 隔离/GL 包装保留；`settings==null`/fixture 保留旧 HudOverlay；Fabric 1.21.1 默认能力保持原行为且 13 ready 构建 PASS。离线 `HudPresenterTest` 56 checks、全纯模型测试、Forge Java8 构建（322865B/sha `a5ad2c4a…`）、targets validate 103/unittest 13、bash -n、sha256 17/17、diff-check PASS（`/tmp/nocturne-r3-hud/`）；未运行真机，Forge HUD 视觉/编辑/GL/Inventory fault 真机回归待补。P12.3 仍非 PASS。
+
+> R3 HUD 审查修复（2026-12-27，未提交）：全关+F7 编辑恢复（编辑态绕过早退/全关补 `logNotices`+`ensureLayout`）、编辑态 G 保留 enabled、target fade/empty 仅非编辑、Forge 旧调色板参数化（Fabric 默认不变）；`HudPresenterTest` 74 checks；Forge 构建 323563B/sha `f42dc90d…`、13 Fabric ready build、纯模型测试、targets validate 103/unittest 13、bash -n、sha 17/17、diff-check PASS（`/tmp/nocturne-r3-hud-fix/`）；未真机，P12.3 仍非 PASS。
+
+> R3 HUD 最终真机（2026-12-28，未提交）：最终证据 `evidence/r3-hud-2026-12-28/{forge,1211}/`、`evidence/r3-hud-editor-2026-12-28/{summary.md,forge/,forge-resize-clean/}`。Forge 1.8.9 产品 7 组件 6 项可见（Target 无命中不显示 self 符合旧语义），F7/F8 编辑器 G/R/方向键/Ctrl+S/Esc、鼠标拖动、clean jar `002b0a12…` 缩放（`inventory_hud 52 136 140 64 → 52 136 152 76`，mode=2/dx/dy/snap4）、`[`/`]` 层序、保存重进、离世重进清理、F8 键位 PASS；缩放早期 FAIL 为 xdotool 坐标偏移/工具限制，已由 `forge-resize-clean/` 修正坐标 PASS 取代。Fabric 1.21.1 全开/全关/恢复/离世 not-ready PASS。未覆盖：Forge Target 准星实体与 No target 淡出真机、F9/中文 unicode、Inventory fault 注入真机、像素级全组件 parity、Fabric 自定义通知/重进。最终离线验证 `/tmp/nocturne-r3-hud-final/`：Forge clean 构建 323932B/sha `002b0a12…`（无 debug 引用）、probe_only 代表、HudPresenterTest 83、纯模型测试、13 Fabric build、validate 103/unittest 13、bash -n、sha 17/17、diff-check PASS；P12.3 仍非 PASS。
+
 ## 验收前置
 
 - 首个原生环境：Linux Niri/XWayland 隔离桌面，RTX 5060，窗口化。

@@ -65,6 +65,12 @@
   - 急转：`turns.py` 结果 `left=73, right=71, pass=true`（[p00-combined-turns.json](p00-combined-turns.json)，[p00-combined-scored.jsonl](p00-combined-scored.jsonl)）。
   - 说明：P00 采集前先做计分板输入；既有 `Probe` 的 `N` 键监听会被聊天中的字母 `n` 触发，切走标签开关，因此计分取计分板输入完成后的 4792 帧段（同一进程、同一世界叠加全开），不是跳过评测。计分板现场截图与原始启动日志见 [14-combined-scoreboard.png](14-combined-scoreboard.png)、[p00-combined-launch.log](p00-combined-launch.log)。
 
+### R3 共享 WorldPresenter 双宿主回归（2026-12-27）
+
+- Forge 1.8.9（`evidence/r3-world-final3-2026-12-27/forge/summary.md`）：强制重建产品 jar `289967 B` / sha256 `24be496533076fb9f8fd53beefb3d4af336e901b67871eebc92996d3b744300f`，含 `WorldOverlay`/`WorldPresenter`/`WorldCapabilities$TickDriver`/`ScanOrigin`；入世预设 `worldOre=true` 仅输出单行 `world feature ore=true`，无重复清理；动态放矿/遮挡/还原 marks `1→0→1`；轨迹关闭仅一条 `world feature traj=false preview cleared`；离世 `world left; cleared world features`、重进恢复 active 且 `worldOre=false/true` 可工作、marks=1；paused/title 截图齐全；无 `frames.jsonl`/FATAL/`world render unavailable`；第二轮末尾脚本 4 连发 request 的 revision 竞态（`Unsupported version or invalid setting`）非产品异常。
+- Fabric 1.21.1（`evidence/r3-world-final3-2026-12-27/1211/summary.md`）：强制重建 `probe.jar 259710 B` / sha256 `15f60b12d26ad5b78aacdec7e4eb562d7549535c0a7be0b94432477752e8b846`；`worldOre` smoke `ores filter=all marks=1 [5,102,0=diamond]`、`ore=false cleared` 单行；`traj preview kind=SNOWBALL axis=y ticks=32` 与 `worldTraj=false` 仅一条旧 Fabric 文案 `traj preview cleared (disabled)`；names ack `names 6 true | active`；无 `frames.jsonl`/FATAL/`world render unavailable`/`world tick unavailable`；启动 Exception 18 为既有离线认证/publickeys/assets/Narrator 告警。
+- 覆盖边界：Fabric 侧未实际投掷雪球/straj、未测 names/ESP 截图；Forge 第二轮为省时未重复 F5/straj；两者未测多矿石/多实体/长时稳定；隔离桌面第一轮自行停止根因未定位（改用 `desktop keep` 后稳定）。`WorldPresenterTest` 与离线构建结果见 `/tmp/nocturne-r3-finalize/`（临时日志非永久证据）。
+
 ## 版本差异与未覆盖（交 P12）
 
 | 版本 | 本轮状态 | 已知/待核对差异 |

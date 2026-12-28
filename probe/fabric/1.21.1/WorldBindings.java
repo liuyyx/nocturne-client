@@ -9,8 +9,9 @@ import nocturne.world.Trajectory;
 
 /** Fabric 1.21.1 host bindings for the shared world presenter. */
 final class WorldBindings implements WorldCapabilities.Context,
-        WorldCapabilities.Camera, WorldCapabilities.Entities, WorldCapabilities.BlockRay,
-        WorldCapabilities.Render, WorldCapabilities.Player, WorldCapabilities.World {
+        WorldCapabilities.ScanOrigin, WorldCapabilities.Camera, WorldCapabilities.Entities,
+        WorldCapabilities.BlockRay, WorldCapabilities.Render, WorldCapabilities.Player,
+        WorldCapabilities.World, WorldCapabilities.SettingsView, WorldCapabilities.RuntimeReporter {
     private final Host host;
     private final class_310 game;
     private final NameTagEntity nameTagEntity = new NameTagEntity();
@@ -36,6 +37,16 @@ final class WorldBindings implements WorldCapabilities.Context,
     WorldBindings(Host host, class_310 game) {
         this.host = host;
         this.game = game;
+    }
+
+    @Override
+    public boolean flag(String id, boolean fallback) {
+        return host.settings.flag(id, fallback);
+    }
+
+    @Override
+    public void runtime(String id, String token) {
+        host.settings.runtime(id, token);
     }
 
     @Override
@@ -66,6 +77,26 @@ final class WorldBindings implements WorldCapabilities.Context,
     @Override
     public WorldCapabilities.World world() {
         return this;
+    }
+
+    @Override
+    public WorldCapabilities.ScanOrigin scanOrigin() {
+        return this;
+    }
+
+    @Override
+    public double scanX() {
+        return eyeX();
+    }
+
+    @Override
+    public double scanY() {
+        return eyeY();
+    }
+
+    @Override
+    public double scanZ() {
+        return eyeZ();
     }
 
     @Override

@@ -5,6 +5,8 @@
 > 说明（2026-12-27）：文中带日期历史段为当时状态；当前状态以文末/最新日期段为准（不改历史内容）。
 > R2 补充（2026-12-27，已提交）：Forge 1.8.9 与 Fabric 1.21.1 产品路径接入共享 `InventoryRuntime`/`InventoryTickRunner`；真机已 PASS 范围见 `evidence/r2-inventory-{1211,forge,fix,final,final2}-2026-12-27/`（Stealer apple+sword、InvManager 排序、HUD 确认快照、Forge 快速关闭无写入、NameTags/1211 离世重进；final2 双宿主 PASS：Fabric apple/InvManager/START apply 无 confirm-mismatch，Forge apple/InvManager 无 confirm-mismatch）；缺失：A→B 双箱切换/计划中手动改槽真机、故障 GUI `module-failed` 真机（无 fault UI 真机）、Fabric 其余版本。P12.3 仍非 PASS。
 
+> R3 补充（2026-12-27，未提交）：Forge 1.8.9 与 Fabric 1.21.1 世界层最终真机 PASS 范围见 `evidence/r3-world-final3-2026-12-27/{forge,1211}/summary.md`（Forge 强制重建 289967B/sha `24be4965…`，tick ore 首帧无重复清理、动态 marks 1→0→1、traj 关闭单条 `world feature traj=false preview cleared`、离世重进；Fabric 1.21.1 强制重建 259710B/sha `15f60b12…`，ore/traj smoke、仅旧文案 `traj preview cleared (disabled)`、names ack active；无 FATAL）；未覆盖：Fabric 实际投掷雪球/straj、names/ESP 截图、多实体/长时稳定/align/fixture，Forge 第二轮 F5/straj、隔离桌面第一轮停止根因未定位、多矿/多实体/长时稳定；其余 Fabric 版本未逐版本真机复测；R3 共享 `WorldPresenter`/`WorldBindings` 为代码主体，下一步 R3 迁 HUD/其他模块或 R4 尚未开始。P12.3 仍非 PASS。
+
 ## 验收前置
 
 - 首个原生环境：Linux Niri/XWayland 隔离桌面，RTX 5060，窗口化。

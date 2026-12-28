@@ -4958,7 +4958,10 @@
         "inventory"
       ],
       "extra_sources": [
-        "probe/forge189/InventoryBindings.java"
+        "probe/forge189/InventoryBindings.java",
+        "probe/forge189/WorldBindings.java",
+        "probe/host/WorldCapabilities.java",
+        "probe/host/WorldPresenter.java"
       ],
       "jdk": 8,
       "release": 8,

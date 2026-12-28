@@ -17,6 +17,7 @@ targets_mod = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(targets_mod)
 
 WORLD_PRESENTER_TARGETS = {
+    "forge:1.8.9",
     "fabric:1.14", "fabric:1.14.1", "fabric:1.14.2", "fabric:1.14.3", "fabric:1.14.4",
     "fabric:1.15.2", "fabric:1.16.2", "fabric:1.16.3", "fabric:1.16.4", "fabric:1.16.5",
     "fabric:1.17", "fabric:1.17.1", "fabric:1.18", "fabric:1.18.1", "fabric:1.18.2",

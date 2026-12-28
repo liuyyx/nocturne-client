@@ -20,13 +20,17 @@ public final class WorldPresenter {
     private static final int ORE_RADIUS = 8;
     private static final Set<OreCatalog.Ore> ORE_FILTER = EnumSet.allOf(OreCatalog.Ore.class);
 
-    private final Settings settings;
+    private final WorldCapabilities.SettingsView settings;
+    private final WorldCapabilities.RuntimeReporter runtime;
     private final WorldCapabilities.Camera camera;
     private final WorldCapabilities.Entities entities;
     private final WorldCapabilities.BlockRay blocks;
     private final WorldCapabilities.Render render;
     private final WorldCapabilities.Player player;
     private final WorldCapabilities.World world;
+    private final WorldCapabilities.ScanOrigin scanOrigin;
+    private final boolean oreOnTick;
+    private final String trajDisabledMessage;
     private final boolean legacyNames;
     private final double[] bounds = new double[6];
     private final Trajectory.Preview preview = new Trajectory.Preview();
@@ -74,19 +78,82 @@ public final class WorldPresenter {
     private boolean rayFailed;
     private boolean rayUnavailableLogged;
 
-    public WorldPresenter(Settings settings, WorldCapabilities.Context context) {
-        this(settings, context, true);
+    public WorldPresenter(WorldCapabilities.SettingsView settings,
+            WorldCapabilities.RuntimeReporter runtime, WorldCapabilities.Context context) {
+        this(settings, runtime, context, true);
     }
 
-    public WorldPresenter(Settings settings, WorldCapabilities.Context context, boolean legacyNames) {
+    public WorldPresenter(WorldCapabilities.SettingsView settings,
+            WorldCapabilities.RuntimeReporter runtime, WorldCapabilities.Context context,
+            boolean legacyNames) {
         this.settings = settings;
+        this.runtime = runtime;
         this.camera = context.camera();
         this.entities = context.entities();
         this.blocks = context.blocks();
         this.render = context.render();
         this.player = context.player();
         this.world = context.world();
+        this.scanOrigin = context.scanOrigin();
+        WorldCapabilities.TickDriver tickDriver = context.tickDriver();
+        this.oreOnTick = tickDriver != null && tickDriver.oreScanOnTick();
+        this.trajDisabledMessage = context.trajDisabledMessage();
         this.legacyNames = legacyNames;
+    }
+
+    /** Clears world-local state and runtime tokens on world leave/switch. */
+    public void leaveWorld() {
+        preview.cancel();
+        resetPreview();
+        resetOreState(false);
+        wasTrajOn = false;
+        wasOreOn = false;
+        lastWorld = null;
+        clearedLogged = false;
+        rayAvailable = true;
+        rayFailed = false;
+        rayUnavailableLogged = false;
+        runtime.runtime("worldEsp", null);
+        runtime.runtime("worldOre", null);
+        runtime.runtime("worldTraj", null);
+        if (legacyNames) {
+            runtime.runtime("names", null);
+        }
+    }
+
+    /** Client-tick driven ore scan cadence for hosts that opt into TickDriver. */
+    public void tick() {
+        if (!oreOnTick) {
+            return;
+        }
+        Object currentWorld = world.worldObject();
+        if (currentWorld != lastWorld) {
+            lastWorld = currentWorld;
+            resetPreview();
+            resetOreState(false);
+            wasOreOn = settings.flag("worldOre", false);
+        }
+        if (!settings.flag("worldOre", false)) {
+            return;
+        }
+        if (!wasOreOn) {
+            enableOre();
+        }
+        if (oreRayAvailable) {
+            oreTicks++;
+            if (oreTicks % 10 == 0) {
+                updateOres(scanOrigin.scanX(), scanOrigin.scanY(), scanOrigin.scanZ());
+            }
+        }
+    }
+
+    private void enableOre() {
+        wasOreOn = true;
+        oreTicks = 0;
+        lastOreLog = "";
+        oreRayAvailable = true;
+        oreRayUnavailableLogged = false;
+        System.out.println("[Nocturne] world feature ore=true");
     }
 
     public void render(int width, int height, float partial) {
@@ -95,15 +162,15 @@ public final class WorldPresenter {
         boolean trajOn = settings.flag("worldTraj", false);
         boolean oreOn = settings.flag("worldOre", false);
         if (legacyNames) {
-            settings.runtime("names", namesOn ? "active" : null);
+            runtime.runtime("names", namesOn ? "active" : null);
         }
-        settings.runtime("worldEsp", espOn ? "active" : null);
-        settings.runtime("worldOre", oreOn ? "active" : null);
+        runtime.runtime("worldEsp", espOn ? "active" : null);
+        runtime.runtime("worldOre", oreOn ? "active" : null);
         if (!namesOn && !espOn && !trajOn && !oreOn) {
             if (!wasTrajOn && !wasOreOn && !preview.active() && lastMarks.isEmpty()
                     && loggedKind == null && aimKind == null && !clearedLogged
                     && rayAvailable && !rayFailed && !rayUnavailableLogged) {
-                settings.runtime("worldTraj", null);
+                runtime.runtime("worldTraj", null);
                 return;
             }
             Object currentWorld = world.worldObject();
@@ -116,7 +183,7 @@ public final class WorldPresenter {
                 preview.cancel();
             }
             if (wasTrajOn) {
-                System.out.println("[Nocturne] traj preview cleared (disabled)");
+                System.out.println(trajDisabledMessage);
             }
             wasTrajOn = false;
             loggedKind = null;
@@ -125,7 +192,7 @@ public final class WorldPresenter {
             rayAvailable = true;
             rayFailed = false;
             rayUnavailableLogged = false;
-            settings.runtime("worldTraj", null);
+            runtime.runtime("worldTraj", null);
             if (wasOreOn || !lastMarks.isEmpty()) {
                 resetOreState(true);
                 wasOreOn = false;
@@ -136,7 +203,12 @@ public final class WorldPresenter {
         if (currentWorld != lastWorld) {
             lastWorld = currentWorld;
             resetPreview();
-            resetOreState(true);
+            if (oreOnTick) {
+                resetOreState(false);
+                wasOreOn = oreOn;
+            } else {
+                resetOreState(true);
+            }
         }
         int fontHeight = render.fontHeight();
         double cx = camera.eyeX();
@@ -150,7 +222,7 @@ public final class WorldPresenter {
                 if (preview.active()) {
                     preview.cancel();
                 }
-                System.out.println("[Nocturne] traj preview cleared (disabled)");
+                System.out.println(trajDisabledMessage);
             }
             wasTrajOn = false;
             loggedKind = null;
@@ -159,11 +231,11 @@ public final class WorldPresenter {
             rayAvailable = true;
             rayFailed = false;
             rayUnavailableLogged = false;
-            settings.runtime("worldTraj", null);
+            runtime.runtime("worldTraj", null);
         } else {
             wasTrajOn = true;
             updateTrajectory(partial);
-            settings.runtime("worldTraj", preview.active() ? "active" : "idle");
+            runtime.runtime("worldTraj", preview.active() ? "active" : "idle");
         }
         if (!oreOn) {
             if (wasOreOn) {
@@ -172,17 +244,12 @@ public final class WorldPresenter {
             }
         } else {
             if (!wasOreOn) {
-                wasOreOn = true;
-                oreTicks = 0;
-                lastOreLog = "";
-                oreRayAvailable = true;
-                oreRayUnavailableLogged = false;
-                System.out.println("[Nocturne] world feature ore=true");
+                enableOre();
             }
-            if (oreRayAvailable) {
+            if (!oreOnTick && oreRayAvailable) {
                 oreTicks++;
                 if (oreTicks % 10 == 0) {
-                    updateOres(cx, cy, cz);
+                    updateOres(scanOrigin.scanX(), scanOrigin.scanY(), scanOrigin.scanZ());
                 }
             }
         }
@@ -480,19 +547,31 @@ public final class WorldPresenter {
         if (result == null) {
             return;
         }
+        int lastX = 0;
+        int lastY = 0;
+        boolean have = false;
         for (double[] point : result.path) {
             double[] projected = ReferenceProjection.bounds(width, height, fov,
                     cx, cy, cz, yaw, pitch, point[0], point[1], point[2], 0, 0,
                     fontHeight, bounds);
             if (projected == null) {
+                have = false;
                 continue;
             }
             int x = (int) Math.round(projected[4]);
             int y = (int) Math.round(projected[5] + 12 + fontHeight);
             if (x < 1 || y < 1 || x >= width - 1 || y >= height - 1) {
+                have = false;
                 continue;
             }
-            render.outline(x - 1, y - 1, 2, 2, TRAJ_COLOR);
+            if (!have) {
+                render.line(x, y, x, y, TRAJ_COLOR, 2);
+            } else if (x != lastX || y != lastY) {
+                render.line(lastX, lastY, x, y, TRAJ_COLOR, 2);
+            }
+            lastX = x;
+            lastY = y;
+            have = true;
         }
         double[] end = ReferenceProjection.bounds(width, height, fov,
                 cx, cy, cz, yaw, pitch, result.x, result.y, result.z, 0.15, 0.15,
@@ -501,7 +580,7 @@ public final class WorldPresenter {
             int[] clip = Esp2D.clip(end[0], end[1], end[2], end[3], width, height);
             if (clip != null) {
                 render.outline(clip[0], clip[1], Math.max(2, clip[2] - clip[0]),
-                        Math.max(2, clip[3] - clip[1]), TRAJ_COLOR);
+                        Math.max(2, clip[3] - clip[1]), TRAJ_COLOR, 1);
             }
         }
     }

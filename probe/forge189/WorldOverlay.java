@@ -86,6 +86,8 @@ final class WorldOverlay {
     private final Method local;
     private final Field screenOpen;
     private final Settings settings;
+    private final WorldBindings worldBindings;
+    private final WorldPresenter worldPresenter;
 
     private final Class<?> stand;
     private final Class<?> living;
@@ -124,6 +126,9 @@ final class WorldOverlay {
     private final Field vecX;
     private final Field vecY;
     private final Field vecZ;
+    private Method blockPosGetX;
+    private Method blockPosGetY;
+    private Method blockPosGetZ;
     private boolean rayAvailable;
 
     private final boolean namesFeature;
@@ -151,6 +156,20 @@ final class WorldOverlay {
     private double nameTagCz;
     private float nameTagYaw;
     private float nameTagPitch;
+    private Object sharedWorld;
+    private Object sharedLastWorld;
+    private Object sharedPlayer;
+    private Object sharedCameraEntity;
+    private double sharedCameraX;
+    private double sharedCameraY;
+    private double sharedCameraZ;
+    private float sharedViewYaw;
+    private float sharedViewPitch;
+    private float sharedFov;
+    private double sharedScanX;
+    private double sharedScanY;
+    private double sharedScanZ;
+    private long sharedWorldGeneration;
     private final VisibleOres visibleOres = new VisibleOres();
     private Set<OreCatalog.Ore> oreFilter = EnumSet.allOf(OreCatalog.Ore.class);
     private String lastOreLog = "";
@@ -417,6 +436,9 @@ final class WorldOverlay {
 
             blockPosClass = Class.forName("net.minecraft.util.BlockPos");
             blockPosCtor = blockPosClass.getConstructor(int.class, int.class, int.class);
+            blockPosGetX = firstMethodAny(blockPosClass, "getX", "func_177958_n");
+            blockPosGetY = firstMethodAny(blockPosClass, "getY", "func_177956_o");
+            blockPosGetZ = firstMethodAny(blockPosClass, "getZ", "func_177952_p");
             getBlockState = firstMethod(worldField.getType(), "func_180495_p", blockPosClass);
             Class<?> stateClass = Class.forName("net.minecraft.block.state.IBlockState");
             getBlock = findMethod(stateClass, "net.minecraft.block.Block", 0);
@@ -516,6 +538,26 @@ final class WorldOverlay {
             productTrajAvailable = false;
         }
         nameTagPresenter = settings == null ? null : new NameTagPresenter(new ForgeNameTagAdapter());
+        if (settings != null && !align) {
+            worldBindings = new WorldBindings(this, settings);
+            worldPresenter = new WorldPresenter(worldBindings, worldBindings, worldBindings, false);
+        } else {
+            worldBindings = null;
+            worldPresenter = null;
+        }
+    }
+
+    private static Method firstMethodAny(Class<?> owner, String... names) {
+        for (String name : names) {
+            try {
+                Method method = owner.getMethod(name);
+                method.setAccessible(true);
+                return method;
+            } catch (NoSuchMethodException ignored) {
+                // Try next mapping name.
+            }
+        }
+        return null;
     }
 
     private static Class<?> optionalClass(String name) {
@@ -905,6 +947,18 @@ final class WorldOverlay {
         settings.runtime(id, token);
     }
 
+    private void logProductEnabledFeatures() {
+        boolean names = settings != null && settings.flag("names", false);
+        boolean esp = settings != null && settings.flag("worldEsp", false);
+        boolean traj = settings != null && settings.flag("worldTraj", false);
+        boolean ore = settings != null && settings.flag("worldOre", false);
+        System.out.println("[Nocturne] world enabled features="
+                + (names ? "names," : "") + (esp ? "esp," : "")
+                + (traj ? "traj," : "") + (ore ? "ore" : "")
+                + " scale=" + (settings == null ? 100 : settings.nameScale())
+                + " color=" + String.format("%06x", tagColor));
+    }
+
     private void setOre(boolean next) {
         if (oreOn == next) {
             return;
@@ -931,6 +985,54 @@ final class WorldOverlay {
             Object world = level();
             Object player = player();
             boolean inWorld = world != null && player != null && (Boolean) local.invoke(game);
+            if (worldPresenter != null) {
+                if (settings != null) {
+                    syncNameTagWorld(world, inWorld);
+                    setNames(settings.flag("names", false));
+                }
+                if (nameTagPresenter != null) {
+                    nameTagPresenter.tick();
+                }
+                if (!inWorld) {
+                    clearSharedTickState();
+                    worldPresenter.leaveWorld();
+                    if (lastLevel != null) {
+                        System.out.println("[Nocturne] world left; cleared world features");
+                        lastLevel = null;
+                    }
+                    tracked.clear();
+                    clearWorldCaches();
+                    return;
+                }
+                syncSharedTickState(world, player);
+                if (lastLevel != world) {
+                    lastLevel = world;
+                    worldPresenter.leaveWorld();
+                    if (!worldLogged) {
+                        worldLogged = true;
+                        logProductEnabledFeatures();
+                    } else {
+                        System.out.println("[Nocturne] world entered; marks reset");
+                    }
+                    tracked.clear();
+                    clearWorldCaches();
+                }
+                boolean esp = settings.flag("worldEsp", false);
+                if (esp != espOn) {
+                    espOn = esp;
+                    System.out.println("[Nocturne] world feature esp=" + esp);
+                }
+                boolean traj = settings.flag("worldTraj", false);
+                if (traj != trajOn) {
+                    trajOn = traj;
+                    if (traj) {
+                        System.out.println("[Nocturne] world feature traj=true");
+                    }
+                }
+                worldPresenter.tick();
+                trackProjectiles(world);
+                return;
+            }
             if (settings != null) {
                 syncNameTagWorld(world, inWorld);
             }
@@ -1527,6 +1629,25 @@ final class WorldOverlay {
             float fov = fovMethod.getParameterCount() == 2
                     ? (Float) fovMethod.invoke(entityRenderer, t, true)
                     : (Float) fovMethod.invoke(entityRenderer, t);
+            if (worldPresenter != null) {
+                sharedWorld = world;
+                sharedPlayer = player;
+                sharedCameraEntity = cameraEntity;
+                sharedCameraX = cx;
+                sharedCameraY = cy;
+                sharedCameraZ = cz;
+                sharedViewYaw = viewYaw;
+                sharedViewPitch = viewPitch;
+                sharedFov = fov;
+                sharedScanX = current[0].getDouble(cameraEntity);
+                sharedScanY = current[1].getDouble(cameraEntity)
+                        + (Float) eyeHeight.invoke(cameraEntity);
+                sharedScanZ = current[2].getDouble(cameraEntity);
+                if (world != sharedLastWorld) {
+                    sharedLastWorld = world;
+                    sharedWorldGeneration++;
+                }
+            }
             if (settings != null) {
                 syncNameTagWorld(world, true);
                 nameTagPlayer = player;
@@ -1555,30 +1676,37 @@ final class WorldOverlay {
                 glDepthMask(false);
                 glDisable(GL_CULL_FACE);
                 int fontHeight = Math.max(1, Math.round(16 * tagFactor()));
-                if (oreOn) {
-                    drawOres(w, h, fov, cx, cy, cz, viewYaw, viewPitch);
-                }
-                if (world != null && (settings == null || espOn || align)) {
-                    drawEntities(world, cameraEntity, player, t, w, h, fov, cx, cy, cz,
-                            viewYaw, viewPitch, fontHeight);
-                }
-                if (nameTagPresenter != null) {
-                    nameTagPresenter.render(t);
-                }
-                if (settings != null && trajOn && rayAvailable) {
-                    updateProductPreview(world, player, playerX, playerY - 0.1, playerZ,
-                            playerYaw, playerPitch);
-                } else if (settings != null && trajOn && !rayAvailable && preview.active()) {
-                    // 射线不可用时取消旧预览，避免继续绘制过期轨迹。
-                    // Cancel stale preview when raycast is unavailable so old trajectory is not drawn.
-                    preview.cancel();
-                    previewKind = null;
-                    productLoggedKind = null;
-                    productClearedLogged = false;
-                    productAimKind = null;
-                }
-                if (trajOn && preview.active() && preview.result() != null) {
-                    drawPreview(w, h, fov, cx, cy, cz, viewYaw, viewPitch, fontHeight);
+                if (worldPresenter != null) {
+                    worldPresenter.render(w, h, t);
+                    if (nameTagPresenter != null) {
+                        nameTagPresenter.render(t);
+                    }
+                } else {
+                    if (oreOn) {
+                        drawOres(w, h, fov, cx, cy, cz, viewYaw, viewPitch);
+                    }
+                    if (world != null && (settings == null || espOn || align)) {
+                        drawEntities(world, cameraEntity, player, t, w, h, fov, cx, cy, cz,
+                                viewYaw, viewPitch, fontHeight);
+                    }
+                    if (nameTagPresenter != null) {
+                        nameTagPresenter.render(t);
+                    }
+                    if (settings != null && trajOn && rayAvailable) {
+                        updateProductPreview(world, player, playerX, playerY - 0.1, playerZ,
+                                playerYaw, playerPitch);
+                    } else if (settings != null && trajOn && !rayAvailable && preview.active()) {
+                        // 射线不可用时取消旧预览，避免继续绘制过期轨迹。
+                        // Cancel stale preview when raycast is unavailable so old trajectory is not drawn.
+                        preview.cancel();
+                        previewKind = null;
+                        productLoggedKind = null;
+                        productClearedLogged = false;
+                        productAimKind = null;
+                    }
+                    if (trajOn && preview.active() && preview.result() != null) {
+                        drawPreview(w, h, fov, cx, cy, cz, viewYaw, viewPitch, fontHeight);
+                    }
                 }
             } finally {
                 glPopMatrix();
@@ -1805,6 +1933,382 @@ final class WorldOverlay {
         glVertex2i(x + w, y + h);
         glVertex2i(x, y + h);
         glEnd();
+    }
+
+    private void clearSharedTickState() {
+        sharedWorld = null;
+        sharedPlayer = null;
+        sharedCameraEntity = null;
+        sharedLastWorld = null;
+    }
+
+    private void syncSharedTickState(Object world, Object player)
+            throws ReflectiveOperationException {
+        sharedWorld = world;
+        sharedPlayer = player;
+        if (world != sharedLastWorld) {
+            sharedLastWorld = world;
+            sharedWorldGeneration++;
+        }
+        Object camera = cameraView.invoke(game);
+        if (camera == null) {
+            camera = player;
+        }
+        sharedCameraEntity = camera;
+        sharedScanX = current[0].getDouble(camera);
+        sharedScanY = current[1].getDouble(camera) + (Float) eyeHeight.invoke(camera);
+        sharedScanZ = current[2].getDouble(camera);
+    }
+
+    Object sharedWorldObject() {
+        return sharedWorld;
+    }
+
+    long sharedGeneration() {
+        return sharedWorldGeneration;
+    }
+
+    double sharedCameraX() {
+        return sharedCameraX;
+    }
+
+    double sharedCameraY() {
+        return sharedCameraY;
+    }
+
+    double sharedCameraZ() {
+        return sharedCameraZ;
+    }
+
+    float sharedViewYaw() {
+        return sharedViewYaw;
+    }
+
+    float sharedViewPitch() {
+        return sharedViewPitch;
+    }
+
+    float sharedFov() {
+        return sharedFov;
+    }
+
+    double sharedScanX() {
+        return sharedScanX;
+    }
+
+    double sharedScanY() {
+        return sharedScanY;
+    }
+
+    double sharedScanZ() {
+        return sharedScanZ;
+    }
+
+    int sharedThirdPersonView() {
+        return thirdPersonView();
+    }
+
+    Object sharedPlayerObject() {
+        return sharedPlayer;
+    }
+
+    double sharedPlayerEyeX(float partial) {
+        Object p = sharedPlayer;
+        if (p == null) {
+            return sharedCameraX;
+        }
+        try {
+            return position(p, 0, partial);
+        } catch (IllegalAccessException error) {
+            return sharedCameraX;
+        }
+    }
+
+    double sharedPlayerEyeY(float partial) {
+        Object p = sharedPlayer;
+        if (p == null) {
+            return sharedCameraY;
+        }
+        try {
+            return position(p, 1, partial) + (Float) eyeHeight.invoke(p);
+        } catch (ReflectiveOperationException error) {
+            return sharedCameraY;
+        }
+    }
+
+    double sharedPlayerEyeZ(float partial) {
+        Object p = sharedPlayer;
+        if (p == null) {
+            return sharedCameraZ;
+        }
+        try {
+            return position(p, 2, partial);
+        } catch (IllegalAccessException error) {
+            return sharedCameraZ;
+        }
+    }
+
+    double sharedPlayerX() {
+        Object p = sharedPlayer;
+        if (p == null) {
+            return 0.0;
+        }
+        try {
+            return current[0].getDouble(p);
+        } catch (IllegalAccessException error) {
+            return 0.0;
+        }
+    }
+
+    double sharedPlayerY() {
+        Object p = sharedPlayer;
+        if (p == null) {
+            return 0.0;
+        }
+        try {
+            return current[1].getDouble(p);
+        } catch (IllegalAccessException error) {
+            return 0.0;
+        }
+    }
+
+    double sharedPlayerZ() {
+        Object p = sharedPlayer;
+        if (p == null) {
+            return 0.0;
+        }
+        try {
+            return current[2].getDouble(p);
+        } catch (IllegalAccessException error) {
+            return 0.0;
+        }
+    }
+
+    float sharedPlayerYaw(float partial) {
+        Object p = sharedPlayer;
+        if (p == null) {
+            return sharedViewYaw;
+        }
+        try {
+            return lerpYaw(previousYaw.getFloat(p), yaw.getFloat(p), partial);
+        } catch (IllegalAccessException error) {
+            return sharedViewYaw;
+        }
+    }
+
+    float sharedPlayerPitch(float partial) {
+        Object p = sharedPlayer;
+        if (p == null) {
+            return sharedViewPitch;
+        }
+        try {
+            return previousPitch.getFloat(p)
+                    + (pitch.getFloat(p) - previousPitch.getFloat(p)) * partial;
+        } catch (IllegalAccessException error) {
+            return sharedViewPitch;
+        }
+    }
+
+    Trajectory.Kind sharedHeldKind() {
+        return heldThrowable(sharedPlayer);
+    }
+
+    List<WorldCapabilities.EntityView> sharedEntities(float partial) {
+        List<WorldCapabilities.EntityView> result = new ArrayList<>();
+        Object world = sharedWorld;
+        Object playerObj = sharedPlayer;
+        Object cameraObj = sharedCameraEntity;
+        if (world == null) {
+            return result;
+        }
+        try {
+            for (Object target : (List<?>) entities.get(world)) {
+                if (target == playerObj || target == cameraObj) {
+                    continue;
+                }
+                String label = (String) name.invoke(target);
+                if ((label == null || label.isEmpty()) && entityName != null) {
+                    label = (String) entityName.invoke(target);
+                }
+                if (label == null || label.isEmpty()) {
+                    label = "Entity";
+                }
+                boolean fixture = stand.isInstance(target) && NameTagStyle.isFixture(label);
+                boolean isLiving = living.isInstance(target);
+                if (!fixture && !isLiving) {
+                    continue;
+                }
+                double tx = position(target, 0, partial);
+                double ty = position(target, 1, partial);
+                double tz = position(target, 2, partial);
+                double entityWidth = width.getFloat(target);
+                double entityHeight = height.getFloat(target);
+                boolean visible = visibility(world, sharedCameraX, sharedCameraY, sharedCameraZ,
+                        tx, ty, tz, entityWidth / 2.0, entityHeight)
+                        == Esp2D.Visibility.VISIBLE;
+                result.add(new WorldCapabilities.EntityView(
+                        System.identityHashCode(target), label, isLiving, fixture, false,
+                        tx, ty, tz, entityWidth, entityHeight, visible));
+            }
+        } catch (ReflectiveOperationException error) {
+            if (!unavailableLogged) {
+                unavailableLogged = true;
+                System.err.println("[Nocturne] world render unavailable: " + error);
+            }
+        }
+        return result;
+    }
+
+    WorldCapabilities.RayHit sharedRaycast(Object world, double x0, double y0, double z0,
+            double x1, double y1, double z1) {
+        if (world == null || !rayAvailable) {
+            throw new IllegalStateException("raycast unavailable");
+        }
+        RayHit hit = ray(world, x0, y0, z0, x1, y1, z1);
+        if (!rayAvailable) {
+            throw new IllegalStateException("raycast unavailable");
+        }
+        if (hit == null) {
+            return null;
+        }
+        if (blockPosGetX == null || blockPosGetY == null || blockPosGetZ == null) {
+            throw new IllegalStateException("raycast block position unavailable");
+        }
+        int bx = coordinate(hit.pos, blockPosGetX);
+        int by = coordinate(hit.pos, blockPosGetY);
+        int bz = coordinate(hit.pos, blockPosGetZ);
+        double dx = Math.abs(x1 - x0);
+        double dy = Math.abs(y1 - y0);
+        double dz = Math.abs(z1 - z0);
+        double[] distance = {
+            Math.abs(hit.x - Math.rint(hit.x)),
+            Math.abs(hit.y - Math.rint(hit.y)),
+            Math.abs(hit.z - Math.rint(hit.z))
+        };
+        int best = 0;
+        if (distance[1] < distance[best]) {
+            best = 1;
+        }
+        if (distance[2] < distance[best]) {
+            best = 2;
+        }
+        if (distance[best] > 1e-3) {
+            if (dy >= dx && dy >= dz) {
+                best = 1;
+            } else if (dz >= dx) {
+                best = 2;
+            }
+        }
+        String axis = best == 0 ? "X" : best == 1 ? "Y" : "Z";
+        return new WorldCapabilities.RayHit(bx, by, bz, hit.x, hit.y, hit.z, axis);
+    }
+
+    private static int coordinate(Object pos, Method method) {
+        try {
+            return ((Number) method.invoke(pos)).intValue();
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("raycast block position unavailable", error);
+        }
+    }
+
+    int sharedBlockId(Object world, int x, int y, int z) {
+        return blockIdAt(world, x, y, z);
+    }
+
+    boolean sharedIsAir(Object world, int x, int y, int z) {
+        return sharedBlockId(world, x, y, z) == 0;
+    }
+
+    boolean sharedSolid(Object world, int x, int y, int z) {
+        return opaqueAt(world, x, y, z);
+    }
+
+    String sharedBlockName(Object world, int x, int y, int z) {
+        OreCatalog.Ore ore = OreCatalog.ore(sharedBlockId(world, x, y, z));
+        if (ore == null) {
+            return "";
+        }
+        switch (ore) {
+            case COAL:
+                return "coal_ore";
+            case IRON:
+                return "iron_ore";
+            case GOLD:
+                return "gold_ore";
+            case DIAMOND:
+                return "diamond_ore";
+            case REDSTONE:
+                return "redstone_ore";
+            case LAPIS:
+                return "lapis_ore";
+            case EMERALD:
+                return "emerald_ore";
+            case QUARTZ:
+                return "nether_quartz_ore";
+            default:
+                return "";
+        }
+    }
+
+    void sharedOutline(int x, int y, int w, int h, int color) {
+        sharedOutline(x, y, w, h, color, 1);
+    }
+
+    void sharedOutline(int x, int y, int w, int h, int color, int lineWidth) {
+        int alpha = color == TRAJ_COLOR ? 255 : color == ORE_COLOR ? 230 : ESP_ALPHA;
+        outline(x, y, w, h, color, alpha, lineWidth);
+    }
+
+    void sharedLine(int x0, int y0, int x1, int y1, int color, int width) {
+        glDisable(GL_TEXTURE_2D);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4ub((byte) (color >> 16), (byte) (color >> 8), (byte) color, (byte) 255);
+        glLineWidth(width);
+        glBegin(org.lwjgl.opengl.GL11.GL_LINES);
+        glVertex2i(x0, y0);
+        glVertex2i(x1, y1);
+        glEnd();
+    }
+
+    void sharedCentered(String text, int x, int y, int color) {
+        if (color == 0xFFFFE0A0) {
+            centered(text, x, y, color, 0.5f, false);
+            return;
+        }
+        centered(text, x, y, 0xFF000000 | (color & 0xFFFFFF), tagFactor(), true);
+    }
+
+    void sharedFill(int x, int y, int w, int h, int color) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        glDisable(GL_TEXTURE_2D);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        int alpha = (color >>> 24) == 0 ? 255 : (color >>> 24);
+        glColor4ub((byte) (color >> 16), (byte) (color >> 8), (byte) color, (byte) alpha);
+        glBegin(org.lwjgl.opengl.GL11.GL_QUADS);
+        glVertex2i(x, y);
+        glVertex2i(x + w, y);
+        glVertex2i(x + w, y + h);
+        glVertex2i(x, y + h);
+        glEnd();
+    }
+
+    int sharedTextWidth(String text) {
+        if (text == null || text.isEmpty()) {
+            return 0;
+        }
+        try {
+            return (Integer) textWidth.invoke(font, text);
+        } catch (ReflectiveOperationException error) {
+            return text.length() * 6;
+        }
+    }
+
+    int sharedFontHeight() {
+        return Math.max(1, Math.round(16 * tagFactor()));
     }
 
     private void syncNameTagWorld(Object world, boolean inWorld) {

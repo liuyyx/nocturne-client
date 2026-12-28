@@ -54,7 +54,8 @@ public final class Host extends Markers implements ClientModInitializer {
                         },
                         () -> game.field_1729.method_1610(),
                         () -> game.field_1729.method_1612()));
-                worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
+                WorldBindings worldBindings = new WorldBindings(this, game);
+                worldPresenter = new WorldPresenter(worldBindings, worldBindings, worldBindings);
                 killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
                 scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
                 stealer = new StealerPresenter(new StealerBindings(game, settings));

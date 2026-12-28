@@ -49,7 +49,8 @@ public final class Host extends Markers implements ClientModInitializer {
             throw new IllegalStateException(error);
         }
         if (settings != null) {
-            worldPresenter = new WorldPresenter(settings, new WorldBindings(this, game));
+            WorldBindings worldBindings = new WorldBindings(this, game);
+            worldPresenter = new WorldPresenter(worldBindings, worldBindings, worldBindings);
             killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
             scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
             stealer = new StealerPresenter(new StealerBindings(game, settings));

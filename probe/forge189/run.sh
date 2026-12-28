@@ -57,10 +57,11 @@ if [[ $mode == --product ]]; then
           "$src/Probe.java" "$src/Settings.java" "$src/../OverlayKey.java" \
           "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
           "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
-          "$src/InventoryBindings.java" \
+          "$src/InventoryBindings.java" "$src/WorldBindings.java" \
           "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" \
           "$src/../host/InventoryCapabilities.java" "$src/../host/InventoryRuntime.java" \
           "$src/../host/InventoryTickRunner.java" \
+          "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
           "$src/../hud/"*.java "$src/../world/"*.java \
           "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
           "$src/../config/CameraView.java" "$src/../combat/"*.java "$src/../movement/"*.java \
@@ -112,10 +113,11 @@ if [[ $mode == --markers ]]; then
       "$src/../OverlayKey.java" \
       "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
  "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
- "$src/InventoryBindings.java" \
+ "$src/InventoryBindings.java" "$src/WorldBindings.java" \
  "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" \
  "$src/../host/InventoryCapabilities.java" "$src/../host/InventoryRuntime.java" \
  "$src/../host/InventoryTickRunner.java" \
+ "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
  "$src/../hud/"*.java \
  "$src/../world/"*.java \
  "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \

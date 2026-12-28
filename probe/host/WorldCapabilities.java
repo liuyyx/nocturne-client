@@ -20,6 +20,36 @@ public final class WorldCapabilities {
         Player player();
 
         World world();
+
+        ScanOrigin scanOrigin();
+
+        default TickDriver tickDriver() {
+            return null;
+        }
+
+        default String trajDisabledMessage() {
+            return "[Nocturne] traj preview cleared (disabled)";
+        }
+    }
+
+    public interface TickDriver {
+        boolean oreScanOnTick();
+    }
+
+    public interface ScanOrigin {
+        double scanX();
+
+        double scanY();
+
+        double scanZ();
+    }
+
+    public interface SettingsView {
+        boolean flag(String id, boolean fallback);
+    }
+
+    public interface RuntimeReporter {
+        void runtime(String id, String token);
     }
 
     public interface World {
@@ -136,6 +166,14 @@ public final class WorldCapabilities {
         void project(double x, double y, double z);
 
         void outline(int x, int y, int w, int h, int color);
+
+        default void outline(int x, int y, int w, int h, int color, int width) {
+            outline(x, y, w, h, color);
+        }
+
+        default void line(int x0, int y0, int x1, int y1, int color, int width) {
+            outline(x1 - 1, y1 - 1, 2, 2, color);
+        }
 
         void centered(String text, int x, int y, int color);
 

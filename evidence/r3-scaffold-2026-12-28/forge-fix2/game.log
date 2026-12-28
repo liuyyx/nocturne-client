@@ -1,0 +1,226 @@
+[23:07:43] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[23:07:43] [main/INFO]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[23:07:43] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[23:07:43] [main/INFO]: Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[23:07:43] [main/INFO]: Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.4.0-6-cachyos, installed at /usr/lib/jvm/java-8-openjdk/jre
+[23:07:43] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[23:07:43] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[23:07:43] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[23:07:43] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[23:07:43] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[23:07:43] [main/INFO]: Found valid fingerprint for Minecraft. Certificate fingerprint cd99959656f753dc28d863b46769f7f8fbaefcfc
+[23:07:43] [main/ERROR]: FML appears to be missing any signature data. This is not a good thing
+[23:07:43] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[23:07:43] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[23:07:43] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[23:07:43] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[23:07:43] [main/INFO]: Launching wrapped minecraft {net.minecraft.client.main.Main}
+[23:07:44] [Client thread/INFO]: Setting user: NocturneTest
+[23:07:45] [Client thread/INFO]: LWJGL Version: 2.9.4
+[23:07:45] [Client thread/INFO]: Could not load splash.properties, will create a default one
+[23:07:45] [Client thread/INFO]: [net.minecraftforge.fml.client.SplashProgress:start:246]: ---- Minecraft Crash Report ----
+// Would you like a cupcake?
+
+Time: 26-12-28 下午11:07
+Description: Loading screen debug info
+
+This is just a prompt for computer specs to be printed. THIS IS NOT A ERROR
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.8.9
+	Operating System: Linux (amd64) version 7.4.0-6-cachyos
+	Java Version: 1.8.0_514, Arch Linux
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Arch Linux
+	Memory: 493647128 bytes (470 MB) / 817364992 bytes (779 MB) up to 1908932608 bytes (1820 MB)
+	JVM Flags: 1 total; -Xmx2G
+	IntCache: cache: 0, tcache: 0, allocated: 0, tallocated: 0
+	FML: 
+	Loaded coremods (and transformers): 
+	GL info: ' Vendor: 'Mesa' Version: '4.6 (Compatibility Profile) Mesa 26.3.3-arch3.1' Renderer: 'llvmpipe (LLVM 23.1.7, 256 bits)'
+[23:07:45] [Client thread/INFO]: MinecraftForge v11.15.1.2318 Initialized
+[23:07:45] [Client thread/INFO]: Replaced 229 ore recipies
+[23:07:45] [Client thread/INFO]: Found 0 mods from the command line. Injecting into mod discoverer
+[23:07:45] [Client thread/INFO]: Searching /tmp/r3scaffold3/forge/game/mods for mods
+[23:07:45] [Client thread/INFO]: Mod nocturneprobe is missing the required element 'name'. Substituting nocturneprobe
+[23:07:45] [Client thread/INFO]: Forge Mod Loader has identified 4 mods to load
+[23:07:46] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at CLIENT
+[23:07:46] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at SERVER
+[23:07:46] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[23:07:46] [Client thread/INFO]: Processing ObjectHolder annotations
+[23:07:46] [Client thread/INFO]: Found 384 ObjectHolder annotations
+[23:07:46] [Client thread/INFO]: Identifying ItemStackHolder annotations
+[23:07:46] [Client thread/INFO]: Found 0 ItemStackHolder annotations
+[23:07:46] [Client thread/INFO]: Configured a dormant chunk cache size of 0
+[23:07:46] [Forge Version Check/INFO]: [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[23:07:46] [Client thread/INFO]: Applying holder lookups
+[23:07:46] [Client thread/INFO]: Holder lookups applied
+[23:07:46] [Client thread/INFO]: Injecting itemstacks
+[23:07:46] [Client thread/INFO]: Itemstack injection complete
+[23:07:46] [Client thread/INFO]: [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[23:07:46] [Client thread/ERROR]: Couldn't initialize twitch stream
+[23:07:46] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[23:07:46] [Thread-7/INFO]: Initializing LWJGL OpenAL
+[23:07:46] [Thread-7/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[23:07:46] [Thread-7/INFO]: OpenAL initialized.
+[23:07:46] [Sound Library Loader/INFO]: Sound engine started
+[23:07:47] [Client thread/INFO]: Max texture size: 16384
+[23:07:47] [Client thread/INFO]: Created: 16x16 textures-atlas
+[23:07:47] [Client thread/INFO]: [nocturne.Probe:init:164]: [Nocturne] originalHitBoxes=true
+[23:07:47] [Client thread/INFO]: [nocturne.HudOverlay:setupScenario:302]: [Nocturne] hud product mode target=real-player
+[23:07:47] [Client thread/INFO]: [nocturne.Probe:init:223]: [Nocturne] hud enabled
+[23:07:47] [Client thread/INFO]: [nocturne.Probe:init:229]: [Nocturne] world overlay registered
+[23:07:47] [Client thread/INFO]: [nocturne.Probe:init:234]: [Nocturne] killaura registered
+[23:07:47] [Client thread/INFO]: [nocturne.Probe:init:238]: [Nocturne] scaffold registered
+[23:07:47] [Client thread/INFO]: [nocturne.Probe:init:244]: [Nocturne] stealer registered
+[23:07:47] [Client thread/INFO]: [nocturne.Probe:init:250]: [Nocturne] invmanager registered
+[23:07:47] [Client thread/INFO]: Injecting itemstacks
+[23:07:47] [Client thread/INFO]: Itemstack injection complete
+[23:07:47] [Client thread/INFO]: Forge Mod Loader has successfully loaded 4 mods
+[23:07:47] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[23:07:47] [Client thread/INFO]: SoundSystem shutting down...
+[23:07:47] [Client thread/WARN]: Author: Paul Lamb, www.paulscode.com
+[23:07:47] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[23:07:48] [Thread-9/INFO]: Initializing LWJGL OpenAL
+[23:07:48] [Thread-9/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+Failed to create secure directory (/tmp/niri-cua-_oxc6ihl/run/pulse): 符号链接的层数过多
+[23:07:48] [Thread-9/INFO]: OpenAL initialized.
+[23:07:48] [Client thread/INFO]: Max texture size: 16384
+[23:07:48] [Client thread/INFO]: Created: 512x512 textures-atlas
+[23:07:48] [Sound Library Loader/INFO]: Sound engine started
+[23:07:48] [Client thread/INFO]: [nocturne.KillAuraOverlay:transition:282]: [Nocturne] killaura state=disabled
+[23:07:48] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold state=disabled
+[23:08:31] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[23:08:31] [Server thread/INFO]: Generating keypair
+[23:08:31] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5c33170f)
+[23:08:31] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5c33170f)
+[23:08:31] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@5c33170f)
+[23:08:31] [Server thread/INFO]: Preparing start region for level 0
+[23:08:32] [Server thread/INFO]: Changing view distance to 12, from 10
+[23:08:33] [Netty Local Client IO #0/INFO]: Server protocol version 2
+[23:08:33] [Netty Server IO #1/INFO]: Client protocol version 2
+[23:08:33] [Netty Server IO #1/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[23:08:33] [Netty Local Client IO #0/INFO]: [Netty Local Client IO #0] Client side modded connection established
+[23:08:33] [Server thread/INFO]: [Server thread] Server side modded connection established
+[23:08:33] [Server thread/INFO]: NocturneTest[local:E:07b09f0d] logged in with entity id 492 at (-26.862395413639955, 68.0, 281.97213959913404)
+[23:08:33] [Server thread/INFO]: NocturneTest joined the game
+[23:08:34] [Client thread/INFO]: [nocturne.KillAuraOverlay:tick:348]: [Nocturne] killaura world changed
+[23:08:34] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold world changed
+[23:08:34] [Client thread/INFO]: [nocturne.WorldOverlay$ForgeNameTagAdapter:line:2484]: [Nocturne] world feature names=true
+[23:08:34] [Client thread/INFO]: [nocturne.WorldOverlay:logProductEnabledFeatures:955]: [Nocturne] world enabled features=names,esp,traj,ore scale=125 color=22ffdd
+[23:08:34] [Client thread/INFO]: [nocturne.WorldOverlay:tick:1023]: [Nocturne] world feature esp=true
+[23:08:34] [Client thread/INFO]: [nocturne.WorldOverlay:tick:1029]: [Nocturne] world feature traj=true
+[23:08:34] [Client thread/INFO]: [nocturne.HudBindings:activePotions:494]: [Nocturne] hud potions active=0
+[23:08:34] [Client thread/INFO]: [nocturne.HudBindings:slots:536]: [Nocturne] hud inventory bound
+[23:08:34] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=0 total=0
+[23:08:34] [Client thread/INFO]: [nocturne.HudPresenter:ensureLayout:528]: [Nocturne] hud layout loaded defaults
+[23:08:34] [Client thread/INFO]: [nocturne.WorldPresenter:updateOres:354]: [Nocturne] ores filter=all marks=0
+[23:08:34] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:08:34] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=2 total=2
+[23:08:35] [Server thread/WARN]: Can't keep up! Did the system time change, or is the server overloaded? Running 2081ms behind, skipping 41 tick(s)
+[23:08:46] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:08:47] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:08:47] [Server thread/INFO]: [NocturneTest: Set own game mode to Survival Mode]
+[23:08:47] [Client thread/INFO]: [CHAT] Your game mode has been updated
+[23:08:47] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:08:48] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:08:48] [Server thread/INFO]: [NocturneTest: Set game difficulty to Peaceful]
+[23:08:48] [Client thread/INFO]: [CHAT] Set game difficulty to Peaceful
+[23:08:48] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:08:49] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:08:49] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 0.5, 101.0, 0.5]
+[23:08:49] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 0.5, 101.0, 0.5
+[23:08:52] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:08:52] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:08:53] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:08:53] [Server thread/WARN]: Can't keep up! Did the system time change, or is the server overloaded? Running 3734ms behind, skipping 74 tick(s)
+[23:08:53] [Server thread/INFO]: [NocturneTest: Block placed]
+[23:08:53] [Client thread/INFO]: [CHAT] Block placed
+[23:08:54] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:08:54] [Server thread/INFO]: [NocturneTest: Block placed]
+[23:08:54] [Client thread/INFO]: [CHAT] Block placed
+[23:08:54] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:08:55] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:08:55] [Server thread/INFO]: [NocturneTest: Block placed]
+[23:08:55] [Client thread/INFO]: [CHAT] Block placed
+[23:08:55] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:08:56] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:08:56] [Server thread/INFO]: [NocturneTest: Block placed]
+[23:08:56] [Client thread/INFO]: [CHAT] Block placed
+[23:08:57] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:08:57] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:08:57] [Server thread/INFO]: [NocturneTest: Block placed]
+[23:08:57] [Client thread/INFO]: [CHAT] Block placed
+[23:08:58] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:08:59] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:08:59] [Server thread/INFO]: [NocturneTest: Block placed]
+[23:08:59] [Client thread/INFO]: [CHAT] Block placed
+[23:08:59] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:09:00] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:09:00] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 0.5, 101.0, 0.5]
+[23:09:00] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 0.5, 101.0, 0.5
+[23:09:00] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:09:01] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:09:01] [Server thread/INFO]: [NocturneTest: Cleared the inventory of NocturneTest, removing 2 items]
+[23:09:01] [Client thread/INFO]: [CHAT] Cleared the inventory of NocturneTest, removing 2 items
+[23:09:01] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=0 total=0
+[23:09:02] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:09:03] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:09:03] [Server thread/INFO]: [NocturneTest: Given [Glass Pane] * 5 to NocturneTest]
+[23:09:03] [Client thread/INFO]: [CHAT] Given [Glass Pane] * 5 to NocturneTest
+[23:09:03] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=1 total=5
+[23:09:03] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:09:04] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:09:04] [Server thread/INFO]: [NocturneTest: Given [Stone] * 5 to NocturneTest]
+[23:09:04] [Client thread/INFO]: [CHAT] Given [Stone] * 5 to NocturneTest
+[23:09:04] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=2 total=10
+[23:09:07] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=1 pending=0
+[23:09:07] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold enabled=true
+[23:09:07] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold state=active
+[23:09:07] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold place x=-1 y=100 z=0 slot=0 before=5 after=4 ok=true placed=1
+[23:09:07] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=2 total=9
+[23:09:09] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:09:09] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold state=paused:screen
+[23:09:10] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:09:10] [Client thread/INFO]: [CHAT] The block at -1,100,0 is Glass Pane (expected: Stone).
+[23:09:10] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold state=active
+[23:09:10] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=0 pending=0
+[23:09:10] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:239]: [Nocturne] hud notices cleared
+[23:09:10] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold enabled=false
+[23:09:10] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold state=disabled
+[23:09:10] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=1 pending=0
+[23:09:11] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:09:12] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:09:12] [Server thread/INFO]: [NocturneTest: Cleared the inventory of NocturneTest, removing 9 items]
+[23:09:12] [Client thread/INFO]: [CHAT] Cleared the inventory of NocturneTest, removing 9 items
+[23:09:12] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=0 total=0
+[23:09:12] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:09:13] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:09:13] [Server thread/INFO]: [NocturneTest: Given [Glass Pane] * 5 to NocturneTest]
+[23:09:13] [Client thread/INFO]: [CHAT] Given [Glass Pane] * 5 to NocturneTest
+[23:09:13] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=1 total=5
+[23:09:14] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=0 pending=0
+[23:09:14] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:239]: [Nocturne] hud notices cleared
+[23:09:14] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:09:15] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:09:15] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 0.5, 101.0, 0.5]
+[23:09:15] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 0.5, 101.0, 0.5
+[23:09:16] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=1 pending=0
+[23:09:16] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold enabled=true
+[23:09:16] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold state=active
+[23:09:16] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold place x=0 y=100 z=-1 slot=0 before=5 after=4 ok=true placed=1
+[23:09:16] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=1 total=4
+[23:09:18] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[23:09:18] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold state=paused:screen
+[23:09:19] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[23:09:19] [Client thread/INFO]: [CHAT] The block at 0,100,-1 is Glass Pane (expected: tile.air.name).
+[23:09:19] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold state=active
+[23:09:19] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold enabled=false
+[23:09:19] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:498]: [Nocturne] scaffold state=disabled
+[23:09:23] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=0 pending=0
+[23:09:23] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:239]: [Nocturne] hud notices cleared
+[23:09:31] [Chunk Batcher 0/WARN]: Needed to grow BufferBuilder buffer: Old size 524288 bytes, new size 2621440 bytes.

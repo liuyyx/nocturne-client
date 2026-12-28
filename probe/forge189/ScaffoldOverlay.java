@@ -19,7 +19,6 @@ final class ScaffoldOverlay {
     private final Field worldField;
     private final Field playerField;
     private final Field screenField;
-    private final Settings settings;
     private final Method local;
     private final Field controllerField;
     private final Field inventoryField;
@@ -45,6 +44,8 @@ final class ScaffoldOverlay {
     private final Object faceEast;
     private final Scaffold model;
     private final boolean debug;
+    private final ScaffoldBindings sharedBindings;
+    private final ScaffoldPresenter shared;
     private boolean enabled = true;
     private boolean keyHeld;
     private String state = "";
@@ -58,7 +59,6 @@ final class ScaffoldOverlay {
         this.worldField = worldField;
         this.playerField = playerField;
         this.screenField = screenField;
-        this.settings = settings;
         this.local = local;
         Class<?> mc = game.getClass();
         controllerField = mc.getField("field_71442_b");
@@ -94,19 +94,14 @@ final class ScaffoldOverlay {
         Class<?> worldClient = Class.forName("net.minecraft.client.multiplayer.WorldClient");
         place = controller.getMethod("func_178890_a", playerSp, worldClient, stackClass,
                 blockPos, facing, vec3);
-        // settings 存在时禁用 legacy env 配置，由 syncConfig 应用 GUI 值。
-        // With settings, skip legacy env config; syncConfig applies GUI values.
+        // 产品路径由共享 ScaffoldPresenter 驱动；settings==null 保留 legacy 反射路径。
+        // Product mode uses the shared ScaffoldPresenter; settings==null retains legacy reflection.
+        sharedBindings = settings == null ? null
+                : new ScaffoldBindings(game, worldField, playerField, screenField, settings, local);
+        shared = sharedBindings == null ? null : new ScaffoldPresenter(sharedBindings);
         model = new Scaffold(settings == null ? configure() : new Scaffold.Config());
-        debug = "1".equals(System.getenv("NOCTURNE_SCAFFOLD_DEBUG"));
-        enabled = settings == null ? true : settings.flag("scaffold", false);
-        syncConfig();
-    }
-
-    private void syncConfig() {
-        if (settings == null) {
-            return;
-        }
-        model.config().placeDelayTicks = settings.number("scaffoldDelay", model.config().placeDelayTicks);
+        debug = settings == null && "1".equals(System.getenv("NOCTURNE_SCAFFOLD_DEBUG"));
+        enabled = settings == null;
     }
 
     private static Scaffold.Config configure() {
@@ -122,32 +117,10 @@ final class ScaffoldOverlay {
         return config;
     }
 
-    private static String runtimeToken(String state) {
-        if ("active".equals(state)) {
-            return "active";
-        }
-        if ("idle".equals(state)) {
-            return "idle";
-        }
-        if ("no_material".equals(state)) {
-            return "no-material";
-        }
-        if ("paused:screen".equals(state)) {
-            return "paused-screen";
-        }
-        if ("paused:inactive".equals(state)) {
-            return "paused-inactive";
-        }
-        return null;
-    }
-
     private void transition(String next) {
         if (!next.equals(state)) {
             state = next;
             System.out.println("[Nocturne] scaffold state=" + state);
-            if (settings != null) {
-                settings.runtime("scaffold", runtimeToken(state));
-            }
         }
     }
 
@@ -166,6 +139,10 @@ final class ScaffoldOverlay {
         if (event.phase != TickEvent.Phase.START) {
             return;
         }
+        if (shared != null) {
+            shared.tick();
+            return;
+        }
         Object level = worldField.get(game);
         Object player = playerField.get(game);
         if (level != null && player != null && !(Boolean) local.invoke(game)) {
@@ -176,25 +153,14 @@ final class ScaffoldOverlay {
             return;
         }
         boolean playing = screenField.get(game) == null && level != null && player != null;
-        if (settings != null) {
-            boolean next = settings.flag("scaffold", false);
-            if (next != enabled) {
-                enabled = next;
-                model.reset();
-                restoreSlot(player);
-                System.out.println("[Nocturne] scaffold enabled=" + enabled);
-            }
-            syncConfig();
-        } else {
-            boolean down = playing && Keyboard.isKeyDown(Keyboard.KEY_J);
-            if (down && !keyHeld) {
-                enabled = !enabled;
-                model.reset();
-                restoreSlot(player);
-                System.out.println("[Nocturne] scaffold enabled=" + enabled);
-            }
-            keyHeld = down;
+        boolean down = playing && Keyboard.isKeyDown(Keyboard.KEY_J);
+        if (down && !keyHeld) {
+            enabled = !enabled;
+            model.reset();
+            restoreSlot(player);
+            System.out.println("[Nocturne] scaffold enabled=" + enabled);
         }
+        keyHeld = down;
         if (level != lastWorld) {
             lastWorld = level;
             model.reset();

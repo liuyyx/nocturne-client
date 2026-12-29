@@ -170,9 +170,38 @@ final class InventoryBindings implements InventoryCapabilities.Source {
         int maxStack = stack.method_7914();
         int damage = stack.method_7919();
         boolean blockItem = item instanceof class_1747;
+        boolean foodItem = stack.method_57826(class_9334.field_50075);
+        boolean potionItem = potionItem(item.getClass());
         String display = stack.method_7964().getString();
         return new InventoryCapabilities.Item(false, count, maxStack, damage, rawName,
-                rawName, display, blockItem);
+                rawName, display, blockItem, foodItem, potionItem,
+                gearKind(item.getClass()));
+    }
+
+    static boolean potionItem(Class<?> itemType) {
+        return class_1812.class.isAssignableFrom(itemType);
+    }
+
+    static String gearKind(Class<?> itemType) {
+        if (class_1738.class.isAssignableFrom(itemType)) {
+            return "armor";
+        }
+        if (class_1829.class.isAssignableFrom(itemType)) {
+            return "sword";
+        }
+        if (class_1810.class.isAssignableFrom(itemType)) {
+            return "pickaxe";
+        }
+        if (class_1743.class.isAssignableFrom(itemType)) {
+            return "axe";
+        }
+        if (class_1821.class.isAssignableFrom(itemType)) {
+            return "shovel";
+        }
+        if (class_1753.class.isAssignableFrom(itemType)) {
+            return "bow";
+        }
+        return "other";
     }
 
     private static class_1713 clickType(int mode) {

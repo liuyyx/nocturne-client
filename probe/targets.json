@@ -2397,9 +2397,14 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.11/NameTagBindings.java",
+        "probe/fabric/1.21.11/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {

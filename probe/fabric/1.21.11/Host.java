@@ -2,6 +2,8 @@ package nocturne;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -19,11 +21,17 @@ public final class Host extends Markers implements ClientModInitializer {
     private HudPresenter hud;
     private OverlayController overlayController;
     private WorldPresenter worldPresenter;
+    private NameTagPresenter nameTagPresenter;
     private KillAuraPresenter killAura;
     private ScaffoldPresenter scaffold;
     private StealerPresenter stealer;
     private InvManagerPresenter invManager;
+    private InventoryBindings inventoryBindings;
+    private InventoryRuntime inventoryRuntime;
+    private InventoryTickRunner tickRunner;
+    private List<InventoryTickRunner.Task> tickTasks;
     private Object previousWorld;
+    private Object inventoryObservedWorld;
     private long worldGeneration;
     private long frameNumber;
     private boolean fixtureHeld;
@@ -46,7 +54,34 @@ public final class Host extends Markers implements ClientModInitializer {
             fovMethod.setAccessible(true);
             frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
             if (settings != null) {
-                hud = new HudPresenter(new HudBindings(this, game, settings));
+                inventoryBindings = new InventoryBindings(game);
+                final InventoryRuntime runtime = new InventoryRuntime(inventoryBindings,
+                        new InventoryCapabilities.Sink() {
+                            @Override
+                            public void runtime(String id, String token) {
+                                settings.runtime(id, token);
+                            }
+
+                            @Override
+                            public void log(String message) {
+                                System.out.println(message);
+                            }
+                        });
+                inventoryRuntime = runtime;
+                hud = new HudPresenter(new HudBindings(this, game, settings, runtime),
+                        new HudCapabilities.InventoryGuard() {
+                            @Override
+                            public boolean inventoryFaulted() {
+                                return runtime.isFaulted(
+                                        InventoryRuntime.Module.HUD_INVENTORY);
+                            }
+
+                            @Override
+                            public void inventoryFault(RuntimeException error) {
+                                runtime.fault(InventoryRuntime.Module.HUD_INVENTORY,
+                                        error, null);
+                            }
+                        });
                 overlayController = new OverlayController(settings, new OverlayFocusGuard(
                         () -> game.field_1690.field_1837,
                         value -> {
@@ -55,40 +90,159 @@ public final class Host extends Markers implements ClientModInitializer {
                         () -> game.field_1729.method_1610(),
                         () -> game.field_1729.method_1612()));
                 WorldBindings worldBindings = new WorldBindings(this, game);
-                worldPresenter = new WorldPresenter(worldBindings, worldBindings, worldBindings);
+                worldPresenter = new WorldPresenter(worldBindings, worldBindings, worldBindings,
+                        false);
+                nameTagPresenter = new NameTagPresenter(
+                        new NameTagBindings(this, game, worldBindings, settings));
                 killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
                 scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
-                stealer = new StealerPresenter(new StealerBindings(game, settings));
-                invManager = new InvManagerPresenter(new InvManagerBindings(game, settings));
+                stealer = new StealerPresenter(new StealerBindings(game, settings, runtime),
+                        new StealerCapabilities.RuntimeBridge() {
+                            @Override
+                            public long generation() {
+                                return runtime.generation();
+                            }
+
+                            @Override
+                            public boolean pendingConfirmation() {
+                                return runtime.pendingConfirmation();
+                            }
+
+                            @Override
+                            public boolean take(int slot, long expectedGeneration) {
+                                return runtime.submit(InventoryRuntime.Owner.STEALER,
+                                        expectedGeneration, InventoryRuntime.WriteAction.TAKE,
+                                        slot, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
+                            }
+
+                            @Override
+                            public boolean close(long expectedGeneration) {
+                                return runtime.submit(InventoryRuntime.Owner.STEALER,
+                                        expectedGeneration, InventoryRuntime.WriteAction.CLOSE,
+                                        -1, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
+                            }
+
+                            @Override
+                            public void state(String token) {
+                                runtime.reportModuleToken(
+                                        InventoryRuntime.Module.STEALER, token);
+                            }
+                        });
+                invManager = new InvManagerPresenter(
+                        new InvManagerBindings(game, settings, runtime),
+                        new InvManagerCapabilities.RuntimeBridge() {
+                            @Override
+                            public long generation() {
+                                return runtime.generation();
+                            }
+
+                            @Override
+                            public boolean pendingConfirmation() {
+                                return runtime.pendingConfirmation();
+                            }
+
+                            @Override
+                            public boolean click(int slot, int button, int mode,
+                                    long expectedGeneration) {
+                                return runtime.submit(InventoryRuntime.Owner.INV_MANAGER,
+                                        expectedGeneration,
+                                        InventoryRuntime.WriteAction.CLICK,
+                                        slot, button, mode)
+                                        == InventoryRuntime.WriteResult.ACCEPTED;
+                            }
+
+                            @Override
+                            public boolean click(int slot, int button, int mode,
+                                    long expectedGeneration,
+                                    nocturne.player.InvManager.Stack[] expectedPlayer) {
+                                return runtime.submit(InventoryRuntime.Owner.INV_MANAGER,
+                                        expectedGeneration,
+                                        InventoryRuntime.WriteAction.CLICK,
+                                        slot, button, mode, expectedPlayer)
+                                        == InventoryRuntime.WriteResult.ACCEPTED;
+                            }
+
+                            @Override
+                            public void state(String token) {
+                                runtime.reportModuleToken(
+                                        InventoryRuntime.Module.INV_MANAGER, token);
+                            }
+                        });
+                runtime.registerReset(InventoryRuntime.Module.STEALER,
+                        stealer::resetAfterFault);
+                runtime.registerReset(InventoryRuntime.Module.INV_MANAGER,
+                        invManager::resetAfterFault);
+                runtime.registerReset(InventoryRuntime.Module.HUD_INVENTORY,
+                        hud::clearInventory);
+                tickRunner = new InventoryTickRunner(runtime);
+                List<InventoryTickRunner.Task> tasks =
+                        new ArrayList<InventoryTickRunner.Task>();
+                tasks.add(InventoryTickRunner.Task.guarded("killAura",
+                        () -> {
+                            if (killAura != null) {
+                                killAura.tick();
+                            }
+                        }));
+                tasks.add(InventoryTickRunner.Task.guarded("scaffold",
+                        () -> {
+                            if (scaffold != null) {
+                                scaffold.tick();
+                            }
+                        }));
+                tasks.add(InventoryTickRunner.Task.isolated(
+                        InventoryRuntime.Module.STEALER,
+                        () -> {
+                            if (stealer != null) {
+                                stealer.tick();
+                            }
+                        }, () -> {
+                            if (stealer != null) {
+                                stealer.resetAfterFault();
+                            }
+                        }));
+                tasks.add(InventoryTickRunner.Task.isolated(
+                        InventoryRuntime.Module.INV_MANAGER,
+                        () -> {
+                            if (invManager != null) {
+                                invManager.tick();
+                            }
+                        }, () -> {
+                            if (invManager != null) {
+                                invManager.resetAfterFault();
+                            }
+                        }));
+                tickTasks = tasks;
             }
         } catch (ReflectiveOperationException | IOException e) {
             throw new RuntimeException(e);
         }
         if (settings != null) {
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
-                if (!client.method_1542() || client.field_1687 == null || client.field_1724 == null) {
+                if (!ready()) {
+                    inventoryRuntime.invalidateAll("not-ready");
+                    previousWorld = null;
+                    inventoryObservedWorld = null;
+                    fixtureHeld = false;
                     settings.leaveWorld(client.field_1687 == null || client.field_1724 == null
                             ? Settings.WorldState.NOT_READY : Settings.WorldState.UNSUPPORTED);
                 }
             });
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
-                if (killAura != null) {
-                    killAura.tick();
+                if (ready()) {
+                    // Apply queued intents before the shared inventory/overlay tick; also
+                    // idempotent with Markers.begin fallback when render is skipped.
+                    settings.apply();
                 }
-                if (scaffold != null) {
-                    scaffold.tick();
-                }
-                if (stealer != null) {
-                    stealer.tick();
-                }
-                if (invManager != null) {
-                    invManager.tick();
-                }
-                tickOverlay();
+                Object observedWorld = game.field_1687;
+                tickRunner.tick(inventoryBindings, tickTasks, this::tickOverlay);
+                inventoryObservedWorld = observedWorld;
             });
         }
         HudElementRegistry.addLast(class_2960.method_60655("nocturne", "markers"), (context, tick) -> {
-            if (!game.method_1542() || game.field_1687 == null || game.field_1724 == null) {
+            if (!ready()) {
+                if (nameTagPresenter != null) {
+                    nameTagPresenter.tick();
+                }
                 return;
             }
             pollFixture();
@@ -111,8 +265,14 @@ public final class Host extends Markers implements ClientModInitializer {
             renderHeight = height;
             renderPartial = t;
             if (game.field_1687 != previousWorld) {
+                // 世界对象变化时递增身份，避免跨世界复用同一代帧。
+                // Increment the identity when the world object changes so frames never cross worlds.
                 previousWorld = game.field_1687;
                 worldGeneration++;
+                if (inventoryRuntime != null
+                        && game.field_1687 != inventoryObservedWorld) {
+                    inventoryRuntime.invalidateAll("world-changed");
+                }
             }
             class_5498 perspective = game.field_1690.method_31044();
             CameraView view = perspective == class_5498.field_26664 ? CameraView.FIRST_PERSON
@@ -123,31 +283,38 @@ public final class Host extends Markers implements ClientModInitializer {
                     position.field_1352, position.field_1351, position.field_1350, yaw, pitch, view);
             gui = context;
             try {
-                boolean first = true;
-                for (class_1297 entity : game.field_1687.method_18112()) {
-                    if (!(entity instanceof class_1531) || entity.method_5797() == null) {
-                        continue;
+                if (settings == null) {
+                    boolean first = true;
+                    for (class_1297 entity : game.field_1687.method_18112()) {
+                        if (!(entity instanceof class_1531) || entity.method_5797() == null) {
+                            continue;
+                        }
+                        String name = entity.method_5797().getString();
+                        if (!fixture(name)) {
+                            continue;
+                        }
+                        boolean visible = game.field_1724.method_6057(entity);
+                        class_243 p = entity.method_30950(t);
+                        float radius = entity.method_17681() / 2;
+                        float size = entity.method_17682();
+                        double[] measured = visible
+                                ? draw(name, p.field_1352, p.field_1351, p.field_1350, radius, size)
+                                : null;
+                        double[] truth = ReferenceProjection.bounds(width, height, fov,
+                                position.field_1352, position.field_1351, position.field_1350, yaw,
+                                pitch, p.field_1352, p.field_1351, p.field_1350, radius, size,
+                                fontHeight(), reference);
+                        frameLog.target(first, entity.method_5667().toString(), name, visible,
+                                measured, truth);
+                        first = false;
                     }
-                    String name = entity.method_5797().getString();
-                    if (!fixture(name)) {
-                        continue;
-                    }
-                    boolean visible = game.field_1724.method_6057(entity);
-                    class_243 p = entity.method_30950(t);
-                    float radius = entity.method_17681() / 2;
-                    float size = entity.method_17682();
-                    double[] measured = visible
-                            ? draw(name, p.field_1352, p.field_1351, p.field_1350, radius, size)
-                            : null;
-                    double[] truth = ReferenceProjection.bounds(width, height, fov,
-                            position.field_1352, position.field_1351, position.field_1350, yaw, pitch,
-                            p.field_1352, p.field_1351, p.field_1350, radius, size, fontHeight(), reference);
-                    frameLog.target(first, entity.method_5667().toString(), name, visible, measured, truth);
-                    first = false;
                 }
                 frameLog.commit();
                 if (worldPresenter != null) {
                     worldPresenter.render(width, height, t);
+                }
+                if (nameTagPresenter != null) {
+                    nameTagPresenter.render(t);
                 }
                 if (killAura != null) {
                     killAura.renderEsp();
@@ -180,6 +347,10 @@ public final class Host extends Markers implements ClientModInitializer {
         boolean focused = GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE;
         overlayController.tick(game.method_1542(), game.field_1755 != null, focused,
                 keyDown, ctrl, shift, alt);
+    }
+
+    private boolean ready() {
+        return game.method_1542() && game.field_1687 != null && game.field_1724 != null;
     }
 
     private float fov(class_4184 camera, float partial) {
@@ -225,6 +396,17 @@ public final class Host extends Markers implements ClientModInitializer {
         pose.scale(factor, factor);
         gui.method_25303(game.field_1772, text,
                 -game.field_1772.method_1727(text) / 2, 0, color | 0xff000000);
+        pose.popMatrix();
+    }
+
+    void centeredScaled(String text, int x, int baseline, int color, float scale) {
+        var pose = gui.method_51448();
+        pose.pushMatrix();
+        int fontHeight = Math.max(1, Math.round(game.field_1772.field_2000 * scale));
+        pose.translate(x, baseline - fontHeight);
+        pose.scale(scale, scale);
+        gui.method_25303(game.field_1772, text,
+                -game.field_1772.method_1727(text) / 2, 0, (color & 0xffffff) | 0xff000000);
         pose.popMatrix();
     }
 

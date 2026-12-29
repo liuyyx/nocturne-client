@@ -198,7 +198,7 @@ class TargetsTest(unittest.TestCase):
             self.data, "probe/host/NameTagPresenter.java", ROOT))
         self.assertEqual(nametag, HOST_1211_TARGETS | {
             "forge:1.8.9", "fabric:1.16.2", "fabric:1.16.3", "fabric:1.16.4",
-            "fabric:1.16.5", "fabric:26.3", "fabric:26.4",
+            "fabric:1.16.5", "fabric:1.21.11", "fabric:26.3", "fabric:26.4",
         })
 
     def test_rejects_duplicate_source_providers(self):
@@ -264,6 +264,19 @@ class TargetsTest(unittest.TestCase):
             ):
                 self.assertEqual(inputs["sources"].count(source), 1, (key, source))
             self.assertEqual(len(inputs["sources"]), len(set(inputs["sources"])), key)
+        inputs = targets_mod.build_input(self.data, "fabric:1.21.11", ROOT)
+        for source in (
+            "probe/host/ModuleRuntime.java",
+            "probe/host/NameTagCapabilities.java",
+            "probe/host/NameTagPresenter.java",
+            "probe/host/InventoryCapabilities.java",
+            "probe/host/InventoryRuntime.java",
+            "probe/host/InventoryTickRunner.java",
+            "probe/fabric/1.21.11/NameTagBindings.java",
+            "probe/fabric/1.21.11/InventoryBindings.java",
+        ):
+            self.assertEqual(inputs["sources"].count(source), 1, source)
+        self.assertEqual(len(inputs["sources"]), len(set(inputs["sources"])), "fabric:1.21.11")
         forge = targets_mod.build_input(self.data, "forge:1.8.9", ROOT)
         for source in (
             "probe/host/ModuleRuntime.java",

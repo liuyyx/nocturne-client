@@ -23,6 +23,8 @@
 
 > R4 锚点 Host 统一接入 ModuleRuntime（2026-12-29，真机 PASS，审查 PASS，本轮提交）：Fabric 1.16.5/26.3/26.4/1.21.11 产品 `Host` 均以 `ModuleRuntime` 注册/调度全部模块（顺序/能力/阶段与 1.21.1 一致），保留 `settings.apply`、`InventoryTickRunner` observe→modules→commit→finally focus、legacy/fixture/`settings==null`、`OverlayController`/焦点、`InventoryGuard`、26.3 `inventoryObservedWorld`/`invalidateAll` 同帧快照修复；关闭旧直接调用，无双调/双画。真机 `evidence/r4-host-2026-12-29/{1165,12111,263,264}/summary.md` 全部核心 PASS（HUD/World/NameTag、KillAura 真实伤害、Stealer sword+apple、InvManager 3/7/sorted/after、HUD 快照、离世重进无残留，无旧双路径/FATAL/bad/render unavailable/frames；未覆盖大箱/末影箱/容量满/GUI 焦点/legacy 等按 summary）；`evidence/r3-host-1211-2026-12-29/focus/summary.md` PASS（1.21.1 RSHIFT overlay 显示/隐藏/焦点恢复、GUI Name tags 点击 request/ack、离世重进；未覆盖 Name size/Frame style/失焦隐藏）。离线 targets 103/15、13 Fabric 构建、Java 纯测试（ModuleRuntime 135 等）、bash -n、diff --check PASS；P12.3 仍非 PASS。
 
+> R3 公共 ModuleCatalog 与 P12.3 容器协作补测（2026-12-29）：新增 `probe/host/ModuleCatalog.java`/`ModuleCatalogTest.java`（49 checks，审查 PASS），集中 7 模块 ID/顺序/Phase/requires/清理/标准钩子与 HostHooks/presenter actions；Fabric 1.21.1/1.16.5/26.3/26.4/1.21.11 Host 已迁移并删除约 900 行重复注册；`targets.json` 增 `modulecatalog` 源组并加入 13 Fabric 目标；Forge 后续接入缺口（tick 阶段/事件上下文、Hud/World actions 参数、WorldOverlay 内置 NameTag 去重、legacy low-level create）记录在 ARCHITECTURE/DECISIONS；ModuleCatalog 真机 `evidence/r3-catalog-2026-12-29/{1211,1165,263,264,12111}/summary.md` 全 PASS（1.21.1 292074B/`4028aa1f…`、1.16.5 288901B/`238a4467…`、26.3 290903B/`2d9323a3…`、26.4 290933B/`5169683b…`、1.21.11 291739B/`2cfcaf90…`；HUD/World/NameTag、KillAura 1.21.1+26.3 真实伤害、Stealer 剑+苹果、InvManager 3/7/sorted/after/HUD 快照（26.4/1.21.11 本轮未测 InvManager）、离世重进无残留、无旧双路径/FATAL/bad/render unavailable/frames；未覆盖大箱/末影箱/容量满/GUI RSHIFT/legacy、1.16.5 本轮未测 KillAura/Scaffold、26.4/1.21.11 未测 KillAura/InvManager/Scaffold）。`evidence/p12-window-switch-2026-12-29/summary.md` PASS（Forge 1.8.9 + Fabric 1.21.1）：A→B 切箱无旧窗口二次写入/无 confirm-mismatch/write_rejected/fault；InvManager delay=500 快速关屏 `screen_closed moves=0` 重开重算；无旧双路径/异常/FATAL/bad/render unavailable/frames；未覆盖 InvManager 执行间隙手动拖槽竞态、同 tick 确认未完成强制 A→B、大箱/末影箱/容量满、GUI overlay；Forge Exception 2 为探针 `invManagerDelay out of range`，Fabric 19 为离线/缺资产告警。P12.3 仍非 PASS。
+
 ## 验收前置
 
 - 首个原生环境：Linux Niri/XWayland 隔离桌面，RTX 5060，窗口化。
@@ -512,7 +514,7 @@
 
 - `probe/fabric/1.21.1/Host.java` FOV 反射结果改为 `((Number) fovMethod.invoke(...)).floatValue()`，兼容 1.21.1 `Double` 与 1.21.2 `Float`；核对 1.21.1/1.21.2 差异仅版本注释、FOV 及 fill 注释，Overlay 仅头部版本注释不同。
 - 新增 `probe/fabric/1.21.2/adapter`（内容 `1.21.1`），删除 1.21.2 的 `Host.java`、`HudOverlay.java`、`WorldOverlay.java`、`KillAuraOverlay.java`、`ScaffoldOverlay.java`、`StealerOverlay.java`、`InvManagerOverlay.java`，保留 `intermediary`；1.21.2 由 adapter 复用 1.21.1 权威源码编译。
-- 验证：1.21.1/1.21.2 build.sh 均 PASS（`/tmp/nocturne-phase1-dedup/`），1.21.2 probe.jar 含 `Host` 与 6 个 Overlay；Java 8 probe 编译、SettingsTest、FrameLogTest、HudTest 130、WorldFeaturesTest 129、ReferenceProjection 5/Near 6、benchmark、cargo test 43/build、bash -n、sha256 17/17 均 PASS。备份 `/tmp/nocturne-dedup-backup/` 未提交；26.4 后续已迁入共享架构并完成真机 parity PASS。
+- 验证：1.21.1/1.21.2 build.sh 均 PASS（`/tmp/nocturne-phase1-dedup/`），1.21.2 probe.jar 含 `Host` 与 6 个 Overlay；Java 8 probe 编译、SettingsTest、FrameLogTest、HudTest 130、WorldFeaturesTest 129、ReferenceProjection 5/Near 6、benchmark、cargo test 43/build、bash -n、sha256 17/17 均 PASS。备份留存本地 `/tmp/nocturne-dedup-backup/`（未入库）；26.4 后续已迁入共享架构并完成真机 parity PASS。
 
 ## 2026-12-27 Fabric 1.21.1/1.21.2 共享 WorldPresenter 迁移（parity PASS）
 

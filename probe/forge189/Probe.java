@@ -62,7 +62,7 @@ import static org.lwjgl.opengl.GL11.glVertex2i;
 
 @Mod(modid = "nocturneprobe", version = "0.1", clientSideOnly = true,
         acceptedMinecraftVersions = "1.8.9")
-public final class Probe extends Markers {
+public final class Probe extends Markers implements ModuleCatalog.HostHooks {
     private Object game;
     private Field world;
     private Field player;
@@ -140,6 +140,8 @@ public final class Probe extends Markers {
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
+    private int renderWidth;
+    private int renderHeight;
     private final double[] reference = new double[6];
 
     @Mod.EventHandler
@@ -356,7 +358,7 @@ public final class Probe extends Markers {
             }
         }
         if (settings != null) {
-            modules = new ForgeModules(game, world, local, inventoryRuntime,
+            modules = new ForgeModules(this, game, world, local, inventoryRuntime,
                     hudProduct ? hudOverlay : null,
                     worldProduct ? worldOverlay : null,
                     killAuraBindings, killAuraPresenter,
@@ -612,6 +614,8 @@ public final class Probe extends Markers {
             return;
         }
         if (view.invoke(game) != camera) {
+            renderWidth = Display.getWidth();
+            renderHeight = Display.getHeight();
             if (modules != null) {
                 modules.renderWorldOnly(frame);
             }
@@ -631,6 +635,8 @@ public final class Probe extends Markers {
         if (w <= 0 || h <= 0) {
             return;
         }
+        renderWidth = w;
+        renderHeight = h;
         begin(w, h);
         glGetFloat(GL_MODELVIEW_MATRIX, viewMatrix);
         glGetFloat(GL_PROJECTION_MATRIX, projection);
@@ -839,6 +845,42 @@ public final class Probe extends Markers {
         else if ("ArrowDown".equals(token)) name = "DOWN";
         int code = Keyboard.getKeyIndex(name);
         return code == Keyboard.KEY_NONE ? Keyboard.KEY_RSHIFT : code;
+    }
+
+    @Override
+    public int renderWidth() {
+        return renderWidth;
+    }
+
+    @Override
+    public int renderHeight() {
+        return renderHeight;
+    }
+
+    @Override
+    public long generation() {
+        return worldGeneration;
+    }
+
+    @Override
+    public boolean inWorld() {
+        try {
+            return world.get(game) != null && player.get(game) != null
+                    && Boolean.TRUE.equals(local.invoke(game));
+        } catch (ReflectiveOperationException error) {
+            return false;
+        }
+    }
+
+    @Override
+    public void guarded(String name, Runnable action) {
+        // Forge transient module recovery owns failure logging and retry.
+        action.run();
+    }
+
+    @Override
+    public ModuleCatalog.Invocation invocation() {
+        return modules == null ? null : modules.invocation();
     }
 
     private float nameScaleFactor() {

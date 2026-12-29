@@ -10,32 +10,18 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 /**
- * Forge 1.8.9 product-module registry and event adapter around ModuleRuntime.
- * Probe translates events/camera frames into this class; ModuleRuntime owns
- * module IDs, required capabilities, phases, order, lifecycle and fault isolation.
+ * Forge 1.8.9 product-module event adapter over ModuleCatalog/ModuleRuntime.
+ * Probe translates events/camera frames into this class; the shared catalog owns
+ * standard module IDs, requirements, phases, order, lifecycle and fault isolation.
  */
 final class ForgeModules {
-    private static final String CAP_EVENTS = "events";
-    private static final String CAP_HUD = "hud";
-    private static final String CAP_WORLD = "world";
-    private static final String CAP_KA_BINDINGS = "killAuraBindings";
-    private static final String CAP_KA_PRESENTER = "killAuraPresenter";
-    private static final String CAP_SCAFFOLD = "scaffold";
-    private static final String CAP_STEALER = "stealer";
-    private static final String CAP_INVMANAGER = "invManager";
-    private static final String CAP_INVENTORY = "inventoryRuntime";
-
-    static final String ID_HUD = "hud";
-    static final String ID_WORLD = "world";
-    static final String ID_KILLAURA = "killAura";
-    static final String ID_SCAFFOLD = "scaffold";
-    static final String ID_STEALER = "stealer";
-    static final String ID_INVMANAGER = "invManager";
-
-    private static final int RENDER_NONE = 0;
-    private static final int RENDER_WORLD = 1;
-    private static final int RENDER_OVERLAY = 2;
-    private static final int RENDER_LIVING = 3;
+    static final String ID_HUD = ModuleCatalog.ID_HUD;
+    static final String ID_WORLD = ModuleCatalog.ID_WORLD;
+    static final String ID_NAMES = ModuleCatalog.ID_NAMES;
+    static final String ID_KILLAURA = ModuleCatalog.ID_KILL_AURA;
+    static final String ID_SCAFFOLD = ModuleCatalog.ID_SCAFFOLD;
+    static final String ID_STEALER = ModuleCatalog.ID_STEALER;
+    static final String ID_INVMANAGER = ModuleCatalog.ID_INV_MANAGER;
 
     private final Object game;
     private final Field worldField;
@@ -48,17 +34,31 @@ final class ForgeModules {
     private final KillAuraPresenter killAura;
     private final StealerPresenter stealer;
     private final InvManagerPresenter invManager;
-    private final EventContext events = new EventContext();
     private final ModuleRuntime runtime;
     private final Map<String, String> loggedFaults = new HashMap<String, String>();
     private TickEvent.ClientTickEvent pendingStart;
     private Object runtimeWorld;
+    private boolean leavingWorld;
+    private boolean switchingWorld;
+    private ModuleCatalog.Invocation invocation;
+    private int frameWidth;
+    private int frameHeight;
+    private float framePartial;
+    private float frameFov;
+    private double frameEyeX;
+    private double frameEyeY;
+    private double frameEyeZ;
+    private float frameYaw;
+    private float framePitch;
 
-    ForgeModules(Object game, Field worldField, Method local,
+    ForgeModules(ModuleCatalog.HostHooks hooks, Object game, Field worldField, Method local,
             InventoryRuntime inventoryRuntime, HudOverlay hud, WorldOverlay world,
             KillAuraBindings killAuraBindings, KillAuraPresenter killAura,
             ScaffoldOverlay scaffold, StealerPresenter stealer,
             InvManagerPresenter invManager) {
+        if (hooks == null) {
+            throw new IllegalArgumentException("host hooks");
+        }
         this.game = game;
         this.worldField = worldField;
         this.local = local;
@@ -70,111 +70,39 @@ final class ForgeModules {
         this.killAura = killAura;
         this.stealer = stealer;
         this.invManager = invManager;
+        if (world != null) {
+            // Catalog names module owns product name-tag rendering; keep world ESP/traj/ore.
+            world.setExternalNames(true);
+        }
 
         ModuleRuntime.Capabilities capabilities = new ModuleRuntime.Capabilities();
-        capabilities.register(CAP_EVENTS, events);
         if (inventoryRuntime != null) {
-            capabilities.register(CAP_INVENTORY, inventoryRuntime);
+            capabilities.register(ModuleCatalog.CAP_INVENTORY, inventoryRuntime);
         }
         if (hud != null) {
-            capabilities.register(CAP_HUD, hud);
+            capabilities.register(ModuleCatalog.CAP_HUD, new ForgeHudActions());
         }
         if (world != null) {
-            capabilities.register(CAP_WORLD, world);
+            capabilities.register(ModuleCatalog.CAP_WORLD, new ForgeWorldActions());
+            capabilities.register(ModuleCatalog.CAP_NAMES, new ForgeNamesActions());
         }
         if (killAuraBindings != null && killAura != null) {
-            capabilities.register(CAP_KA_BINDINGS, killAuraBindings);
-            capabilities.register(CAP_KA_PRESENTER, killAura);
+            capabilities.register(ModuleCatalog.CAP_KILL_AURA, new ForgeKillAuraActions());
         }
         if (scaffold != null) {
-            capabilities.register(CAP_SCAFFOLD, scaffold);
+            capabilities.register(ModuleCatalog.CAP_SCAFFOLD, new ForgeScaffoldActions());
         }
         if (stealer != null) {
-            capabilities.register(CAP_STEALER, stealer);
+            capabilities.register(ModuleCatalog.CAP_STEALER, new ForgeStealerActions());
         }
         if (invManager != null) {
-            capabilities.register(CAP_INVMANAGER, invManager);
+            capabilities.register(ModuleCatalog.CAP_INV_MANAGER, new ForgeInvManagerActions());
         }
+        runtime = ModuleCatalog.create(capabilities, hooks);
+    }
 
-        runtime = new ModuleRuntime(capabilities);
-        runtime.register(ModuleRuntime.ModuleSpec.builder(ID_HUD)
-                .requires(CAP_EVENTS, CAP_HUD)
-                .phase(ModuleRuntime.Phase.TICK, ModuleRuntime.Phase.RENDER)
-                .factory(new ModuleRuntime.Factory() {
-                    @Override
-                    public ModuleRuntime.Module create(
-                            ModuleRuntime.CapabilityView view) {
-                        return new HudModule((EventContext) view.get(CAP_EVENTS),
-                                (HudOverlay) view.get(CAP_HUD));
-                    }
-                })
-                .build());
-        runtime.register(ModuleRuntime.ModuleSpec.builder(ID_WORLD)
-                .requires(CAP_EVENTS, CAP_WORLD)
-                .phase(ModuleRuntime.Phase.TICK, ModuleRuntime.Phase.RENDER)
-                .factory(new ModuleRuntime.Factory() {
-                    @Override
-                    public ModuleRuntime.Module create(
-                            ModuleRuntime.CapabilityView view) {
-                        return new WorldModule((EventContext) view.get(CAP_EVENTS),
-                                (WorldOverlay) view.get(CAP_WORLD));
-                    }
-                })
-                .build());
-        runtime.register(ModuleRuntime.ModuleSpec.builder(ID_KILLAURA)
-                .requires(CAP_EVENTS, CAP_KA_BINDINGS, CAP_KA_PRESENTER)
-                .phase(ModuleRuntime.Phase.TICK, ModuleRuntime.Phase.RENDER)
-                .factory(new ModuleRuntime.Factory() {
-                    @Override
-                    public ModuleRuntime.Module create(
-                            ModuleRuntime.CapabilityView view) {
-                        return new KillAuraModule((EventContext) view.get(CAP_EVENTS),
-                                (KillAuraBindings) view.get(CAP_KA_BINDINGS),
-                                (KillAuraPresenter) view.get(CAP_KA_PRESENTER));
-                    }
-                })
-                .build());
-        runtime.register(ModuleRuntime.ModuleSpec.builder(ID_SCAFFOLD)
-                .requires(CAP_EVENTS, CAP_SCAFFOLD)
-                .phase(ModuleRuntime.Phase.TICK)
-                .factory(new ModuleRuntime.Factory() {
-                    @Override
-                    public ModuleRuntime.Module create(
-                            ModuleRuntime.CapabilityView view) {
-                        return new ScaffoldModule((EventContext) view.get(CAP_EVENTS),
-                                (ScaffoldOverlay) view.get(CAP_SCAFFOLD));
-                    }
-                })
-                .build());
-        runtime.register(ModuleRuntime.ModuleSpec.builder(ID_STEALER)
-                .requires(CAP_EVENTS, CAP_INVENTORY, CAP_STEALER)
-                .phase(ModuleRuntime.Phase.TICK)
-                .factory(new ModuleRuntime.Factory() {
-                    @Override
-                    public ModuleRuntime.Module create(
-                            ModuleRuntime.CapabilityView view) {
-                        return new InventoryActionModule((EventContext) view.get(CAP_EVENTS),
-                                (InventoryRuntime) view.get(CAP_INVENTORY),
-                                InventoryRuntime.Module.STEALER,
-                                new StealerModule((StealerPresenter) view.get(CAP_STEALER)));
-                    }
-                })
-                .build());
-        runtime.register(ModuleRuntime.ModuleSpec.builder(ID_INVMANAGER)
-                .requires(CAP_EVENTS, CAP_INVENTORY, CAP_INVMANAGER)
-                .phase(ModuleRuntime.Phase.TICK)
-                .factory(new ModuleRuntime.Factory() {
-                    @Override
-                    public ModuleRuntime.Module create(
-                            ModuleRuntime.CapabilityView view) {
-                        return new InventoryActionModule((EventContext) view.get(CAP_EVENTS),
-                                (InventoryRuntime) view.get(CAP_INVENTORY),
-                                InventoryRuntime.Module.INV_MANAGER,
-                                new InvManagerModule((InvManagerPresenter) view.get(CAP_INVMANAGER)));
-                    }
-                })
-                .build());
-        runtime.start();
+    ModuleCatalog.Invocation invocation() {
+        return invocation;
     }
 
     void setStartEvent(TickEvent.ClientTickEvent event) {
@@ -188,25 +116,29 @@ final class ForgeModules {
         }
         TickEvent.ClientTickEvent event = pendingStart;
         pendingStart = null;
+        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.TICK_START, event,
+                frameWidth, frameHeight, framePartial);
         Object world = currentWorld();
         boolean singleplayer = world != null && singleplayer();
         if (singleplayer) {
             if (!runtime.worldActive() || world != runtimeWorld) {
-                events.leavingWorld = false;
+                leavingWorld = false;
+                switchingWorld = runtime.worldActive();
                 runtime.enterWorld();
+                switchingWorld = false;
                 runtimeWorld = world;
             }
         } else if (runtime.worldActive()) {
-            events.tickEvent = event;
-            events.leavingWorld = true;
+            leavingWorld = true;
             runtime.leaveWorld();
-            events.leavingWorld = false;
+            leavingWorld = false;
             runtimeWorld = null;
         }
         if (runtime.worldActive()) {
             recoverInventoryModules();
             recoverTransientModules();
-            events.tickEvent = event;
+            invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.TICK_START, event,
+                    frameWidth, frameHeight, framePartial);
             runtime.tick();
         }
     }
@@ -215,7 +147,8 @@ final class ForgeModules {
         if (event == null || !runtime.worldActive()) {
             return;
         }
-        events.tickEvent = event;
+        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.TICK_END, event,
+                frameWidth, frameHeight, framePartial);
         runtime.tick();
     }
 
@@ -224,18 +157,17 @@ final class ForgeModules {
         if (!runtime.worldActive()) {
             return;
         }
-        events.renderKind = RENDER_WORLD;
-        events.worldEvent = event;
-        events.frameWidth = width;
-        events.frameHeight = height;
-        events.framePartial = partial;
-        events.frameFov = fov;
-        events.frameEyeX = eyeX;
-        events.frameEyeY = eyeY;
-        events.frameEyeZ = eyeZ;
-        events.frameYaw = yaw;
-        events.framePitch = pitch;
-        events.killAuraEnabled = true;
+        frameWidth = width;
+        frameHeight = height;
+        framePartial = partial;
+        frameFov = fov;
+        frameEyeX = eyeX;
+        frameEyeY = eyeY;
+        frameEyeZ = eyeZ;
+        frameYaw = yaw;
+        framePitch = pitch;
+        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.RENDER_WORLD, event,
+                width, height, partial);
         runtime.render(partial);
     }
 
@@ -244,9 +176,8 @@ final class ForgeModules {
         if (world == null || event == null || !runtime.worldActive()) {
             return;
         }
-        events.renderKind = RENDER_WORLD;
-        events.worldEvent = event;
-        events.killAuraEnabled = false;
+        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.RENDER_WORLD_ONLY,
+                event, 0, 0, event.partialTicks);
         runtime.render(event.partialTicks);
     }
 
@@ -254,8 +185,8 @@ final class ForgeModules {
         if (hud == null || event == null || !runtime.worldActive()) {
             return;
         }
-        events.renderKind = RENDER_OVERLAY;
-        events.overlayEvent = event;
+        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.RENDER_OVERLAY,
+                event, 0, 0, 0.0f);
         runtime.render(0.0f);
     }
 
@@ -263,8 +194,8 @@ final class ForgeModules {
         if (world == null || event == null || !runtime.worldActive()) {
             return;
         }
-        events.renderKind = RENDER_LIVING;
-        events.livingEvent = event;
+        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.RENDER_LIVING,
+                event, frameWidth, frameHeight, 0.0f);
         runtime.render(0.0f);
     }
 
@@ -272,6 +203,16 @@ final class ForgeModules {
         if (world == null || event == null) {
             return;
         }
+        if (!runtime.worldActive()) {
+            serverTickDirect(event);
+            return;
+        }
+        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.SERVER_TICK,
+                event, frameWidth, frameHeight, framePartial);
+        runtime.tick();
+    }
+
+    private void serverTickDirect(TickEvent.ServerTickEvent event) {
         try {
             world.serverTick(event);
         } catch (ReflectiveOperationException error) {
@@ -297,6 +238,7 @@ final class ForgeModules {
     private void recoverTransientModules() {
         recoverTransient(ID_HUD);
         recoverTransient(ID_WORLD);
+        recoverTransient(ID_NAMES);
         recoverTransient(ID_KILLAURA);
         recoverTransient(ID_SCAFFOLD);
     }
@@ -350,270 +292,201 @@ final class ForgeModules {
         }
     }
 
-    private static final class EventContext {
-        TickEvent.ClientTickEvent tickEvent;
-        RenderWorldLastEvent worldEvent;
-        RenderGameOverlayEvent.Post overlayEvent;
-        RenderLivingEvent.Specials.Pre livingEvent;
-        boolean leavingWorld;
-        boolean killAuraEnabled;
-        int renderKind = RENDER_NONE;
-        int frameWidth;
-        int frameHeight;
-        float framePartial;
-        float frameFov;
-        float frameYaw;
-        float framePitch;
-        double frameEyeX;
-        double frameEyeY;
-        double frameEyeZ;
-
-        boolean startTick() {
-            return tickEvent != null && tickEvent.phase == TickEvent.Phase.START;
-        }
-
-        boolean endTick() {
-            return tickEvent != null && tickEvent.phase == TickEvent.Phase.END;
+    private void tickHud(TickEvent.ClientTickEvent event) {
+        try {
+            hud.tick(event);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("hud tick failed", error);
         }
     }
 
-    private static final class HudModule implements ModuleRuntime.Module {
-        private final EventContext events;
-        private final HudOverlay overlay;
-
-        HudModule(EventContext events, HudOverlay overlay) {
-            this.events = events;
-            this.overlay = overlay;
-        }
-
-        @Override
-        public void tick(ModuleRuntime.TickContext context) {
-            if (events.endTick()) {
-                tickOverlay(events.tickEvent);
-            }
-        }
-
-        @Override
-        public void render(ModuleRuntime.RenderContext context) {
-            if (events.renderKind == RENDER_OVERLAY) {
-                overlay.render(events.overlayEvent);
-            }
-        }
-
-        @Override
-        public void leaveWorld() {
-            if (events.leavingWorld) {
-                tickOverlay(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
-            }
-        }
-
-        private void tickOverlay(TickEvent.ClientTickEvent event) {
-            try {
-                overlay.tick(event);
-            } catch (ReflectiveOperationException error) {
-                throw new IllegalStateException("hud tick failed", error);
-            }
+    private void tickScaffold(TickEvent.ClientTickEvent event) {
+        try {
+            scaffold.tick(event);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("scaffold tick failed", error);
         }
     }
 
-    private static final class WorldModule implements ModuleRuntime.Module {
-        private final EventContext events;
-        private final WorldOverlay overlay;
-
-        WorldModule(EventContext events, WorldOverlay overlay) {
-            this.events = events;
-            this.overlay = overlay;
-        }
-
-        @Override
-        public void tick(ModuleRuntime.TickContext context) {
-            if (events.endTick()) {
-                overlay.tick(events.tickEvent);
-            }
-        }
-
-        @Override
-        public void render(ModuleRuntime.RenderContext context) {
-            if (events.renderKind == RENDER_WORLD) {
-                overlay.render(events.worldEvent);
-            } else if (events.renderKind == RENDER_LIVING) {
-                overlay.livingName(events.livingEvent);
-            }
-        }
-
-        @Override
-        public void leaveWorld() {
-            if (events.leavingWorld) {
-                overlay.tick(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
-            }
-        }
-    }
-
-    private static final class KillAuraModule implements ModuleRuntime.Module {
-        private final EventContext events;
-        private final KillAuraBindings bindings;
-        private final KillAuraPresenter presenter;
-
-        KillAuraModule(EventContext events, KillAuraBindings bindings,
-                KillAuraPresenter presenter) {
-            this.events = events;
-            this.bindings = bindings;
-            this.presenter = presenter;
-        }
-
-        @Override
-        public void tick(ModuleRuntime.TickContext context) {
-            if (events.startTick()) {
-                presenter.tick();
-            }
-        }
-
-        @Override
-        public void render(ModuleRuntime.RenderContext context) {
-            if (events.renderKind == RENDER_WORLD && events.killAuraEnabled) {
-                bindings.setFrameCamera(events.frameWidth, events.frameHeight,
-                        events.framePartial, events.frameFov, events.frameEyeX,
-                        events.frameEyeY, events.frameEyeZ, events.frameYaw,
-                        events.framePitch);
-                presenter.renderEsp();
-            }
-        }
-
-        @Override
-        public void leaveWorld() {
-            if (events.leavingWorld) {
-                presenter.tick();
-            }
-        }
-    }
-
-    private static final class ScaffoldModule implements ModuleRuntime.Module {
-        private final EventContext events;
-        private final ScaffoldOverlay overlay;
-
-        ScaffoldModule(EventContext events, ScaffoldOverlay overlay) {
-            this.events = events;
-            this.overlay = overlay;
-        }
-
-        @Override
-        public void tick(ModuleRuntime.TickContext context) {
-            if (events.startTick()) {
-                tickOverlay(events.tickEvent);
-            }
-        }
-
-        @Override
-        public void render(ModuleRuntime.RenderContext context) {
-            // Scaffold is tick-only.
-        }
-
-        @Override
-        public void leaveWorld() {
-            if (events.leavingWorld) {
-                tickOverlay(new TickEvent.ClientTickEvent(TickEvent.Phase.START));
-            }
-        }
-
-        private void tickOverlay(TickEvent.ClientTickEvent event) {
-            try {
-                overlay.tick(event);
-            } catch (ReflectiveOperationException error) {
-                throw new IllegalStateException("scaffold tick failed", error);
-            }
-        }
-    }
-
-    private static final class InventoryActionModule implements ModuleRuntime.Module {
-        private final EventContext events;
-        private final InventoryRuntime inventory;
-        private final InventoryRuntime.Module module;
-        private final PresenterAction action;
-
-        InventoryActionModule(EventContext events, InventoryRuntime inventory,
-                InventoryRuntime.Module module, PresenterAction action) {
-            this.events = events;
-            this.inventory = inventory;
-            this.module = module;
-            this.action = action;
-        }
-
-        @Override
-        public void tick(ModuleRuntime.TickContext context) {
-            if (events.startTick()) {
-                run();
-            }
-        }
-
-        @Override
-        public void render(ModuleRuntime.RenderContext context) {
-            // Inventory modules are tick-only.
-        }
-
-        @Override
-        public void leaveWorld() {
-            if (events.leavingWorld) {
-                run();
-            }
-        }
-
-        @Override
-        public void reset() {
-            action.reset();
-        }
-
-        private void run() {
-            if (inventory.isFaulted(module)) {
-                return;
-            }
-            try {
-                action.tick();
-            } catch (RuntimeException error) {
-                inventory.fault(module, error, action::reset);
-                throw error;
-            }
-        }
-    }
-
-    private interface PresenterAction {
-        void tick();
-
-        void reset();
-    }
-
-    private static final class StealerModule implements PresenterAction {
-        private final StealerPresenter presenter;
-
-        StealerModule(StealerPresenter presenter) {
-            this.presenter = presenter;
-        }
-
+    private final class ForgeWorldActions implements ModuleCatalog.WorldActions {
         @Override
         public void tick() {
-            presenter.tick();
         }
 
         @Override
-        public void reset() {
-            presenter.resetAfterFault();
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_END) {
+                world.tick((TickEvent.ClientTickEvent) current.event);
+            }
+        }
+
+        @Override
+        public void render(int width, int height, float partialTicks) {
+        }
+
+        @Override
+        public void render(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.RENDER_WORLD
+                    || current.stage == ModuleCatalog.Stage.RENDER_WORLD_ONLY) {
+                world.render((RenderWorldLastEvent) current.event);
+            }
+        }
+
+        @Override
+        public void livingName(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.RENDER_LIVING) {
+                world.livingName((RenderLivingEvent.Specials.Pre) current.event);
+            }
+        }
+
+        @Override
+        public void serverTick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.SERVER_TICK) {
+                serverTickDirect((TickEvent.ServerTickEvent) current.event);
+            }
+        }
+
+        @Override
+        public void leaveWorld() {
+            if (leavingWorld) {
+                world.tick(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
+            }
         }
     }
 
-    private static final class InvManagerModule implements PresenterAction {
-        private final InvManagerPresenter presenter;
-
-        InvManagerModule(InvManagerPresenter presenter) {
-            this.presenter = presenter;
+    private final class ForgeNamesActions implements ModuleCatalog.NamesActions {
+        @Override
+        public void render(float partialTicks) {
+            world.renderNames(partialTicks);
         }
 
+        @Override
+        public void render(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.RENDER_WORLD
+                    || current.stage == ModuleCatalog.Stage.RENDER_WORLD_ONLY) {
+                world.renderNames(current.partialTicks);
+            }
+        }
+
+        @Override
+        public void clear(long generation) {
+            if (!leavingWorld && !switchingWorld) {
+                world.clearNames();
+            }
+        }
+    }
+
+    private final class ForgeKillAuraActions implements ModuleCatalog.KillAuraActions {
         @Override
         public void tick() {
-            presenter.tick();
+            if (leavingWorld) {
+                killAura.tick();
+            }
         }
 
         @Override
-        public void reset() {
-            presenter.resetAfterFault();
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+                killAura.tick();
+            }
+        }
+
+        @Override
+        public void renderEsp() {
+        }
+
+        @Override
+        public void renderEsp(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.RENDER_WORLD) {
+                killAuraBindings.setFrameCamera(frameWidth, frameHeight, framePartial,
+                        frameFov, frameEyeX, frameEyeY, frameEyeZ, frameYaw, framePitch);
+                killAura.renderEsp();
+            }
+        }
+    }
+
+    private final class ForgeHudActions implements ModuleCatalog.HudActions {
+        @Override
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_END) {
+                tickHud((TickEvent.ClientTickEvent) current.event);
+            }
+        }
+
+        @Override
+        public void render(int width, int height) {
+        }
+
+        @Override
+        public void render(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.RENDER_OVERLAY) {
+                hud.render((RenderGameOverlayEvent.Post) current.event);
+            }
+        }
+
+        @Override
+        public void leaveWorld() {
+            if (leavingWorld) {
+                tickHud(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
+            }
+        }
+    }
+
+    private final class ForgeScaffoldActions implements ModuleCatalog.ScaffoldActions {
+        @Override
+        public void tick() {
+            if (leavingWorld) {
+                tickScaffold(new TickEvent.ClientTickEvent(TickEvent.Phase.START));
+            }
+        }
+
+        @Override
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+                tickScaffold((TickEvent.ClientTickEvent) current.event);
+            }
+        }
+    }
+
+    private final class ForgeStealerActions implements ModuleCatalog.StealerActions {
+        @Override
+        public void tick() {
+            if (leavingWorld) {
+                stealer.tick();
+            }
+        }
+
+        @Override
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+                stealer.tick();
+            }
+        }
+
+        @Override
+        public void resetAfterFault() {
+            stealer.resetAfterFault();
+        }
+    }
+
+    private final class ForgeInvManagerActions implements ModuleCatalog.InvManagerActions {
+        @Override
+        public void tick() {
+            if (leavingWorld) {
+                invManager.tick();
+            }
+        }
+
+        @Override
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+                invManager.tick();
+            }
+        }
+
+        @Override
+        public void resetAfterFault() {
+            invManager.resetAfterFault();
         }
     }
 }

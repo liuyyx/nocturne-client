@@ -142,6 +142,7 @@ final class WorldOverlay {
     private final String[] runtimeTokens = new String[4];
     private final int tagColor;
     private final NameTagPresenter nameTagPresenter;
+    private boolean externalNames;
     private final ForgeNameTagEntity nameTagEntity = new ForgeNameTagEntity();
     private Object nameTagWorld;
     private long nameTagGeneration;
@@ -544,6 +545,22 @@ final class WorldOverlay {
         } else {
             worldBindings = null;
             worldPresenter = null;
+        }
+    }
+
+    void setExternalNames(boolean value) {
+        externalNames = value;
+    }
+
+    void renderNames(float partial) {
+        if (nameTagPresenter != null) {
+            nameTagPresenter.render(partial);
+        }
+    }
+
+    void clearNames() {
+        if (nameTagPresenter != null) {
+            nameTagPresenter.update(false, nameTagGeneration);
         }
     }
 
@@ -1678,7 +1695,7 @@ final class WorldOverlay {
                 int fontHeight = Math.max(1, Math.round(16 * tagFactor()));
                 if (worldPresenter != null) {
                     worldPresenter.render(w, h, t);
-                    if (nameTagPresenter != null) {
+                    if (!externalNames && nameTagPresenter != null) {
                         nameTagPresenter.render(t);
                     }
                 } else {
@@ -1689,7 +1706,7 @@ final class WorldOverlay {
                         drawEntities(world, cameraEntity, player, t, w, h, fov, cx, cy, cz,
                                 viewYaw, viewPitch, fontHeight);
                     }
-                    if (nameTagPresenter != null) {
+                    if (!externalNames && nameTagPresenter != null) {
                         nameTagPresenter.render(t);
                     }
                     if (settings != null && trajOn && rayAvailable) {

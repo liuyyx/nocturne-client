@@ -19,6 +19,8 @@ public final class ModuleCatalogTest {
         missingCapabilityDisabledAndCleanup();
         exceptionIsolationAndRecovery();
         temporaryHudOnlyCatalogChange();
+        forgeStagesEventsAndDoubleDraw();
+        legacyLowLevelPartialCapabilities();
         System.out.println("ModuleCatalogTest passed: " + checks + " checks");
     }
 
@@ -82,9 +84,15 @@ public final class ModuleCatalogTest {
         int height = 180;
         long generation = 7L;
         boolean inWorld = true;
+        ModuleCatalog.Invocation invocation;
 
         FakeHost(List<String> events) {
             this.events = events;
+        }
+
+        @Override
+        public ModuleCatalog.Invocation invocation() {
+            return invocation;
         }
 
         @Override
@@ -126,6 +134,9 @@ public final class ModuleCatalogTest {
         int lastWidth;
         int lastHeight;
         float lastPartial;
+        Object lastEvent;
+        int livingNames;
+        int serverTicks;
         boolean failTick;
         boolean failRender;
 
@@ -155,6 +166,42 @@ public final class ModuleCatalogTest {
         }
 
         @Override
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_END) {
+                ticks++;
+                events.add("world:tick:end");
+            }
+        }
+
+        @Override
+        public void render(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.RENDER_WORLD
+                    || current.stage == ModuleCatalog.Stage.RENDER_WORLD_ONLY) {
+                renders++;
+                lastWidth = current.width;
+                lastHeight = current.height;
+                lastPartial = current.partialTicks;
+                lastEvent = current.event;
+                events.add("world:render:" + current.stage);
+                if (failRender) {
+                    throw new RuntimeException("world-render-boom");
+                }
+            }
+        }
+
+        @Override
+        public void livingName(ModuleCatalog.Invocation current) {
+            livingNames++;
+            events.add("world:living");
+        }
+
+        @Override
+        public void serverTick(ModuleCatalog.Invocation current) {
+            serverTicks++;
+            events.add("world:server");
+        }
+
+        @Override
         public void leaveWorld() {
             leaves++;
             events.add("world:leave");
@@ -178,6 +225,15 @@ public final class ModuleCatalogTest {
             events.add("names:render");
             if (failRender) {
                 throw new RuntimeException("names-render-boom");
+            }
+        }
+
+        @Override
+        public void render(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.RENDER_WORLD
+                    || current.stage == ModuleCatalog.Stage.RENDER_WORLD_ONLY) {
+                renders++;
+                events.add("names:render:" + current.stage);
             }
         }
 
@@ -209,15 +265,32 @@ public final class ModuleCatalogTest {
         }
 
         @Override
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+                ticks++;
+                events.add("killAura:tick:start");
+            }
+        }
+
+        @Override
         public void renderEsp() {
             renders++;
             events.add("killAura:render");
+        }
+
+        @Override
+        public void renderEsp(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.RENDER_WORLD) {
+                renders++;
+                events.add("killAura:render:world");
+            }
         }
     }
 
     private static final class FakeHud implements ModuleCatalog.HudActions {
         final List<String> events;
         int renders;
+        int ticks;
         int leaves;
         int lastWidth;
         int lastHeight;
@@ -235,6 +308,22 @@ public final class ModuleCatalogTest {
             events.add("hud:render");
             if (failRender) {
                 throw new RuntimeException("hud-render-boom");
+            }
+        }
+
+        @Override
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_END) {
+                ticks++;
+                events.add("hud:tick:end");
+            }
+        }
+
+        @Override
+        public void render(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.RENDER_OVERLAY) {
+                renders++;
+                events.add("hud:render:overlay");
             }
         }
 
@@ -258,6 +347,14 @@ public final class ModuleCatalogTest {
             ticks++;
             events.add("scaffold:tick");
         }
+
+        @Override
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+                ticks++;
+                events.add("scaffold:tick:start");
+            }
+        }
     }
 
     private static final class FakeStealer implements ModuleCatalog.StealerActions {
@@ -273,6 +370,14 @@ public final class ModuleCatalogTest {
         public void tick() {
             ticks++;
             events.add("stealer:tick");
+        }
+
+        @Override
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+                ticks++;
+                events.add("stealer:tick:start");
+            }
         }
 
         @Override
@@ -295,6 +400,14 @@ public final class ModuleCatalogTest {
         public void tick() {
             ticks++;
             events.add("invManager:tick");
+        }
+
+        @Override
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+                ticks++;
+                events.add("invManager:tick:start");
+            }
         }
 
         @Override
@@ -553,5 +666,121 @@ public final class ModuleCatalogTest {
                 "temporary HUD receives leave hook");
         check(f.world.leaves == 1 && f.names.clears == 1 && f.hud.leaves == 1,
                 "standard leave hooks still run with temporary HUD");
+    }
+
+    private static void forgeStagesEventsAndDoubleDraw() {
+        Fixture f = new Fixture();
+        ModuleRuntime runtime = ModuleCatalog.create(f.capabilities(), f.host);
+        runtime.enterWorld();
+
+        f.host.invocation = new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.TICK_START, "start-event", 0, 0, 0.0f);
+        f.events.clear();
+        runtime.tick();
+        check(f.events.toString().equals(
+                        "[killAura:tick:start, scaffold:tick:start, stealer:tick:start, "
+                                + "invManager:tick:start]"),
+                "Forge START tick only runs start modules: " + f.events);
+        check(f.world.ticks == 0 && f.hud.ticks == 0,
+                "world/hud ignore Forge START tick");
+
+        f.host.invocation = new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.TICK_END, "end-event", 0, 0, 0.0f);
+        f.events.clear();
+        runtime.tick();
+        check(f.events.toString().equals("[world:tick:end, hud:tick:end]"),
+                "Forge END tick runs world and HUD hooks only: " + f.events);
+        check(f.killAura.ticks == 1 && f.scaffold.ticks == 1
+                        && f.stealer.ticks == 1 && f.invManager.ticks == 1,
+                "Forge START modules do not run again on END tick");
+
+        f.host.invocation = new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_WORLD, "world-event", 320, 180, 0.5f);
+        f.events.clear();
+        runtime.render(0.5f);
+        check(f.events.toString().equals(
+                        "[world:render:RENDER_WORLD, names:render:RENDER_WORLD, "
+                                + "killAura:render:world]"),
+                "Forge world render order world/names/killAura: " + f.events);
+        check(f.world.lastWidth == 320 && f.world.lastHeight == 180
+                        && f.world.lastPartial == 0.5f
+                        && "world-event".equals(f.world.lastEvent),
+                "Forge world render receives invocation context");
+        check(f.names.renders == 1,
+                "Forge names renders exactly once per world frame");
+        check(f.hud.renders == 0,
+                "HUD ignores world render stage");
+
+        f.host.invocation = new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_WORLD_ONLY, "world-only", 0, 0, 0.25f);
+        f.events.clear();
+        runtime.render(0.25f);
+        check(f.events.toString().equals(
+                        "[world:render:RENDER_WORLD_ONLY, "
+                                + "names:render:RENDER_WORLD_ONLY]"),
+                "Forge non-player camera renders only world and names: " + f.events);
+        check(f.killAura.renders == 1 && f.hud.renders == 0,
+                "Forge world-only render guards KillAura and HUD");
+        check(f.names.renders == 2,
+                "Forge names renders once on world-only frame");
+
+        f.host.invocation = new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_OVERLAY, "overlay-event", 0, 0, 0.0f);
+        f.events.clear();
+        runtime.render(0.0f);
+        check(f.events.toString().equals("[hud:render:overlay]"),
+                "Forge HUD render stage runs HUD only: " + f.events);
+        check(f.world.renders == 2 && f.names.renders == 2
+                        && f.killAura.renders == 1,
+                "world/names/KillAura ignore HUD overlay stage");
+
+        f.host.invocation = new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_LIVING, "living-event", 0, 0, 0.0f);
+        f.events.clear();
+        runtime.render(0.0f);
+        check(f.events.toString().equals("[world:living]"),
+                "Forge living-name stage runs world living hook only: " + f.events);
+        check(f.world.livingNames == 1 && f.names.renders == 2,
+                "living-name cancellation does not double draw names");
+
+        f.host.invocation = new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.SERVER_TICK, "server-event", 0, 0, 0.0f);
+        f.events.clear();
+        runtime.tick();
+        check(f.events.toString().equals("[world:server]"),
+                "Forge server tick stage routes to world server hook: " + f.events);
+        check(f.world.serverTicks == 1 && f.hud.ticks == 1,
+                "server tick does not rerun HUD/client tick modules");
+    }
+
+    private static void legacyLowLevelPartialCapabilities() {
+        Fixture f = new Fixture();
+        ModuleRuntime.Capabilities partial = ModuleCatalogTest.capabilities(
+                f.inventory, f.world, f.names, null, null, null, null, null);
+        ModuleRuntime runtime = ModuleCatalog.create(partial, f.host);
+        check(runtime.status(ModuleCatalog.ID_WORLD).state
+                        == ModuleRuntime.State.ENABLED,
+                "low-level create enables available world capability");
+        check(runtime.status(ModuleCatalog.ID_NAMES).state
+                        == ModuleRuntime.State.ENABLED,
+                "low-level create enables available names capability");
+        ModuleRuntime.Status missingHud = runtime.status(ModuleCatalog.ID_HUD);
+        check(missingHud.state == ModuleRuntime.State.UNSUPPORTED
+                        && "missing-capability:hud".equals(missingHud.reason),
+                "low-level create tolerates missing HUD for align/scenario");
+        check(runtime.status(ModuleCatalog.ID_KILL_AURA).state
+                        == ModuleRuntime.State.UNSUPPORTED,
+                "low-level create tolerates missing KillAura");
+        f.host.invocation = new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_WORLD, "legacy-event", 100, 80, 0.5f);
+        runtime.enterWorld();
+        f.events.clear();
+        runtime.render(0.5f);
+        check(f.events.toString().equals(
+                        "[world:render:RENDER_WORLD, names:render:RENDER_WORLD]"),
+                "legacy low-level render only dispatches available modules: "
+                        + f.events);
+        check(f.killAura.renders == 0 && f.hud.renders == 0,
+                "legacy missing modules never execute");
     }
 }

@@ -24,6 +24,34 @@ public final class ModuleCatalog {
     public static final String ID_STEALER = "stealer";
     public static final String ID_INV_MANAGER = "invManager";
 
+    public enum Stage {
+        TICK_START,
+        TICK_END,
+        RENDER_WORLD,
+        RENDER_WORLD_ONLY,
+        RENDER_OVERLAY,
+        RENDER_LIVING,
+        SERVER_TICK
+    }
+
+    /** Host-neutral dispatch context; event is an opaque adapter event object. */
+    public static final class Invocation {
+        public final Stage stage;
+        public final Object event;
+        public final int width;
+        public final int height;
+        public final float partialTicks;
+
+        public Invocation(Stage stage, Object event, int width, int height,
+                float partialTicks) {
+            this.stage = stage;
+            this.event = event;
+            this.width = width;
+            this.height = height;
+            this.partialTicks = partialTicks;
+        }
+    }
+
     private ModuleCatalog() {
     }
 
@@ -38,6 +66,10 @@ public final class ModuleCatalog {
         boolean inWorld();
 
         void guarded(String name, Runnable action);
+
+        default Invocation invocation() {
+            return null;
+        }
     }
 
     public interface WorldActions {
@@ -46,40 +78,85 @@ public final class ModuleCatalog {
         void render(int width, int height, float partialTicks);
 
         void leaveWorld();
+
+        default void tick(Invocation invocation) {
+            tick();
+        }
+
+        default void render(Invocation invocation) {
+            render(invocation.width, invocation.height, invocation.partialTicks);
+        }
+
+        default void livingName(Invocation invocation) {
+        }
+
+        default void serverTick(Invocation invocation) {
+        }
     }
 
     public interface NamesActions {
         void render(float partialTicks);
 
         void clear(long generation);
+
+        default void render(Invocation invocation) {
+            render(invocation.partialTicks);
+        }
     }
 
     public interface KillAuraActions {
         void tick();
 
         void renderEsp();
+
+        default void tick(Invocation invocation) {
+            tick();
+        }
+
+        default void renderEsp(Invocation invocation) {
+            renderEsp();
+        }
     }
 
     public interface HudActions {
         void render(int width, int height);
 
         void leaveWorld();
+
+        default void tick(Invocation invocation) {
+        }
+
+        default void render(Invocation invocation) {
+            render(invocation.width, invocation.height);
+        }
     }
 
     public interface ScaffoldActions {
         void tick();
+
+        default void tick(Invocation invocation) {
+            tick();
+        }
     }
 
     public interface StealerActions {
         void tick();
 
         void resetAfterFault();
+
+        default void tick(Invocation invocation) {
+            tick();
+        }
     }
 
     public interface InvManagerActions {
         void tick();
 
         void resetAfterFault();
+
+        default void tick(Invocation invocation) {
+            tick();
+        }
     }
 
     /**
@@ -133,9 +210,29 @@ public final class ModuleCatalog {
                 .factory(view -> {
                     final WorldActions actions = (WorldActions) view.get(CAP_WORLD);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(actions::tick,
-                            context -> actions.render(hooks.renderWidth(),
-                                    hooks.renderHeight(), context.partialTicks),
+                    return new ModuleHooks(hooks,
+                            invocation -> {
+                                if (invocation == null) {
+                                    actions.tick();
+                                } else if (invocation.stage
+                                        == ModuleCatalog.Stage.SERVER_TICK) {
+                                    actions.serverTick(invocation);
+                                } else {
+                                    actions.tick(invocation);
+                                }
+                            },
+                            (invocation, context) -> {
+                                if (invocation == null) {
+                                    actions.render(hooks.renderWidth(),
+                                            hooks.renderHeight(),
+                                            context.partialTicks);
+                                } else if (invocation.stage
+                                        == ModuleCatalog.Stage.RENDER_LIVING) {
+                                    actions.livingName(invocation);
+                                } else {
+                                    actions.render(invocation);
+                                }
+                            },
                             actions::leaveWorld, actions::leaveWorld);
                 }).build());
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_NAMES)
@@ -145,8 +242,14 @@ public final class ModuleCatalog {
                     final NamesActions actions = (NamesActions) view.get(CAP_NAMES);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
                     final Runnable clear = () -> actions.clear(hooks.generation());
-                    return new ModuleHooks(null,
-                            context -> actions.render(context.partialTicks),
+                    return new ModuleHooks(hooks, null,
+                            (invocation, context) -> {
+                                if (invocation == null) {
+                                    actions.render(context.partialTicks);
+                                } else {
+                                    actions.render(invocation);
+                                }
+                            },
                             clear, clear);
                 }).build());
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_KILL_AURA)
@@ -161,20 +264,44 @@ public final class ModuleCatalog {
                             hooks.guarded(ID_KILL_AURA, actions::tick);
                         }
                     };
-                    return new ModuleHooks(
-                            () -> hooks.guarded(ID_KILL_AURA, actions::tick),
-                            context -> actions.renderEsp(),
+                    return new ModuleHooks(hooks,
+                            invocation -> {
+                                if (invocation == null) {
+                                    hooks.guarded(ID_KILL_AURA, actions::tick);
+                                } else {
+                                    hooks.guarded(ID_KILL_AURA,
+                                            () -> actions.tick(invocation));
+                                }
+                            },
+                            (invocation, context) -> {
+                                if (invocation == null) {
+                                    actions.renderEsp();
+                                } else {
+                                    actions.renderEsp(invocation);
+                                }
+                            },
                             cleanup, cleanup);
                 }).build());
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_HUD)
                 .requires(CAP_HUD, CAP_HOST)
-                .phase(ModuleRuntime.Phase.RENDER)
+                .phase(ModuleRuntime.Phase.TICK, ModuleRuntime.Phase.RENDER)
                 .factory(view -> {
                     final HudActions actions = (HudActions) view.get(CAP_HUD);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(null,
-                            context -> actions.render(hooks.renderWidth(),
-                                    hooks.renderHeight()),
+                    return new ModuleHooks(hooks,
+                            invocation -> {
+                                if (invocation != null) {
+                                    actions.tick(invocation);
+                                }
+                            },
+                            (invocation, context) -> {
+                                if (invocation == null) {
+                                    actions.render(hooks.renderWidth(),
+                                            hooks.renderHeight());
+                                } else {
+                                    actions.render(invocation);
+                                }
+                            },
                             actions::leaveWorld, actions::leaveWorld);
                 }).build());
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_SCAFFOLD)
@@ -189,8 +316,15 @@ public final class ModuleCatalog {
                             hooks.guarded(ID_SCAFFOLD, actions::tick);
                         }
                     };
-                    return new ModuleHooks(
-                            () -> hooks.guarded(ID_SCAFFOLD, actions::tick),
+                    return new ModuleHooks(hooks,
+                            invocation -> {
+                                if (invocation == null) {
+                                    hooks.guarded(ID_SCAFFOLD, actions::tick);
+                                } else {
+                                    hooks.guarded(ID_SCAFFOLD,
+                                            () -> actions.tick(invocation));
+                                }
+                            },
                             null, cleanup, cleanup);
                 }).build());
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_STEALER)
@@ -202,10 +336,19 @@ public final class ModuleCatalog {
                     final InventoryRuntime inventory =
                             (InventoryRuntime) view.get(CAP_INVENTORY);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(
-                            () -> inventory.runIsolated(
-                                    InventoryRuntime.Module.STEALER,
-                                    actions::tick, actions::resetAfterFault),
+                    return new ModuleHooks(hooks,
+                            invocation -> {
+                                if (invocation == null) {
+                                    inventory.runIsolated(
+                                            InventoryRuntime.Module.STEALER,
+                                            actions::tick, actions::resetAfterFault);
+                                } else {
+                                    inventory.runIsolated(
+                                            InventoryRuntime.Module.STEALER,
+                                            () -> actions.tick(invocation),
+                                            actions::resetAfterFault);
+                                }
+                            },
                             null,
                             () -> {
                                 if (!hooks.inWorld()) {
@@ -228,10 +371,19 @@ public final class ModuleCatalog {
                     final InventoryRuntime inventory =
                             (InventoryRuntime) view.get(CAP_INVENTORY);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(
-                            () -> inventory.runIsolated(
-                                    InventoryRuntime.Module.INV_MANAGER,
-                                    actions::tick, actions::resetAfterFault),
+                    return new ModuleHooks(hooks,
+                            invocation -> {
+                                if (invocation == null) {
+                                    inventory.runIsolated(
+                                            InventoryRuntime.Module.INV_MANAGER,
+                                            actions::tick, actions::resetAfterFault);
+                                } else {
+                                    inventory.runIsolated(
+                                            InventoryRuntime.Module.INV_MANAGER,
+                                            () -> actions.tick(invocation),
+                                            actions::resetAfterFault);
+                                }
+                            },
                             null,
                             () -> {
                                 if (!hooks.inWorld()) {
@@ -254,17 +406,25 @@ public final class ModuleCatalog {
         return scheduler;
     }
 
+    private interface TickHook {
+        void tick(ModuleCatalog.Invocation invocation);
+    }
+
     private interface RenderHook {
-        void render(ModuleRuntime.RenderContext context);
+        void render(ModuleCatalog.Invocation invocation,
+                ModuleRuntime.RenderContext context);
     }
 
     private static final class ModuleHooks implements ModuleRuntime.Module {
-        private final Runnable tick;
+        private final HostHooks host;
+        private final TickHook tick;
         private final RenderHook render;
         private final Runnable leave;
         private final Runnable reset;
 
-        ModuleHooks(Runnable tick, RenderHook render, Runnable leave, Runnable reset) {
+        ModuleHooks(HostHooks host, TickHook tick, RenderHook render,
+                Runnable leave, Runnable reset) {
+            this.host = host;
             this.tick = tick;
             this.render = render;
             this.leave = leave;
@@ -274,14 +434,14 @@ public final class ModuleCatalog {
         @Override
         public void tick(ModuleRuntime.TickContext context) {
             if (tick != null) {
-                tick.run();
+                tick.tick(host.invocation());
             }
         }
 
         @Override
         public void render(ModuleRuntime.RenderContext context) {
             if (render != null) {
-                render.render(context);
+                render.render(host.invocation(), context);
             }
         }
 

@@ -68,6 +68,7 @@ if [[ $mode == --product ]]; then
           "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java" \
           "$src/../host/InventoryCapabilities.java" "$src/../host/InventoryRuntime.java" \
           "$src/../host/InventoryTickRunner.java" "$src/../host/ModuleRuntime.java" \
+          "$src/../host/ModuleCatalog.java" \
           "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
           "$src/../hud/"*.java "$src/../world/"*.java \
           "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
@@ -131,6 +132,7 @@ if [[ $mode == --markers ]]; then
  "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java" \
  "$src/../host/InventoryCapabilities.java" "$src/../host/InventoryRuntime.java" \
  "$src/../host/InventoryTickRunner.java" "$src/../host/ModuleRuntime.java" \
+ "$src/../host/ModuleCatalog.java" \
  "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
  "$src/../hud/"*.java \
  "$src/../world/"*.java \

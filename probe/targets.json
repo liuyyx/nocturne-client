@@ -5024,6 +5024,7 @@
         "probe/host/InvManagerPresenter.java",
         "probe/host/KillAuraCapabilities.java",
         "probe/host/KillAuraPresenter.java",
+        "probe/host/ModuleCatalog.java",
         "probe/host/ModuleRuntime.java",
         "probe/host/ScaffoldCapabilities.java",
         "probe/host/ScaffoldPresenter.java",

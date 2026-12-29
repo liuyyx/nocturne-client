@@ -129,6 +129,11 @@ public final class KillAuraCapabilities {
         void outline(int x, int y, int w, int h, int color);
 
         int fontHeight();
+
+        /** Optional host ESP renderer; legacy Fabric hosts keep the previous outline. */
+        default void esp(int x, int y, int w, int h, KillAura.Config config, long now) {
+            outline(x, y, w, h, 0xFFFF85A1);
+        }
     }
 
     public interface Camera {

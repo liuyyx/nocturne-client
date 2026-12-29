@@ -1,0 +1,393 @@
+[19:10:16] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[19:10:16] [main/INFO]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLTweaker
+[19:10:16] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLTweaker
+[19:10:16] [main/INFO]: Forge Mod Loader version 11.15.1.2318 for Minecraft 1.8.9 loading
+[19:10:16] [main/INFO]: Java is OpenJDK 64-Bit Server VM, version 1.8.0_514, running on Linux:amd64:7.4.0-6-cachyos, installed at /usr/lib/jvm/java-8-openjdk/jre
+[19:10:16] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[19:10:16] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[19:10:16] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[19:10:16] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[19:10:16] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[19:10:16] [main/INFO]: Found valid fingerprint for Minecraft. Certificate fingerprint cd99959656f753dc28d863b46769f7f8fbaefcfc
+[19:10:16] [main/ERROR]: FML appears to be missing any signature data. This is not a good thing
+[19:10:16] [main/INFO]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[19:10:16] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[19:10:17] [main/INFO]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[19:10:17] [main/INFO]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[19:10:17] [main/INFO]: Launching wrapped minecraft {net.minecraft.client.main.Main}
+[19:10:17] [Client thread/INFO]: Setting user: NocturneTest
+[19:10:18] [Client thread/INFO]: LWJGL Version: 2.9.4
+[19:10:18] [Client thread/INFO]: Could not load splash.properties, will create a default one
+[19:10:18] [Client thread/INFO]: [net.minecraftforge.fml.client.SplashProgress:start:246]: ---- Minecraft Crash Report ----
+// Don't be sad, have a hug! <3
+
+Time: 26-12-29 下午7:10
+Description: Loading screen debug info
+
+This is just a prompt for computer specs to be printed. THIS IS NOT A ERROR
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.8.9
+	Operating System: Linux (amd64) version 7.4.0-6-cachyos
+	Java Version: 1.8.0_514, Arch Linux
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Arch Linux
+	Memory: 493336536 bytes (470 MB) / 826802176 bytes (788 MB) up to 1908932608 bytes (1820 MB)
+	JVM Flags: 1 total; -Xmx2G
+	IntCache: cache: 0, tcache: 0, allocated: 0, tallocated: 0
+	FML: 
+	Loaded coremods (and transformers): 
+	GL info: ' Vendor: 'Mesa' Version: '4.6 (Compatibility Profile) Mesa 26.3.3-arch3.1' Renderer: 'llvmpipe (LLVM 23.1.7, 256 bits)'
+[19:10:18] [Client thread/INFO]: MinecraftForge v11.15.1.2318 Initialized
+[19:10:18] [Client thread/INFO]: Replaced 229 ore recipies
+[19:10:18] [Client thread/INFO]: Found 0 mods from the command line. Injecting into mod discoverer
+[19:10:18] [Client thread/INFO]: Searching /tmp/r3ka/forge/game/mods for mods
+[19:10:19] [Client thread/INFO]: Mod nocturneprobe is missing the required element 'name'. Substituting nocturneprobe
+[19:10:19] [Client thread/INFO]: Forge Mod Loader has identified 4 mods to load
+[19:10:19] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at CLIENT
+[19:10:19] [Client thread/INFO]: Attempting connection with missing mods [mcp, FML, Forge, nocturneprobe] at SERVER
+[19:10:19] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[19:10:19] [Client thread/INFO]: Processing ObjectHolder annotations
+[19:10:19] [Client thread/INFO]: Found 384 ObjectHolder annotations
+[19:10:19] [Client thread/INFO]: Identifying ItemStackHolder annotations
+[19:10:19] [Client thread/INFO]: Found 0 ItemStackHolder annotations
+[19:10:19] [Client thread/INFO]: Configured a dormant chunk cache size of 0
+[19:10:19] [Forge Version Check/INFO]: [Forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[19:10:19] [Client thread/INFO]: Applying holder lookups
+[19:10:19] [Client thread/INFO]: Holder lookups applied
+[19:10:19] [Client thread/INFO]: Injecting itemstacks
+[19:10:19] [Client thread/INFO]: Itemstack injection complete
+[19:10:19] [Client thread/INFO]: [tv.twitch.StandardCoreAPI:<init>:16]: If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[19:10:19] [Client thread/ERROR]: Couldn't initialize twitch stream
+[19:10:19] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[19:10:19] [Thread-7/INFO]: Initializing LWJGL OpenAL
+[19:10:19] [Thread-7/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[19:10:19] [Thread-7/INFO]: OpenAL initialized.
+[19:10:20] [Sound Library Loader/INFO]: Sound engine started
+[19:10:20] [Client thread/INFO]: Max texture size: 16384
+[19:10:20] [Client thread/INFO]: Created: 16x16 textures-atlas
+[19:10:20] [Client thread/INFO]: [nocturne.Probe:init:170]: [Nocturne] originalHitBoxes=true
+[19:10:20] [Client thread/INFO]: [nocturne.HudOverlay:setupScenario:302]: [Nocturne] hud product mode target=real-player
+[19:10:20] [Client thread/INFO]: [nocturne.Probe:init:229]: [Nocturne] hud enabled
+[19:10:20] [Client thread/INFO]: [nocturne.Probe:init:235]: [Nocturne] world overlay registered
+[19:10:20] [Client thread/INFO]: [nocturne.Probe:init:241]: [Nocturne] killaura registered
+[19:10:20] [Client thread/INFO]: [nocturne.Probe:init:249]: [Nocturne] scaffold registered
+[19:10:20] [Client thread/INFO]: [nocturne.Probe:init:287]: [Nocturne] stealer registered
+[19:10:20] [Client thread/INFO]: [nocturne.Probe:init:327]: [Nocturne] invmanager registered
+[19:10:20] [Client thread/INFO]: Injecting itemstacks
+[19:10:20] [Client thread/INFO]: Itemstack injection complete
+[19:10:20] [Client thread/INFO]: Forge Mod Loader has successfully loaded 4 mods
+[19:10:20] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge, FMLFileResourcePack:nocturneprobe
+[19:10:20] [Client thread/INFO]: SoundSystem shutting down...
+[19:10:20] [Client thread/WARN]: Author: Paul Lamb, www.paulscode.com
+[19:10:20] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[19:10:21] [Thread-9/INFO]: Initializing LWJGL OpenAL
+[19:10:21] [Thread-9/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+Failed to create secure directory (/tmp/niri-cua-9r2sa7vt/run/pulse): 符号链接的层数过多
+[19:10:21] [Thread-9/INFO]: OpenAL initialized.
+[19:10:21] [Client thread/INFO]: Max texture size: 16384
+[19:10:21] [Client thread/INFO]: Created: 512x512 textures-atlas
+[19:10:21] [Sound Library Loader/INFO]: Sound engine started
+[19:10:21] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=disabled
+[19:10:21] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:589]: [Nocturne] scaffold state=disabled
+[19:11:12] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[19:11:12] [Server thread/INFO]: Generating keypair
+[19:11:12] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@160e20c2)
+[19:11:12] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@160e20c2)
+[19:11:12] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@160e20c2)
+[19:11:12] [Server thread/INFO]: Preparing start region for level 0
+[19:11:12] [Server thread/INFO]: Changing view distance to 12, from 10
+[19:11:14] [Netty Local Client IO #0/INFO]: Server protocol version 2
+[19:11:14] [Netty Server IO #1/INFO]: Client protocol version 2
+[19:11:14] [Netty Server IO #1/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[19:11:14] [Netty Local Client IO #0/INFO]: [Netty Local Client IO #0] Client side modded connection established
+[19:11:14] [Server thread/INFO]: [Server thread] Server side modded connection established
+[19:11:14] [Server thread/INFO]: NocturneTest[local:E:a04862d8] logged in with entity id 496 at (-26.862395413639955, 68.0, 281.97213959913404)
+[19:11:14] [Server thread/INFO]: NocturneTest joined the game
+[19:11:14] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura world changed
+[19:11:14] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:589]: [Nocturne] scaffold world changed
+[19:11:14] [Client thread/INFO]: [nocturne.WorldOverlay$ForgeNameTagAdapter:line:2484]: [Nocturne] world feature names=true
+[19:11:14] [Client thread/INFO]: [nocturne.WorldOverlay:logProductEnabledFeatures:955]: [Nocturne] world enabled features=names,esp,traj,ore scale=125 color=22ffdd
+[19:11:14] [Client thread/INFO]: [nocturne.WorldOverlay:tick:1023]: [Nocturne] world feature esp=true
+[19:11:14] [Client thread/INFO]: [nocturne.WorldOverlay:tick:1029]: [Nocturne] world feature traj=true
+[19:11:14] [Client thread/INFO]: [nocturne.WorldPresenter:updateOres:354]: [Nocturne] ores filter=all marks=0
+[19:11:14] [Client thread/INFO]: [nocturne.HudBindings:activePotions:494]: [Nocturne] hud potions active=0
+[19:11:14] [Client thread/INFO]: [nocturne.HudBindings:slots:536]: [Nocturne] hud inventory bound
+[19:11:14] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=0 total=0
+[19:11:14] [Client thread/INFO]: [nocturne.HudPresenter:ensureLayout:528]: [Nocturne] hud layout loaded defaults
+[19:11:15] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:15] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=2 total=2
+[19:11:26] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:27] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:27] [Server thread/INFO]: [NocturneTest: Set own game mode to Creative Mode]
+[19:11:27] [Client thread/INFO]: [CHAT] Your game mode has been updated
+[19:11:27] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:28] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:28] [Server thread/INFO]: [NocturneTest: Set game difficulty to Easy]
+[19:11:28] [Client thread/INFO]: [CHAT] Set game difficulty to Easy
+[19:11:29] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:30] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:30] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 0.5, 101.0, 0.5]
+[19:11:30] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 0.5, 101.0, 0.5
+[19:11:32] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:33] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:33] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:33] [Server thread/WARN]: Can't keep up! Did the system time change, or is the server overloaded? Running 3660ms behind, skipping 73 tick(s)
+[19:11:33] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:11:33] [Client thread/INFO]: [CHAT] Block placed
+[19:11:34] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:34] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:11:34] [Client thread/INFO]: [CHAT] Block placed
+[19:11:34] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:35] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:35] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:11:35] [Client thread/INFO]: [CHAT] Block placed
+[19:11:36] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:36] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:36] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:11:36] [Client thread/INFO]: [CHAT] Block placed
+[19:11:37] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:37] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:37] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:11:38] [Client thread/INFO]: [CHAT] Block placed
+[19:11:38] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:39] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:39] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:11:39] [Client thread/INFO]: [CHAT] Block placed
+[19:11:39] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:40] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:40] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:11:40] [Client thread/INFO]: [CHAT] Block placed
+[19:11:40] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:41] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:41] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:11:41] [Client thread/INFO]: [CHAT] Block placed
+[19:11:41] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:42] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:42] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:11:42] [Client thread/INFO]: [CHAT] Block placed
+[19:11:43] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:44] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:44] [Server thread/INFO]: [NocturneTest: Block placed]
+[19:11:44] [Client thread/INFO]: [CHAT] Block placed
+[19:11:44] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:45] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:45] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 0.5, 101.0, 0.5]
+[19:11:45] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 0.5, 101.0, 0.5
+[19:11:45] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:46] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:46] [Server thread/INFO]: [NocturneTest: Set own game mode to Survival Mode]
+[19:11:46] [Client thread/INFO]: [CHAT] Your game mode has been updated
+[19:11:48] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=1 pending=0
+[19:11:48] [Client thread/INFO]: [nocturne.WorldOverlay:tick:1023]: [Nocturne] world feature esp=false
+[19:11:48] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=2 pending=0
+[19:11:48] [Client thread/INFO]: [nocturne.WorldOverlay$ForgeNameTagAdapter:line:2484]: [Nocturne] world feature names=false
+[19:11:48] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:49] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:49] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:11:49] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:11:49] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:51] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:51] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:11:51] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:11:51] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=1 pending=0
+[19:11:51] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=0 pending=0
+[19:11:51] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:239]: [Nocturne] hud notices cleared
+[19:11:51] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:11:52] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:11:52] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:11:52] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:11:53] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=1 pending=0
+[19:11:53] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura enabled=true
+[19:11:53] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=active
+[19:11:54] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=16.0
+[19:11:55] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=15.0
+[19:11:56] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=14.0
+[19:11:56] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=0 pending=0
+[19:11:56] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:239]: [Nocturne] hud notices cleared
+[19:11:57] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=13.0
+[19:11:58] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=12.0
+[19:11:59] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7520 health=17.0
+[19:11:59] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=11.0
+[19:12:00] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=10.0
+[19:12:01] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=9.0
+[19:12:02] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=8.0
+[19:12:03] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=7.0
+[19:12:04] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=6.0
+[19:12:05] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=5.0
+[19:12:06] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=4.0
+[19:12:07] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=3.0
+[19:12:08] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=2.0
+[19:12:09] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7508 health=1.0
+[19:12:25] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target id=7520 category=VILLAGER health=17.0 distance=3.995806720613136 candidates=1 esp=CIRCLE
+[19:12:28] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target cleared id=7520
+[19:13:13] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:13:13] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=paused:screen
+[19:13:13] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:13:13] [Server thread/INFO]: [NocturneTest: Set own game mode to Creative Mode]
+[19:13:13] [Client thread/INFO]: [CHAT] Your game mode has been updated
+[19:13:13] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=active
+[19:13:14] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:13:14] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=paused:screen
+[19:13:15] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:13:15] [Client thread/INFO]: [CHAT] Couldn't take any effects from NocturneTest as they do not have any
+[19:13:15] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=active
+[19:13:15] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:13:15] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=paused:screen
+[19:13:16] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:13:16] [Server thread/INFO]: [NocturneTest: Teleported NocturneTest to 0.5, 101.0, 0.5]
+[19:13:16] [Client thread/INFO]: [CHAT] Teleported NocturneTest to 0.5, 101.0, 0.5
+[19:13:16] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=active
+[19:13:16] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target id=7504 category=ANIMAL health=10.0 distance=1.7945233748516025 candidates=1 esp=CIRCLE
+[19:13:16] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=7504 before=10.0 after=10.0
+[19:13:16] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=7504 health=9.0
+[19:13:16] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=7504 before=9.0 after=9.0
+[19:13:16] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=7504 before=9.0 after=9.0
+[19:13:16] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=7504 before=9.0 after=9.0
+[19:13:17] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:13:17] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=paused:screen
+[19:13:17] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target cleared id=7504
+[19:13:18] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:13:18] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:13:18] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:13:18] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=active
+[19:13:18] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target id=26410 category=ANIMAL health=10.0 distance=1.2731457364468068 candidates=1 esp=CIRCLE
+[19:13:18] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=10.0 after=10.0
+[19:13:18] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26410 health=9.0
+[19:13:18] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=9.0 after=9.0
+[19:13:18] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=9.0 after=9.0
+[19:13:18] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=9.0 after=9.0
+[19:13:18] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:13:18] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=paused:screen
+[19:13:18] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target cleared id=26410
+[19:13:19] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:13:19] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:13:19] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:13:19] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=active
+[19:13:19] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target id=26410 category=ANIMAL health=9.0 distance=3.2907543488255113 candidates=2 esp=CIRCLE
+[19:13:20] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26412 health=19.0
+[19:13:20] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:13:20] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=paused:screen
+[19:13:20] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target cleared id=26410
+[19:13:21] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:13:21] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=active
+[19:13:21] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26412 health=18.0
+[19:13:21] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target id=26410 category=ANIMAL health=9.0 distance=2.0162699547792062 candidates=2 esp=CIRCLE
+[19:13:21] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=9.0 after=9.0
+[19:13:21] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:13:21] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:13:21] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26410 health=8.0
+[19:13:21] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26412 health=17.0
+[19:13:21] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=8.0 after=8.0
+[19:13:21] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=8.0 after=8.0
+[19:13:22] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=8.0 after=8.0
+[19:13:22] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26410 health=7.0
+[19:13:22] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26412 health=16.0
+[19:13:22] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=7.0 after=7.0
+[19:13:22] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=7.0 after=7.0
+[19:13:22] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=7.0 after=7.0
+[19:13:22] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=7.0 after=7.0
+[19:13:22] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26410 health=6.0
+[19:13:22] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26410 before=6.0 after=6.0
+[19:13:23] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26416 health=17.0
+[19:13:23] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target id=26412 category=MONSTER health=16.0 distance=0.7492386046704589 candidates=1 esp=CIRCLE
+[19:13:23] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26412 before=16.0 after=16.0
+[19:13:23] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26412 health=15.08
+[19:13:23] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26412 before=15.08 after=15.08
+[19:13:23] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26412 before=15.08 after=15.08
+[19:13:23] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26412 before=15.08 after=15.08
+[19:13:23] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26412 before=15.08 after=15.08
+[19:13:23] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26412 before=15.08 after=15.08
+[19:13:24] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26412 health=14.16
+[19:13:24] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26412 before=14.16 after=14.16
+[19:13:24] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26412 before=14.16 after=14.16
+[19:13:24] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target cleared id=26412
+[19:13:25] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26412 health=13.16
+[19:13:58] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:13:58] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=paused:screen
+[19:13:59] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:13:59] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:13:59] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:13:59] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=active
+[19:14:01] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target id=26918 category=VILLAGER health=20.0 distance=1.199999988079071 candidates=1 esp=CIRCLE
+[19:14:02] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26918 before=20.0 after=20.0
+[19:14:02] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26918 health=19.0
+[19:14:02] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26918 before=19.0 after=19.0
+[19:14:02] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26918 before=19.0 after=19.0
+[19:14:02] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26918 before=19.0 after=19.0
+[19:14:02] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=26918 before=19.0 after=19.0
+[19:14:02] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=26918 health=18.0
+[19:14:02] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target cleared id=26918
+[19:14:04] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:14:04] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=paused:screen
+[19:14:05] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:14:05] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=active
+[19:14:05] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:14:05] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:14:05] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target id=27034 category=ANIMAL health=10.0 distance=1.2731457364468068 candidates=1 esp=CIRCLE
+[19:14:05] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=27034 before=10.0 after=10.0
+[19:14:05] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=27034 health=9.0
+[19:14:05] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=27034 before=9.0 after=9.0
+[19:14:05] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=27034 before=9.0 after=9.0
+[19:14:05] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=27034 before=9.0 after=9.0
+[19:14:06] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=27034 before=9.0 after=9.0
+[19:14:06] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura damage id=27034 health=8.0
+[19:14:06] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura attack id=27034 before=8.0 after=8.0
+[19:14:06] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura target cleared id=27034
+[19:14:08] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=1 pending=0
+[19:14:08] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura enabled=false
+[19:14:08] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura state=disabled
+[19:14:09] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:14:10] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:14:10] [Server thread/INFO]: [NocturneTest: Object successfully summoned]
+[19:14:10] [Client thread/INFO]: [CHAT] Object successfully summoned
+[19:14:11] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:236]: [Nocturne] hud notices active=0 pending=0
+[19:14:11] [Client thread/INFO]: [nocturne.HudPresenter:logNotices:239]: [Nocturne] hud notices cleared
+[19:14:32] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=false
+[19:14:32] [Server thread/INFO]: Saving and pausing game...
+[19:14:32] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:14:32] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:14:32] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:14:33] [Server thread/INFO]: Stopping server
+[19:14:33] [Server thread/INFO]: Saving players
+[19:14:33] [Server thread/INFO]: Saving worlds
+[19:14:33] [Server thread/INFO]: Saving chunks for level '新的世界'/Overworld
+[19:14:33] [Server thread/INFO]: Saving chunks for level '新的世界'/Nether
+[19:14:33] [Server thread/INFO]: Saving chunks for level '新的世界'/The End
+[19:14:34] [Server thread/INFO]: Unloading dimension 0
+[19:14:34] [Server thread/INFO]: Unloading dimension -1
+[19:14:34] [Server thread/INFO]: Unloading dimension 1
+[19:14:34] [Server thread/INFO]: Applying holder lookups
+[19:14:34] [Server thread/INFO]: Holder lookups applied
+[19:14:34] [Client thread/INFO]: [nocturne.HudOverlay:tickProduct:464]: [Nocturne] hud left world: cleared target/inventory
+[19:14:34] [Client thread/INFO]: [nocturne.WorldOverlay:tick:1000]: [Nocturne] world left; cleared world features
+[19:14:34] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura world changed
+[19:14:34] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:589]: [Nocturne] scaffold world changed
+[19:14:43] [Server thread/INFO]: Starting integrated minecraft server version 1.8.9
+[19:14:43] [Server thread/INFO]: Generating keypair
+[19:14:43] [Server thread/INFO]: Injecting existing block and item data into this server instance
+[19:14:43] [Server thread/INFO]: Applying holder lookups
+[19:14:43] [Server thread/INFO]: Holder lookups applied
+[19:14:43] [Server thread/INFO]: Loading dimension 0 (新的世界) (net.minecraft.server.integrated.IntegratedServer@b2fa782)
+[19:14:43] [Server thread/INFO]: Loading dimension 1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@b2fa782)
+[19:14:43] [Server thread/INFO]: Loading dimension -1 (新的世界) (net.minecraft.server.integrated.IntegratedServer@b2fa782)
+[19:14:43] [Server thread/INFO]: Preparing start region for level 0
+[19:14:43] [Server thread/INFO]: Changing view distance to 12, from 10
+[19:14:43] [Netty Local Client IO #1/INFO]: Server protocol version 2
+[19:14:43] [Netty Server IO #3/INFO]: Client protocol version 2
+[19:14:43] [Netty Server IO #3/INFO]: Client attempting to join with 4 mods : FML@8.0.99.99,nocturneprobe@0.1,Forge@11.15.1.2318,mcp@9.19
+[19:14:43] [Netty Local Client IO #1/INFO]: [Netty Local Client IO #1] Client side modded connection established
+[19:14:43] [Server thread/INFO]: [Server thread] Server side modded connection established
+[19:14:43] [Server thread/INFO]: NocturneTest[local:E:c4fa16af] logged in with entity id 28147 at (0.5, 101.0, 0.5)
+[19:14:43] [Server thread/INFO]: NocturneTest joined the game
+[19:14:43] [Client thread/INFO]: [nocturne.KillAuraBindings:info:629]: [Nocturne] killaura world changed
+[19:14:43] [Client thread/INFO]: [nocturne.ScaffoldBindings:info:589]: [Nocturne] scaffold world changed
+[19:14:43] [Client thread/INFO]: [nocturne.WorldOverlay:tick:1015]: [Nocturne] world entered; marks reset
+[19:14:43] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=0 total=0
+[19:14:43] [Client thread/INFO]: [nocturne.HudBindings:setFocused:112]: [Nocturne] hud keystrokes focused=true
+[19:14:43] [Client thread/INFO]: [nocturne.HudBindings:slots:555]: [Nocturne] hud inventory occupied=2 total=2
+[19:14:44] [Client thread/INFO]: [nocturne.WorldPresenter:updateOres:354]: [Nocturne] ores filter=all marks=0

@@ -212,6 +212,22 @@ class TargetsTest(unittest.TestCase):
         errors = targets_mod.validate_manifest(duplicate_across_groups, ROOT)
         self.assertTrue(any("duplicate source provider" in error for error in errors), errors)
 
+    def test_r3_killaura_source_scope(self):
+        inputs = targets_mod.build_input(self.data, "forge:1.8.9", ROOT)
+        for source in (
+            "probe/forge189/KillAuraBindings.java",
+            "probe/host/KillAuraCapabilities.java",
+            "probe/host/KillAuraPresenter.java",
+        ):
+            self.assertIn(source, inputs["sources"])
+        affected = set(targets_mod.affected_targets(
+            self.data, "probe/forge189/KillAuraBindings.java", ROOT))
+        self.assertEqual(affected, {"forge:1.8.9"})
+        for key in HOST_1211_TARGETS:
+            fabric_inputs = targets_mod.build_input(self.data, key, ROOT)
+            self.assertIn("probe/host/KillAuraCapabilities.java", fabric_inputs["sources"], key)
+            self.assertIn("probe/host/KillAuraPresenter.java", fabric_inputs["sources"], key)
+
     def test_r1_nametag_source_scope(self):
         for key in sorted(HOST_1211_TARGETS):
             inputs = targets_mod.build_input(self.data, key, ROOT)

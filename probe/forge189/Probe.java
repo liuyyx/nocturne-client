@@ -131,6 +131,8 @@ public final class Probe extends Markers {
     private HudOverlay hudOverlay;
     private WorldOverlay worldOverlay;
     private KillAuraOverlay killAuraOverlay;
+    private KillAuraBindings killAuraBindings;
+    private KillAuraPresenter killAuraPresenter;
     private Object previousWorld;
     private long worldGeneration;
     private long frameNumber;
@@ -232,7 +234,12 @@ public final class Probe extends Markers {
             MinecraftForge.EVENT_BUS.register(worldOverlay);
             System.out.println("[Nocturne] world overlay registered");
         }
-        if (settings != null || "1".equals(System.getenv("NOCTURNE_KILLAURA"))) {
+        if (KillAuraBindings.productMode(settings != null, System.getenv())) {
+            killAuraBindings = new KillAuraBindings(game, world, player, screenOpen,
+                    settings, local);
+            killAuraPresenter = new KillAuraPresenter(killAuraBindings);
+            System.out.println("[Nocturne] killaura registered");
+        } else if (settings != null || "1".equals(System.getenv("NOCTURNE_KILLAURA"))) {
             killAuraOverlay = new KillAuraOverlay(game, world, player, screenOpen, settings, local);
             MinecraftForge.EVENT_BUS.register(killAuraOverlay);
             System.out.println("[Nocturne] killaura registered");
@@ -334,6 +341,9 @@ public final class Probe extends Markers {
         }
         tickRunner = new InventoryTickRunner(inventoryRuntime);
         List<InventoryTickRunner.Task> tasks = new ArrayList<InventoryTickRunner.Task>();
+        if (killAuraPresenter != null) {
+            tasks.add(InventoryTickRunner.Task.guarded("killAura", killAuraPresenter::tick));
+        }
         if (stealerPresenter != null) {
             tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.STEALER,
                     stealerPresenter::tick, stealerPresenter::resetAfterFault));
@@ -602,7 +612,10 @@ public final class Probe extends Markers {
                     first = false;
                 }
             }
-            if (killAuraOverlay != null) {
+            if (killAuraPresenter != null) {
+                killAuraBindings.setFrameCamera(w, h, t, actualFov, cx, cy, cz, y, p);
+                killAuraPresenter.renderEsp();
+            } else if (killAuraOverlay != null) {
                 killAuraOverlay.renderEsp(camera, w, h, viewMatrix, projection);
             }
             frameLog.commit();

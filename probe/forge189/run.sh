@@ -58,8 +58,10 @@ if [[ $mode == --product ]]; then
           "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
           "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
           "$src/InventoryBindings.java" "$src/WorldBindings.java" "$src/HudBindings.java" \
+          "$src/KillAuraBindings.java" \
           "$src/ScaffoldBindings.java" "$src/StealerBindings.java" "$src/InvManagerBindings.java" \
           "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" \
+          "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java" \
           "$src/../host/ScaffoldCapabilities.java" "$src/../host/ScaffoldPresenter.java" \
           "$src/../host/StealerCapabilities.java" "$src/../host/StealerPresenter.java" \
           "$src/../host/InvManagerCapabilities.java" "$src/../host/InvManagerPresenter.java" \
@@ -119,8 +121,10 @@ if [[ $mode == --markers ]]; then
       "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
  "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
  "$src/InventoryBindings.java" "$src/WorldBindings.java" "$src/HudBindings.java" \
+ "$src/KillAuraBindings.java" \
  "$src/ScaffoldBindings.java" "$src/StealerBindings.java" "$src/InvManagerBindings.java" \
  "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" \
+ "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java" \
  "$src/../host/ScaffoldCapabilities.java" "$src/../host/ScaffoldPresenter.java" \
  "$src/../host/StealerCapabilities.java" "$src/../host/StealerPresenter.java" \
  "$src/../host/InvManagerCapabilities.java" "$src/../host/InvManagerPresenter.java" \

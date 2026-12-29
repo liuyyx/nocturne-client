@@ -9,8 +9,6 @@ import nocturne.world.Esp2D;
 
 /** Shared Kill Aura presenter; depends only on KillAuraCapabilities and pure models. */
 public final class KillAuraPresenter {
-    private static final int ESP_COLOR = 0xFFFF85A1;
-
     private final KillAuraCapabilities.SettingsView settings;
     private final KillAuraCapabilities.PlayerView player;
     private final KillAuraCapabilities.Entities entities;
@@ -190,7 +188,7 @@ public final class KillAuraPresenter {
             }
             long id = entity.id;
             float hp = entity.health;
-            boolean alive = hp > 0.0f;
+            boolean alive = entity.alive && hp > 0.0f;
             targets.add(new KillAura.Target(id, entity.category, entity.x, entity.y, entity.z,
                     entity.width, entity.height, hp, alive, entity.invisible, false));
             currentEntities.put(id, entity);
@@ -276,6 +274,7 @@ public final class KillAuraPresenter {
         if (box == null) {
             return;
         }
-        render.outline(box[0], box[1], box[2] - box[0], box[3] - box[1], ESP_COLOR);
+        render.esp(box[0], box[1], box[2] - box[0], box[3] - box[1], config,
+                System.currentTimeMillis());
     }
 }

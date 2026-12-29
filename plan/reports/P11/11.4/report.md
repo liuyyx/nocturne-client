@@ -41,3 +41,9 @@
 - 单箱多物品/部分堆叠/部分容量 PASS：箱 98 件、背包 2208 件（1 空位）；取 sword×1、dirt×64（仅 32 补满 dirt×32，余 32 留箱槽），无空间后 `close no_eligible`；`98+2208=2306`、`65+2241=2306` 守恒，无复制/丢失。
 - 末影箱多物品/部分容量 PASS：背包 35 格 dirt×64 + 1 空位（2240），末影箱 98 件；仅取 sword×1，余物保留，`close no_eligible`；`98+2240=2338`、`97+2241=2338` 守恒。
 - 未覆盖/限制：末影箱场景未验证部分堆叠合并（单箱已验证）；仅单次样本、未测多空位/更多物品类型/空箱重开；中文客户端 Forge PASS，Fabric 26.3 zh_cn 环境缺资产（英文回退 PASS）；P12.3/P15.2 仍非 PASS。
+
+## R3 Forge 产品路径共享 Presenter（2026-12-28，真机 PASS，已提交）
+
+- Forge 1.8.9 `settings != null` 产品路径改由 `StealerBindings` + 共享 `StealerPresenter` 经 `InventoryRuntime`/`InventoryTickRunner` 驱动，Probe RuntimeBridge 包装 generation/pendingConfirmation/submit/reportModuleToken 并注册 `resetAfterFault`；`settings == null` legacy 保留旧 `StealerOverlay`/L 键；产品路径不再实例化/驱动旧 Overlay。Bindings 适配 Forge raw item 归一/别名、`key=`/标题键、显式 gear/food/potion flags、损坏值 room key。
+- `StealerCapabilities.ItemView` 增加 `explicitFlags`：旧构造器默认 false；Forge 与 Fabric 1.21.1 传 true，显式 `gearKind=other` 不回退名称，`useful` 按显式 flags；其余 Fabric 12 版本旧构造器名称回退。
+- 验证（`/tmp/nocturne-r3-inv/`）：StealerTest 72、StealerInvBindings 64、StealerInvManagerPresenter 39、InventoryRuntime 248 及全部 Java 测试、Forge jar 376816B/sha `2fea1b14ead5037bff8da1d930dde4851bf0ec138bb7cc8e0dfb3733a700250f`、13 Fabric ready、targets 103/13、bash -n、diff-check PASS；真机最终 PASS：`evidence/r3-inv-2026-12-28/{forge,forge-final}/`（`forge-final/summary.md`：同 jar 376816B/sha `2fea1b14…`，Stealer `take slot=0 item=sworddiamond` + `take slot=0 item=apple`，禁用 stealer 不取物见前轮 `forge/`；无 write_rejected/confirm-mismatch/fault/FATAL/render unavailable/frames；1 条 Exception 为测试脚本连续写 request 的 revision 竞态，非产品）。未覆盖项如实保留：Forge Stealer 大箱/末影箱/中文 locale/legacy L/M 路径；InvManager 创造/盔甲/药水/自动穿甲；统一运行时调度器仍缺；其他 Fabric 12 版本未迁移 explicitFlags/InventoryRuntime 统一路径。P12.3 仍非 PASS。

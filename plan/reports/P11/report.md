@@ -16,6 +16,12 @@
 - 纯模型 `probe/combat/KillAura.java` 已实现设置默认值、目标过滤/优先级、Single/Switch、转角步进、1.8/1.9+ 攻击节奏及 ESP 配置；`probe/combat/KillAuraTest.java` 26 checks 通过（[11.1-tests.log](11.1-tests.log)）。
 - Forge 1.8.9 宿主 `probe/forge189/KillAuraOverlay.java` 已接入选靶/攻击/暂停/禁用/世界切换及四种 ESP 模式；两轮默认场景与切换/ESP/过滤/使用物品补充场景见 [11.1/report.md](11.1/report.md)。仍仅覆盖 Forge 1.8.9，未改变 P11 BLOCKED。
 
+## R3 共享 Presenter 接入（2026-12-28，真机 PASS，已提交）
+
+- Forge 1.8.9 产品路径（`settings != null`）的 11.4 Stealer/11.5 InvManager 已接入共享 `StealerBindings`/`InvManagerBindings` + `StealerPresenter`/`InvManagerPresenter` + `InventoryRuntime`/`InventoryTickRunner`；旧 `StealerOverlay`/`InvManagerOverlay` 仅在 `settings == null` legacy/fixture 与 L/M 键路径保留；`InventoryBindings` 仍为 runtime source。共享 `ItemView`/`SlotView` 的 `explicitFlags` 对 Forge 与 Fabric 1.21.1 为 true（严格按显式 gear/food/potion/block，不回退名称），其余 Fabric 12 版本旧构造器默认 false/名称回退。
+- 离线验证（`/tmp/nocturne-r3-inv/`）：`StealerTest` 72、`InvManagerTest` 86、`InventoryRuntimeTest` 248、`StealerInvBindingsTest` 64、`StealerInvManagerPresenterTest` 39、`HudPresenterTest` 83、`WorldPresenterTest` 108 及全部 Java 测试、Forge 产品 jar 376816B/sha `2fea1b14ead5037bff8da1d930dde4851bf0ec138bb7cc8e0dfb3733a700250f`、13 Fabric ready、targets validate 103/unittest 13、bash -n、diff-check PASS。真机最终 PASS：`evidence/r3-inv-2026-12-28/{forge,forge-final}/`（`forge-final/summary.md`：Stealer sword `take slot=0 item=sworddiamond` + apple `take slot=0 item=apple`，禁用 stealer 不取物见前轮 `forge/`；InvManager `plan moves=3 clicks=7`/sorted/after 合并/hotbar 不变/`stop reason=disabled`；无 write_rejected/confirm-mismatch/fault/FATAL/render unavailable/frames；1 条 Exception 为测试脚本连续写 request 的 revision 竞态，非产品）。
+- 未覆盖项如实保留：Forge Stealer 大箱/末影箱/中文 locale/legacy L/M 路径；InvManager 创造/盔甲/药水/自动穿甲；统一运行时调度器仍缺；其他 Fabric 12 版本未迁移 explicitFlags/InventoryRuntime 统一路径。P11 仍因 11.2 未确认源资产/授权而 BLOCKED，P12.3 非 PASS / P15.2 PARTIAL / P15.3 BLOCKED / P14.3 FAIL 不变。
+
 ## 未通过项与解除条件
 
 - 11.2 BLOCKED：需要用户确认目标模型是哪一份哈希、对应训练版本和可再分发/使用授权；确认后才实现并验证原模型加载、回放精度、缺失/损坏/不兼容/切换/关闭处理。

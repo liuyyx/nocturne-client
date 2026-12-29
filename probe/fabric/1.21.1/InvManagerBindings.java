@@ -143,7 +143,8 @@ final class InvManagerBindings implements InvManagerCapabilities.Context,
                 return new InvManagerCapabilities.SlotView(true, 0, 1, "", 0, false);
             }
             return new InvManagerCapabilities.SlotView(false, item.count, item.maxStack,
-                    item.name, item.damage, item.blockItem);
+                    item.name, item.damage, item.blockItem, item.foodItem, item.potionItem,
+                    item.gearKind, true);
         }
 
         @Override

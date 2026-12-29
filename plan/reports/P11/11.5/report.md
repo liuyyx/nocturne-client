@@ -33,3 +33,9 @@
 - 覆盖乱序、重复合并、满格、受保护栏位、已整理二次、与 Stealer 同时开启及关闭界面立即停止；未实现自动穿甲、热键栏供应切换、丢弃清理、offhand、耐久/附魔评分等来源扩展。
 - 受保护栏位固定为热键栏 0..8 与盔甲栏；物品分类按 1.8.9 非本地化名与伤害值归一化。
 - 仅 Forge 1.8.9；未覆盖其他版本/加载器与公共服务器。
+
+## R3 Forge 产品路径共享 Presenter（2026-12-28，真机 PASS，已提交）
+
+- Forge 1.8.9 `settings != null` 产品路径改由 `InvManagerBindings` + 共享 `InvManagerPresenter` 经 `InventoryRuntime`/`InventoryTickRunner` 驱动，Probe RuntimeBridge 包装 generation/pendingConfirmation/submit(含 `Move.expected`)/reportModuleToken 并注册 `resetAfterFault`；`settings == null` legacy 保留旧 `InvManagerOverlay`/M 键；产品路径不再实例化/驱动旧 Overlay。Bindings 映射 menu `36..44` ↔ 逻辑 `0..8`，expected 槽位快照与确认一致。
+- `InvManagerCapabilities.SlotView` 增加 `explicitFlags`：旧构造器默认 false；Forge 与 Fabric 1.21.1 传 true，严格按 `gearKind != other -> 0; foodItem -> 1; blockItem -> 2; potionItem -> 3; else 4`，不回退名称；其余 Fabric 12 版本旧构造器名称回退。
+- 验证（`/tmp/nocturne-r3-inv/`）：InvManagerTest 86、StealerInvBindings 64、StealerInvManagerPresenter 39、InventoryRuntime 248 及全部 Java 测试、Forge jar 376816B/sha `2fea1b14ead5037bff8da1d930dde4851bf0ec138bb7cc8e0dfb3733a700250f`、13 Fabric ready、targets 103/13、bash -n、diff-check PASS；真机最终 PASS：`evidence/r3-inv-2026-12-28/{forge,forge-final}/`（`forge-final/summary.md`：同 jar 376816B/sha `2fea1b14…`，InvManager `plan moves=3 clicks=7`/sorted/after 合并/hotbar 不变/`stop reason=disabled`；无 write_rejected/confirm-mismatch/fault/FATAL/render unavailable/frames；1 条 Exception 为测试脚本连续写 request 的 revision 竞态，非产品）。未覆盖项如实保留：Forge Stealer 大箱/末影箱/中文 locale/legacy L/M 路径；InvManager 创造/盔甲/药水/自动穿甲；统一运行时调度器仍缺；其他 Fabric 12 版本未迁移 explicitFlags/InventoryRuntime 统一路径。P12.3 仍非 PASS。

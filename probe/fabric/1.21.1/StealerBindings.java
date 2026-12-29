@@ -73,7 +73,8 @@ final class StealerBindings implements StealerCapabilities.Context,
             return new StealerCapabilities.ItemView(true, 0, 0, "", false, null);
         }
         return new StealerCapabilities.ItemView(false, item.count, item.maxStack,
-                item.name, item.blockItem, item.key);
+                item.name, item.blockItem, item.key, item.foodItem, item.potionItem,
+                item.gearKind, true);
     }
 
     @Override

@@ -42,15 +42,37 @@ public final class StealerCapabilities {
         public final String rawName;
         public final boolean blockItem;
         public final Object itemKey;
+        public final boolean foodItem;
+        public final boolean potionItem;
+        public final String gearKind;
+        public final boolean explicitFlags;
 
         public ItemView(boolean empty, int count, int maxStack, String rawName,
                 boolean blockItem, Object itemKey) {
+            this(empty, count, maxStack, rawName, blockItem, itemKey,
+                    false, false, "other", false);
+        }
+
+        public ItemView(boolean empty, int count, int maxStack, String rawName,
+                boolean blockItem, Object itemKey, boolean foodItem, boolean potionItem,
+                String gearKind) {
+            this(empty, count, maxStack, rawName, blockItem, itemKey,
+                    foodItem, potionItem, gearKind, false);
+        }
+
+        public ItemView(boolean empty, int count, int maxStack, String rawName,
+                boolean blockItem, Object itemKey, boolean foodItem, boolean potionItem,
+                String gearKind, boolean explicitFlags) {
             this.empty = empty;
             this.count = count;
             this.maxStack = maxStack;
             this.rawName = rawName == null ? "" : rawName;
             this.blockItem = blockItem;
             this.itemKey = itemKey;
+            this.foodItem = foodItem;
+            this.potionItem = potionItem;
+            this.gearKind = gearKind == null || gearKind.isEmpty() ? "other" : gearKind;
+            this.explicitFlags = explicitFlags;
         }
     }
 

@@ -62,15 +62,36 @@ public final class InvManagerCapabilities {
         public final String rawName;
         public final int damage;
         public final boolean blockItem;
+        public final boolean foodItem;
+        public final boolean potionItem;
+        public final String gearKind;
+        public final boolean explicitFlags;
 
         public SlotView(boolean empty, int count, int maxStack, String rawName, int damage,
                 boolean blockItem) {
+            this(empty, count, maxStack, rawName, damage, blockItem,
+                    false, false, "other", false);
+        }
+
+        public SlotView(boolean empty, int count, int maxStack, String rawName, int damage,
+                boolean blockItem, boolean foodItem, boolean potionItem, String gearKind) {
+            this(empty, count, maxStack, rawName, damage, blockItem,
+                    foodItem, potionItem, gearKind, false);
+        }
+
+        public SlotView(boolean empty, int count, int maxStack, String rawName, int damage,
+                boolean blockItem, boolean foodItem, boolean potionItem, String gearKind,
+                boolean explicitFlags) {
             this.empty = empty;
             this.count = count;
             this.maxStack = maxStack;
             this.rawName = rawName == null ? "" : rawName;
             this.damage = damage;
             this.blockItem = blockItem;
+            this.foodItem = foodItem;
+            this.potionItem = potionItem;
+            this.gearKind = gearKind == null || gearKind.isEmpty() ? "other" : gearKind;
+            this.explicitFlags = explicitFlags;
         }
     }
 

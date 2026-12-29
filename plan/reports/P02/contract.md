@@ -71,3 +71,8 @@ flowchart LR
 
 - `secondKey`/`overlay-key` 默认 `RSHIFT`（未设置或 `none` 回退 `RSHIFT`）；单键 token 保持兼容；和弦 token 使用规范顺序 `Ctrl+Alt+Shift+Key`（如 `Ctrl+Shift+Q`、`Shift+F8`），GUI `KeyState` 与 Probe `OverlayKey` 要求主键及声明修饰键同时按下。
 - 无效/未知/缺主键 token：纯解析回退 `RSHIFT`，GUI `KeyState` 保留当前有效绑定不切换；协议字段、线程归属、世界代次与投影采样时机不变。
+
+## R3 共享模块接入说明（2026-12-28，真机 PASS，已提交）
+
+- Forge 1.8.9 产品路径（`settings != null`）Stealer/InvManager 已接入共享 `StealerBindings`/`InvManagerBindings` + `StealerPresenter`/`InvManagerPresenter`，继续经 `InventoryRuntime`/`InventoryTickRunner` 使用既有 generation/单一写入权/确认快照/故障隔离；`settings == null` legacy 与 L/M 键保留。`StealerCapabilities.ItemView`/`InvManagerCapabilities.SlotView` 的 `explicitFlags` 区分显式（Forge/Fabric 1.21.1）与旧 Fabric 12 版本名称回退，不改变本契约协议字段、线程归属或世界代次语义。
+- 真机最终 PASS 证据：`evidence/r3-inv-2026-12-28/{forge,forge-final}/`（`forge-final/summary.md`：jar 376816B/sha `2fea1b14ead5037bff8da1d930dde4851bf0ec138bb7cc8e0dfb3733a700250f`；Stealer sword `take slot=0 item=sworddiamond` + apple `take slot=0 item=apple`，禁用 stealer 不取物见前轮 `forge/`；InvManager `plan moves=3 clicks=7`/sorted/after 合并/hotbar 不变/`stop reason=disabled`；无 write_rejected/confirm-mismatch/fault/FATAL/render unavailable/frames；1 条 Exception 为测试脚本连续写 request 的 revision 竞态，非产品）；离线验证 `StealerInvBindingsTest` 64/`StealerInvManagerPresenterTest` 39/`InventoryRuntimeTest` 248/`StealerTest` 72/`InvManagerTest` 86 等全部 Java 测试、Forge jar 376816B/sha `2fea1b14ead5037bff8da1d930dde4851bf0ec138bb7cc8e0dfb3733a700250f`、13 Fabric ready、targets 103/13、bash -n、diff-check PASS；未覆盖项如实保留：Forge Stealer 大箱/末影箱/中文 locale/legacy L/M、InvManager 创造/盔甲/药水/自动穿甲、统一运行时调度器仍缺、其他 Fabric 12 版本未迁移 explicitFlags/InventoryRuntime 统一路径。

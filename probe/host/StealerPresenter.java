@@ -182,10 +182,16 @@ public final class StealerPresenter {
                 continue;
             }
             String name = normalize(stack.rawName);
-            Stealer.Kind kind = kindOf(name);
+            Stealer.Kind kind = kindOf(stack, name);
             double score = kind == Stealer.Kind.OTHER ? 0.0 : gearScore(name);
-            boolean useful = kind != Stealer.Kind.OTHER
-                    || stack.blockItem || specialUseful(name) || foodOrPotion(name);
+            boolean useful;
+            if (stack.explicitFlags) {
+                useful = kind != Stealer.Kind.OTHER || stack.blockItem
+                        || stack.foodItem || stack.potionItem || specialUseful(name);
+            } else {
+                useful = kind != Stealer.Kind.OTHER || stack.blockItem
+                        || specialUseful(name) || foodOrPotion(name);
+            }
             int maxStack = stack.maxStack;
             boolean room = hasRoom(stack);
             candidates.add(new Stealer.Candidate(i, name, count, maxStack, useful, kind,
@@ -317,7 +323,7 @@ public final class StealerPresenter {
                 continue;
             }
             String name = normalize(stack.rawName);
-            Stealer.Kind kind = kindOf(name);
+            Stealer.Kind kind = kindOf(stack, name);
             if (kind == Stealer.Kind.OTHER) {
                 continue;
             }
@@ -328,6 +334,37 @@ public final class StealerPresenter {
             }
         }
         return best;
+    }
+
+    static Stealer.Kind kindOf(StealerCapabilities.ItemView stack, String name) {
+        if (stack != null && stack.explicitFlags) {
+            return gearKindOf(stack.gearKind);
+        }
+        return kindOf(name);
+    }
+
+    private static Stealer.Kind gearKindOf(String gearKind) {
+        if (gearKind != null) {
+            if ("armor".equals(gearKind)) {
+                return Stealer.Kind.ARMOR;
+            }
+            if ("sword".equals(gearKind)) {
+                return Stealer.Kind.SWORD;
+            }
+            if ("pickaxe".equals(gearKind)) {
+                return Stealer.Kind.PICKAXE;
+            }
+            if ("axe".equals(gearKind)) {
+                return Stealer.Kind.AXE;
+            }
+            if ("shovel".equals(gearKind)) {
+                return Stealer.Kind.SHOVEL;
+            }
+            if ("bow".equals(gearKind)) {
+                return Stealer.Kind.BOW;
+            }
+        }
+        return Stealer.Kind.OTHER;
     }
 
     static Stealer.Kind kindOf(String name) {

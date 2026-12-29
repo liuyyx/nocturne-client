@@ -122,6 +122,10 @@ public final class Probe extends Markers {
     private InventoryRuntime inventoryRuntime;
     private InventoryTickRunner tickRunner;
     private List<InventoryTickRunner.Task> tickTasks;
+    private StealerBindings stealerBindings;
+    private InvManagerBindings invManagerBindings;
+    private StealerPresenter stealerPresenter;
+    private InvManagerPresenter invManagerPresenter;
     private StealerOverlay stealerOverlay;
     private InvManagerOverlay invManagerOverlay;
     private HudOverlay hudOverlay;
@@ -237,25 +241,110 @@ public final class Probe extends Markers {
             MinecraftForge.EVENT_BUS.register(new ScaffoldOverlay(game, world, player, screenOpen, settings, local));
             System.out.println("[Nocturne] scaffold registered");
         }
-        if (settings != null || "1".equals(System.getenv("NOCTURNE_STEALER"))) {
-            stealerOverlay = new StealerOverlay(inventoryRuntime, settings);
+        if (settings != null) {
+            stealerBindings = new StealerBindings(game, settings, inventoryRuntime);
+            stealerPresenter = new StealerPresenter(stealerBindings,
+                    new StealerCapabilities.RuntimeBridge() {
+                        @Override
+                        public long generation() {
+                            return inventoryRuntime.generation();
+                        }
+
+                        @Override
+                        public boolean pendingConfirmation() {
+                            return inventoryRuntime.pendingConfirmation();
+                        }
+
+                        @Override
+                        public boolean take(int slot, long expectedGeneration) {
+                            return inventoryRuntime.submit(InventoryRuntime.Owner.STEALER,
+                                    expectedGeneration, InventoryRuntime.WriteAction.TAKE,
+                                    slot, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
+                        }
+
+                        @Override
+                        public boolean close(long expectedGeneration) {
+                            return inventoryRuntime.submit(InventoryRuntime.Owner.STEALER,
+                                    expectedGeneration, InventoryRuntime.WriteAction.CLOSE,
+                                    -1, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
+                        }
+
+                        @Override
+                        public void state(String token) {
+                            inventoryRuntime.reportModuleToken(
+                                    InventoryRuntime.Module.STEALER, token);
+                        }
+                    });
             inventoryRuntime.registerReset(InventoryRuntime.Module.STEALER,
-                    stealerOverlay::resetAfterFault);
+                    stealerPresenter::resetAfterFault);
             System.out.println("[Nocturne] stealer registered");
-        }
-        if (settings != null || "1".equals(System.getenv("NOCTURNE_INVMANAGER"))) {
-            invManagerOverlay = new InvManagerOverlay(inventoryRuntime, settings);
+            invManagerBindings = new InvManagerBindings(game, settings, inventoryRuntime);
+            invManagerPresenter = new InvManagerPresenter(invManagerBindings,
+                    new InvManagerCapabilities.RuntimeBridge() {
+                        @Override
+                        public long generation() {
+                            return inventoryRuntime.generation();
+                        }
+
+                        @Override
+                        public boolean pendingConfirmation() {
+                            return inventoryRuntime.pendingConfirmation();
+                        }
+
+                        @Override
+                        public boolean click(int slot, int button, int mode,
+                                long expectedGeneration) {
+                            return inventoryRuntime.submit(InventoryRuntime.Owner.INV_MANAGER,
+                                    expectedGeneration, InventoryRuntime.WriteAction.CLICK,
+                                    slot, button, mode) == InventoryRuntime.WriteResult.ACCEPTED;
+                        }
+
+                        @Override
+                        public boolean click(int slot, int button, int mode,
+                                long expectedGeneration,
+                                nocturne.player.InvManager.Stack[] expectedPlayer) {
+                            return inventoryRuntime.submit(InventoryRuntime.Owner.INV_MANAGER,
+                                    expectedGeneration, InventoryRuntime.WriteAction.CLICK,
+                                    slot, button, mode, expectedPlayer)
+                                    == InventoryRuntime.WriteResult.ACCEPTED;
+                        }
+
+                        @Override
+                        public void state(String token) {
+                            inventoryRuntime.reportModuleToken(
+                                    InventoryRuntime.Module.INV_MANAGER, token);
+                        }
+                    });
             inventoryRuntime.registerReset(InventoryRuntime.Module.INV_MANAGER,
-                    invManagerOverlay::resetAfterFault);
+                    invManagerPresenter::resetAfterFault);
             System.out.println("[Nocturne] invmanager registered");
+        } else {
+            if ("1".equals(System.getenv("NOCTURNE_STEALER"))) {
+                stealerOverlay = new StealerOverlay(inventoryRuntime, settings);
+                inventoryRuntime.registerReset(InventoryRuntime.Module.STEALER,
+                        stealerOverlay::resetAfterFault);
+                System.out.println("[Nocturne] stealer registered");
+            }
+            if ("1".equals(System.getenv("NOCTURNE_INVMANAGER"))) {
+                invManagerOverlay = new InvManagerOverlay(inventoryRuntime, settings);
+                inventoryRuntime.registerReset(InventoryRuntime.Module.INV_MANAGER,
+                        invManagerOverlay::resetAfterFault);
+                System.out.println("[Nocturne] invmanager registered");
+            }
         }
         tickRunner = new InventoryTickRunner(inventoryRuntime);
         List<InventoryTickRunner.Task> tasks = new ArrayList<InventoryTickRunner.Task>();
-        if (stealerOverlay != null) {
+        if (stealerPresenter != null) {
+            tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.STEALER,
+                    stealerPresenter::tick, stealerPresenter::resetAfterFault));
+        } else if (stealerOverlay != null) {
             tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.STEALER,
                     stealerOverlay::tickRuntime, stealerOverlay::resetAfterFault));
         }
-        if (invManagerOverlay != null) {
+        if (invManagerPresenter != null) {
+            tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.INV_MANAGER,
+                    invManagerPresenter::tick, invManagerPresenter::resetAfterFault));
+        } else if (invManagerOverlay != null) {
             tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.INV_MANAGER,
                     invManagerOverlay::tickRuntime, invManagerOverlay::resetAfterFault));
         }

@@ -229,7 +229,7 @@ public final class InvManagerPresenter {
             }
             String name = normalize(stack.rawName);
             slots[p] = new InvManager.Stack(name + ":" + stack.damage, stack.count,
-                    stack.maxStack, category(stack.blockItem, name));
+                    stack.maxStack, category(stack, name));
         }
         return slots;
     }
@@ -243,24 +243,43 @@ public final class InvManagerPresenter {
         }
     }
 
-    private static int category(boolean blockItem, String name) {
-        if (name.endsWith("helmet") || name.endsWith("chestplate")
-                || name.endsWith("leggings") || name.endsWith("boots")
-                || name.endsWith("sword") || name.endsWith("pickaxe")
-                || name.endsWith("axe") || name.endsWith("shovel")
-                || "bow".equals(name)) {
+    static int category(InvManagerCapabilities.SlotView stack, String name) {
+        if (stack.explicitFlags) {
+            if (!"other".equals(stack.gearKind)) {
+                return 0;
+            }
+            if (stack.foodItem) {
+                return 1;
+            }
+            if (stack.blockItem) {
+                return 2;
+            }
+            if (stack.potionItem) {
+                return 3;
+            }
+            return 4;
+        }
+        if (!"other".equals(stack.gearKind) || isGearName(name)) {
             return 0;
         }
-        if (food(name)) {
+        if (stack.foodItem || food(name)) {
             return 1;
         }
-        if (blockItem) {
+        if (stack.blockItem) {
             return 2;
         }
-        if (name.contains("potion")) {
+        if (stack.potionItem || name.contains("potion")) {
             return 3;
         }
         return 4;
+    }
+
+    static boolean isGearName(String name) {
+        return name.endsWith("helmet") || name.endsWith("chestplate")
+                || name.endsWith("leggings") || name.endsWith("boots")
+                || name.endsWith("sword") || name.endsWith("pickaxe")
+                || name.endsWith("axe") || name.endsWith("shovel")
+                || "bow".equals(name);
     }
 
     private static boolean food(String name) {

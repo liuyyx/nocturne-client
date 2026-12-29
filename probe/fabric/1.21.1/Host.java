@@ -15,7 +15,8 @@ import org.lwjgl.glfw.GLFW;
 import probe.config.CameraView;
 
 // Fabric runtime intermediary names, Yarn 1.21.1+build.3.
-public final class Host extends Markers implements ClientModInitializer {
+public final class Host extends Markers implements ClientModInitializer,
+        ModuleCatalog.HostHooks {
     private final class_310 game = class_310.method_1551();
     private final double[] reference = new double[6];
     private class_332 gui;
@@ -232,7 +233,8 @@ public final class Host extends Markers implements ClientModInitializer {
         return game.method_1542() && game.field_1687 != null && game.field_1724 != null;
     }
 
-    private boolean inWorld() {
+    @Override
+    public boolean inWorld() {
         return game.field_1687 != null && game.field_1724 != null;
     }
 
@@ -258,7 +260,8 @@ public final class Host extends Markers implements ClientModInitializer {
         moduleWorld = null;
     }
 
-    private void guarded(String name, Runnable action) {
+    @Override
+    public void guarded(String name, Runnable action) {
         try {
             action.run();
         } catch (RuntimeException error) {
@@ -275,186 +278,8 @@ public final class Host extends Markers implements ClientModInitializer {
     }
 
     private ModuleRuntime createModules(final InventoryRuntime runtime) {
-        ModuleRuntime.Capabilities capabilities = new ModuleRuntime.Capabilities();
-        capabilities.register("host", this);
-        capabilities.register("inventory", runtime);
-        capabilities.register("hud", hud);
-        capabilities.register("world", worldPresenter);
-        capabilities.register("names", nameTagPresenter);
-        capabilities.register("killAura", killAura);
-        capabilities.register("scaffold", scaffold);
-        capabilities.register("stealer", stealer);
-        capabilities.register("invManager", invManager);
-        ModuleRuntime scheduler = new ModuleRuntime(capabilities);
-        scheduler.register(ModuleRuntime.ModuleSpec.builder("world")
-                .requires("world", "host")
-                .phase(ModuleRuntime.Phase.TICK, ModuleRuntime.Phase.RENDER)
-                .factory(view -> {
-                    final WorldPresenter presenter =
-                            (WorldPresenter) view.get("world");
-                    final Host host = (Host) view.get("host");
-                    return new ModuleHooks(presenter::tick,
-                            context -> presenter.render(host.renderWidth,
-                                    host.renderHeight, context.partialTicks),
-                            presenter::leaveWorld, presenter::leaveWorld);
-                }).build());
-        scheduler.register(ModuleRuntime.ModuleSpec.builder("names")
-                .requires("names", "host")
-                .phase(ModuleRuntime.Phase.RENDER)
-                .factory(view -> {
-                    final NameTagPresenter presenter =
-                            (NameTagPresenter) view.get("names");
-                    final Host host = (Host) view.get("host");
-                    final Runnable clear = () -> presenter.update(false,
-                            host.generation());
-                    return new ModuleHooks(null,
-                            context -> presenter.render(context.partialTicks),
-                            clear, clear);
-                }).build());
-        scheduler.register(ModuleRuntime.ModuleSpec.builder("killAura")
-                .requires("killAura", "host")
-                .phase(ModuleRuntime.Phase.TICK, ModuleRuntime.Phase.RENDER)
-                .factory(view -> {
-                    final KillAuraPresenter presenter =
-                            (KillAuraPresenter) view.get("killAura");
-                    final Host host = (Host) view.get("host");
-                    final Runnable cleanup = () -> {
-                        if (!host.inWorld()) {
-                            host.guarded("killAura", presenter::tick);
-                        }
-                    };
-                    return new ModuleHooks(
-                            () -> host.guarded("killAura", presenter::tick),
-                            context -> presenter.renderEsp(),
-                            cleanup, cleanup);
-                }).build());
-        scheduler.register(ModuleRuntime.ModuleSpec.builder("hud")
-                .requires("hud", "host")
-                .phase(ModuleRuntime.Phase.RENDER)
-                .factory(view -> {
-                    final HudPresenter presenter = (HudPresenter) view.get("hud");
-                    final Host host = (Host) view.get("host");
-                    return new ModuleHooks(null,
-                            context -> presenter.render(host.renderWidth,
-                                    host.renderHeight),
-                            presenter::leaveWorld, presenter::leaveWorld);
-                }).build());
-        scheduler.register(ModuleRuntime.ModuleSpec.builder("scaffold")
-                .requires("scaffold", "host")
-                .phase(ModuleRuntime.Phase.TICK)
-                .factory(view -> {
-                    final ScaffoldPresenter presenter =
-                            (ScaffoldPresenter) view.get("scaffold");
-                    final Host host = (Host) view.get("host");
-                    final Runnable cleanup = () -> {
-                        if (!host.inWorld()) {
-                            host.guarded("scaffold", presenter::tick);
-                        }
-                    };
-                    return new ModuleHooks(
-                            () -> host.guarded("scaffold", presenter::tick),
-                            null, cleanup, cleanup);
-                }).build());
-        scheduler.register(ModuleRuntime.ModuleSpec.builder("stealer")
-                .requires("stealer", "inventory", "host")
-                .phase(ModuleRuntime.Phase.TICK)
-                .factory(view -> {
-                    final StealerPresenter presenter =
-                            (StealerPresenter) view.get("stealer");
-                    final InventoryRuntime inventory =
-                            (InventoryRuntime) view.get("inventory");
-                    final Host host = (Host) view.get("host");
-                    return new ModuleHooks(
-                            () -> inventory.runIsolated(
-                                    InventoryRuntime.Module.STEALER,
-                                    presenter::tick, presenter::resetAfterFault),
-                            null,
-                            () -> {
-                                if (!host.inWorld()) {
-                                    inventory.runIsolated(
-                                            InventoryRuntime.Module.STEALER,
-                                            presenter::tick,
-                                            presenter::resetAfterFault);
-                                } else {
-                                    presenter.resetAfterFault();
-                                }
-                            },
-                            presenter::resetAfterFault);
-                }).build());
-        scheduler.register(ModuleRuntime.ModuleSpec.builder("invManager")
-                .requires("invManager", "inventory", "host")
-                .phase(ModuleRuntime.Phase.TICK)
-                .factory(view -> {
-                    final InvManagerPresenter presenter =
-                            (InvManagerPresenter) view.get("invManager");
-                    final InventoryRuntime inventory =
-                            (InventoryRuntime) view.get("inventory");
-                    final Host host = (Host) view.get("host");
-                    return new ModuleHooks(
-                            () -> inventory.runIsolated(
-                                    InventoryRuntime.Module.INV_MANAGER,
-                                    presenter::tick, presenter::resetAfterFault),
-                            null,
-                            () -> {
-                                if (!host.inWorld()) {
-                                    inventory.runIsolated(
-                                            InventoryRuntime.Module.INV_MANAGER,
-                                            presenter::tick,
-                                            presenter::resetAfterFault);
-                                } else {
-                                    presenter.resetAfterFault();
-                                }
-                            },
-                            presenter::resetAfterFault);
-                }).build());
-        scheduler.start();
-        return scheduler;
-    }
-
-    private interface RenderHook {
-        void render(ModuleRuntime.RenderContext context);
-    }
-
-    private static final class ModuleHooks implements ModuleRuntime.Module {
-        private final Runnable tick;
-        private final RenderHook render;
-        private final Runnable leave;
-        private final Runnable reset;
-
-        ModuleHooks(Runnable tick, RenderHook render, Runnable leave, Runnable reset) {
-            this.tick = tick;
-            this.render = render;
-            this.leave = leave;
-            this.reset = reset;
-        }
-
-        @Override
-        public void tick(ModuleRuntime.TickContext context) {
-            if (tick != null) {
-                tick.run();
-            }
-        }
-
-        @Override
-        public void render(ModuleRuntime.RenderContext context) {
-            if (render != null) {
-                render.render(context);
-            }
-        }
-
-        @Override
-        public void leaveWorld() {
-            if (leave != null) {
-                leave.run();
-            }
-        }
-
-        @Override
-        public void reset() {
-            if (reset != null) {
-                reset.run();
-            }
-        }
+        return ModuleCatalog.create(this, runtime, worldPresenter, nameTagPresenter,
+                killAura, hud, scaffold, stealer, invManager);
     }
 
     private void render(class_332 context, class_9779 tick) {
@@ -660,7 +485,18 @@ public final class Host extends Markers implements ClientModInitializer {
         return renderPartial;
     }
 
-    long generation() {
+    @Override
+    public int renderWidth() {
+        return renderWidth;
+    }
+
+    @Override
+    public int renderHeight() {
+        return renderHeight;
+    }
+
+    @Override
+    public long generation() {
         return generation;
     }
 }

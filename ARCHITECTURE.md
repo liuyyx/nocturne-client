@@ -92,6 +92,16 @@
 
 - Fabric 1.16.5、26.3、26.4、1.21.11 产品 `Host` 均接入共享 `ModuleRuntime`：注册 world/names/killAura/hud/scaffold/stealer/invManager 等全部产品模块，顺序/能力/阶段与 1.21.1 一致；Host 只翻译事件/能力/相机/渲染 wrapper，关闭旧直接调用，禁止双调/双画。保留 `settings.apply`、`InventoryTickRunner` observe→modules→commit→finally focus、legacy/fixture/`settings==null`、`OverlayController`/焦点、`InventoryGuard` 与 26.3 `inventoryObservedWorld`/`invalidateAll` 同帧新鲜快照修复。真机 `evidence/r4-host-2026-12-29/{1165,12111,263,264}/summary.md` 全部核心 PASS（HUD/World/NameTag、KillAura 真实伤害、Stealer sword+apple、InvManager 3/7/sorted/after、HUD 快照、离世重进无残留、无旧双路径/FATAL/bad/render unavailable/frames）；`evidence/r3-host-1211-2026-12-29/focus/summary.md` PASS（1.21.1 RSHIFT overlay 显示/隐藏/焦点恢复、GUI Name tags request/ack 生效、离世重进）。jar：1.16.5 280005B/sha `e9fe99c1…`、26.3 281815B/sha `f0700714…`、26.4 281841B/sha `b223e9b9…`、1.21.11 282651B/sha `b6c1abaf…`；未覆盖大箱/末影箱/容量满/GUI 焦点/legacy 等按各 summary 如实保留。
 
+### R3 公共 ModuleCatalog（2026-12-29，审查 PASS，真机 PASS，本轮提交）
+
+- 新增纯 Java 8 `probe/host/ModuleCatalog.java` + `ModuleCatalogTest.java`（49 checks，审查 PASS）：集中 7 模块 ID、顺序、`Phase`、`requires`、清理、标准钩子及 `HostHooks`/presenter actions；Fabric 1.21.1、1.16.5、26.3、26.4、1.21.11 产品 Host 已迁移，删除约 900 行重复注册；`probe/targets.json` 新增 `modulecatalog` 源组并加入 13 个 Fabric 目标；旧 Fabric/Forge 路径未受影响。Forge 后续接入缺口记录：tick 阶段/事件上下文、Hud/World actions 参数、WorldOverlay 内置 NameTag 去重、legacy low-level create。
+- 真机：`evidence/r3-catalog-2026-12-29/{1211,1165,263,264,12111}/summary.md` 全部 PASS（1.21.1 292074B/sha `4028aa1fe5e8f8e0ad09fa96ecf74b3103556e3cdf89c17287fb44a790fcff31`、1.16.5 288901B/sha `238a4467d5621ac54d34fe86d72606e83a1c8a8f66e2f91f5f04951de4300b83`、26.3 290903B/sha `2d9323a31285cdf0d0ab717a5127ef74e4f840ed466665ad97fa74a3ff1ee6c0`、26.4 290933B/sha `5169683bef7994959221bf7e16a9f6b17ca00a8f9e5b4f2917473889f7d48937`、1.21.11 291739B/sha `2cfcaf9083f233c0a67d4b39121a7bd0c45db714954a007ea3e288e05eb2c1a7`）：HUD/World/NameTag、KillAura 1.21.1+26.3 真实伤害、Stealer 剑+苹果、InvManager 3/7/sorted/after/HUD 快照（26.4/1.21.11 本轮未测 InvManager）、离世重进无残留、无旧双路径/FATAL/bad/render unavailable/frames；未覆盖大箱/末影箱/容量满/GUI RSHIFT/legacy、1.16.5 本轮未测 KillAura/Scaffold、26.4/1.21.11 未测 KillAura/InvManager/Scaffold。
+- 离线验证：`ModuleCatalogTest` 49 checks（含临时 HUD 在 catalog 层 mock 验证）、13 Fabric build/纯测试、`targets.py validate --all` 103、`targets_test.py` 15、`bash -n`、`git diff --check` PASS。
+
+### P12.3 容器协作与窗口切换补测（2026-12-29，真机 PASS）
+
+- `evidence/p12-window-switch-2026-12-29/summary.md` PASS（Forge 1.8.9 + Fabric 1.21.1）：A→B 切箱无旧窗口二次写入，无 `confirm-mismatch`/`write_rejected`/`fault`；InvManager `delay=500` 快速关屏 `screen_closed moves=0`，重开重算；无旧双路径/异常/FATAL/bad/render unavailable/frames。未覆盖：InvManager 执行间隙手动拖槽竞态、同 tick 确认未完成强制 A→B、大箱/末影箱/容量满、GUI overlay；Forge Exception 2 为探针 `invManagerDelay out of range`，Fabric 19 为离线/缺资产告警。P12.3 仍非 PASS。
+
 ### R3 Forge Stealer 边界证据（2026-12-29，本轮提交）
 
 - `evidence/r3-inv-2026-12-28/forge-edge/` 与 `forge-edge2/` 保留为历史未完成/FAIL 证据：`forge-edge` 大箱 `rows=6` PASS 但 dirt×64 被取、末影箱/中文未完成；`forge-edge2` 仅确认中文菜单/世界列表，末影箱 GUI 未打开、中文箱标题未验证；**不计 PASS**，随本轮提交保留。`evidence/r3-inv-2026-12-29/forge-ender-zh/summary.md` 后续补齐 PASS：英文末影箱 `title=Ender Chest`/禁用不取（HEAD 禁用时不输出 menu open 日志）/take apple、中文 `title=末影箱`/`title=箱子` take；无旧路径/异常。Fabric 1.21.1 `InventoryBindings` 只读 `method_57826` 修复与 `InventoryBindingsTest` 12 checks 见 `evidence/r3-host-1211-2026-12-29/fix2/`。

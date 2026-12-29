@@ -33,6 +33,7 @@ final class WorldBindings implements WorldCapabilities.Context,
         WorldCapabilities.World, WorldCapabilities.SettingsView, WorldCapabilities.RuntimeReporter {
     private final Host host;
     private final Minecraft game;
+    private final NameTagEntity nameTagEntity = new NameTagEntity();
 
     WorldBindings(Host host, Minecraft game) {
         this.host = host;
@@ -170,6 +171,31 @@ final class WorldBindings implements WorldCapabilities.Context,
                     entity.getBbWidth(), entity.getBbHeight(), visible));
         }
         return result;
+    }
+
+    void forEachNameTagEntity(float partial, NameTagCapabilities.EntityVisitor visitor) {
+        if (visitor == null) {
+            return;
+        }
+        ClientLevel world = game.level;
+        Player player = game.player;
+        if (world == null) {
+            return;
+        }
+        for (Entity entity : world.entitiesForRendering()) {
+            String rawName = entity.getName() == null ? "" : entity.getName().getString();
+            boolean living = entity instanceof LivingEntity;
+            boolean fixture = entity instanceof ArmorStand
+                    && (Markers.fixture(rawName) || NameTagStyle.isFixture(rawName));
+            if (!living && !fixture) {
+                continue;
+            }
+            boolean visible = player != null && player.hasLineOfSight(entity);
+            Vec3 p = entity.getPosition(partial);
+            nameTagEntity.set(rawName, living, fixture, entity == player,
+                    p.x, p.y, p.z, entity.getBbWidth(), entity.getBbHeight(), visible);
+            visitor.visit(nameTagEntity);
+        }
     }
 
     @Override
@@ -357,5 +383,82 @@ final class WorldBindings implements WorldCapabilities.Context,
     @Override
     public long generation() {
         return host.generation();
+    }
+
+    private static final class NameTagEntity implements NameTagCapabilities.EntityView {
+        private String name = "";
+        private boolean living;
+        private boolean fixture;
+        private boolean self;
+        private double x;
+        private double y;
+        private double z;
+        private double width;
+        private double height;
+        private boolean visible;
+
+        void set(String name, boolean living, boolean fixture, boolean self,
+                double x, double y, double z, double width, double height, boolean visible) {
+            this.name = name == null ? "" : name;
+            this.living = living;
+            this.fixture = fixture;
+            this.self = self;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.width = width;
+            this.height = height;
+            this.visible = visible;
+        }
+
+        @Override
+        public String name() {
+            return name;
+        }
+
+        @Override
+        public boolean living() {
+            return living;
+        }
+
+        @Override
+        public boolean fixture() {
+            return fixture;
+        }
+
+        @Override
+        public boolean self() {
+            return self;
+        }
+
+        @Override
+        public double x() {
+            return x;
+        }
+
+        @Override
+        public double y() {
+            return y;
+        }
+
+        @Override
+        public double z() {
+            return z;
+        }
+
+        @Override
+        public double width() {
+            return width;
+        }
+
+        @Override
+        public double height() {
+            return height;
+        }
+
+        @Override
+        public boolean visible() {
+            return visible;
+        }
     }
 }

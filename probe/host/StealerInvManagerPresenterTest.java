@@ -253,6 +253,7 @@ public final class StealerInvManagerPresenterTest {
         writeRejectionStopsTake();
         closeAfterNoEligible();
         explicitOtherDoesNotFallbackNames();
+        canonicalFoodNameFallback();
         legacyConstructorFallbackStillWorks();
         invManagerPresenterPlanMoveAndRuntime();
         invManagerCleanAndFaultReset();
@@ -356,6 +357,27 @@ public final class StealerInvManagerPresenterTest {
         StealerPresenter foodPresenter = presenter(foodHost);
         openAndWait(foodPresenter);
         check(foodHost.bridge.takes.isEmpty(), "explicit false food does not fallback name");
+    }
+
+    private static void canonicalFoodNameFallback() throws Exception {
+        check(StealerPresenter.foodOrPotion("potato"), "canonical potato is food");
+        check(StealerPresenter.foodOrPotion("baked_potato"),
+                "canonical baked potato is food");
+        check(StealerPresenter.foodOrPotion("pumpkin_pie"),
+                "canonical pumpkin pie is food");
+        check(StealerPresenter.foodOrPotion("beetroot_soup"),
+                "canonical beetroot soup is food");
+        FakeHost host = new FakeHost();
+        host.container.put(0, new StealerCapabilities.ItemView(false, 1, 64,
+                "baked_potato", false, "baked_potato:0"));
+        StealerPresenter presenter = presenter(host);
+        openAndWait(presenter);
+        check(host.bridge.takes.size() == 1 && host.bridge.takes.get(0) == 0,
+                "canonical baked potato fallback take");
+        InvManagerCapabilities.SlotView pie = new InvManagerCapabilities.SlotView(
+                false, 1, 64, "pumpkin_pie", 0, false);
+        check(InvManagerPresenter.category(pie, "pumpkin_pie") == 1,
+                "canonical pumpkin pie classified as food");
     }
 
     private static void legacyConstructorFallbackStillWorks() throws Exception {

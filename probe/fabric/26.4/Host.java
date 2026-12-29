@@ -2,6 +2,8 @@ package nocturne;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -23,11 +25,17 @@ public final class Host extends Markers implements ClientModInitializer {
     private HudPresenter hud;
     private OverlayController overlayController;
     private WorldPresenter worldPresenter;
+    private NameTagPresenter nameTagPresenter;
     private KillAuraPresenter killAura;
     private ScaffoldPresenter scaffold;
     private StealerPresenter stealer;
     private InvManagerPresenter invManager;
+    private InventoryBindings inventoryBindings;
+    private InventoryRuntime inventoryRuntime;
+    private InventoryTickRunner tickRunner;
+    private List<InventoryTickRunner.Task> tickTasks;
     private Object previousWorld;
+    private Object inventoryObservedWorld;
     private long worldGeneration;
     private long frameNumber;
     private boolean fixtureHeld;
@@ -45,7 +53,34 @@ public final class Host extends Markers implements ClientModInitializer {
         try {
             frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
             if (settings != null) {
-                hud = new HudPresenter(new HudBindings(this, game, settings));
+                inventoryBindings = new InventoryBindings(game);
+                final InventoryRuntime runtime = new InventoryRuntime(inventoryBindings,
+                        new InventoryCapabilities.Sink() {
+                            @Override
+                            public void runtime(String id, String token) {
+                                settings.runtime(id, token);
+                            }
+
+                            @Override
+                            public void log(String message) {
+                                System.out.println(message);
+                            }
+                        });
+                inventoryRuntime = runtime;
+                hud = new HudPresenter(new HudBindings(this, game, settings, runtime),
+                        new HudCapabilities.InventoryGuard() {
+                            @Override
+                            public boolean inventoryFaulted() {
+                                return runtime.isFaulted(
+                                        InventoryRuntime.Module.HUD_INVENTORY);
+                            }
+
+                            @Override
+                            public void inventoryFault(RuntimeException error) {
+                                runtime.fault(InventoryRuntime.Module.HUD_INVENTORY,
+                                        error, null);
+                            }
+                        });
                 overlayController = new OverlayController(settings, new OverlayFocusGuard(
                         () -> game.options.pauseOnLostFocus,
                         value -> {
@@ -54,11 +89,127 @@ public final class Host extends Markers implements ClientModInitializer {
                         () -> game.mouseHandler.releaseMouse(),
                         () -> game.mouseHandler.grabMouse()));
                 WorldBindings worldBindings = new WorldBindings(this, game);
-                worldPresenter = new WorldPresenter(worldBindings, worldBindings, worldBindings);
+                worldPresenter = new WorldPresenter(worldBindings, worldBindings, worldBindings,
+                        false);
+                nameTagPresenter = new NameTagPresenter(
+                        new NameTagBindings(this, game, worldBindings, settings));
                 killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
                 scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
-                stealer = new StealerPresenter(new StealerBindings(game, settings));
-                invManager = new InvManagerPresenter(new InvManagerBindings(game, settings));
+                stealer = new StealerPresenter(new StealerBindings(game, settings, runtime),
+                        new StealerCapabilities.RuntimeBridge() {
+                            @Override
+                            public long generation() {
+                                return runtime.generation();
+                            }
+
+                            @Override
+                            public boolean pendingConfirmation() {
+                                return runtime.pendingConfirmation();
+                            }
+
+                            @Override
+                            public boolean take(int slot, long expectedGeneration) {
+                                return runtime.submit(InventoryRuntime.Owner.STEALER,
+                                        expectedGeneration, InventoryRuntime.WriteAction.TAKE,
+                                        slot, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
+                            }
+
+                            @Override
+                            public boolean close(long expectedGeneration) {
+                                return runtime.submit(InventoryRuntime.Owner.STEALER,
+                                        expectedGeneration, InventoryRuntime.WriteAction.CLOSE,
+                                        -1, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
+                            }
+
+                            @Override
+                            public void state(String token) {
+                                runtime.reportModuleToken(
+                                        InventoryRuntime.Module.STEALER, token);
+                            }
+                        });
+                invManager = new InvManagerPresenter(
+                        new InvManagerBindings(game, settings, runtime),
+                        new InvManagerCapabilities.RuntimeBridge() {
+                            @Override
+                            public long generation() {
+                                return runtime.generation();
+                            }
+
+                            @Override
+                            public boolean pendingConfirmation() {
+                                return runtime.pendingConfirmation();
+                            }
+
+                            @Override
+                            public boolean click(int slot, int button, int mode,
+                                    long expectedGeneration) {
+                                return runtime.submit(InventoryRuntime.Owner.INV_MANAGER,
+                                        expectedGeneration,
+                                        InventoryRuntime.WriteAction.CLICK,
+                                        slot, button, mode)
+                                        == InventoryRuntime.WriteResult.ACCEPTED;
+                            }
+
+                            @Override
+                            public boolean click(int slot, int button, int mode,
+                                    long expectedGeneration,
+                                    nocturne.player.InvManager.Stack[] expectedPlayer) {
+                                return runtime.submit(InventoryRuntime.Owner.INV_MANAGER,
+                                        expectedGeneration,
+                                        InventoryRuntime.WriteAction.CLICK,
+                                        slot, button, mode, expectedPlayer)
+                                        == InventoryRuntime.WriteResult.ACCEPTED;
+                            }
+
+                            @Override
+                            public void state(String token) {
+                                runtime.reportModuleToken(
+                                        InventoryRuntime.Module.INV_MANAGER, token);
+                            }
+                        });
+                runtime.registerReset(InventoryRuntime.Module.STEALER,
+                        stealer::resetAfterFault);
+                runtime.registerReset(InventoryRuntime.Module.INV_MANAGER,
+                        invManager::resetAfterFault);
+                runtime.registerReset(InventoryRuntime.Module.HUD_INVENTORY,
+                        hud::clearInventory);
+                tickRunner = new InventoryTickRunner(runtime);
+                List<InventoryTickRunner.Task> tasks =
+                        new ArrayList<InventoryTickRunner.Task>();
+                tasks.add(InventoryTickRunner.Task.guarded("killAura",
+                        () -> {
+                            if (killAura != null) {
+                                killAura.tick();
+                            }
+                        }));
+                tasks.add(InventoryTickRunner.Task.guarded("scaffold",
+                        () -> {
+                            if (scaffold != null) {
+                                scaffold.tick();
+                            }
+                        }));
+                tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.STEALER,
+                        () -> {
+                            if (stealer != null) {
+                                stealer.tick();
+                            }
+                        }, () -> {
+                            if (stealer != null) {
+                                stealer.resetAfterFault();
+                            }
+                        }));
+                tasks.add(InventoryTickRunner.Task.isolated(
+                        InventoryRuntime.Module.INV_MANAGER,
+                        () -> {
+                            if (invManager != null) {
+                                invManager.tick();
+                            }
+                        }, () -> {
+                            if (invManager != null) {
+                                invManager.resetAfterFault();
+                            }
+                        }));
+                tickTasks = tasks;
             }
         } catch (IOException e) {
             throw new RuntimeException("Unable to create frame log", e);
@@ -66,28 +217,30 @@ public final class Host extends Markers implements ClientModInitializer {
         if (settings != null) {
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!client.hasSingleplayerServer() || client.level == null || client.player == null) {
+                    inventoryRuntime.invalidateAll("not-ready");
+                    previousWorld = null;
+                    inventoryObservedWorld = null;
+                    fixtureHeld = false;
                     settings.leaveWorld(client.level == null || client.player == null
                             ? Settings.WorldState.NOT_READY : Settings.WorldState.UNSUPPORTED);
                 }
             });
             ClientTickEvents.START_CLIENT_TICK.register(client -> {
-                if (killAura != null) {
-                    killAura.tick();
+                if (ready()) {
+                    // Apply queued intents before the shared inventory/overlay tick; also
+                    // idempotent with Markers.begin fallback when render is skipped.
+                    settings.apply();
                 }
-                if (scaffold != null) {
-                    scaffold.tick();
-                }
-                if (stealer != null) {
-                    stealer.tick();
-                }
-                if (invManager != null) {
-                    invManager.tick();
-                }
-                tickOverlay();
+                Object observedWorld = game.level;
+                tickRunner.tick(inventoryBindings, tickTasks, this::tickOverlay);
+                inventoryObservedWorld = observedWorld;
             });
         }
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("nocturne", "markers"), (context) -> {
-            if (!game.hasSingleplayerServer() || game.level == null || game.player == null) {
+            if (!ready()) {
+                if (nameTagPresenter != null) {
+                    nameTagPresenter.tick();
+                }
                 return;
             }
             int width = context.guiWidth();
@@ -112,6 +265,10 @@ public final class Host extends Markers implements ClientModInitializer {
                 // Increment the identity when the world object changes so frames never cross worlds.
                 previousWorld = game.level;
                 worldGeneration++;
+                if (inventoryRuntime != null
+                        && game.level != inventoryObservedWorld) {
+                    inventoryRuntime.invalidateAll("world-changed");
+                }
             }
             begin(width, height);
             gui = context;
@@ -120,30 +277,36 @@ public final class Host extends Markers implements ClientModInitializer {
                 frameLog.begin(worldGeneration, ++frameNumber, width, height, fov, t,
                         cameraPosition.x, cameraPosition.y, cameraPosition.z, yaw, pitch,
                         probe.config.CameraView.fromHost(game.options.getCameraType()));
-                boolean first = true;
-                for (Entity entity : game.level.entitiesForRendering()) {
-                    if (!(entity instanceof ArmorStand) || entity.getCustomName() == null) {
-                        continue;
+                if (settings == null) {
+                    boolean first = true;
+                    for (Entity entity : game.level.entitiesForRendering()) {
+                        if (!(entity instanceof ArmorStand) || entity.getCustomName() == null) {
+                            continue;
+                        }
+                        String name = entity.getCustomName().getString();
+                        if (!fixture(name)) {
+                            continue;
+                        }
+                        boolean visible = game.player.hasLineOfSight(entity);
+                        Vec3 p = entity.getPosition(t);
+                        double radius = entity.getBbWidth() / 2;
+                        double size = entity.getBbHeight();
+                        double[] measured = visible
+                                ? draw(name, p.x, p.y, p.z, radius, size) : null;
+                        double[] truth = ReferenceProjection.bounds(width, height, fov,
+                                cameraPosition.x, cameraPosition.y, cameraPosition.z, yaw, pitch,
+                                p.x, p.y, p.z, radius, size, fontHeight(), reference);
+                        frameLog.target(first, entity.getUUID().toString(), name, visible,
+                                measured, truth);
+                        first = false;
                     }
-                    String name = entity.getCustomName().getString();
-                    if (!fixture(name)) {
-                        continue;
-                    }
-                    boolean visible = game.player.hasLineOfSight(entity);
-                    Vec3 p = entity.getPosition(t);
-                    double radius = entity.getBbWidth() / 2;
-                    double size = entity.getBbHeight();
-                    double[] measured = visible
-                            ? draw(name, p.x, p.y, p.z, radius, size) : null;
-                    double[] truth = ReferenceProjection.bounds(width, height, fov,
-                            cameraPosition.x, cameraPosition.y, cameraPosition.z, yaw, pitch,
-                            p.x, p.y, p.z, radius, size, fontHeight(), reference);
-                    frameLog.target(first, entity.getUUID().toString(), name, visible, measured, truth);
-                    first = false;
                 }
                 frameLog.commit();
                 if (worldPresenter != null) {
                     worldPresenter.render(width, height, t);
+                }
+                if (nameTagPresenter != null) {
+                    nameTagPresenter.render(t);
                 }
                 if (killAura != null) {
                     killAura.renderEsp();
@@ -158,6 +321,10 @@ public final class Host extends Markers implements ClientModInitializer {
                 gui = null;
             }
         });
+    }
+
+    private boolean ready() {
+        return game.hasSingleplayerServer() && game.level != null && game.player != null;
     }
 
     private void tickOverlay() {
@@ -228,6 +395,18 @@ public final class Host extends Markers implements ClientModInitializer {
         pose.translate(x, y - fontHeight());
         pose.scale(factor, factor);
         gui.text(game.font, text, -game.font.width(text) / 2, 0, color | 0xff000000);
+        pose.popMatrix();
+    }
+
+    void centeredScaled(String text, int x, int baseline, int color, float scale) {
+        float factor = scale;
+        var pose = gui.pose();
+        pose.pushMatrix();
+        int fontHeight = Math.max(1, Math.round(game.font.lineHeight * factor));
+        pose.translate(x, baseline - fontHeight);
+        pose.scale(factor, factor);
+        gui.text(game.font, text, -game.font.width(text) / 2, 0,
+                (color & 0xffffff) | 0xff000000);
         pose.popMatrix();
     }
 

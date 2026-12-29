@@ -1,17 +1,6 @@
 package nocturne;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.multiplayer.MultiPlayerGameMode;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 
 /** Fabric 26.3 host bindings for the shared InvManager presenter. */
 final class InvManagerBindings implements InvManagerCapabilities.Context,
@@ -21,14 +10,14 @@ final class InvManagerBindings implements InvManagerCapabilities.Context,
         InvManagerCapabilities.Log {
     private final Minecraft game;
     private final Settings settings;
-    private InventoryMenu lastMenu;
-    private MultiPlayerGameMode lastController;
-    private LocalPlayer lastPlayer;
-    private MenuBinding lastBinding;
+    private final InventoryRuntime runtime;
+    private final MenuBinding menuBinding;
 
-    InvManagerBindings(Minecraft game, Settings settings) {
+    InvManagerBindings(Minecraft game, Settings settings, InventoryRuntime runtime) {
         this.game = game;
         this.settings = settings;
+        this.runtime = runtime;
+        this.menuBinding = new MenuBinding(runtime);
     }
 
     @Override
@@ -78,28 +67,19 @@ final class InvManagerBindings implements InvManagerCapabilities.Context,
 
     @Override
     public boolean present() {
-        return game.player != null;
+        return runtime.playerPresent();
     }
 
     @Override
     public int count() {
-        LocalPlayer player = game.player;
-        if (player == null) {
-            return 0;
-        }
-        int total = 0;
-        for (int i = 0; i < 36; i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (stack != null && !stack.isEmpty()) {
-                total += stack.getCount();
-            }
-        }
-        return total;
+        return runtime.observedPlayerCount();
     }
 
     @Override
     public boolean inventoryScreen() {
-        return game.gui.screen() instanceof InventoryScreen;
+        InventoryRuntime.WindowView window = runtime.window();
+        return window != null
+                && window.kind() == InventoryCapabilities.WindowKind.INVENTORY;
     }
 
     @Override
@@ -109,43 +89,32 @@ final class InvManagerBindings implements InvManagerCapabilities.Context,
 
     @Override
     public Object screenObject() {
-        return game.gui.screen();
+        InventoryRuntime.WindowView window = runtime.window();
+        return window == null ? null : window.identity();
     }
 
     @Override
     public InvManagerCapabilities.MenuView menu() {
-        Screen screen = game.gui.screen();
-        if (!(screen instanceof InventoryScreen)) {
+        InventoryRuntime.WindowView window = runtime.window();
+        if (window == null
+                || window.kind() != InventoryCapabilities.WindowKind.INVENTORY) {
             return null;
         }
-        InventoryMenu menu = (InventoryMenu) ((InventoryScreen) screen).getMenu();
-        if (menu == null) {
-            return null;
-        }
-        LocalPlayer player = game.player;
-        MultiPlayerGameMode controller = game.gameMode;
-        if (player == null || controller == null) {
-            return null;
-        }
-        if (menu == lastMenu && controller == lastController && player == lastPlayer
-                && lastBinding != null) {
-            return lastBinding;
-        }
-        lastMenu = menu;
-        lastController = controller;
-        lastPlayer = player;
-        lastBinding = new MenuBinding(menu, controller, player);
-        return lastBinding;
+        return menuBinding;
     }
 
     @Override
     public boolean singleplayer() {
-        return game.hasSingleplayerServer();
+        return runtime.singleplayer();
     }
 
     @Override
     public void runtime(String id, String token) {
-        settings.runtime(id, token);
+        if ("invManager".equals(id)) {
+            runtime.reportModuleToken(InventoryRuntime.Module.INV_MANAGER, token);
+        } else {
+            settings.runtime(id, token);
+        }
     }
 
     @Override
@@ -153,62 +122,35 @@ final class InvManagerBindings implements InvManagerCapabilities.Context,
         System.out.println(message);
     }
 
-    private static ContainerInput containerInput(int mode) {
-        // ContainerInput: PICKUP=0, QUICK_MOVE=1, SWAP=2, CLONE=3, THROW=4,
-        // QUICK_CRAFT=5, PICKUP_ALL=6（26.3 枚举顺序，javap 核对）。
-        switch (mode) {
-            case 1:
-                return ContainerInput.QUICK_MOVE;
-            case 2:
-                return ContainerInput.SWAP;
-            case 3:
-                return ContainerInput.CLONE;
-            case 4:
-                return ContainerInput.THROW;
-            case 5:
-                return ContainerInput.QUICK_CRAFT;
-            case 6:
-                return ContainerInput.PICKUP_ALL;
-            default:
-                return ContainerInput.PICKUP;
-        }
-    }
-
     private static final class MenuBinding implements InvManagerCapabilities.MenuView {
-        private final InventoryMenu menu;
-        private final MultiPlayerGameMode controller;
-        private final LocalPlayer player;
+        private final InventoryRuntime runtime;
 
-        MenuBinding(InventoryMenu menu, MultiPlayerGameMode controller, LocalPlayer player) {
-            this.menu = menu;
-            this.controller = controller;
-            this.player = player;
+        MenuBinding(InventoryRuntime runtime) {
+            this.runtime = runtime;
         }
 
         @Override
         public int windowId() {
-            return menu.containerId;
+            InventoryRuntime.WindowView window = runtime.window();
+            return window == null ? -1 : window.windowId();
         }
 
         @Override
         public InvManagerCapabilities.SlotView slot(int menuSlot) {
-            Slot slot = menu.getSlot(menuSlot);
-            ItemStack stack = slot == null ? null : slot.getItem();
-            if (stack == null || stack.isEmpty() || stack.getCount() <= 0) {
+            int logical = menuSlot >= 36 && menuSlot <= 44 ? menuSlot - 36 : menuSlot;
+            InventoryCapabilities.Item item = runtime.observedPlayerSlot(logical);
+            if (item == null || item.empty || item.count <= 0) {
                 return new InvManagerCapabilities.SlotView(true, 0, 1, "", 0, false);
             }
-            Item item = stack.getItem();
-            int maxStack = stack.getOrDefault(DataComponents.MAX_STACK_SIZE,
-                    item.getDefaultMaxStackSize());
-            int damage = stack.getOrDefault(DataComponents.DAMAGE, 0);
-            return new InvManagerCapabilities.SlotView(false, stack.getCount(), maxStack,
-                    item.getDescriptionId(), damage, item instanceof BlockItem);
+            return new InvManagerCapabilities.SlotView(false, item.count, item.maxStack,
+                    item.name, item.damage, item.blockItem);
         }
 
         @Override
         public void click(int slot, int button, int mode) {
-            controller.handleContainerInput(menu.containerId, slot, button,
-                    containerInput(mode), player);
+            int logical = slot >= 36 && slot <= 44 ? slot - 36 : slot;
+            runtime.submit(InventoryRuntime.Owner.INV_MANAGER,
+                    InventoryRuntime.WriteAction.CLICK, logical, button, mode);
         }
     }
 }

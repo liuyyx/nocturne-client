@@ -291,7 +291,10 @@ public final class InvManagerPresenter {
                 || name.contains("rabbit") || name.contains("fish")
                 || "cookie".equals(name) || name.contains("melon")
                 || name.contains("berries") || "chorus_fruit".equals(name)
-                || "honey_bottle".equals(name) || "golden_apple".equals(name);
+                || "honey_bottle".equals(name) || "golden_apple".equals(name)
+                || name.contains("potato") || name.contains("beetroot")
+                || name.contains("pumpkin_pie") || name.contains("dried_kelp")
+                || "cake".equals(name);
     }
 
     static String normalize(String raw) {

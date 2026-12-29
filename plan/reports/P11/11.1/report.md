@@ -84,3 +84,11 @@
 - 单测（`probe/movement/ScaffoldTest.java`，37 checks）：`placeDelayTicks=6, placeDelayRandom=0` 精确边界 `step(1000)=PLACE`、`step(1299)=NONE`、`step(1300)=PLACE`（6 tick=300ms）；默认黑名单包含 `chest`/`glass_pane`/`tnt`，`obsidian`/`bedrock` 不在默认黑名单（按 P11.3 基准为允许材料，非缺陷/漏项）。
 - 验证：Java 8 probe 编译、ScaffoldTest 37、HudTest 130、WorldFeaturesTest 129、benchmark self-test PASS（日志 `/tmp/nocturne-scaffold-edge-tests/`）。
 - 未覆盖/限制：真机仍仅秒级间隔测量（`delay=6` 约 2s，受聊天/清目标耗时限制），未做毫秒级真机时序；其余 Fabric 版本/子场景未逐版本真机；P12.3/P15.2 仍非 PASS。
+
+## R3 Forge 1.8.9 KillAura 产品路径共享 Presenter（2026-12-29，真机 PASS，已提交）
+
+- 新增 `probe/forge189/KillAuraBindings.java`：反射适配实体遍历/位置眼位/速度/血量/可见性/命中框、攻击/挥手/旋转/冷却、ESP 渲染/字体、SettingsView/RuntimeReporter/日志；category 完整含 WATER/AMBIENT；`settings != null` 且无 fixture/env 时 `Probe` 经 `InventoryTickRunner` 单 tick 驱动共享 `KillAuraPresenter`，render 在单人/第一人称 guard 后传相机帧值调用无参 `renderEsp()`；旧 `KillAuraOverlay` 仅在 `settings==null`/fixture/`NOCTURNE_KA_*`/K 键 legacy 路径保留，无同帧双打/双画/双日志。
+- 共享：`KillAuraPresenter` 存活条件修正 `entity.alive && hp > 0.0f`（Fabric 各版本 alive=hp>0 含义一致）；`KillAuraCapabilities.Render.esp(...)` 默认方法保留 Fabric 原 `outline(...,0xFFFF85A1)`，Forge 覆盖适配 CIRCLE/CAPTURE_MARK/FIREFLY，DEOBF 产品降级为框（完整 DEOBF 仅 legacy env 旧 Overlay）；现有 GUI 8 项映射、`hitSelect`/蓄力固定 `1.0f` 不变。
+- 测试：`KillAuraBindingsTest` 25、`KillAuraPresenterTest` 41；全部 Java 测试 PASS。
+- 真机 PASS 仅限 `evidence/r3-killaura-2026-12-29/forge/summary.md`（jar `/tmp/nocturne-parallel-final/forge/nocturne-probe.jar` 399292B/sha `704ccf84ec36064e5e5cda98541a80cb63706aab868c1792af7d4f97a7a1ec59`）：MONSTER/ANIMAL 攻击、村民默认 false 与 true 切换、默认 CIRCLE ESP 可见/清除、禁用不攻击、离世重进无残留；日志仅 `KillAuraBindings:info`，无旧路径双写、无异常/FATAL/frames。
+- 未覆盖：CAPTURE_MARK/FIREFLY/DEOBF 真机切换（无 GUI 键）、玩家目标/多目标/优先级、离世时仍开启强制清理、多人端 guard；legacy `settings==null`/`NOCTURNE_KA_*` 真机未测。

@@ -26,13 +26,15 @@ final class HudBindings implements HudCapabilities.Context,
     private final Host host;
     private final Minecraft game;
     private final Settings settings;
+    private final InventoryRuntime runtime;
     private final Path stateDir;
     private final boolean chinese;
 
-    HudBindings(Host host, Minecraft game, Settings settings) {
+    HudBindings(Host host, Minecraft game, Settings settings, InventoryRuntime runtime) {
         this.host = host;
         this.game = game;
         this.settings = settings;
+        this.runtime = runtime;
         String dir = System.getenv("NOCTURNE_STATE");
         this.stateDir = Paths.get(dir == null || dir.isEmpty() ? "hud-state" : dir);
         this.chinese = "zh".equalsIgnoreCase(System.getenv("NOCTURNE_HUD_LANG"));
@@ -180,15 +182,14 @@ final class HudBindings implements HudCapabilities.Context,
     @Override
     public List<HudCapabilities.Slot> slots() {
         List<HudCapabilities.Slot> result = new ArrayList<>(InventoryHud.SLOTS);
-        Player player = game.player;
-        List<ItemStack> main = player == null ? null : player.getInventory().getNonEquipmentItems();
+        InventoryRuntime.ConfirmedView confirmed = runtime.confirmed();
+        boolean available = confirmed.available();
         for (int i = 0; i < InventoryHud.SLOTS; i++) {
-            ItemStack stack = main == null || i >= main.size() ? null : main.get(i);
-            if (stack == null || stack.isEmpty()) {
+            InventoryCapabilities.Item item = available ? confirmed.slot(i) : null;
+            if (item == null || item.empty || item.count <= 0) {
                 result.add(new HudCapabilities.Slot("", 0));
             } else {
-                result.add(new HudCapabilities.Slot(stack.getHoverName().getString(),
-                        stack.getCount()));
+                result.add(new HudCapabilities.Slot(item.display, item.count));
             }
         }
         return result;
@@ -283,6 +284,10 @@ final class HudBindings implements HudCapabilities.Context,
 
     @Override
     public void runtime(String id, String token) {
-        settings.runtime(id, token);
+        if ("hudInventory".equals(id)) {
+            runtime.reportModuleToken(InventoryRuntime.Module.HUD_INVENTORY, token);
+        } else {
+            settings.runtime(id, token);
+        }
     }
 }

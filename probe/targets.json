@@ -758,9 +758,14 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.16.5/NameTagBindings.java",
+        "probe/fabric/1.16.5/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 8,
       "version_data": {
@@ -825,9 +830,14 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.16.5/NameTagBindings.java",
+        "probe/fabric/1.16.5/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 8,
       "version_data": {
@@ -892,9 +902,14 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.16.5/NameTagBindings.java",
+        "probe/fabric/1.16.5/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 8,
       "version_data": {
@@ -959,9 +974,14 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.16.5/NameTagBindings.java",
+        "probe/fabric/1.16.5/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 8,
       "version_data": {
@@ -3202,9 +3222,14 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/26.3/NameTagBindings.java",
+        "probe/fabric/26.3/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 25,
       "version_data": {
@@ -3267,9 +3292,14 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/26.3/NameTagBindings.java",
+        "probe/fabric/26.3/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 25,
       "version_data": {

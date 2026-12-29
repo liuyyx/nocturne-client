@@ -196,7 +196,10 @@ class TargetsTest(unittest.TestCase):
         self.assertEqual(directory, HOST_1211_TARGETS)
         nametag = set(targets_mod.affected_targets(
             self.data, "probe/host/NameTagPresenter.java", ROOT))
-        self.assertEqual(nametag, HOST_1211_TARGETS | {"forge:1.8.9"})
+        self.assertEqual(nametag, HOST_1211_TARGETS | {
+            "forge:1.8.9", "fabric:1.16.2", "fabric:1.16.3", "fabric:1.16.4",
+            "fabric:1.16.5", "fabric:26.3", "fabric:26.4",
+        })
 
     def test_rejects_duplicate_source_providers(self):
         duplicate_group_file = copy.deepcopy(self.data)
@@ -228,13 +231,47 @@ class TargetsTest(unittest.TestCase):
             self.assertIn("probe/host/KillAuraCapabilities.java", fabric_inputs["sources"], key)
             self.assertIn("probe/host/KillAuraPresenter.java", fabric_inputs["sources"], key)
 
+    def test_r4_bindings_source_scope(self):
+        for key in ("fabric:1.16.2", "fabric:1.16.3", "fabric:1.16.4", "fabric:1.16.5"):
+            resolved = targets_mod.resolve_target(self.data, key, ROOT)
+            self.assertEqual(resolved["bindings_dir"], "probe/fabric/1.16.5")
+            inputs = targets_mod.build_input(self.data, key, ROOT)
+            for source in (
+                "probe/host/NameTagCapabilities.java",
+                "probe/host/NameTagPresenter.java",
+                "probe/host/InventoryCapabilities.java",
+                "probe/host/InventoryRuntime.java",
+                "probe/host/InventoryTickRunner.java",
+                "probe/fabric/1.16.5/NameTagBindings.java",
+                "probe/fabric/1.16.5/InventoryBindings.java",
+                "probe/fabric/1.16.5/KillAuraBindings.java",
+            ):
+                self.assertEqual(inputs["sources"].count(source), 1, (key, source))
+            self.assertEqual(len(inputs["sources"]), len(set(inputs["sources"])), key)
+        for key in ("fabric:26.3", "fabric:26.4"):
+            resolved = targets_mod.resolve_target(self.data, key, ROOT)
+            self.assertEqual(resolved["bindings_dir"], "probe/fabric/26.3")
+            inputs = targets_mod.build_input(self.data, key, ROOT)
+            for source in (
+                "probe/host/NameTagCapabilities.java",
+                "probe/host/NameTagPresenter.java",
+                "probe/host/InventoryCapabilities.java",
+                "probe/host/InventoryRuntime.java",
+                "probe/host/InventoryTickRunner.java",
+                "probe/fabric/26.3/NameTagBindings.java",
+                "probe/fabric/26.3/InventoryBindings.java",
+                "probe/fabric/26.3/KillAuraBindings.java",
+            ):
+                self.assertEqual(inputs["sources"].count(source), 1, (key, source))
+            self.assertEqual(len(inputs["sources"]), len(set(inputs["sources"])), key)
+
     def test_r1_nametag_source_scope(self):
         for key in sorted(HOST_1211_TARGETS):
             inputs = targets_mod.build_input(self.data, key, ROOT)
             self.assertIn("probe/host/NameTagCapabilities.java", inputs["sources"], key)
             self.assertIn("probe/host/NameTagPresenter.java", inputs["sources"], key)
             self.assertIn("probe/fabric/1.21.1/NameTagBindings.java", inputs["sources"], key)
-        for key in ("fabric:1.14.4", "fabric:26.4"):
+        for key in ("fabric:1.14.4", "fabric:1.15.2"):
             inputs = targets_mod.build_input(self.data, key, ROOT)
             self.assertNotIn("probe/host/NameTagPresenter.java", inputs["sources"], key)
             self.assertNotIn("probe/fabric/1.21.1/NameTagBindings.java", inputs["sources"], key)

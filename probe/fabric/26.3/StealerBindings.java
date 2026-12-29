@@ -1,19 +1,6 @@
 package nocturne;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.ContainerScreen;
-import net.minecraft.client.multiplayer.MultiPlayerGameMode;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.world.Container;
-import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 
 /** Fabric 26.3 host bindings for the shared Stealer presenter. */
 final class StealerBindings implements StealerCapabilities.Context,
@@ -23,10 +10,12 @@ final class StealerBindings implements StealerCapabilities.Context,
         StealerCapabilities.Log {
     private final Minecraft game;
     private final Settings settings;
+    private final InventoryRuntime runtime;
 
-    StealerBindings(Minecraft game, Settings settings) {
+    StealerBindings(Minecraft game, Settings settings, InventoryRuntime runtime) {
         this.game = game;
         this.settings = settings;
+        this.runtime = runtime;
     }
 
     @Override
@@ -71,37 +60,32 @@ final class StealerBindings implements StealerCapabilities.Context,
 
     @Override
     public boolean present() {
-        return game.player != null;
+        return runtime.playerPresent();
     }
 
     @Override
     public StealerCapabilities.ItemView slot(int index) {
-        LocalPlayer player = game.player;
-        if (player == null) {
-            return new StealerCapabilities.ItemView(true, 0, 0, "", false, null);
-        }
-        return itemView(player.getInventory().getItem(index));
+        return itemView(runtime.observedPlayerSlot(index));
     }
 
-    private static StealerCapabilities.ItemView itemView(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
+    private static StealerCapabilities.ItemView itemView(InventoryCapabilities.Item item) {
+        if (item == null || item.empty) {
             return new StealerCapabilities.ItemView(true, 0, 0, "", false, null);
         }
-        Item item = stack.getItem();
-        int maxStack = stack.getOrDefault(DataComponents.MAX_STACK_SIZE,
-                item.getDefaultMaxStackSize());
-        return new StealerCapabilities.ItemView(false, stack.getCount(), maxStack,
-                item.getDescriptionId(), item instanceof BlockItem, item);
+        return new StealerCapabilities.ItemView(false, item.count, item.maxStack,
+                item.name, item.blockItem, item.key);
     }
 
     @Override
     public boolean singleplayer() {
-        return game.hasSingleplayerServer();
+        return runtime.singleplayer();
     }
 
     @Override
     public boolean chestScreen() {
-        return game.gui.screen() instanceof ContainerScreen;
+        InventoryRuntime.WindowView window = runtime.window();
+        return window != null
+                && window.kind() == InventoryCapabilities.WindowKind.CHEST;
     }
 
     @Override
@@ -111,37 +95,29 @@ final class StealerBindings implements StealerCapabilities.Context,
 
     @Override
     public StealerCapabilities.ContainerView container() {
-        Screen screen = game.gui.screen();
-        if (!(screen instanceof ContainerScreen)) {
+        InventoryRuntime.WindowView window = runtime.window();
+        InventoryCapabilities.Window snapshot = runtime.observedWindow();
+        if (window == null || snapshot == null
+                || snapshot.kind != InventoryCapabilities.WindowKind.CHEST) {
             return null;
         }
-        ChestMenu menu = (ChestMenu) ((ContainerScreen) screen).getMenu();
-        if (menu == null) {
-            return null;
-        }
-        Container container = menu.getContainer();
-        if (container == null) {
-            return null;
-        }
-        LocalPlayer player = game.player;
-        MultiPlayerGameMode controller = game.gameMode;
-        if (player == null || controller == null) {
-            return null;
-        }
-        return new ContainerBinding(container, menu, screen, controller, player);
+        return new ContainerBinding(runtime, window.windowId(), window.identity(),
+                window.rows(), window.size(), window.title(), window.titleKey(), snapshot);
     }
 
     @Override
     public void close() {
-        LocalPlayer player = game.player;
-        if (player != null) {
-            player.closeContainer();
-        }
+        runtime.submit(InventoryRuntime.Owner.STEALER,
+                InventoryRuntime.WriteAction.CLOSE, -1, 0, 0);
     }
 
     @Override
     public void runtime(String id, String token) {
-        settings.runtime(id, token);
+        if ("stealer".equals(id)) {
+            runtime.reportModuleToken(InventoryRuntime.Module.STEALER, token);
+        } else {
+            settings.runtime(id, token);
+        }
     }
 
     @Override
@@ -149,31 +125,28 @@ final class StealerBindings implements StealerCapabilities.Context,
         System.out.println(message);
     }
 
-    private static final class ContainerBinding implements StealerCapabilities.ContainerView {
-        private final Container container;
-        private final ChestMenu menu;
-        private final Screen screen;
-        private final MultiPlayerGameMode controller;
-        private final LocalPlayer player;
-        private final int size;
+    private static final class ContainerBinding
+            implements StealerCapabilities.ContainerView {
+        private final InventoryRuntime runtime;
+        private final int windowId;
+        private final String identity;
         private final int rows;
+        private final int size;
         private final String title;
         private final String titleKey;
+        private final InventoryCapabilities.Item[] slots;
 
-        ContainerBinding(Container container, ChestMenu menu, Screen screen,
-                MultiPlayerGameMode controller, LocalPlayer player) {
-            this.container = container;
-            this.menu = menu;
-            this.screen = screen;
-            this.controller = controller;
-            this.player = player;
-            this.size = container.getContainerSize();
-            this.rows = menu.getRowCount();
-            Component component = screen.getTitle();
-            this.title = component.getString();
-            Object contents = component.getContents();
-            this.titleKey = contents instanceof TranslatableContents
-                    ? ((TranslatableContents) contents).getKey() : null;
+        ContainerBinding(InventoryRuntime runtime, int windowId, String identity, int rows,
+                int size, String title, String titleKey,
+                InventoryCapabilities.Window snapshot) {
+            this.runtime = runtime;
+            this.windowId = windowId;
+            this.identity = identity;
+            this.rows = rows;
+            this.size = size;
+            this.title = title;
+            this.titleKey = titleKey;
+            this.slots = snapshot.slots;
         }
 
         @Override
@@ -198,23 +171,26 @@ final class StealerBindings implements StealerCapabilities.Context,
 
         @Override
         public int identity() {
-            return System.identityHashCode(container);
+            return identity.hashCode() & 0x7fffffff;
         }
 
         @Override
         public int windowId() {
-            return menu.containerId;
+            return windowId;
         }
 
         @Override
         public StealerCapabilities.ItemView slot(int index) {
-            return itemView(container.getItem(index));
+            if (index < 0 || index >= slots.length) {
+                return new StealerCapabilities.ItemView(true, 0, 0, "", false, null);
+            }
+            return itemView(slots[index]);
         }
 
         @Override
         public void take(int slot) {
-            controller.handleContainerInput(menu.containerId, slot, 0,
-                    ContainerInput.QUICK_MOVE, player);
+            runtime.submit(InventoryRuntime.Owner.STEALER,
+                    InventoryRuntime.WriteAction.TAKE, slot, 0, 0);
         }
     }
 }

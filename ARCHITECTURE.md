@@ -88,6 +88,10 @@
 
 - 新增 `probe/fabric/1.21.11/NameTagBindings.java`/`InventoryBindings.java`，Host/World/Hud/Stealer/InvManager 接入共享 NameTag/InventoryRuntime/Presenter；`explicitFlags=false`（1.21.11 gear 类不全，名称回退），food/potion/block/已识别 gear 已填；`targets.json` 1.21.11 增 `nametag`/`inventory` source_groups 及两个 bindings extra_sources。真机 `evidence/r4-anchors-2026-12-29/12111/summary.md` PASS：NameTag 单标签 100/150/off、Stealer sword+apple、InvManager moves=3 clicks=7、HUD、离世重进；未覆盖大箱/末影箱/容量满/多人 guard。jar `/tmp/nocturne-r3-integration2/fabric/1.21.11-probe.jar` 278514B/sha `24feef979858220e25af478ac5ed90427c4523dc74710a4d655886734f1696db`。
 
+### R4 锚点 Host 统一接入 ModuleRuntime（2026-12-29，真机 PASS，审查 PASS，本轮提交）
+
+- Fabric 1.16.5、26.3、26.4、1.21.11 产品 `Host` 均接入共享 `ModuleRuntime`：注册 world/names/killAura/hud/scaffold/stealer/invManager 等全部产品模块，顺序/能力/阶段与 1.21.1 一致；Host 只翻译事件/能力/相机/渲染 wrapper，关闭旧直接调用，禁止双调/双画。保留 `settings.apply`、`InventoryTickRunner` observe→modules→commit→finally focus、legacy/fixture/`settings==null`、`OverlayController`/焦点、`InventoryGuard` 与 26.3 `inventoryObservedWorld`/`invalidateAll` 同帧新鲜快照修复。真机 `evidence/r4-host-2026-12-29/{1165,12111,263,264}/summary.md` 全部核心 PASS（HUD/World/NameTag、KillAura 真实伤害、Stealer sword+apple、InvManager 3/7/sorted/after、HUD 快照、离世重进无残留、无旧双路径/FATAL/bad/render unavailable/frames）；`evidence/r3-host-1211-2026-12-29/focus/summary.md` PASS（1.21.1 RSHIFT overlay 显示/隐藏/焦点恢复、GUI Name tags request/ack 生效、离世重进）。jar：1.16.5 280005B/sha `e9fe99c1…`、26.3 281815B/sha `f0700714…`、26.4 281841B/sha `b223e9b9…`、1.21.11 282651B/sha `b6c1abaf…`；未覆盖大箱/末影箱/容量满/GUI 焦点/legacy 等按各 summary 如实保留。
+
 ### R3 Forge Stealer 边界证据（2026-12-29，本轮提交）
 
 - `evidence/r3-inv-2026-12-28/forge-edge/` 与 `forge-edge2/` 保留为历史未完成/FAIL 证据：`forge-edge` 大箱 `rows=6` PASS 但 dirt×64 被取、末影箱/中文未完成；`forge-edge2` 仅确认中文菜单/世界列表，末影箱 GUI 未打开、中文箱标题未验证；**不计 PASS**，随本轮提交保留。`evidence/r3-inv-2026-12-29/forge-ender-zh/summary.md` 后续补齐 PASS：英文末影箱 `title=Ender Chest`/禁用不取（HEAD 禁用时不输出 menu open 日志）/take apple、中文 `title=末影箱`/`title=箱子` take；无旧路径/异常。Fabric 1.21.1 `InventoryBindings` 只读 `method_57826` 修复与 `InventoryBindingsTest` 12 checks 见 `evidence/r3-host-1211-2026-12-29/fix2/`。

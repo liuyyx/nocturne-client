@@ -1,6 +1,8 @@
 package nocturne;
 
 import net.minecraftforge.client.event.MouseEvent;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
@@ -130,6 +132,8 @@ public final class Probe extends Markers {
     private InvManagerOverlay invManagerOverlay;
     private HudOverlay hudOverlay;
     private WorldOverlay worldOverlay;
+    private ScaffoldOverlay scaffoldOverlay;
+    private ForgeModules modules;
     private KillAuraOverlay killAuraOverlay;
     private KillAuraBindings killAuraBindings;
     private KillAuraPresenter killAuraPresenter;
@@ -222,16 +226,25 @@ public final class Probe extends Markers {
                         System.out.println(message);
                     }
                 });
+        boolean hudProduct = settings != null
+                && System.getenv("NOCTURNE_HUD_SCENARIO") == null
+                && System.getenv("NOCTURNE_HUD_TARGET") == null;
         if (settings != null || "1".equals(System.getenv("NOCTURNE_HUD"))) {
             hudOverlay = new HudOverlay(game, font.get(game), draw, textWidth, resetColor,
                 player, world, local, screenOpen, settings, inventoryRuntime);
-            MinecraftForge.EVENT_BUS.register(hudOverlay);
+            if (!hudProduct) {
+                MinecraftForge.EVENT_BUS.register(hudOverlay);
+            }
             System.out.println("[Nocturne] hud enabled");
         }
+        boolean worldProduct = settings != null
+                && !"1".equals(System.getenv("NOCTURNE_WORLD_ALIGN"));
         if (settings != null || "1".equals(System.getenv("NOCTURNE_WORLD"))) {
             worldOverlay = new WorldOverlay(game, font.get(game), draw, textWidth,
                 bindTexture, resetColor, world, player, local, screenOpen, settings);
-            MinecraftForge.EVENT_BUS.register(worldOverlay);
+            if (!worldProduct) {
+                MinecraftForge.EVENT_BUS.register(worldOverlay);
+            }
             System.out.println("[Nocturne] world overlay registered");
         }
         if (KillAuraBindings.productMode(settings != null, System.getenv())) {
@@ -244,7 +257,10 @@ public final class Probe extends Markers {
             MinecraftForge.EVENT_BUS.register(killAuraOverlay);
             System.out.println("[Nocturne] killaura registered");
         }
-        if (settings != null || "1".equals(System.getenv("NOCTURNE_SCAFFOLD"))) {
+        if (settings != null) {
+            scaffoldOverlay = new ScaffoldOverlay(game, world, player, screenOpen, settings, local);
+            System.out.println("[Nocturne] scaffold registered");
+        } else if ("1".equals(System.getenv("NOCTURNE_SCAFFOLD"))) {
             MinecraftForge.EVENT_BUS.register(new ScaffoldOverlay(game, world, player, screenOpen, settings, local));
             System.out.println("[Nocturne] scaffold registered");
         }
@@ -339,24 +355,35 @@ public final class Probe extends Markers {
                 System.out.println("[Nocturne] invmanager registered");
             }
         }
+        if (settings != null) {
+            modules = new ForgeModules(game, world, local, inventoryRuntime,
+                    hudProduct ? hudOverlay : null,
+                    worldProduct ? worldOverlay : null,
+                    killAuraBindings, killAuraPresenter,
+                    scaffoldOverlay, stealerPresenter, invManagerPresenter);
+        }
         tickRunner = new InventoryTickRunner(inventoryRuntime);
         List<InventoryTickRunner.Task> tasks = new ArrayList<InventoryTickRunner.Task>();
-        if (killAuraPresenter != null) {
-            tasks.add(InventoryTickRunner.Task.guarded("killAura", killAuraPresenter::tick));
-        }
-        if (stealerPresenter != null) {
-            tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.STEALER,
-                    stealerPresenter::tick, stealerPresenter::resetAfterFault));
-        } else if (stealerOverlay != null) {
-            tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.STEALER,
-                    stealerOverlay::tickRuntime, stealerOverlay::resetAfterFault));
-        }
-        if (invManagerPresenter != null) {
-            tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.INV_MANAGER,
-                    invManagerPresenter::tick, invManagerPresenter::resetAfterFault));
-        } else if (invManagerOverlay != null) {
-            tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.INV_MANAGER,
-                    invManagerOverlay::tickRuntime, invManagerOverlay::resetAfterFault));
+        if (modules != null) {
+            tasks.add(InventoryTickRunner.Task.guarded("modules", modules::tickStart));
+        } else {
+            if (killAuraPresenter != null) {
+                tasks.add(InventoryTickRunner.Task.guarded("killAura", killAuraPresenter::tick));
+            }
+            if (stealerPresenter != null) {
+                tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.STEALER,
+                        stealerPresenter::tick, stealerPresenter::resetAfterFault));
+            } else if (stealerOverlay != null) {
+                tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.STEALER,
+                        stealerOverlay::tickRuntime, stealerOverlay::resetAfterFault));
+            }
+            if (invManagerPresenter != null) {
+                tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.INV_MANAGER,
+                        invManagerPresenter::tick, invManagerPresenter::resetAfterFault));
+            } else if (invManagerOverlay != null) {
+                tasks.add(InventoryTickRunner.Task.isolated(InventoryRuntime.Module.INV_MANAGER,
+                        invManagerOverlay::tickRuntime, invManagerOverlay::resetAfterFault));
+            }
         }
         tickTasks = tasks;
         MinecraftForge.EVENT_BUS.register(this);
@@ -366,6 +393,9 @@ public final class Probe extends Markers {
     public void inventoryFrame(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.START || tickRunner == null) {
             return;
+        }
+        if (modules != null) {
+            modules.setStartEvent(event);
         }
         tickRunner.tick(inventoryBindings, tickTasks, this::tickOverlayFocus);
     }
@@ -405,6 +435,13 @@ public final class Probe extends Markers {
     public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
+        }
+        if (modules != null) {
+            try {
+                modules.tickEnd(event);
+            } catch (RuntimeException error) {
+                releaseOverlayOnFault(error);
+            }
         }
         try {
             if (world.get(game) == null) {
@@ -533,11 +570,51 @@ public final class Probe extends Markers {
     }
 
     @SubscribeEvent
+    public void renderHud(RenderGameOverlayEvent.Post event) {
+        if (event.type != RenderGameOverlayEvent.ElementType.ALL || modules == null) {
+            return;
+        }
+        modules.renderHud(event);
+    }
+
+    @SubscribeEvent
+    public void livingName(RenderLivingEvent.Specials.Pre event) {
+        if (modules == null || event == null) {
+            return;
+        }
+        try {
+            modules.renderLiving(event);
+        } catch (RuntimeException error) {
+            releaseOverlayOnFault(error);
+        }
+    }
+
+    @SubscribeEvent
+    public void serverTick(TickEvent.ServerTickEvent event) {
+        if (modules == null || event == null) {
+            return;
+        }
+        try {
+            modules.serverTick(event);
+        } catch (RuntimeException error) {
+            releaseOverlayOnFault(error);
+        }
+    }
+
+    @SubscribeEvent
     public void render(RenderWorldLastEvent frame) throws ReflectiveOperationException {
         Object level = world.get(game);
         Object camera = player.get(game);
-        if (level == null || camera == null || view.invoke(game) != camera
-                || !(Boolean) local.invoke(game)) {
+        if (level == null || camera == null || !(Boolean) local.invoke(game)) {
+            if (settings != null) {
+                settings.discardLatency();
+            }
+            return;
+        }
+        if (view.invoke(game) != camera) {
+            if (modules != null) {
+                modules.renderWorldOnly(frame);
+            }
             if (settings != null) {
                 settings.discardLatency();
             }
@@ -612,10 +689,10 @@ public final class Probe extends Markers {
                     first = false;
                 }
             }
-            if (killAuraPresenter != null) {
-                killAuraBindings.setFrameCamera(w, h, t, actualFov, cx, cy, cz, y, p);
-                killAuraPresenter.renderEsp();
-            } else if (killAuraOverlay != null) {
+            if (modules != null) {
+                modules.renderWorld(frame, w, h, t, actualFov, cx, cy, cz, y, p);
+            }
+            if (killAuraOverlay != null) {
                 killAuraOverlay.renderEsp(camera, w, h, viewMatrix, projection);
             }
             frameLog.commit();

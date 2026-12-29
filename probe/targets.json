@@ -80,7 +80,8 @@
       "probe/host/InvManagerPresenter.java",
       "probe/host/OverlayController.java",
       "probe/host/OverlayKeyCodes.java",
-      "probe/host/OverlayFocusGuard.java"
+      "probe/host/OverlayFocusGuard.java",
+      "probe/host/ModuleRuntime.java"
     ],
     "combat": [
       "probe/combat/KillAura.java"
@@ -4988,6 +4989,7 @@
         "inventory"
       ],
       "extra_sources": [
+        "probe/forge189/ForgeModules.java",
         "probe/forge189/HudBindings.java",
         "probe/forge189/InventoryBindings.java",
         "probe/forge189/InvManagerBindings.java",
@@ -5001,6 +5003,7 @@
         "probe/host/InvManagerPresenter.java",
         "probe/host/KillAuraCapabilities.java",
         "probe/host/KillAuraPresenter.java",
+        "probe/host/ModuleRuntime.java",
         "probe/host/ScaffoldCapabilities.java",
         "probe/host/ScaffoldPresenter.java",
         "probe/host/StealerCapabilities.java",

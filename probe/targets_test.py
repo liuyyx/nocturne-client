@@ -264,6 +264,12 @@ class TargetsTest(unittest.TestCase):
             ):
                 self.assertEqual(inputs["sources"].count(source), 1, (key, source))
             self.assertEqual(len(inputs["sources"]), len(set(inputs["sources"])), key)
+        forge = targets_mod.build_input(self.data, "forge:1.8.9", ROOT)
+        for source in (
+            "probe/host/ModuleRuntime.java",
+            "probe/forge189/ForgeModules.java",
+        ):
+            self.assertEqual(forge["sources"].count(source), 1, source)
 
     def test_r1_nametag_source_scope(self):
         for key in sorted(HOST_1211_TARGETS):

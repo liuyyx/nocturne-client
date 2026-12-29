@@ -58,7 +58,7 @@ if [[ $mode == --product ]]; then
           "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
           "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
           "$src/InventoryBindings.java" "$src/WorldBindings.java" "$src/HudBindings.java" \
-          "$src/KillAuraBindings.java" \
+          "$src/ForgeModules.java" "$src/KillAuraBindings.java" \
           "$src/ScaffoldBindings.java" "$src/StealerBindings.java" "$src/InvManagerBindings.java" \
           "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" \
           "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java" \
@@ -67,7 +67,7 @@ if [[ $mode == --product ]]; then
           "$src/../host/InvManagerCapabilities.java" "$src/../host/InvManagerPresenter.java" \
           "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java" \
           "$src/../host/InventoryCapabilities.java" "$src/../host/InventoryRuntime.java" \
-          "$src/../host/InventoryTickRunner.java" \
+          "$src/../host/InventoryTickRunner.java" "$src/../host/ModuleRuntime.java" \
           "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
           "$src/../hud/"*.java "$src/../world/"*.java \
           "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
@@ -121,7 +121,7 @@ if [[ $mode == --markers ]]; then
       "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
  "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
  "$src/InventoryBindings.java" "$src/WorldBindings.java" "$src/HudBindings.java" \
- "$src/KillAuraBindings.java" \
+ "$src/ForgeModules.java" "$src/KillAuraBindings.java" \
  "$src/ScaffoldBindings.java" "$src/StealerBindings.java" "$src/InvManagerBindings.java" \
  "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" \
  "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java" \
@@ -130,7 +130,7 @@ if [[ $mode == --markers ]]; then
  "$src/../host/InvManagerCapabilities.java" "$src/../host/InvManagerPresenter.java" \
  "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java" \
  "$src/../host/InventoryCapabilities.java" "$src/../host/InventoryRuntime.java" \
- "$src/../host/InventoryTickRunner.java" \
+ "$src/../host/InventoryTickRunner.java" "$src/../host/ModuleRuntime.java" \
  "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
  "$src/../hud/"*.java \
  "$src/../world/"*.java \

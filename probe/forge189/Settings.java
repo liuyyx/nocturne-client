@@ -57,11 +57,22 @@ final class Settings {
     };
 
     private static final Map<String, Integer> RUNTIME_INDEX = new HashMap<String, Integer>();
+    private static final Map<String, String> MODULE_OWNER = new HashMap<String, String>();
 
     static {
         for (int i = 0; i < RUNTIME_IDS.length; i++) {
             RUNTIME_INDEX.put(RUNTIME_IDS[i], i);
+            MODULE_OWNER.put(RUNTIME_IDS[i], RUNTIME_IDS[i]);
         }
+        for (String id : new String[] {
+                "killAuraPlayers", "killAuraMobs", "killAuraAnimals",
+                "killAuraVillagers", "killAuraEsp", "killAuraRange", "killAuraCps"}) {
+            MODULE_OWNER.put(id, "killAura");
+        }
+        MODULE_OWNER.put("stealerEnderChest", "stealer");
+        MODULE_OWNER.put("nameScale", "names");
+        MODULE_OWNER.put("scaffoldDelay", "scaffold");
+        MODULE_OWNER.put("invManagerDelay", "invManager");
     }
 
     enum WorldState {
@@ -415,25 +426,44 @@ final class Settings {
     }
 
     private String runtimeStatus(Intent requestIntent, Intent actual, String runtimeSession) {
-        if (runtimeSession == null || !runtimeSession.equals(requestIntent.session)
-                || !actual.flag || !RUNTIME_INDEX.containsKey(requestIntent.id)) {
+        if (runtimeSession == null || runtimeSession.isEmpty()
+                || !runtimeSession.equals(requestIntent.session)) {
             return "";
         }
-        if (unsupported(requestIntent.id)) {
+        String owner = MODULE_OWNER.get(requestIntent.id);
+        if (owner == null) {
+            return "";
+        }
+        boolean mainModule = owner.equals(requestIntent.id);
+        if (!mainModule && unsupported(owner)) {
             return "unsupported-module ";
         }
-        String token = runtimeFor(requestIntent.id);
+        if (mainModule) {
+            if (!actual.flag) {
+                return "";
+            }
+            if (unsupported(owner)) {
+                return "unsupported-module ";
+            }
+        } else {
+            Intent ownerIntent = applied.get(owner);
+            if (ownerIntent == null || !ownerIntent.flag) {
+                return "";
+            }
+        }
+        if ("names".equals(owner) && labelFailed) {
+            return "failed ";
+        }
+        String token = runtimeFor(owner);
         if (token != null) {
             if ("fault".equals(token) || "module-failed".equals(token)) {
                 return "module-failed ";
             }
             return token + " ";
         }
-        if (requestIntent.id.equals("worldTraj")
-                || requestIntent.id.equals("killAura")
-                || requestIntent.id.equals("scaffold")
-                || requestIntent.id.equals("stealer")
-                || requestIntent.id.equals("invManager")) {
+        if ("worldTraj".equals(owner) || "killAura".equals(owner)
+                || "scaffold".equals(owner) || "stealer".equals(owner)
+                || "invManager".equals(owner)) {
             return "idle ";
         }
         return "";

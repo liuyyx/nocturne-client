@@ -213,10 +213,45 @@ public class SettingsTest {
         runtime.receive(scaleRequest);
         runtime.apply();
         publish(runtimeState, scaleRequest);
-        assert waitForStatus(runtimeState, scaleRequest, "", 3000) != null
-                : "parameter settings must stay applied";
+        assert waitForStatus(runtimeState, scaleRequest, "active", 3000) != null
+                : "nameScale must reflect owning names module state";
         runtime.runtime("nameScale", "active");
-        assert waitForStatus(runtimeState, scaleRequest, "", 3000) != null;
+        assert waitForStatus(runtimeState, scaleRequest, "active", 3000) != null
+                : "unrelated runtime id must not override names module state";
+        runtime.labelFailed(true);
+        assert waitForStatus(runtimeState, scaleRequest, "failed", 3000) != null
+                : "nameScale must reflect names label failure";
+        runtime.labelFailed(false);
+        assert waitForStatus(runtimeState, scaleRequest, "active", 3000) != null;
+
+        String rangeRequest = "1 " + runtimeSession + " killAuraRange "
+                + revision++ + " 4";
+        runtime.receive(rangeRequest);
+        runtime.apply();
+        publish(runtimeState, rangeRequest);
+        assert waitForStatus(runtimeState, rangeRequest, "paused-screen", 3000) != null
+                : "killAuraRange must reflect owning killAura status";
+        runtime.runtime("killAura", "active");
+        assert waitForStatus(runtimeState, rangeRequest, "active", 3000) != null;
+        runtime.runtime("killAura", "module-failed");
+        assert waitForStatus(runtimeState, rangeRequest, "module-failed", 3000) != null;
+        runtime.runtime("killAura", "idle");
+        assert waitForStatus(runtimeState, rangeRequest, "idle", 3000) != null;
+
+        String delayRequest = "1 " + runtimeSession + " scaffoldDelay "
+                + revision++ + " 3";
+        runtime.receive(delayRequest);
+        runtime.apply();
+        publish(runtimeState, delayRequest);
+        assert waitForStatus(runtimeState, delayRequest, "no-material", 3000) != null
+                : "scaffoldDelay must reflect scaffold without cross-talk";
+        String enderRequest = "1 " + runtimeSession + " stealerEnderChest "
+                + revision++ + " true";
+        runtime.receive(enderRequest);
+        runtime.apply();
+        publish(runtimeState, enderRequest);
+        assert waitForStatus(runtimeState, enderRequest, "idle", 3000) != null
+                : "stealerEnderChest must reflect stealer module status";
 
         String namesOff = "1 " + runtimeSession + " names " + revision++ + " false";
         runtime.receive(namesOff);
@@ -226,6 +261,13 @@ public class SettingsTest {
                 : "disabled module must stay applied";
         runtime.runtime("names", "active");
         assert waitForStatus(runtimeState, namesOff, "", 3000) != null;
+        String disabledScale = "1 " + runtimeSession + " nameScale "
+                + revision++ + " 135";
+        runtime.receive(disabledScale);
+        runtime.apply();
+        publish(runtimeState, disabledScale);
+        assert waitForStatus(runtimeState, disabledScale, "", 3000) != null
+                : "disabled module parameter must stay applied";
 
         Path staleMarker = Files.createTempDirectory("nocturne-runtime-stale-");
         Settings staleSettings = new Settings(staleMarker);
@@ -301,6 +343,19 @@ public class SettingsTest {
         publish(unsupportedState, unsupportedOff);
         assert waitForStatus(unsupportedState, unsupportedOff, "", 3000) != null
                 : "disabled unsupported module must stay applied";
+        String unsupportedParam = "1 " + unsupportedSession + " killAuraRange 3 4";
+        unsupportedSettings.receive(unsupportedParam);
+        unsupportedSettings.apply();
+        publish(unsupportedState, unsupportedParam);
+        assert waitForStatus(unsupportedState, unsupportedParam, "unsupported-module",
+                3000) != null
+                : "parameter owned by unsupported module must report unsupported-module";
+        String unsupportedOther = "1 " + unsupportedSession + " scaffoldDelay 4 3";
+        unsupportedSettings.receive(unsupportedOther);
+        unsupportedSettings.apply();
+        publish(unsupportedState, unsupportedOther);
+        assert waitForStatus(unsupportedState, unsupportedOther, "", 3000) != null
+                : "unrelated module parameter must not inherit unsupported status";
 
         Path unsupportedStale = Files.createTempDirectory("nocturne-runtime-unsupported-stale-");
         Settings unsupportedStaleSettings = new Settings(unsupportedStale);
@@ -314,6 +369,32 @@ public class SettingsTest {
         publish(unsupportedStale, unsupportedStaleRequest);
         assert waitForStatus(unsupportedStale, unsupportedStaleRequest, "", 3000) != null
                 : "stale marker must keep legacy applied status for unsupported module";
+
+        // Marker 不匹配保持旧兼容：请求仍接受，状态回退空(legacy applied)。
+        // Marker mismatch stays legacy compatible: requests accepted with empty status.
+        Path sessionState = Files.createTempDirectory("nocturne-session-compat-");
+        Settings sessionSettings = new Settings(sessionState);
+        sessionSettings.start();
+        String sessionA = UUID.randomUUID().toString();
+        String sessionB = UUID.randomUUID().toString();
+        writeMarker(sessionState, sessionA);
+        String a2 = "1 " + sessionA + " names 2 true";
+        sessionSettings.receive(a2);
+        sessionSettings.apply();
+        publish(sessionState, a2);
+        assert waitForStatus(sessionState, a2, "", 3000) != null;
+        String b1 = "1 " + sessionB + " names 1 false";
+        sessionSettings.receive(b1);
+        sessionSettings.apply();
+        publish(sessionState, b1);
+        assert waitForStatus(sessionState, b1, "", 3000) != null
+                : "marker mismatch must still accept request with legacy empty status";
+        String a3 = "1 " + sessionA + " names 3 true";
+        sessionSettings.receive(a3);
+        sessionSettings.apply();
+        publish(sessionState, a3);
+        assert waitForStatus(sessionState, a3, "", 3000) != null
+                : "later session change remains compatible";
 
         // 多模块 runtime 顺序/并发：各 id 独立返回 active/idle/disabled，不串值。
         // Multi-module runtime sequential/concurrent: per-id active/idle/disabled without cross-talk.

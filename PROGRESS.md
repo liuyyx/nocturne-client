@@ -8,6 +8,7 @@ Forge 1.8.9 product integration: GUI settings -> persisted `gui.conf` -> Bridge 
 
 ## Done in this integration pass
 
+- Settings 参数状态归属（2026-12-30，本轮提交）：`MODULE_OWNER` 将 `nameScale`/`killAuraRange`/`killAuraCps`/KillAura 子项/`scaffoldDelay`/`stealerEnderChest`/`invManagerDelay` 归到所属模块；marker 匹配时参数 ack 反映属主 `failed`/`module-failed`/`unsupported-module`/`paused-*`/`active`/`idle`/`no-material`，非 unsupported 属主禁用保持 applied，unsupported 属主参数仍报告 unsupported-module；`runtime` marker 不匹配仍接受请求并回退 legacy/空状态（无 session 拒绝）。R4 剩余 7 个 Fabric 版本（1.14.4/1.15.2/1.18.1/1.19.2/1.19.4/1.20.6/1.21.6）已完成 NameTag + InventoryRuntime/统一 Host 迁移；1.16.5/1.21.1 Host 与 7 版同步补 `inventoryObservedWorld`/`invalidateAll("world-changed")` 同帧世界切换修复；13 个 Fabric ready 目标正式构建通过（含 `fabric.mod.json`）。真机证据 `evidence/r4-all-2026-12-29/{1144,1152,1181,1192}/summary.md`、`evidence/r4-remaining-2026-12-30/{1194,1206,1216}/summary.md`、`evidence/r4-fix-2026-12-30/{1165,1211}/summary.md` 均 PASS（范围/未覆盖按各 summary，不冒充全场景）。
 - Extended `Settings.java` whitelist for world/module toggles and numeric configs.
 - Added GUI settings for world features, KillAura, Scaffold, Stealer, InvManager and generic Bridge publishing.
 - Added Settings consumption to KillAura/Scaffold/Stealer/InvManager/WorldOverlay/HudOverlay.

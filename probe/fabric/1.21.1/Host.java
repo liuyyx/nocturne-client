@@ -38,6 +38,7 @@ public final class Host extends Markers implements ClientModInitializer,
     private List<InventoryTickRunner.Task> tickTasks;
     private ModuleRuntime modules;
     private Object moduleWorld;
+    private Object inventoryObservedWorld;
     private String lastGuardedFault;
     private Object world;
     private long generation;
@@ -193,7 +194,9 @@ public final class Host extends Markers implements ClientModInitializer,
                     // idempotent with Markers.begin fallback when render is skipped.
                     settings.apply();
                 }
+                Object observedWorld = game.field_1687;
                 tickRunner.tick(inventoryBindings, tickTasks, this::tickOverlay);
+                inventoryObservedWorld = observedWorld;
             });
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!ready()) {
@@ -202,6 +205,7 @@ public final class Host extends Markers implements ClientModInitializer,
                     }
                     runtime.invalidateAll("not-ready");
                     world = null;
+                    inventoryObservedWorld = null;
                     fixtureHeld = false;
                     settings.leaveWorld(client.field_1687 == null || client.field_1724 == null
                             ? Settings.WorldState.NOT_READY : Settings.WorldState.UNSUPPORTED);
@@ -306,6 +310,9 @@ public final class Host extends Markers implements ClientModInitializer,
         if (world != game.field_1687) {
             world = game.field_1687;
             generation++;
+            if (inventoryRuntime != null && game.field_1687 != inventoryObservedWorld) {
+                inventoryRuntime.invalidateAll("world-changed");
+            }
         }
         class_4184 camera = game.field_1773.method_19418();
         float fov;

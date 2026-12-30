@@ -32,6 +32,17 @@ HOST_1211_TARGETS = {
     "fabric:1.21", "fabric:1.21.1", "fabric:1.21.2", "fabric:1.21.3",
     "fabric:1.21.4", "fabric:1.21.5",
 }
+R4_MIGRATED_TARGETS = {
+    "fabric:1.14", "fabric:1.14.1", "fabric:1.14.2", "fabric:1.14.3",
+    "fabric:1.14.4", "fabric:1.15.2",
+    "fabric:1.17", "fabric:1.17.1", "fabric:1.18", "fabric:1.18.1",
+    "fabric:1.18.2", "fabric:1.19",
+    "fabric:1.19.1", "fabric:1.19.2", "fabric:1.19.3", "fabric:1.19.4",
+    "fabric:1.20", "fabric:1.20.1", "fabric:1.20.2", "fabric:1.20.3",
+    "fabric:1.20.4", "fabric:1.20.5", "fabric:1.20.6",
+    "fabric:1.21.6", "fabric:1.21.7", "fabric:1.21.8", "fabric:1.21.9",
+    "fabric:1.21.10",
+}
 
 
 class TargetsTest(unittest.TestCase):
@@ -196,7 +207,7 @@ class TargetsTest(unittest.TestCase):
         self.assertEqual(directory, HOST_1211_TARGETS)
         nametag = set(targets_mod.affected_targets(
             self.data, "probe/host/NameTagPresenter.java", ROOT))
-        self.assertEqual(nametag, HOST_1211_TARGETS | {
+        self.assertEqual(nametag, HOST_1211_TARGETS | R4_MIGRATED_TARGETS | {
             "forge:1.8.9", "fabric:1.16.2", "fabric:1.16.3", "fabric:1.16.4",
             "fabric:1.16.5", "fabric:1.21.11", "fabric:26.3", "fabric:26.4",
         })
@@ -290,10 +301,14 @@ class TargetsTest(unittest.TestCase):
             self.assertIn("probe/host/NameTagCapabilities.java", inputs["sources"], key)
             self.assertIn("probe/host/NameTagPresenter.java", inputs["sources"], key)
             self.assertIn("probe/fabric/1.21.1/NameTagBindings.java", inputs["sources"], key)
-        for key in ("fabric:1.14.4", "fabric:1.15.2"):
+        for key in ("fabric:1.14.4", "fabric:1.15.2", "fabric:1.18.1",
+                "fabric:1.19.2", "fabric:1.19.4", "fabric:1.20.6",
+                "fabric:1.21.6", "fabric:1.21.10"):
             inputs = targets_mod.build_input(self.data, key, ROOT)
-            self.assertNotIn("probe/host/NameTagPresenter.java", inputs["sources"], key)
-            self.assertNotIn("probe/fabric/1.21.1/NameTagBindings.java", inputs["sources"], key)
+            self.assertIn("probe/host/NameTagPresenter.java", inputs["sources"], key)
+            self.assertIn("probe/host/InventoryRuntime.java", inputs["sources"], key)
+            self.assertIn("probe/host/ModuleCatalog.java", inputs["sources"], key)
+            self.assertEqual(len(inputs["sources"]), len(set(inputs["sources"])), key)
         forge = targets_mod.build_input(self.data, "forge:1.8.9", ROOT)
         self.assertIn("probe/host/NameTagCapabilities.java", forge["sources"])
         self.assertIn("probe/host/NameTagPresenter.java", forge["sources"])

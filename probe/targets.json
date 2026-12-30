@@ -134,10 +134,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
       "extra_sources": [
-        "probe/fabric/1.14.4/HudMixin.java"
+        "probe/fabric/1.14.4/HudMixin.java",
+        "probe/fabric/1.14.4/NameTagBindings.java",
+        "probe/fabric/1.14.4/InventoryBindings.java"
       ],
       "jdk": 25,
       "release": 8,
@@ -204,10 +209,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
       "extra_sources": [
-        "probe/fabric/1.14.4/HudMixin.java"
+        "probe/fabric/1.14.4/HudMixin.java",
+        "probe/fabric/1.14.4/NameTagBindings.java",
+        "probe/fabric/1.14.4/InventoryBindings.java"
       ],
       "jdk": 25,
       "release": 8,
@@ -274,10 +284,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
       "extra_sources": [
-        "probe/fabric/1.14.4/HudMixin.java"
+        "probe/fabric/1.14.4/HudMixin.java",
+        "probe/fabric/1.14.4/NameTagBindings.java",
+        "probe/fabric/1.14.4/InventoryBindings.java"
       ],
       "jdk": 25,
       "release": 8,
@@ -344,10 +359,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
       "extra_sources": [
-        "probe/fabric/1.14.4/HudMixin.java"
+        "probe/fabric/1.14.4/HudMixin.java",
+        "probe/fabric/1.14.4/NameTagBindings.java",
+        "probe/fabric/1.14.4/InventoryBindings.java"
       ],
       "jdk": 25,
       "release": 8,
@@ -414,10 +434,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
       "extra_sources": [
-        "probe/fabric/1.14.4/HudMixin.java"
+        "probe/fabric/1.14.4/HudMixin.java",
+        "probe/fabric/1.14.4/NameTagBindings.java",
+        "probe/fabric/1.14.4/InventoryBindings.java"
       ],
       "jdk": 25,
       "release": 8,
@@ -591,9 +616,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.15.2/NameTagBindings.java",
+        "probe/fabric/1.15.2/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 8,
       "version_data": {
@@ -1054,9 +1085,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.18.1/NameTagBindings.java",
+        "probe/fabric/1.18.1/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 16,
       "version_data": {
@@ -1121,9 +1158,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.18.1/NameTagBindings.java",
+        "probe/fabric/1.18.1/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 16,
       "version_data": {
@@ -1188,9 +1231,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.18.1/NameTagBindings.java",
+        "probe/fabric/1.18.1/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1255,9 +1304,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.18.1/NameTagBindings.java",
+        "probe/fabric/1.18.1/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1322,9 +1377,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.18.1/NameTagBindings.java",
+        "probe/fabric/1.18.1/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1389,9 +1450,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.18.1/NameTagBindings.java",
+        "probe/fabric/1.18.1/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1456,9 +1523,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.19.2/NameTagBindings.java",
+        "probe/fabric/1.19.2/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1523,9 +1596,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.19.2/NameTagBindings.java",
+        "probe/fabric/1.19.2/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1590,9 +1669,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.19.4/NameTagBindings.java",
+        "probe/fabric/1.19.4/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1657,9 +1742,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.19.4/NameTagBindings.java",
+        "probe/fabric/1.19.4/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1724,9 +1815,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.20.6/NameTagBindings.java",
+        "probe/fabric/1.20.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1791,9 +1888,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.20.6/NameTagBindings.java",
+        "probe/fabric/1.20.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1858,9 +1961,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.20.6/NameTagBindings.java",
+        "probe/fabric/1.20.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1925,9 +2034,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.20.6/NameTagBindings.java",
+        "probe/fabric/1.20.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -1992,9 +2107,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.20.6/NameTagBindings.java",
+        "probe/fabric/1.20.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 17,
       "version_data": {
@@ -2059,9 +2180,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.20.6/NameTagBindings.java",
+        "probe/fabric/1.20.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -2126,9 +2253,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.20.6/NameTagBindings.java",
+        "probe/fabric/1.20.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -2339,9 +2472,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.6/NameTagBindings.java",
+        "probe/fabric/1.21.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -2772,9 +2911,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.6/NameTagBindings.java",
+        "probe/fabric/1.21.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -2839,9 +2984,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.6/NameTagBindings.java",
+        "probe/fabric/1.21.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -2906,9 +3057,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.6/NameTagBindings.java",
+        "probe/fabric/1.21.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {
@@ -2973,9 +3130,15 @@
         "combat",
         "scaffold",
         "stealer",
-        "invmanager"
+        "invmanager",
+        "nametag",
+        "inventory",
+        "modulecatalog"
       ],
-      "extra_sources": [],
+      "extra_sources": [
+        "probe/fabric/1.21.6/NameTagBindings.java",
+        "probe/fabric/1.21.6/InventoryBindings.java"
+      ],
       "jdk": 25,
       "release": 21,
       "version_data": {

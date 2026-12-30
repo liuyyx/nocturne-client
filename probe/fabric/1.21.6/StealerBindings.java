@@ -2,7 +2,7 @@ package nocturne;
 
 import net.minecraft.*;
 
-/** Fabric 1.20.6 host bindings for the shared Stealer presenter. */
+/** Fabric 1.21.6 host bindings for the shared Stealer presenter. */
 final class StealerBindings implements StealerCapabilities.Context,
         StealerCapabilities.SettingsView, StealerCapabilities.PlayerView,
         StealerCapabilities.InventoryView, StealerCapabilities.ScreenView,
@@ -10,10 +10,12 @@ final class StealerBindings implements StealerCapabilities.Context,
         StealerCapabilities.Log {
     private final class_310 game;
     private final Settings settings;
+    private final InventoryRuntime runtime;
 
-    StealerBindings(class_310 game, Settings settings) {
+    StealerBindings(class_310 game, Settings settings, InventoryRuntime runtime) {
         this.game = game;
         this.settings = settings;
+        this.runtime = runtime;
     }
 
     @Override
@@ -58,35 +60,36 @@ final class StealerBindings implements StealerCapabilities.Context,
 
     @Override
     public boolean present() {
-        return game.field_1724 != null;
+        return runtime.playerPresent();
     }
 
     @Override
     public StealerCapabilities.ItemView slot(int index) {
-        class_746 player = game.field_1724;
-        if (player == null) {
-            return new StealerCapabilities.ItemView(true, 0, 0, "", false, null);
-        }
-        return itemView(player.method_31548().method_5438(index));
+        return itemView(runtime.observedPlayerSlot(index));
     }
 
-    private static StealerCapabilities.ItemView itemView(class_1799 stack) {
-        if (stack == null || stack.method_7960()) {
-            return new StealerCapabilities.ItemView(true, 0, 0, "", false, null);
+    private static StealerCapabilities.ItemView itemView(InventoryCapabilities.Item item) {
+        if (item == null || item.empty) {
+            return new StealerCapabilities.ItemView(true, 0, 0, "", false, null,
+                    false, false, "other");
         }
-        class_1792 item = stack.method_7909();
-        return new StealerCapabilities.ItemView(false, stack.method_7947(), stack.method_7914(),
-                item.method_7876(), item instanceof class_1747, item);
+        // 1.21.6 物品分类由名称回退覆盖，不使用显式 flags 以保留旧语义。
+        // Item classification falls back to names on 1.21.6; explicit flags stay off.
+        return new StealerCapabilities.ItemView(false, item.count, item.maxStack,
+                item.name, item.blockItem, item.key, item.foodItem, item.potionItem,
+                item.gearKind);
     }
 
     @Override
     public boolean singleplayer() {
-        return game.method_1542();
+        return runtime.singleplayer();
     }
 
     @Override
     public boolean chestScreen() {
-        return game.field_1755 instanceof class_476;
+        InventoryRuntime.WindowView window = runtime.window();
+        return window != null
+                && window.kind() == InventoryCapabilities.WindowKind.CHEST;
     }
 
     @Override
@@ -96,37 +99,29 @@ final class StealerBindings implements StealerCapabilities.Context,
 
     @Override
     public StealerCapabilities.ContainerView container() {
-        class_437 screen = game.field_1755;
-        if (!(screen instanceof class_476)) {
+        InventoryRuntime.WindowView window = runtime.window();
+        InventoryCapabilities.Window snapshot = runtime.observedWindow();
+        if (window == null || snapshot == null
+                || snapshot.kind != InventoryCapabilities.WindowKind.CHEST) {
             return null;
         }
-        class_1707 menu = (class_1707) ((class_476) screen).method_17577();
-        if (menu == null) {
-            return null;
-        }
-        class_1263 container = menu.method_7629();
-        if (container == null) {
-            return null;
-        }
-        class_746 player = game.field_1724;
-        class_636 controller = game.field_1761;
-        if (player == null || controller == null) {
-            return null;
-        }
-        return new ContainerBinding(container, menu, screen, controller, player);
+        return new ContainerBinding(runtime, window.windowId(), window.identity(),
+                window.rows(), window.size(), window.title(), window.titleKey(), snapshot);
     }
 
     @Override
     public void close() {
-        class_746 player = game.field_1724;
-        if (player != null) {
-            player.method_7346();
-        }
+        runtime.submit(InventoryRuntime.Owner.STEALER,
+                InventoryRuntime.WriteAction.CLOSE, -1, 0, 0);
     }
 
     @Override
     public void runtime(String id, String token) {
-        settings.runtime(id, token);
+        if ("stealer".equals(id)) {
+            runtime.reportModuleToken(InventoryRuntime.Module.STEALER, token);
+        } else {
+            settings.runtime(id, token);
+        }
     }
 
     @Override
@@ -134,31 +129,28 @@ final class StealerBindings implements StealerCapabilities.Context,
         System.out.println(message);
     }
 
-    private static final class ContainerBinding implements StealerCapabilities.ContainerView {
-        private final class_1263 container;
-        private final class_1707 menu;
-        private final class_437 screen;
-        private final class_636 controller;
-        private final class_746 player;
-        private final int size;
+    private static final class ContainerBinding
+            implements StealerCapabilities.ContainerView {
+        private final InventoryRuntime runtime;
+        private final int windowId;
+        private final String identity;
         private final int rows;
+        private final int size;
         private final String title;
         private final String titleKey;
+        private final InventoryCapabilities.Item[] slots;
 
-        ContainerBinding(class_1263 container, class_1707 menu, class_437 screen,
-                class_636 controller, class_746 player) {
-            this.container = container;
-            this.menu = menu;
-            this.screen = screen;
-            this.controller = controller;
-            this.player = player;
-            this.size = container.method_5439();
-            this.rows = menu.method_17388();
-            class_2561 component = screen.method_25440();
-            this.title = component.getString();
-            Object contents = component.method_10851();
-            this.titleKey = contents instanceof class_2588
-                    ? ((class_2588) contents).method_11022() : null;
+        ContainerBinding(InventoryRuntime runtime, int windowId, String identity, int rows,
+                int size, String title, String titleKey,
+                InventoryCapabilities.Window snapshot) {
+            this.runtime = runtime;
+            this.windowId = windowId;
+            this.identity = identity;
+            this.rows = rows;
+            this.size = size;
+            this.title = title;
+            this.titleKey = titleKey;
+            this.slots = snapshot.slots;
         }
 
         @Override
@@ -183,22 +175,27 @@ final class StealerBindings implements StealerCapabilities.Context,
 
         @Override
         public int identity() {
-            return System.identityHashCode(container);
+            return identity.hashCode() & 0x7fffffff;
         }
 
         @Override
         public int windowId() {
-            return menu.field_7763;
+            return windowId;
         }
 
         @Override
         public StealerCapabilities.ItemView slot(int index) {
-            return itemView(container.method_5438(index));
+            if (index < 0 || index >= slots.length) {
+                return new StealerCapabilities.ItemView(true, 0, 0, "", false, null,
+                        false, false, "other");
+            }
+            return itemView(slots[index]);
         }
 
         @Override
         public void take(int slot) {
-            controller.method_2906(menu.field_7763, slot, 0, class_1713.field_7794, player);
+            runtime.submit(InventoryRuntime.Owner.STEALER,
+                    InventoryRuntime.WriteAction.TAKE, slot, 0, 0);
         }
     }
 }

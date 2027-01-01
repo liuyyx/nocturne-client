@@ -76,6 +76,14 @@ public final class ProjectileLifecycle {
             }
             this.field = resolvedField;
             this.method = resolvedMethod;
+            if (!available() && (fieldName != null || methodName != null)) {
+                System.err.println("[Nocturne] projectile ground probe unavailable: "
+                        + owner.getName() + " field=" + fieldName + " method=" + methodName);
+            }
+        }
+
+        public boolean available() {
+            return field != null || method != null;
         }
 
         public boolean read(Object target) {
@@ -83,7 +91,7 @@ public final class ProjectileLifecycle {
                 try {
                     return field.getBoolean(target);
                 } catch (ReflectiveOperationException | RuntimeException ignored) {
-                    return false;
+                    // Fall through to the method fallback when both are supplied.
                 }
             }
             if (method != null) {

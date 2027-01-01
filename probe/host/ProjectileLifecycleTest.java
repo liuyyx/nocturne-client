@@ -22,11 +22,48 @@ public final class ProjectileLifecycleTest {
                 : new ArrayList<>(Arrays.asList(items));
     }
 
+    private static final class ProbeFixture {
+        private boolean inGround = true;
+
+        private boolean isLanded() {
+            return inGround;
+        }
+
+        private boolean isInGround() {
+            return inGround;
+        }
+    }
+
+    private static void groundProbeResolutionAndFallback() {
+        ProbeFixture fixture = new ProbeFixture();
+        ProjectileLifecycle.GroundProbe fieldProbe =
+                new ProjectileLifecycle.GroundProbe(ProbeFixture.class, "inGround", null);
+        check(fieldProbe.available() && fieldProbe.read(fixture),
+                "ground probe resolves boolean field");
+        fixture.inGround = false;
+        check(!fieldProbe.read(fixture), "ground probe reads field update");
+
+        fixture.inGround = true;
+        ProjectileLifecycle.GroundProbe methodProbe =
+                new ProjectileLifecycle.GroundProbe(ProbeFixture.class, null, "isLanded");
+        check(methodProbe.available() && methodProbe.read(fixture),
+                "ground probe resolves boolean method");
+        ProjectileLifecycle.GroundProbe fallback =
+                new ProjectileLifecycle.GroundProbe(ProbeFixture.class, "missing", "isInGround");
+        check(fallback.available() && fallback.read(fixture),
+                "ground probe falls back from missing field to method");
+        ProjectileLifecycle.GroundProbe missing =
+                new ProjectileLifecycle.GroundProbe(ProbeFixture.class, "missing", null);
+        check(!missing.available() && !missing.read(fixture),
+                "missing ground probe reports unavailable without throwing");
+    }
+
     public static void main(String[] args) {
         baselineIgnoresPreexistingProjectiles();
         arrowEndsOnceWhenLandedOrRemoved();
         kindsRemainIndependent();
         inactiveAndWorldSwitchResetTracking();
+        groundProbeResolutionAndFallback();
         System.out.println("ProjectileLifecycleTest passed: " + checks + " checks");
     }
 

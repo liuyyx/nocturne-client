@@ -1,5 +1,12 @@
 # Nocturne Architecture (current source truth)
 
+## R5.1 线程归属与事件上下文（2027-01-01）
+
+- `ModuleRuntime` 在构造时捕获 owner thread，所有 public 操作先校验线程归属，跨线程调用抛 `IllegalStateException`；同线程重入允许且不加锁。宿主必须在客户端线程 marshal 事件后再调用。
+- `TickContext`/`RenderContext` 增加 `dispatch` 字段；`tick(Object)`/`render(float, Object)` 显式传入 dispatch，`render(RenderContext)` 保留 context.dispatch，无参调用 dispatch=null。
+- 删除 `HostHooks.invocation()` 与共享可变事件字段；`ModuleCatalog.ModuleHooks` 从 `context.dispatch` 解析 `ModuleCatalog.Invocation`（null 保留 legacy/Fabric 分支，非 Invocation 抛 `IllegalArgumentException`）。删除 Forge 产品死路径 `Stage.SERVER_TICK`/`WorldActions.serverTick`/`ForgeModules.serverTick`/`Probe.serverTick`。
+- legacy/fixture `WorldOverlay` 仍由 `Probe` 经 EventBus 注册并自行订阅 `serverTick`；`Probe.inventoryFrame` 在 `finally` 清空 `ForgeModules.pendingStart`。
+
 ## R0 目标清单与装配解析(2026-12-27)
 
 - 单一人工维护清单 `probe/targets.json`(自包含 schema)定义目标键 `fabric:<ver>`/`forge:<ver>`、`resolution`(直接实现 id,禁止别名链/多跳/环)、`status`(`ready`/`product`/`probe_only`/`blocked`/`inventory_only`)、`entry`/`bindings_dir`/`modules`/`source_groups`/`extra_sources`、`jdk`/`release`、`version_data`(intermediary/mapped_jar/mixins/adapter/fabric_api)、`modes`、`requires`/`cache_inputs`、`real_device` 与 `reason`。

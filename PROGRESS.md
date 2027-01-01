@@ -8,6 +8,7 @@ Forge 1.8.9 product integration: GUI settings -> persisted `gui.conf` -> Bridge 
 
 ## Done in this integration pass
 
+- R5.1 线程归属与事件上下文（2027-01-01，离线验证 + Forge 1.8.9 基础 smoke PASS）：`ModuleRuntime` owner-thread 约束，`tick(Object)`/`render(float, Object)` 经 context.dispatch 传 `ModuleCatalog.Invocation`；删除 `HostHooks.invocation()` 共享事件字段与 Forge 产品死路径 `SERVER_TICK`/`Probe.serverTick`，legacy/fixture `WorldOverlay` 仍自订阅 EventBus serverTick。基础 smoke（`evidence/r5.1-forge-smoke-2027-01-01/summary.md`）：Forge 1.8.9 names/worldEsp/HUD/KillAura/Scaffold/Stealer/InvManager ack 成功、HUD/ESP 可见，无 module fault/tick fault/ClassCastException/IllegalStateException/SERVER_TICK，无 frames.jsonl；未覆盖 Stealer 实际开箱/InvManager 实际计划/自建 Pig 名牌文字/Target HUD 截图，Fabric 1.21.1 构建因缺 mapped baseline 未完成；仍不报告 PROJECT_COMPLETE。
 - Fabric 轨迹预览弹射物结束清除修复 PASS（2027-01-01）：`evidence/p12-bow-2027-01-01/{forge,fabric,fabric-rerun3}/summary.md`（Forge 1.8.9 拉弓发射/消耗 5→4/清除；Fabric 1.21.1 箭 `class_1667` 与 `inGround` 标志修复后近墙约 1s 清除、雪球回归 PASS、无箭拉弓不发射不消耗；其他 Fabric 版本未逐版本真机）。
 - Fabric 1.21.1 共享 HUD 编辑器 PASS（2027-01-01）：`evidence/fabric-hud-editor-2027-01-01/rerun/summary.md`（F7 打开、真实鼠标拖动 Inventory、方向键/G/R/层序、Ctrl+S、单次 Esc 取消不打开 Game Menu、重启持久化并 F7 重开；其他 Fabric 版本未接入编辑器）。
 - Fabric 1.21.1 Superflat Seed 12345 自定义世界创建 + 保存重启重进并再开 names/worldEsp PASS（2027-01-01）：`evidence/p15.1-fabric-customworld-2027-01-01/summary.md`（Large Biomes/其他世界设置未覆盖）。P12.3 仍非 PASS；当前不得报告 `PROJECT_COMPLETE`。

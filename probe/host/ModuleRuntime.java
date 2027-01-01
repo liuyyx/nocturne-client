@@ -10,7 +10,10 @@ import java.util.Set;
 /**
  * Shared module scheduler for host runtimes.
  * Pure Java 8; owns module descriptors, lifecycle, phase order, generation,
- * per-module status and fault isolation. No Minecraft/Settings/thread types.
+ * per-module status and fault isolation. No Minecraft/Settings types.
+ * Single-thread owned: the constructor captures the owner thread and every
+ * public operation rejects calls from other threads. Hosts must marshal
+ * events onto the client thread before dispatching them here.
  */
 public final class ModuleRuntime {
     public enum Phase {
@@ -45,10 +48,16 @@ public final class ModuleRuntime {
     public static final class TickContext {
         public final long generation;
         public final long tick;
+        public final Object dispatch;
 
         public TickContext(long generation, long tick) {
+            this(generation, tick, null);
+        }
+
+        public TickContext(long generation, long tick, Object dispatch) {
             this.generation = generation;
             this.tick = tick;
+            this.dispatch = dispatch;
         }
     }
 
@@ -56,11 +65,18 @@ public final class ModuleRuntime {
         public final long generation;
         public final long frame;
         public final float partialTicks;
+        public final Object dispatch;
 
         public RenderContext(long generation, long frame, float partialTicks) {
+            this(generation, frame, partialTicks, null);
+        }
+
+        public RenderContext(long generation, long frame, float partialTicks,
+                Object dispatch) {
             this.generation = generation;
             this.frame = frame;
             this.partialTicks = partialTicks;
+            this.dispatch = dispatch;
         }
     }
 
@@ -236,6 +252,7 @@ public final class ModuleRuntime {
     }
 
     private final Capabilities capabilities;
+    private final Thread owner = Thread.currentThread();
     private final Map<String, Entry> entries = new LinkedHashMap<String, Entry>();
     private boolean started;
     private boolean worldActive;
@@ -250,7 +267,15 @@ public final class ModuleRuntime {
         this.capabilities = capabilities;
     }
 
+    private void requireOwner() {
+        if (Thread.currentThread() != owner) {
+            throw new IllegalStateException(
+                    "module runtime must be used on its owner thread");
+        }
+    }
+
     public ModuleRuntime register(ModuleSpec spec) {
+        requireOwner();
         if (spec == null) {
             throw new IllegalArgumentException("spec");
         }
@@ -265,15 +290,18 @@ public final class ModuleRuntime {
     }
 
     public Status status(String id) {
+        requireOwner();
         Entry entry = requireEntry(id);
         return new Status(id, entry.state, entry.reason);
     }
 
     public long generation() {
+        requireOwner();
         return generation;
     }
 
     public void start() {
+        requireOwner();
         if (started) {
             return;
         }
@@ -330,7 +358,12 @@ public final class ModuleRuntime {
     }
 
     public TickContext tick() {
-        TickContext context = new TickContext(generation, ++tickCount);
+        return tick(null);
+    }
+
+    public TickContext tick(Object dispatch) {
+        requireOwner();
+        TickContext context = new TickContext(generation, ++tickCount, dispatch);
         if (!started || !worldActive) {
             return context;
         }
@@ -349,8 +382,13 @@ public final class ModuleRuntime {
     }
 
     public RenderContext render(float partialTicks) {
+        return render(partialTicks, null);
+    }
+
+    public RenderContext render(float partialTicks, Object dispatch) {
+        requireOwner();
         RenderContext context = new RenderContext(generation, ++frameCount,
-                partialTicks);
+                partialTicks, dispatch);
         if (started && worldActive) {
             dispatchRender(context);
         }
@@ -361,6 +399,7 @@ public final class ModuleRuntime {
      * Host-supplied frame path; stale generations are rejected without module calls.
      */
     public boolean render(RenderContext context) {
+        requireOwner();
         if (!started || !worldActive || context == null
                 || context.generation != generation) {
             return false;
@@ -387,6 +426,7 @@ public final class ModuleRuntime {
     }
 
     public boolean worldActive() {
+        requireOwner();
         return worldActive;
     }
 
@@ -395,6 +435,7 @@ public final class ModuleRuntime {
      * switch that still runs leave/reset semantics.
      */
     public void enterWorld() {
+        requireOwner();
         boolean switching = worldActive;
         worldActive = true;
         generation++;
@@ -406,6 +447,7 @@ public final class ModuleRuntime {
      * notified, and tick/render stop dispatching until enterWorld().
      */
     public void leaveWorld() {
+        requireOwner();
         if (!worldActive) {
             return;
         }
@@ -455,6 +497,7 @@ public final class ModuleRuntime {
     }
 
     public boolean setEnabled(String id, boolean enabled) {
+        requireOwner();
         Entry entry = requireEntry(id);
         entry.desiredEnabled = enabled;
         if (!started) {
@@ -487,6 +530,7 @@ public final class ModuleRuntime {
     }
 
     public boolean pause(String id, String reason) {
+        requireOwner();
         Entry entry = requireEntry(id);
         if (!started || entry.state != State.ENABLED) {
             return false;
@@ -498,6 +542,7 @@ public final class ModuleRuntime {
     }
 
     public boolean resume(String id) {
+        requireOwner();
         Entry entry = requireEntry(id);
         if (!started || entry.state != State.PAUSED || entry.module == null) {
             return false;
@@ -511,6 +556,7 @@ public final class ModuleRuntime {
      * Explicit recovery for a failed/unsupported module; failures stay skipped until this.
      */
     public boolean recover(String id) {
+        requireOwner();
         Entry entry = requireEntry(id);
         if (!started || !entry.desiredEnabled) {
             return false;
@@ -531,6 +577,7 @@ public final class ModuleRuntime {
      * Runs optional explicit cleanup once per constructed module and stops updates.
      */
     public void shutdown() {
+        requireOwner();
         if (!started) {
             return;
         }

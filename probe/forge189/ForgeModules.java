@@ -13,6 +13,9 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
  * Forge 1.8.9 product-module event adapter over ModuleCatalog/ModuleRuntime.
  * Probe translates events/camera frames into this class; the shared catalog owns
  * standard module IDs, requirements, phases, order, lifecycle and fault isolation.
+ * Called on the client thread only. Product world updates are driven by client
+ * tick/WorldPresenter; the legacy WorldOverlay subscribes its own EventBus
+ * server tick independently.
  */
 final class ForgeModules {
     static final String ID_HUD = ModuleCatalog.ID_HUD;
@@ -40,7 +43,6 @@ final class ForgeModules {
     private Object runtimeWorld;
     private boolean leavingWorld;
     private boolean switchingWorld;
-    private ModuleCatalog.Invocation invocation;
     private int frameWidth;
     private int frameHeight;
     private float framePartial;
@@ -101,12 +103,12 @@ final class ForgeModules {
         runtime = ModuleCatalog.create(capabilities, hooks);
     }
 
-    ModuleCatalog.Invocation invocation() {
-        return invocation;
-    }
-
     void setStartEvent(TickEvent.ClientTickEvent event) {
         pendingStart = event;
+    }
+
+    void clearStartEvent() {
+        pendingStart = null;
     }
 
     /** Called inside InventoryTickRunner after observe and before commit/focus. */
@@ -116,8 +118,6 @@ final class ForgeModules {
         }
         TickEvent.ClientTickEvent event = pendingStart;
         pendingStart = null;
-        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.TICK_START, event,
-                frameWidth, frameHeight, framePartial);
         Object world = currentWorld();
         boolean singleplayer = world != null && singleplayer();
         if (singleplayer) {
@@ -137,9 +137,9 @@ final class ForgeModules {
         if (runtime.worldActive()) {
             recoverInventoryModules();
             recoverTransientModules();
-            invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.TICK_START, event,
-                    frameWidth, frameHeight, framePartial);
-            runtime.tick();
+            runtime.tick(new ModuleCatalog.Invocation(
+                    ModuleCatalog.Stage.TICK_START, event,
+                    frameWidth, frameHeight, framePartial));
         }
     }
 
@@ -147,9 +147,8 @@ final class ForgeModules {
         if (event == null || !runtime.worldActive()) {
             return;
         }
-        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.TICK_END, event,
-                frameWidth, frameHeight, framePartial);
-        runtime.tick();
+        runtime.tick(new ModuleCatalog.Invocation(ModuleCatalog.Stage.TICK_END,
+                event, frameWidth, frameHeight, framePartial));
     }
 
     void renderWorld(RenderWorldLastEvent event, int width, int height, float partial,
@@ -166,9 +165,8 @@ final class ForgeModules {
         frameEyeZ = eyeZ;
         frameYaw = yaw;
         framePitch = pitch;
-        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.RENDER_WORLD, event,
-                width, height, partial);
-        runtime.render(partial);
+        runtime.render(partial, new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_WORLD, event, width, height, partial));
     }
 
     /** Renders only world/name-tag modules for a non-player camera frame. */
@@ -176,48 +174,26 @@ final class ForgeModules {
         if (world == null || event == null || !runtime.worldActive()) {
             return;
         }
-        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.RENDER_WORLD_ONLY,
-                event, 0, 0, event.partialTicks);
-        runtime.render(event.partialTicks);
+        runtime.render(event.partialTicks, new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_WORLD_ONLY, event, 0, 0,
+                event.partialTicks));
     }
 
     void renderHud(RenderGameOverlayEvent.Post event) {
         if (hud == null || event == null || !runtime.worldActive()) {
             return;
         }
-        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.RENDER_OVERLAY,
-                event, 0, 0, 0.0f);
-        runtime.render(0.0f);
+        runtime.render(0.0f, new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_OVERLAY, event, 0, 0, 0.0f));
     }
 
     void renderLiving(RenderLivingEvent.Specials.Pre event) {
         if (world == null || event == null || !runtime.worldActive()) {
             return;
         }
-        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.RENDER_LIVING,
-                event, frameWidth, frameHeight, 0.0f);
-        runtime.render(0.0f);
-    }
-
-    void serverTick(TickEvent.ServerTickEvent event) {
-        if (world == null || event == null) {
-            return;
-        }
-        if (!runtime.worldActive()) {
-            serverTickDirect(event);
-            return;
-        }
-        invocation = new ModuleCatalog.Invocation(ModuleCatalog.Stage.SERVER_TICK,
-                event, frameWidth, frameHeight, framePartial);
-        runtime.tick();
-    }
-
-    private void serverTickDirect(TickEvent.ServerTickEvent event) {
-        try {
-            world.serverTick(event);
-        } catch (ReflectiveOperationException error) {
-            throw new IllegalStateException("world server tick failed", error);
-        }
+        runtime.render(0.0f, new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_LIVING, event, frameWidth, frameHeight,
+                0.0f));
     }
 
     private void recoverInventoryModules() {
@@ -336,13 +312,6 @@ final class ForgeModules {
         public void livingName(ModuleCatalog.Invocation current) {
             if (current.stage == ModuleCatalog.Stage.RENDER_LIVING) {
                 world.livingName((RenderLivingEvent.Specials.Pre) current.event);
-            }
-        }
-
-        @Override
-        public void serverTick(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.SERVER_TICK) {
-                serverTickDirect((TickEvent.ServerTickEvent) current.event);
             }
         }
 

@@ -38,6 +38,7 @@ public final class ModuleRuntimeTest {
         failedToggleRequiresRecover();
         cleanupAndShutdown();
         shutdownRestartRejectsOldContext();
+        dispatchContextAndOwnerThread();
         System.out.println("ModuleRuntimeTest passed: " + checks + " checks");
     }
 
@@ -742,6 +743,102 @@ public final class ModuleRuntimeTest {
                 "each recover invokes reset hook");
         runtime.tick();
         check(module.ticks.size() == 6, "module resumes after reset recovery");
+    }
+
+    private static void dispatchContextAndOwnerThread() {
+        List<String> events = new ArrayList<String>();
+        Recorder module = new Recorder("m", events, null);
+        final ModuleRuntime runtime = new ModuleRuntime(new ModuleRuntime.Capabilities());
+        runtime.register(ModuleRuntime.ModuleSpec.builder("m")
+                .phase(ModuleRuntime.Phase.TICK, ModuleRuntime.Phase.RENDER)
+                .factory(fixedFactory(module, events, "m")).build());
+        runtime.start();
+        runtime.enterWorld();
+
+        Object tickDispatch = "tick-dispatch";
+        ModuleRuntime.TickContext tick = runtime.tick(tickDispatch);
+        check(tick.dispatch == tickDispatch && module.ticks.size() == 1
+                        && module.ticks.get(0).dispatch == tickDispatch,
+                "tick(Object) dispatch reaches modules");
+        ModuleRuntime.TickContext plainTick = runtime.tick();
+        check(plainTick.dispatch == null && module.ticks.size() == 2
+                        && module.ticks.get(1).dispatch == null,
+                "tick() exposes null dispatch");
+
+        Object renderDispatch = "render-dispatch";
+        ModuleRuntime.RenderContext render = runtime.render(0.25f, renderDispatch);
+        check(render.dispatch == renderDispatch && render.partialTicks == 0.25f
+                        && module.renders.size() == 1
+                        && module.renders.get(0).dispatch == renderDispatch,
+                "render(float, Object) dispatch reaches modules");
+        ModuleRuntime.RenderContext plainRender = runtime.render(0.5f);
+        check(plainRender.dispatch == null && module.renders.size() == 2
+                        && module.renders.get(1).dispatch == null,
+                "render(float) exposes null dispatch");
+
+        ModuleRuntime.RenderContext supplied = new ModuleRuntime.RenderContext(
+                runtime.generation(), plainRender.frame + 1, 0.75f, renderDispatch);
+        check(runtime.render(supplied) && module.renders.size() == 3
+                        && module.renders.get(2) == supplied
+                        && module.renders.get(2).dispatch == renderDispatch,
+                "render(RenderContext) preserves dispatch");
+        ModuleRuntime.RenderContext stale = new ModuleRuntime.RenderContext(
+                runtime.generation() - 1, 1, 0.0f, renderDispatch);
+        check(!runtime.render(stale) && module.renders.size() == 3,
+                "stale generation still rejected without module calls");
+
+        long tickSequenceBefore = runtime.tick().tick;
+        long frameSequenceBefore = runtime.render(0.0f).frame;
+        final int moduleTicksBefore = module.ticks.size();
+        final int moduleRendersBefore = module.renders.size();
+        final Throwable[] failures = new Throwable[2];
+        Thread other = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    runtime.tick();
+                } catch (Throwable error) {
+                    failures[0] = error;
+                }
+                try {
+                    runtime.render(0.5f);
+                } catch (Throwable error) {
+                    failures[1] = error;
+                }
+            }
+        });
+        other.start();
+        try {
+            other.join(2000L);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError("interrupted joining other thread", error);
+        }
+        check(!other.isAlive(), "cross-thread caller finished");
+        check(failures[0] instanceof IllegalStateException
+                        && "module runtime must be used on its owner thread"
+                                .equals(failures[0].getMessage()),
+                "cross-thread tick rejected with owner message");
+        check(failures[1] instanceof IllegalStateException
+                        && "module runtime must be used on its owner thread"
+                                .equals(failures[1].getMessage()),
+                "cross-thread render rejected with owner message");
+        check(module.ticks.size() == moduleTicksBefore
+                        && module.renders.size() == moduleRendersBefore,
+                "cross-thread calls do not invoke modules");
+
+        ModuleRuntime.TickContext afterTick = runtime.tick(tickDispatch);
+        check(afterTick.tick == tickSequenceBefore + 1
+                        && afterTick.dispatch == tickDispatch
+                        && module.ticks.get(moduleTicksBefore).dispatch == tickDispatch,
+                "owner thread resumes tick and counter advances once");
+        ModuleRuntime.RenderContext afterRender =
+                runtime.render(0.25f, renderDispatch);
+        check(afterRender.frame == frameSequenceBefore + 1
+                        && afterRender.dispatch == renderDispatch
+                        && module.renders.get(moduleRendersBefore).dispatch
+                                == renderDispatch,
+                "owner thread resumes render and counter advances once");
     }
 
     private static void shutdownRestartRejectsOldContext() {

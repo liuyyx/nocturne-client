@@ -30,8 +30,7 @@ public final class ModuleCatalog {
         RENDER_WORLD,
         RENDER_WORLD_ONLY,
         RENDER_OVERLAY,
-        RENDER_LIVING,
-        SERVER_TICK
+        RENDER_LIVING
     }
 
     /** Host-neutral dispatch context; event is an opaque adapter event object. */
@@ -66,10 +65,6 @@ public final class ModuleCatalog {
         boolean inWorld();
 
         void guarded(String name, Runnable action);
-
-        default Invocation invocation() {
-            return null;
-        }
     }
 
     public interface WorldActions {
@@ -88,9 +83,6 @@ public final class ModuleCatalog {
         }
 
         default void livingName(Invocation invocation) {
-        }
-
-        default void serverTick(Invocation invocation) {
         }
     }
 
@@ -210,13 +202,10 @@ public final class ModuleCatalog {
                 .factory(view -> {
                     final WorldActions actions = (WorldActions) view.get(CAP_WORLD);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(hooks,
+                    return new ModuleHooks(
                             invocation -> {
                                 if (invocation == null) {
                                     actions.tick();
-                                } else if (invocation.stage
-                                        == ModuleCatalog.Stage.SERVER_TICK) {
-                                    actions.serverTick(invocation);
                                 } else {
                                     actions.tick(invocation);
                                 }
@@ -242,7 +231,7 @@ public final class ModuleCatalog {
                     final NamesActions actions = (NamesActions) view.get(CAP_NAMES);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
                     final Runnable clear = () -> actions.clear(hooks.generation());
-                    return new ModuleHooks(hooks, null,
+                    return new ModuleHooks(null,
                             (invocation, context) -> {
                                 if (invocation == null) {
                                     actions.render(context.partialTicks);
@@ -264,7 +253,7 @@ public final class ModuleCatalog {
                             hooks.guarded(ID_KILL_AURA, actions::tick);
                         }
                     };
-                    return new ModuleHooks(hooks,
+                    return new ModuleHooks(
                             invocation -> {
                                 if (invocation == null) {
                                     hooks.guarded(ID_KILL_AURA, actions::tick);
@@ -288,7 +277,7 @@ public final class ModuleCatalog {
                 .factory(view -> {
                     final HudActions actions = (HudActions) view.get(CAP_HUD);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(hooks,
+                    return new ModuleHooks(
                             invocation -> {
                                 if (invocation != null) {
                                     actions.tick(invocation);
@@ -316,7 +305,7 @@ public final class ModuleCatalog {
                             hooks.guarded(ID_SCAFFOLD, actions::tick);
                         }
                     };
-                    return new ModuleHooks(hooks,
+                    return new ModuleHooks(
                             invocation -> {
                                 if (invocation == null) {
                                     hooks.guarded(ID_SCAFFOLD, actions::tick);
@@ -336,7 +325,7 @@ public final class ModuleCatalog {
                     final InventoryRuntime inventory =
                             (InventoryRuntime) view.get(CAP_INVENTORY);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(hooks,
+                    return new ModuleHooks(
                             invocation -> {
                                 if (invocation == null) {
                                     inventory.runIsolated(
@@ -371,7 +360,7 @@ public final class ModuleCatalog {
                     final InventoryRuntime inventory =
                             (InventoryRuntime) view.get(CAP_INVENTORY);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(hooks,
+                    return new ModuleHooks(
                             invocation -> {
                                 if (invocation == null) {
                                     inventory.runIsolated(
@@ -416,32 +405,42 @@ public final class ModuleCatalog {
     }
 
     private static final class ModuleHooks implements ModuleRuntime.Module {
-        private final HostHooks host;
         private final TickHook tick;
         private final RenderHook render;
         private final Runnable leave;
         private final Runnable reset;
 
-        ModuleHooks(HostHooks host, TickHook tick, RenderHook render,
+        ModuleHooks(TickHook tick, RenderHook render,
                 Runnable leave, Runnable reset) {
-            this.host = host;
             this.tick = tick;
             this.render = render;
             this.leave = leave;
             this.reset = reset;
         }
 
+        private static Invocation resolveInvocation(Object dispatch) {
+            if (dispatch == null) {
+                return null;
+            }
+            if (dispatch instanceof Invocation) {
+                return (Invocation) dispatch;
+            }
+            throw new IllegalArgumentException(
+                    "module dispatch must be ModuleCatalog.Invocation: "
+                            + dispatch);
+        }
+
         @Override
         public void tick(ModuleRuntime.TickContext context) {
             if (tick != null) {
-                tick.tick(host.invocation());
+                tick.tick(resolveInvocation(context.dispatch));
             }
         }
 
         @Override
         public void render(ModuleRuntime.RenderContext context) {
             if (render != null) {
-                render.render(host.invocation(), context);
+                render.render(resolveInvocation(context.dispatch), context);
             }
         }
 

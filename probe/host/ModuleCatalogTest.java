@@ -84,15 +84,9 @@ public final class ModuleCatalogTest {
         int height = 180;
         long generation = 7L;
         boolean inWorld = true;
-        ModuleCatalog.Invocation invocation;
 
         FakeHost(List<String> events) {
             this.events = events;
-        }
-
-        @Override
-        public ModuleCatalog.Invocation invocation() {
-            return invocation;
         }
 
         @Override
@@ -136,7 +130,6 @@ public final class ModuleCatalogTest {
         float lastPartial;
         Object lastEvent;
         int livingNames;
-        int serverTicks;
         boolean failTick;
         boolean failRender;
 
@@ -193,12 +186,6 @@ public final class ModuleCatalogTest {
         public void livingName(ModuleCatalog.Invocation current) {
             livingNames++;
             events.add("world:living");
-        }
-
-        @Override
-        public void serverTick(ModuleCatalog.Invocation current) {
-            serverTicks++;
-            events.add("world:server");
         }
 
         @Override
@@ -673,10 +660,9 @@ public final class ModuleCatalogTest {
         ModuleRuntime runtime = ModuleCatalog.create(f.capabilities(), f.host);
         runtime.enterWorld();
 
-        f.host.invocation = new ModuleCatalog.Invocation(
-                ModuleCatalog.Stage.TICK_START, "start-event", 0, 0, 0.0f);
         f.events.clear();
-        runtime.tick();
+        runtime.tick(new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.TICK_START, "start-event", 0, 0, 0.0f));
         check(f.events.toString().equals(
                         "[killAura:tick:start, scaffold:tick:start, stealer:tick:start, "
                                 + "invManager:tick:start]"),
@@ -684,20 +670,18 @@ public final class ModuleCatalogTest {
         check(f.world.ticks == 0 && f.hud.ticks == 0,
                 "world/hud ignore Forge START tick");
 
-        f.host.invocation = new ModuleCatalog.Invocation(
-                ModuleCatalog.Stage.TICK_END, "end-event", 0, 0, 0.0f);
         f.events.clear();
-        runtime.tick();
+        runtime.tick(new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.TICK_END, "end-event", 0, 0, 0.0f));
         check(f.events.toString().equals("[world:tick:end, hud:tick:end]"),
                 "Forge END tick runs world and HUD hooks only: " + f.events);
         check(f.killAura.ticks == 1 && f.scaffold.ticks == 1
                         && f.stealer.ticks == 1 && f.invManager.ticks == 1,
                 "Forge START modules do not run again on END tick");
 
-        f.host.invocation = new ModuleCatalog.Invocation(
-                ModuleCatalog.Stage.RENDER_WORLD, "world-event", 320, 180, 0.5f);
         f.events.clear();
-        runtime.render(0.5f);
+        runtime.render(0.5f, new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_WORLD, "world-event", 320, 180, 0.5f));
         check(f.events.toString().equals(
                         "[world:render:RENDER_WORLD, names:render:RENDER_WORLD, "
                                 + "killAura:render:world]"),
@@ -711,10 +695,9 @@ public final class ModuleCatalogTest {
         check(f.hud.renders == 0,
                 "HUD ignores world render stage");
 
-        f.host.invocation = new ModuleCatalog.Invocation(
-                ModuleCatalog.Stage.RENDER_WORLD_ONLY, "world-only", 0, 0, 0.25f);
         f.events.clear();
-        runtime.render(0.25f);
+        runtime.render(0.25f, new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_WORLD_ONLY, "world-only", 0, 0, 0.25f));
         check(f.events.toString().equals(
                         "[world:render:RENDER_WORLD_ONLY, "
                                 + "names:render:RENDER_WORLD_ONLY]"),
@@ -724,33 +707,22 @@ public final class ModuleCatalogTest {
         check(f.names.renders == 2,
                 "Forge names renders once on world-only frame");
 
-        f.host.invocation = new ModuleCatalog.Invocation(
-                ModuleCatalog.Stage.RENDER_OVERLAY, "overlay-event", 0, 0, 0.0f);
         f.events.clear();
-        runtime.render(0.0f);
+        runtime.render(0.0f, new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_OVERLAY, "overlay-event", 0, 0, 0.0f));
         check(f.events.toString().equals("[hud:render:overlay]"),
                 "Forge HUD render stage runs HUD only: " + f.events);
         check(f.world.renders == 2 && f.names.renders == 2
                         && f.killAura.renders == 1,
                 "world/names/KillAura ignore HUD overlay stage");
 
-        f.host.invocation = new ModuleCatalog.Invocation(
-                ModuleCatalog.Stage.RENDER_LIVING, "living-event", 0, 0, 0.0f);
         f.events.clear();
-        runtime.render(0.0f);
+        runtime.render(0.0f, new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_LIVING, "living-event", 0, 0, 0.0f));
         check(f.events.toString().equals("[world:living]"),
                 "Forge living-name stage runs world living hook only: " + f.events);
         check(f.world.livingNames == 1 && f.names.renders == 2,
                 "living-name cancellation does not double draw names");
-
-        f.host.invocation = new ModuleCatalog.Invocation(
-                ModuleCatalog.Stage.SERVER_TICK, "server-event", 0, 0, 0.0f);
-        f.events.clear();
-        runtime.tick();
-        check(f.events.toString().equals("[world:server]"),
-                "Forge server tick stage routes to world server hook: " + f.events);
-        check(f.world.serverTicks == 1 && f.hud.ticks == 1,
-                "server tick does not rerun HUD/client tick modules");
     }
 
     private static void legacyLowLevelPartialCapabilities() {
@@ -771,11 +743,10 @@ public final class ModuleCatalogTest {
         check(runtime.status(ModuleCatalog.ID_KILL_AURA).state
                         == ModuleRuntime.State.UNSUPPORTED,
                 "low-level create tolerates missing KillAura");
-        f.host.invocation = new ModuleCatalog.Invocation(
-                ModuleCatalog.Stage.RENDER_WORLD, "legacy-event", 100, 80, 0.5f);
         runtime.enterWorld();
         f.events.clear();
-        runtime.render(0.5f);
+        runtime.render(0.5f, new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_WORLD, "legacy-event", 100, 80, 0.5f));
         check(f.events.toString().equals(
                         "[world:render:RENDER_WORLD, names:render:RENDER_WORLD]"),
                 "legacy low-level render only dispatches available modules: "

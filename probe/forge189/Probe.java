@@ -399,7 +399,13 @@ public final class Probe extends Markers implements ModuleCatalog.HostHooks {
         if (modules != null) {
             modules.setStartEvent(event);
         }
-        tickRunner.tick(inventoryBindings, tickTasks, this::tickOverlayFocus);
+        try {
+            tickRunner.tick(inventoryBindings, tickTasks, this::tickOverlayFocus);
+        } finally {
+            if (modules != null) {
+                modules.clearStartEvent();
+            }
+        }
     }
 
     private double position(Object e, int axis, float t) throws IllegalAccessException {
@@ -586,18 +592,6 @@ public final class Probe extends Markers implements ModuleCatalog.HostHooks {
         }
         try {
             modules.renderLiving(event);
-        } catch (RuntimeException error) {
-            releaseOverlayOnFault(error);
-        }
-    }
-
-    @SubscribeEvent
-    public void serverTick(TickEvent.ServerTickEvent event) {
-        if (modules == null || event == null) {
-            return;
-        }
-        try {
-            modules.serverTick(event);
         } catch (RuntimeException error) {
             releaseOverlayOnFault(error);
         }
@@ -877,11 +871,6 @@ public final class Probe extends Markers implements ModuleCatalog.HostHooks {
     public void guarded(String name, Runnable action) {
         // Forge transient module recovery owns failure logging and retry.
         action.run();
-    }
-
-    @Override
-    public ModuleCatalog.Invocation invocation() {
-        return modules == null ? null : modules.invocation();
     }
 
     private float nameScaleFactor() {

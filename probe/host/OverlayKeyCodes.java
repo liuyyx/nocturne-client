@@ -20,6 +20,12 @@ final class OverlayKeyCodes {
     }
 
     static int glfwKey(String token) {
+        int code = glfwKeyStrict(token);
+        return code < 0 ? GLFW_RIGHT_SHIFT : code;
+    }
+
+    /** Returns -1 for unknown keys instead of the overlay fallback. */
+    static int glfwKeyStrict(String token) {
         String name = token == null ? "" : token;
         if (name.length() == 1) {
             char ch = Character.toUpperCase(name.charAt(0));
@@ -105,7 +111,7 @@ final class OverlayKeyCodes {
         if (same(name, "END")) {
             return 269;
         }
-        return GLFW_RIGHT_SHIFT;
+        return -1;
     }
 
     static int sdlScancode(String token) {

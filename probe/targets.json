@@ -71,6 +71,7 @@
       "probe/host/ProjectileLifecycle.java",
       "probe/host/HudCapabilities.java",
       "probe/host/HudPresenter.java",
+      "probe/host/HudEditorInput.java",
       "probe/host/KillAuraCapabilities.java",
       "probe/host/KillAuraPresenter.java",
       "probe/host/ScaffoldCapabilities.java",

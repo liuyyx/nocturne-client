@@ -759,3 +759,9 @@
 - 修复：Fabric 保留 `ContainerView.titleKey()`/key 优先；Forge 1.8.9 `StealerOverlay` 优先 `IInventory.getName()`（`func_70005_c_`）匹配 `container.*`，再以 `StatCollector.translateToLocal`（`func_74838_a`）取当前语言 `container.chest`/`container.chestDouble`/`container.enderchest` 标准标题与屏幕 title 匹配，自定义名不等于标准标题拒绝，本地化不可用时英文兜底；共享 `Stealer.keyForLocalizedTitle`/本地化 `acceptsTitle` 重载；日志含 `title`/`key`。
 - 验证：`StealerTest` 72 checks；Java 8 probe 编译、SettingsTest、HudTest 130、WorldFeaturesTest 129、InvManager 86、13 Fabric build、`common.sha256` 17/17 PASS（日志 `/tmp/nocturne-stealer-locale-fix2/`）；Forge 中文真机 PASS（`evidence/forge189-stealer-locale-fix2-2026-12-27/`：普通箱 `title=箱子 key=container.chest` take apple/close；大箱 `rows=6 title=大型箱子 key=container.chestDouble` take；末影箱 `key=container.enderchest` take；`not_chest` 0、无异常）；Fabric 26.3 `zh_cn` 资产缺失属环境限制，英文回退 PASS（`evidence/phase1-263-stealer-locale-2026-12-27/`：普通/大/末影箱英文标题 take/close，`not_chest` 0）；失败历史证据保留 `evidence/forge189-stealer-locale-2026-12-27/`、`evidence/forge189-stealer-locale-fix-2026-12-27/`。
 - 未覆盖/限制：自定义名真机/GUI 改 stealer/其他物品/其他语言/其余 Fabric 中文未覆盖；P12.3 仍非 PASS。
+
+## 2027-01-01 Fabric 弓箭弹射物清除修复与 HUD 编辑器（PASS，P12.3 仍非 PASS）
+
+- Fabric 1.21.1 弓箭弹射物清除修复 PASS（`evidence/p12-bow-2027-01-01/{fabric,fabric-rerun3}/summary.md`）：共享 `ProjectileLifecycle`/`GroundProbe` 接入 11 个 Fabric `WorldBindings`，1.21.1 箭 `class_1667` 命中墙后约 1s 记录 `traj preview cleared (projectile ended)`、终点框消失；近墙箭与雪球回归 PASS；无箭拉弓不发射/不消耗仍显示持弓预览；Forge 1.8.9 对照 `evidence/p12-bow-2027-01-01/forge/summary.md` PASS。其他 Fabric 版本未逐版本真机。
+- Fabric 1.21.1 共享 HUD 编辑器 PASS（`evidence/fabric-hud-editor-2027-01-01/rerun/summary.md`）：F7 打开、真实鼠标拖动 Inventory HUD 保存位置、方向键/G/R/层序、Ctrl+S、单次 Esc 取消且不打开 Game Menu、关闭后鼠标捕获恢复且不暂停、重启后布局持久化并可 F7 重开；其他 Fabric 版本未接入该编辑器。首轮 FAIL（`evidence/fabric-hud-editor-2027-01-01/summary.md`）为回调/坐标路径问题，由 rerun 取代。
+- 仍缺：其他 Fabric 版本弹射物/编辑器真机、箭落地/自然 despawn/水面/生物命中、编辑器 Keystrokes/Target/Notifications 等组件操作与像素级 parity；P12.3 仍非 PASS。

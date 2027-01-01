@@ -12,6 +12,9 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector4f;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.glfw.GLFWCursorPosCallbackI;
+import org.lwjgl.glfw.GLFWKeyCallbackI;
+import org.lwjgl.glfw.GLFWMouseButtonCallbackI;
 import probe.config.CameraView;
 
 // Fabric runtime intermediary names, Yarn 1.21.1+build.3.
@@ -25,6 +28,15 @@ public final class Host extends Markers implements ClientModInitializer,
     private Method fovMethod;
     private FrameLog log;
     private HudPresenter hud;
+    private HudBindings hudBindings;
+    private HudEditorInput hudEditor;
+    private OverlayFocusGuard editorFocusGuard;
+    private GLFWCursorPosCallbackI previousCursorCallback;
+    private GLFWMouseButtonCallbackI previousMouseCallback;
+    private GLFWKeyCallbackI previousKeyCallback;
+    private boolean editorMouseButtonDown;
+    private boolean editorCallbacksInstalled;
+    private boolean editorHeld;
     private OverlayController overlayController;
     private WorldPresenter worldPresenter;
     private NameTagPresenter nameTagPresenter;
@@ -76,7 +88,8 @@ public final class Host extends Markers implements ClientModInitializer,
                         }
                     });
             inventoryRuntime = runtime;
-            hud = new HudPresenter(new HudBindings(this, game, settings, runtime),
+            hudBindings = new HudBindings(this, game, settings, runtime);
+            hud = new HudPresenter(hudBindings,
                     new HudCapabilities.InventoryGuard() {
                         @Override
                         public boolean inventoryFaulted() {
@@ -97,6 +110,14 @@ public final class Host extends Markers implements ClientModInitializer,
                     },
                     () -> game.field_1729.method_1610(),
                     () -> game.field_1729.method_1612()));
+            editorFocusGuard = new OverlayFocusGuard(
+                    () -> game.field_1690.field_1837,
+                    value -> {
+                        game.field_1690.field_1837 = value;
+                    },
+                    () -> game.field_1729.method_1610(),
+                    () -> game.field_1729.method_1612());
+            hudEditor = new HudEditorInput(hud, hudBindings, hudBindings::toggleChinese);
             WorldBindings worldBindings = new WorldBindings(this, game);
             worldPresenter = new WorldPresenter(worldBindings, worldBindings, worldBindings, false);
             nameTagPresenter = new NameTagPresenter(
@@ -219,6 +240,10 @@ public final class Host extends Markers implements ClientModInitializer,
         if (overlayController == null) {
             return;
         }
+        if (!editorCallbacksInstalled && hudEditor != null) {
+            installEditorInputCallbacks();
+            editorCallbacksInstalled = true;
+        }
         long window = game.method_22683().method_4490();
         int code = OverlayKeyCodes.glfwKey(overlayController.key());
         boolean keyDown = GLFW.glfwGetKey(window, code) == GLFW.GLFW_PRESS;
@@ -231,6 +256,110 @@ public final class Host extends Markers implements ClientModInitializer,
         boolean focused = GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE;
         overlayController.tick(game.method_1542(), game.field_1755 != null, focused,
                 keyDown, ctrl, shift, alt);
+        tickHudEditor(focused);
+    }
+
+    private void installEditorInputCallbacks() {
+        long window = game.method_22683().method_4490();
+        previousCursorCallback = GLFW.glfwSetCursorPosCallback(window,
+                (handle, x, y) -> {
+                    if (previousCursorCallback != null) {
+                        previousCursorCallback.invoke(handle, x, y);
+                    }
+                    onEditorCursor(x, y);
+                });
+        previousMouseCallback = GLFW.glfwSetMouseButtonCallback(window,
+                (handle, button, action, mods) -> {
+                    if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                        editorMouseButtonDown = action != GLFW.GLFW_RELEASE;
+                    }
+                    if (hud != null && hud.editing() && game.field_1755 == null) {
+                        // Editing owns mouse buttons; forwarding would make vanilla re-grab the cursor.
+                        // 编辑态自行处理鼠标按键；转发会使原版重新捕获鼠标。
+                        onEditorMouseButton(handle, button, action);
+                        return;
+                    }
+                    if (previousMouseCallback != null) {
+                        previousMouseCallback.invoke(handle, button, action, mods);
+                    }
+                });
+        previousKeyCallback = GLFW.glfwSetKeyCallback(window,
+                (handle, key, scancode, action, mods) -> {
+                    if (key == HudEditorInput.KEY_ESCAPE && action == GLFW.GLFW_PRESS
+                            && hud != null && hud.editing() && game.field_1755 == null
+                            && hudEditor != null && hudEditor.cancel()) {
+                        return;
+                    }
+                    if (previousKeyCallback != null) {
+                        previousKeyCallback.invoke(handle, key, scancode, action, mods);
+                    }
+                });
+    }
+
+    private void onEditorCursor(double rawX, double rawY) {
+        if (hud == null || hudEditor == null || !hud.editing() || !ready()
+                || game.field_1755 != null) {
+            return;
+        }
+        long window = game.method_22683().method_4490();
+        if (GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) != GLFW.GLFW_TRUE) {
+            return;
+        }
+        // GLFW 光标为窗口原始坐标；窗口尺寸 4480/4507，HUD 逻辑尺寸 4486/4502。
+        // GLFW cursor is raw window coordinates; 4480/4507 are window size, 4486/4502 scaled size.
+        class_1041 metrics = game.method_22683();
+        int[] cursor = HudEditorInput.windowCursor(rawX, rawY,
+                metrics.method_4480(), metrics.method_4507(),
+                metrics.method_4486(), metrics.method_4502());
+        hudEditor.mouse(editorMouseButtonDown, cursor[0], cursor[1]);
+    }
+
+    private void onEditorMouseButton(long window, int button, int action) {
+        if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            return;
+        }
+        if (hud == null || hudEditor == null || !hud.editing() || !ready()
+                || game.field_1755 != null) {
+            return;
+        }
+        if (GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) != GLFW.GLFW_TRUE) {
+            return;
+        }
+        double[] x = new double[1];
+        double[] y = new double[1];
+        GLFW.glfwGetCursorPos(window, x, y);
+        onEditorCursor(x[0], y[0]);
+    }
+
+    private void tickHudEditor(boolean focused) {
+        if (hud == null || hudEditor == null || hudBindings == null) {
+            return;
+        }
+        class_1041 window = game.method_22683();
+        // GLFW 光标为窗口原始坐标，按窗口尺寸换算为 HUD 逻辑坐标。
+        // GLFW cursor is raw window coordinates; convert with window size to HUD logical size.
+        double[] rawX = new double[1];
+        double[] rawY = new double[1];
+        GLFW.glfwGetCursorPos(window.method_4490(), rawX, rawY);
+        int[] cursor = HudEditorInput.windowCursor(rawX[0], rawY[0],
+                window.method_4480(), window.method_4507(),
+                window.method_4486(), window.method_4502());
+        int mouseX = cursor[0];
+        int mouseY = cursor[1];
+        boolean eligible = ready() && game.field_1755 == null;
+        hudEditor.tick(eligible, mouseX, mouseY);
+        boolean editing = hud.editing();
+        if (editing && !editorHeld) {
+            editorFocusGuard.beforeOpen();
+            editorHeld = true;
+        } else if (editing && editorHeld && game.field_1729.method_1613()) {
+            // overlay 关闭可能重新抓取鼠标，编辑期间保持释放。
+            // Overlay close may re-grab the cursor; keep it released while editing.
+            game.field_1729.method_1610();
+        } else if (!editing && editorHeld) {
+            editorFocusGuard.afterClose(eligible && focused);
+            editorHeld = false;
+        }
     }
 
     private boolean ready() {

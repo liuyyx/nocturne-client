@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
@@ -147,6 +148,8 @@ final class Settings {
     }
 
     private final Path directory;
+    private final Thread owner = Thread.currentThread();
+    private Thread worker;
     private final ConcurrentLinkedQueue<PendingLatency> pendingLatency =
             new ConcurrentLinkedQueue<PendingLatency>();
     private final Object latencyLock = new Object();
@@ -167,15 +170,37 @@ final class Settings {
         this.directory = directory;
     }
 
+    static Settings fromEnvironment() {
+        String directory = System.getenv("NOCTURNE_STATE");
+        return directory == null ? null : new Settings(Paths.get(directory));
+    }
+
+    // 客户端线程归属校验；worker 直接读字段/走私有路径，不受此限。
+    // Client-thread ownership check; the worker reads fields and private paths directly.
+    private void checkOwner() {
+        if (Thread.currentThread() != owner) {
+            throw new IllegalStateException("Settings must be used on its owner thread");
+        }
+    }
+
     void overlay(boolean open) {
+        checkOwner();
         hold = (open ? "open " : "closed ") + System.nanoTime();
     }
 
     String overlayKey() {
+        checkOwner();
         return overlayKey;
     }
 
     void start() {
+        checkOwner();
+        if (worker != null) {
+            if (worker.isAlive()) {
+                return;
+            }
+            worker = null;
+        }
         try {
             Files.createDirectories(directory);
             Path hello = directory.resolve("hello");
@@ -186,14 +211,37 @@ final class Settings {
         } catch (IOException error) {
             System.err.println("Nocturne: cannot publish hello: " + error);
         }
-        Thread worker = new Thread(this::synchronize, "Nocturne settings");
-        worker.setDaemon(true);
-        worker.start();
+        Thread created = new Thread(this::synchronize, "Nocturne settings");
+        created.setDaemon(true);
+        worker = created;
+        created.start();
+    }
+
+    void stop() {
+        checkOwner();
+        Thread current = worker;
+        if (current == null) {
+            return;
+        }
+        current.interrupt();
+        boolean interrupted = false;
+        try {
+            current.join(1000);
+        } catch (InterruptedException ignored) {
+            interrupted = true;
+        }
+        if (!current.isAlive()) {
+            worker = null;
+        }
+        if (interrupted) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     // 仅宿主客户端线程更新 applied/runtime,不访问文件系统。
     // Only the host client thread updates applied/runtime, without filesystem work.
     void leaveWorld(WorldState state) {
+        checkOwner();
         synchronized (latencyLock) {
             inWorld = false;
             pendingLatency.clear();
@@ -210,6 +258,7 @@ final class Settings {
     // 仅客户端线程上报运行状态；token 用常量，变化时才写入。
     // Client thread reports runtime state; tokens are constants and writes only happen on change.
     void runtime(String id, String token) {
+        checkOwner();
         Integer index = RUNTIME_INDEX.get(id);
         if (index == null) {
             return;
@@ -223,6 +272,7 @@ final class Settings {
     // 宿主声明当前版本未实现某模块；能力声明不随世界切换清除。
     // Host declares a module missing on this version; capability survives world changes.
     void declareUnsupported(String id) {
+        checkOwner();
         if (id != null) {
             unsupportedIds.add(id);
         }
@@ -238,27 +288,32 @@ final class Settings {
     }
 
     void labelFailed(boolean failed) {
+        checkOwner();
         labelFailed = failed;
     }
 
     // 每帧把当前意图标记为已消费，返回名字开关的当前值。
     // Mark current intents consumed once per frame; return the names toggle.
     boolean apply(boolean current) {
+        checkOwner();
         apply();
         return flag("names", current);
     }
 
     void apply() {
+        checkOwner();
         inWorld = true;
         applied.putAll(desired);
     }
 
     boolean flag(String id, boolean fallback) {
+        checkOwner();
         Intent next = applied.get(id);
         return next == null ? fallback : next.flag;
     }
 
     int number(String id, int fallback) {
+        checkOwner();
         Intent next = applied.get(id);
         return next == null ? fallback : next.number;
     }
@@ -266,10 +321,12 @@ final class Settings {
     // 字号百分比由已消费的意图提供，未应用时为默认 100。
     // Font scale comes from the applied intent; 100 until one is applied.
     int nameScale() {
+        checkOwner();
         return number("nameScale", 100);
     }
 
     void receive(String raw) {
+        checkOwner();
         receive(new Intent(raw));
     }
 
@@ -287,6 +344,7 @@ final class Settings {
     // 非世界/菜单期间丢弃待记录延迟，不把回放请求带到首个世界帧。
     // Drop pending latency outside a world so menu/replay requests never leak into the first world frame.
     void discardLatency() {
+        checkOwner();
         synchronized (latencyLock) {
             pendingLatency.clear();
         }
@@ -296,10 +354,12 @@ final class Settings {
     // GUI publish to first presented frame latency; all queued requests from the same frame
     // are written, zero I/O without pending records, and a write failure logs once and disables.
     void logLatency(long frameMs) {
+        checkOwner();
         logLatency(frameMs, directory);
     }
 
     void logLatency(long frameMs, Path directory) {
+        checkOwner();
         if (latencyFailed || pendingLatency.isEmpty()) {
             return;
         }

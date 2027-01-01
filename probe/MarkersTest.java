@@ -1,10 +1,21 @@
 package nocturne;
 
+import java.nio.file.Paths;
+import java.util.UUID;
+
 /** Regression for AABBs wholly outside the viewport. */
 public final class MarkersTest extends Markers {
     private int boxes;
     private int labels;
     private boolean failLabel;
+
+    private MarkersTest() {
+        this(null);
+    }
+
+    private MarkersTest(Settings settings) {
+        super(settings);
+    }
     @Override
     void project(double x, double y, double z) {
         projected(x, y, z);
@@ -49,6 +60,20 @@ public final class MarkersTest extends Markers {
         markers.draw("Left", 0, 0, 0, 1, 2);
         if (markers.boxes != 4 || markers.labels != priorLabels + 2) {
             throw new AssertionError("Explicit re-enable must recover labels");
+        }
+        Settings pending = new Settings(Paths.get("."));
+        pending.receive("1 " + UUID.randomUUID() + " names 1 false");
+        if (!pending.flag("names", true)) {
+            throw new AssertionError("Pending intent must not apply before host frame");
+        }
+        MarkersTest injected = new MarkersTest(pending);
+        injected.begin(100, 100);
+        if (!pending.flag("names", true)) {
+            throw new AssertionError("Markers.begin must not apply settings");
+        }
+        injected.draw("Left", 0, 0, 0, 1, 2);
+        if (injected.boxes != 1 || injected.labels != 1) {
+            throw new AssertionError("Injected settings must not change markers drawing");
         }
         System.out.println("MarkersTest: off-screen bounds and label fault isolation passed");
     }

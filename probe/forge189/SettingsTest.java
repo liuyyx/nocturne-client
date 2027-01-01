@@ -419,27 +419,11 @@ public class SettingsTest {
         multi.apply();
         publish(multiState, multiStealer);
         assert waitForStatus(multiState, multiStealer, "idle", 3000) != null;
-        Thread killUpdates = new Thread(() -> {
-            for (int i = 0; i < 200; i++) {
-                multi.runtime("killAura", (i & 1) == 0 ? "active" : "paused-screen");
-            }
-        });
-        Thread scaffoldUpdates = new Thread(() -> {
-            for (int i = 0; i < 200; i++) {
-                multi.runtime("scaffold", (i & 1) == 0 ? "no-material" : "idle");
-            }
-        });
-        Thread stealerUpdates = new Thread(() -> {
-            for (int i = 0; i < 200; i++) {
-                multi.runtime("stealer", (i & 1) == 0 ? "paused-screen" : "active");
-            }
-        });
-        killUpdates.start();
-        scaffoldUpdates.start();
-        stealerUpdates.start();
-        killUpdates.join();
-        scaffoldUpdates.join();
-        stealerUpdates.join();
+        for (int i = 0; i < 200; i++) {
+            multi.runtime("killAura", (i & 1) == 0 ? "active" : "paused-screen");
+            multi.runtime("scaffold", (i & 1) == 0 ? "no-material" : "idle");
+            multi.runtime("stealer", (i & 1) == 0 ? "paused-screen" : "active");
+        }
         multi.runtime("killAura", "active");
         multi.runtime("scaffold", "no-material");
         multi.runtime("stealer", "paused-screen");
@@ -593,10 +577,74 @@ public class SettingsTest {
         long statusMs = (System.nanoTime() - statusStarted) / 1_000_000L;
         assert statusAck != null && statusMs < 50 : "status change ack took " + statusMs + "ms";
 
+        // Owner 线程校验、start 幂等、stop 回收与重启 hello；worker 同步/ack 不受校验影响。
+        // Owner checks, idempotent start, stop cleanup and hello on restart; worker sync/ack still works.
+        Path lifecycleState = Files.createTempDirectory("nocturne-lifecycle-");
+        int baselineThreads = settingsThreadCount();
+        Settings lifecycle = new Settings(lifecycleState);
+        lifecycle.stop();
+        lifecycle.start();
+        lifecycle.start();
+        assert settingsThreadCount() == baselineThreads + 1
+                : "start must create exactly one worker";
+        Files.write(lifecycleState.resolve("hello"), "stale".getBytes(StandardCharsets.US_ASCII));
+        lifecycle.stop();
+        lifecycle.stop();
+        assert settingsThreadCount() == baselineThreads : "stop must terminate worker";
+        lifecycle.start();
+        assert settingsThreadCount() == baselineThreads + 1 : "restart must start a new worker";
+        String restartedHello = new String(Files.readAllBytes(lifecycleState.resolve("hello")),
+                StandardCharsets.US_ASCII);
+        assert !restartedHello.equals("stale") : "restart must rewrite hello";
+        String lifecycleSession = UUID.randomUUID().toString();
+        String lifecycleRaw = "1 " + lifecycleSession + " names 1 false";
+        lifecycle.receive(lifecycleRaw);
+        lifecycle.apply();
+        publish(lifecycleState, lifecycleRaw);
+        assert waitForAck(lifecycleState, lifecycleRaw, 3000) != null
+                : "owner checks broke worker ack";
+        assertOwnerRejected("apply", () -> lifecycle.apply());
+        assertOwnerRejected("leaveWorld",
+                () -> lifecycle.leaveWorld(Settings.WorldState.NOT_READY));
+        assertOwnerRejected("runtime", () -> lifecycle.runtime("names", "active"));
+        assertOwnerRejected("receive", () -> lifecycle.receive(lifecycleRaw));
+        lifecycle.stop();
+        assert settingsThreadCount() == baselineThreads : "final stop must terminate worker";
+
         // 保留临时目录，避免 daemon worker 重建 ack/ack.new 时删除竞态。
         // Keep the temp directory to avoid races with the daemon worker recreating ack files.
         System.out.println(
                 "Shared intent cases, 50 changes, scale cases, duplicates, stale revisions, runtime status, ack, latency and restart: OK");
+    }
+
+    private static int settingsThreadCount() {
+        int count = 0;
+        for (Thread thread : Thread.getAllStackTraces().keySet()) {
+            if (thread.isAlive() && "Nocturne settings".equals(thread.getName())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static void assertOwnerRejected(String name, Runnable action)
+            throws InterruptedException {
+        boolean[] rejected = new boolean[1];
+        Throwable[] failure = new Throwable[1];
+        Thread thread = new Thread(() -> {
+            try {
+                action.run();
+            } catch (IllegalStateException expected) {
+                rejected[0] = true;
+            } catch (Throwable error) {
+                failure[0] = error;
+            }
+        }, "settings-owner-check-" + name);
+        thread.start();
+        thread.join(3000);
+        assert !thread.isAlive() : name + " owner check hung";
+        assert failure[0] == null : name + " threw " + failure[0];
+        assert rejected[0] : name + " accepted cross-thread call";
     }
 
     private static void publish(Path state, String raw) throws IOException {

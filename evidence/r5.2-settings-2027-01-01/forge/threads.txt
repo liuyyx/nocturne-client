@@ -1,0 +1,3 @@
+pid=1659587
+total_threads=98
+Nocturne settings=1 (comm truncated to "Nocturne settin")

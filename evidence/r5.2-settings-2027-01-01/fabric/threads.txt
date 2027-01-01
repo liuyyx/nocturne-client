@@ -1,0 +1,3 @@
+pid=1674603
+total_threads=78
+Nocturne settings=1 (comm truncated)

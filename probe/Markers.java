@@ -15,19 +15,16 @@ abstract class Markers {
     private double depth;
 
     Markers() {
-        String directory = System.getenv("NOCTURNE_STATE");
-        settings = directory == null ? null : new Settings(java.nio.file.Paths.get(directory));
-        if (settings != null) {
-            settings.start();
-        }
+        this(null);
+    }
+
+    Markers(Settings settings) {
+        this.settings = settings;
     }
 
     final void begin(int width, int height) {
         this.width = width;
         this.height = height;
-        if (settings != null) {
-            setNames(settings.apply(names));
-        }
     }
 
     final void toggleNames() {
@@ -39,9 +36,6 @@ abstract class Markers {
     private void setNames(boolean enabled) {
         if (enabled && !names) {
             labelFailed = false;
-            if (settings != null) {
-                settings.labelFailed(false);
-            }
         }
         names = enabled;
     }
@@ -108,9 +102,6 @@ abstract class Markers {
                         centered(label, (int) Math.round(px), (int) Math.round(py) - 12, COLOR);
                     } catch (RuntimeException error) {
                         labelFailed = true;
-                        if (settings != null) {
-                            settings.labelFailed(true);
-                        }
                         System.err.println("[Nocturne] names failed; disable and enable to recover");
                         error.printStackTrace(System.err);
                     }

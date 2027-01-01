@@ -144,8 +144,15 @@ public final class Probe extends Markers implements ModuleCatalog.HostHooks {
     private int renderHeight;
     private final double[] reference = new double[6];
 
+    public Probe() {
+        super(Settings.fromEnvironment());
+    }
+
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) throws ReflectiveOperationException, IOException {
+        if (settings != null) {
+            settings.start();
+        }
         Class<?> mc = Class.forName("net.minecraft.client.Minecraft");
         Class<?> entity = Class.forName("net.minecraft.entity.Entity");
         stand = Class.forName("net.minecraft.entity.item.EntityArmorStand");

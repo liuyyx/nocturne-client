@@ -53,7 +53,14 @@ public final class Host extends Markers implements ClientModInitializer,
     private int renderHeight;
     private float renderPartial;
 
+    public Host() {
+        super(Settings.fromEnvironment());
+    }
+
     public void onInitializeClient() {
+        if (settings != null) {
+            settings.start();
+        }
         try {
             frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
             if (settings != null) {

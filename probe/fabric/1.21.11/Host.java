@@ -49,7 +49,14 @@ public final class Host extends Markers implements ClientModInitializer,
     private int renderHeight;
     private float renderPartial;
 
+    public Host() {
+        super(Settings.fromEnvironment());
+    }
+
     public void onInitializeClient() {
+        if (settings != null) {
+            settings.start();
+        }
         try {
             // FOV 访问器为私有方法，仅在初始化时解析并开放一次。
             // Resolve and open the private FOV accessor once during initialization.

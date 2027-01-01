@@ -7,6 +7,13 @@
 - 删除 `HostHooks.invocation()` 与共享可变事件字段；`ModuleCatalog.ModuleHooks` 从 `context.dispatch` 解析 `ModuleCatalog.Invocation`（null 保留 legacy/Fabric 分支，非 Invocation 抛 `IllegalArgumentException`）。删除 Forge 产品死路径 `Stage.SERVER_TICK`/`WorldActions.serverTick`/`ForgeModules.serverTick`/`Probe.serverTick`。
 - legacy/fixture `WorldOverlay` 仍由 `Probe` 经 EventBus 注册并自行订阅 `serverTick`；`Probe.inventoryFrame` 在 `finally` 清空 `ForgeModules.pendingStart`。
 
+## R5.2 设置同步/应用/生命周期归 Host（2027-01-01）
+
+- Current source truth：`probe/Markers.java` 仅保留 `Markers()`/`Markers(Settings)` 与绘制；无环境变量、`Paths`、线程或 `settings.apply`/`labelFailed` 写入，`begin(w,h)` 只保存尺寸。legacy/probe_only Host/Probe 经无参构造走 `settings=null` fixture；不改其文件。
+- 产品 Host（Forge 1.8.9 `Probe` + 12 个 ready Fabric `Host`，`1.21.2` 复用 `1.21.1`）构造 `super(Settings.fromEnvironment())`，在 `init(FMLInitializationEvent)`/`onInitializeClient()` 开头 `if (settings != null) settings.start();`；现有客户端 tick START `settings.apply()`/END（或离世）`settings.leaveWorld(...)` 为唯一应用点。`Settings.fromEnvironment()` 只读 `NOCTURNE_STATE`，未设置返回 null。
+- `probe/forge189/Settings.java` 构造捕获 owner thread，`start/stop/overlay/overlayKey/leaveWorld/runtime/declareUnsupported/labelFailed/apply*/flag/number/nameScale/receive(String)/discardLatency/logLatency*` 加 `checkOwner()`（跨线程 `IllegalStateException`）；worker 的 `synchronize`/私有 `receive(Intent)`/`runtimeStatus`/`readMarker`/`unsupported` 不校验。`start()` 幂等且 worker 已死可重启（重启重新写 hello）；`stop()` 中断并有界 join（<=1000ms），worker 已结束则清理引用，仍存活时保留 worker 引用以避免并发重启，可重复调用。
+- 验证（2027-01-01，隔离桌面真机）：Forge 1.8.9 产品路径 PASS、Forge 1.8.9 legacy/fixture 路径 PASS、Fabric 1.21.1 产品路径 PASS；Fabric 26.3 仅基础 smoke PARTIAL（进世界/HUD 正常、无 FATAL/owner/IllegalStateException，名称标签渲染与设置协议未测）。未覆盖项见证据 `evidence/r5.2-settings-2027-01-01/summary.md`（Forge 真实 GUI 点击、Fabric 等价 request 协议、未测物理高 DPI/多客户端并发/崩溃恢复等），不扩大 PASS；P15.2 PARTIAL / P15.3 BLOCKED，不得报告 `PROJECT_COMPLETE`。
+
 ## R0 目标清单与装配解析(2026-12-27)
 
 - 单一人工维护清单 `probe/targets.json`(自包含 schema)定义目标键 `fabric:<ver>`/`forge:<ver>`、`resolution`(直接实现 id,禁止别名链/多跳/环)、`status`(`ready`/`product`/`probe_only`/`blocked`/`inventory_only`)、`entry`/`bindings_dir`/`modules`/`source_groups`/`extra_sources`、`jdk`/`release`、`version_data`(intermediary/mapped_jar/mixins/adapter/fabric_api)、`modes`、`requires`/`cache_inputs`、`real_device` 与 `reason`。

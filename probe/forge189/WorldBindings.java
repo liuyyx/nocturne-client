@@ -9,8 +9,8 @@ import nocturne.world.Trajectory;
  */
 final class WorldBindings implements WorldCapabilities.Context,
         WorldCapabilities.ScanOrigin, WorldCapabilities.TickDriver, WorldCapabilities.Camera,
-        WorldCapabilities.Player, WorldCapabilities.Entities, WorldCapabilities.BlockRay,
-        WorldCapabilities.Render, WorldCapabilities.World,
+        WorldCapabilities.Player, WorldCapabilities.Projectiles, WorldCapabilities.Entities,
+        WorldCapabilities.BlockRay, WorldCapabilities.Render, WorldCapabilities.World,
         WorldCapabilities.SettingsView, WorldCapabilities.RuntimeReporter {
     private final WorldOverlay overlay;
     private final Settings settings;
@@ -118,6 +118,16 @@ final class WorldBindings implements WorldCapabilities.Context,
     @Override
     public WorldCapabilities.TickDriver tickDriver() {
         return this;
+    }
+
+    @Override
+    public WorldCapabilities.Projectiles projectiles() {
+        return this;
+    }
+
+    @Override
+    public boolean ended(Trajectory.Kind kind) {
+        return overlay.sharedProjectileEnded(kind);
     }
 
     @Override

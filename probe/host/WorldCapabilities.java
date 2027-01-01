@@ -30,6 +30,16 @@ public final class WorldCapabilities {
         default String trajDisabledMessage() {
             return "[Nocturne] traj preview cleared (disabled)";
         }
+
+        default Projectiles projectiles() {
+            return null;
+        }
+    }
+
+    /** Host-owned projectile lifecycle signal; default hosts keep preview behavior unchanged. */
+    public interface Projectiles {
+        /** True once after a tracked projectile of kind hit, landed, or disappeared. */
+        boolean ended(Trajectory.Kind kind);
     }
 
     public interface TickDriver {

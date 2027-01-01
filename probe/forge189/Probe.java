@@ -709,6 +709,7 @@ public final class Probe extends Markers implements ModuleCatalog.HostHooks {
             glPopMatrix();
             glMatrixMode(GL_PROJECTION);
             glPopMatrix();
+            glMatrixMode(GL_MODELVIEW);
             glPopAttrib();
             bindTexture.invoke(null, texture);
             resetColor.invoke(null);

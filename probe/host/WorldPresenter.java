@@ -32,6 +32,7 @@ public final class WorldPresenter {
     private final boolean oreOnTick;
     private final String trajDisabledMessage;
     private final boolean legacyNames;
+    private final WorldCapabilities.Projectiles projectiles;
     private final double[] bounds = new double[6];
     private final Trajectory.Preview preview = new Trajectory.Preview();
     private final VisibleOres visibleOres = new VisibleOres();
@@ -74,6 +75,7 @@ public final class WorldPresenter {
     private float aimPitch;
     private boolean clearedLogged;
     private boolean wasTrajOn;
+    private Trajectory.Kind projectileClearedKind;
     private boolean rayAvailable = true;
     private boolean rayFailed;
     private boolean rayUnavailableLogged;
@@ -98,6 +100,7 @@ public final class WorldPresenter {
         WorldCapabilities.TickDriver tickDriver = context.tickDriver();
         this.oreOnTick = tickDriver != null && tickDriver.oreScanOnTick();
         this.trajDisabledMessage = context.trajDisabledMessage();
+        this.projectiles = context.projectiles();
         this.legacyNames = legacyNames;
     }
 
@@ -189,6 +192,7 @@ public final class WorldPresenter {
             loggedKind = null;
             aimKind = null;
             clearedLogged = false;
+            projectileClearedKind = null;
             rayAvailable = true;
             rayFailed = false;
             rayUnavailableLogged = false;
@@ -228,6 +232,7 @@ public final class WorldPresenter {
             loggedKind = null;
             aimKind = null;
             clearedLogged = false;
+            projectileClearedKind = null;
             rayAvailable = true;
             rayFailed = false;
             rayUnavailableLogged = false;
@@ -300,6 +305,7 @@ public final class WorldPresenter {
         loggedKind = null;
         aimKind = null;
         clearedLogged = false;
+        projectileClearedKind = null;
         rayAvailable = true;
         rayFailed = false;
         rayUnavailableLogged = false;
@@ -445,6 +451,7 @@ public final class WorldPresenter {
         if (held == null) {
             loggedKind = null;
             aimKind = null;
+            projectileClearedKind = null;
             if (preview.active()) {
                 preview.cancel();
                 if (!clearedLogged) {
@@ -452,6 +459,25 @@ public final class WorldPresenter {
                     System.out.println("[Nocturne] traj preview cleared (no throwable held)");
                 }
             }
+            return;
+        }
+        if (projectileClearedKind != null && projectileClearedKind != held) {
+            projectileClearedKind = null;
+        }
+        if (projectiles != null && projectiles.ended(held)) {
+            if (preview.active()) {
+                preview.cancel();
+            }
+            loggedKind = null;
+            aimKind = null;
+            projectileClearedKind = held;
+            if (!clearedLogged) {
+                clearedLogged = true;
+                System.out.println("[Nocturne] traj preview cleared (projectile ended)");
+            }
+            return;
+        }
+        if (projectileClearedKind == held) {
             return;
         }
         if (!rayAvailable) {
@@ -564,9 +590,7 @@ public final class WorldPresenter {
                 have = false;
                 continue;
             }
-            if (!have) {
-                render.line(x, y, x, y, TRAJ_COLOR, 2);
-            } else if (x != lastX || y != lastY) {
+            if (have && (x != lastX || y != lastY)) {
                 render.line(lastX, lastY, x, y, TRAJ_COLOR, 2);
             }
             lastX = x;

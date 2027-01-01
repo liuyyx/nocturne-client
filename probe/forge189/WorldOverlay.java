@@ -217,6 +217,15 @@ final class WorldOverlay {
     private final Map<Object, Tracked> serverTracked = new IdentityHashMap<>();
     private int serverSeq;
     private long serverTicks;
+    private final Map<Object, Trajectory.Kind> sharedProjectiles = new IdentityHashMap<>();
+    private final Set<Object> sharedProjectileSeen = java.util.Collections.newSetFromMap(
+            new IdentityHashMap<Object, Boolean>());
+    private final Set<Trajectory.Kind> sharedProjectileEnded =
+            EnumSet.noneOf(Trajectory.Kind.class);
+    private boolean sharedProjectileBaseline;
+    private Trajectory.Kind sharedLastHeldKind;
+    private boolean arrowGroundFieldTried;
+    private Field arrowGroundField;
     private boolean serverReflectionTried;
     private Object fmlHandler;
     private Method serverInstance;
@@ -1047,7 +1056,7 @@ final class WorldOverlay {
                     }
                 }
                 worldPresenter.tick();
-                trackProjectiles(world);
+                observeSharedProjectiles(world, player);
                 return;
             }
             if (settings != null) {
@@ -1372,6 +1381,11 @@ final class WorldOverlay {
         collisionWorld = null;
         cachedCollision = null;
         clearServerTracked();
+        sharedProjectiles.clear();
+        sharedProjectileSeen.clear();
+        sharedProjectileEnded.clear();
+        sharedProjectileBaseline = false;
+        sharedLastHeldKind = null;
     }
 
     private void clearServerTracked() {
@@ -1414,6 +1428,101 @@ final class WorldOverlay {
             }
         };
         return cachedCollision;
+    }
+
+    private void observeSharedProjectiles(Object world, Object player) {
+        Trajectory.Kind held = heldThrowable(player);
+        if (held != sharedLastHeldKind) {
+            sharedLastHeldKind = held;
+            sharedProjectiles.clear();
+            sharedProjectileSeen.clear();
+            sharedProjectileEnded.clear();
+            sharedProjectileBaseline = false;
+        }
+        if (world == null) {
+            return;
+        }
+        try {
+            Map<Object, Trajectory.Kind> present = new IdentityHashMap<>();
+            for (Object entity : (List<?>) entities.get(world)) {
+                String kind = projectileKind(entity);
+                if (kind != null) {
+                    present.put(entity, Trajectory.Kind.valueOf(kind));
+                }
+            }
+            if (!sharedProjectileBaseline) {
+                sharedProjectileSeen.addAll(present.keySet());
+                sharedProjectileBaseline = true;
+                return;
+            }
+            Iterator<Map.Entry<Object, Trajectory.Kind>> iterator =
+                    sharedProjectiles.entrySet().iterator();
+            while (iterator.hasNext()) {
+                Map.Entry<Object, Trajectory.Kind> entry = iterator.next();
+                Object entity = entry.getKey();
+                Trajectory.Kind kind = entry.getValue();
+                if (!present.containsKey(entity) || projectileLanded(entity, kind)) {
+                    sharedProjectileEnded.add(kind);
+                    iterator.remove();
+                }
+            }
+            for (Map.Entry<Object, Trajectory.Kind> entry : present.entrySet()) {
+                Object entity = entry.getKey();
+                Trajectory.Kind kind = entry.getValue();
+                if (sharedProjectileSeen.add(entity)) {
+                    if (projectileLanded(entity, kind)) {
+                        sharedProjectileEnded.add(kind);
+                    } else {
+                        sharedProjectiles.put(entity, kind);
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            // 投掷物探测失败不得影响世界渲染。
+            // A projectile probe failure must not disable world rendering.
+            sharedProjectileBaseline = false;
+        }
+    }
+
+    private boolean projectileLanded(Object entity, Trajectory.Kind kind) {
+        if (kind == Trajectory.Kind.ARROW) {
+            if (!arrowGroundFieldTried) {
+                arrowGroundFieldTried = true;
+                try {
+                    Field field = Class.forName(
+                            "net.minecraft.entity.projectile.EntityArrow")
+                            .getDeclaredField("field_70254_i");
+                    field.setAccessible(true);
+                    arrowGroundField = field;
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    arrowGroundField = null;
+                }
+            }
+            if (arrowGroundField != null) {
+                try {
+                    if (arrowGroundField.getBoolean(entity)) {
+                        return true;
+                    }
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    arrowGroundField = null;
+                }
+            }
+        }
+        try {
+            if (motion[0] == null || motion[1] == null || motion[2] == null) {
+                return false;
+            }
+            double mx = motion[0].getDouble(entity);
+            double my = motion[1].getDouble(entity);
+            double mz = motion[2].getDouble(entity);
+            return Math.abs(mx) + Math.abs(my) + Math.abs(mz) < 0.25;
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    boolean sharedProjectileEnded(Trajectory.Kind kind) {
+        return kind != null && sharedProjectileEnded.remove(kind);
     }
 
     private static String projectileKind(Object entity) {
@@ -1468,7 +1577,7 @@ final class WorldOverlay {
 
     @SubscribeEvent
     public void serverTick(TickEvent.ServerTickEvent event) throws ReflectiveOperationException {
-        if (event.phase != TickEvent.Phase.END) {
+        if (event.phase != TickEvent.Phase.END || worldPresenter != null) {
             return;
         }
         serverTicks++;
@@ -1729,6 +1838,7 @@ final class WorldOverlay {
                 glPopMatrix();
                 glMatrixMode(GL_PROJECTION);
                 glPopMatrix();
+                glMatrixMode(GL_MODELVIEW);
                 glPopAttrib();
                 bindTexture.invoke(null, texture);
                 resetColor.invoke(null);
@@ -2277,11 +2387,14 @@ final class WorldOverlay {
     }
 
     void sharedLine(int x0, int y0, int x1, int y1, int color, int width) {
+        if (x0 == x1 && y0 == y1) {
+            return;
+        }
         glDisable(GL_TEXTURE_2D);
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glColor4ub((byte) (color >> 16), (byte) (color >> 8), (byte) color, (byte) 255);
-        glLineWidth(width);
+        glLineWidth(Math.max(1, Math.min(2, width)));
         glBegin(org.lwjgl.opengl.GL11.GL_LINES);
         glVertex2i(x0, y0);
         glVertex2i(x1, y1);

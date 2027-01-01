@@ -28,6 +28,7 @@ public final class WorldPresenterTest {
         tickDrivenOreCadence();
         leaveWorldClearsRuntimeAndState();
         trajectoryDrawWidths();
+        projectileClearsPreviewAndSuppresses();
         worldSwitchClearsPreviewAndOre();
         tickDrivenWorldSwitchAndEntry();
         tickDrivenTenTicksBeforeFirstRender();
@@ -213,6 +214,23 @@ public final class WorldPresenterTest {
         }
     }
 
+    private static final class FakeProjectiles implements WorldCapabilities.Projectiles {
+        int accesses;
+        int endedCalls;
+        Trajectory.Kind ended;
+
+        @Override
+        public boolean ended(Trajectory.Kind kind) {
+            accesses++;
+            endedCalls++;
+            if (kind != null && kind == ended) {
+                ended = null;
+                return true;
+            }
+            return false;
+        }
+    }
+
     private static final class FakeEntities implements WorldCapabilities.Entities {
         final List<WorldCapabilities.EntityView> list =
                 new ArrayList<WorldCapabilities.EntityView>();
@@ -287,6 +305,7 @@ public final class WorldPresenterTest {
         int lines;
         int lineWidthTwo;
         int explicitWidthOne;
+        int degenerateLines;
 
         @Override
         public void project(double x, double y, double z) {
@@ -312,6 +331,9 @@ public final class WorldPresenterTest {
         public void line(int x0, int y0, int x1, int y1, int color, int width) {
             accesses++;
             lines++;
+            if (x0 == x1 && y0 == y1) {
+                degenerateLines++;
+            }
             if (width == 2) {
                 lineWidthTwo++;
             }
@@ -346,6 +368,7 @@ public final class WorldPresenterTest {
         final FakeCamera camera = new FakeCamera();
         final FakeScanOrigin scan = new FakeScanOrigin();
         final FakePlayer player = new FakePlayer();
+        final FakeProjectiles projectiles = new FakeProjectiles();
         final FakeEntities entities = new FakeEntities();
         final FakeBlocks blocks = new FakeBlocks();
         final FakeRender render = new FakeRender();
@@ -403,6 +426,11 @@ public final class WorldPresenterTest {
         @Override
         public String trajDisabledMessage() {
             return trajDisabledMessage;
+        }
+
+        @Override
+        public WorldCapabilities.Projectiles projectiles() {
+            return projectiles;
         }
     }
 
@@ -661,6 +689,39 @@ public final class WorldPresenterTest {
                 "leaveWorld clears preview/ore state without stale clear logs");
     }
 
+    private static void projectileClearsPreviewAndSuppresses() {
+        FakeSettings settings = new FakeSettings();
+        settings.traj = true;
+        FakeRuntime runtime = new FakeRuntime();
+        FakeContext context = new FakeContext();
+        context.camera.y = 10.0;
+        context.player.pitch = 0f;
+        context.blocks.rayHit = false;
+        final WorldPresenter presenter = new WorldPresenter(settings, runtime, context, false);
+        String before = captureOut(() -> presenter.render(320, 180, 0.5f));
+        check(before.contains("[Nocturne] traj preview kind=ARROW"),
+                "preview before projectile");
+        check(context.render.lines > 0 && runtime.has("worldTraj", "active"),
+                "preview draws and reports active before projectile ends");
+        int lines = context.render.lines;
+        context.projectiles.ended = Trajectory.Kind.ARROW;
+        String ended = captureOut(() -> presenter.render(320, 180, 0.5f));
+        check(ended.contains("[Nocturne] traj preview cleared (projectile ended)"),
+                "projectile end logs preview cleared");
+        check(runtime.last("worldTraj").equals("worldTraj:idle"),
+                "projectile end leaves trajectory idle");
+        check(context.render.lines == lines, "cleared preview is not drawn");
+        String again = captureOut(() -> presenter.render(320, 180, 0.5f));
+        check(context.render.lines == lines && !again.contains("traj preview cleared"),
+                "cleared preview stays suppressed while same throwable remains held");
+        context.player.held = null;
+        captureOut(() -> presenter.render(320, 180, 0.5f));
+        context.player.held = Trajectory.Kind.ARROW;
+        captureOut(() -> presenter.render(320, 180, 0.5f));
+        check(context.render.lines > lines && runtime.has("worldTraj", "active"),
+                "slot switch away and back restores preview");
+    }
+
     private static void trajectoryDrawWidths() {
         FakeSettings settings = new FakeSettings();
         settings.traj = true;
@@ -676,6 +737,8 @@ public final class WorldPresenterTest {
         captureOut(() -> presenter.render(320, 180, 0.5f));
         check(context.render.lineWidthTwo > 0,
                 "trajectory path uses width-2 line segments");
+        check(context.render.degenerateLines == 0,
+                "trajectory path never emits zero-length line segments");
         check(context.render.explicitWidthOne > 0,
                 "trajectory endpoint uses width-1 outline");
     }

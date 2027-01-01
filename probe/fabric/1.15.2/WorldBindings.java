@@ -10,9 +10,13 @@ import nocturne.world.Trajectory;
 final class WorldBindings implements WorldCapabilities.Context,
         WorldCapabilities.ScanOrigin, WorldCapabilities.Camera, WorldCapabilities.Entities,
         WorldCapabilities.BlockRay, WorldCapabilities.Render, WorldCapabilities.Player,
-        WorldCapabilities.World, WorldCapabilities.SettingsView, WorldCapabilities.RuntimeReporter {
+        WorldCapabilities.Projectiles, WorldCapabilities.World, WorldCapabilities.SettingsView,
+        WorldCapabilities.RuntimeReporter {
     private final Host host;
     private final class_310 game;
+    private final ProjectileLifecycle projectileLifecycle = new ProjectileLifecycle();
+    private static final ProjectileLifecycle.GroundProbe ARROW_IN_GROUND =
+            new ProjectileLifecycle.GroundProbe(class_1665.class, "field_7588", null);
     private final NameTagEntity nameTagEntity = new NameTagEntity();
     private List<WorldCapabilities.EntityView> entitiesResult;
     private NameTagCapabilities.EntityVisitor nameTagVisitor;
@@ -463,6 +467,56 @@ final class WorldBindings implements WorldCapabilities.Context,
             return Trajectory.Kind.EGG;
         }
         if (item == class_1802.field_8634) {
+            return Trajectory.Kind.ENDER_PEARL;
+        }
+        return null;
+    }
+
+    @Override
+    public WorldCapabilities.Projectiles projectiles() {
+        return this;
+    }
+
+    @Override
+    public boolean ended(Trajectory.Kind kind) {
+        return observeProjectiles(kind);
+    }
+
+    @Override
+    public void inactive() {
+        projectileLifecycle.inactive(game.field_1687);
+    }
+
+    private boolean observeProjectiles(Trajectory.Kind heldKind) {
+        class_638 world = game.field_1687;
+        List<ProjectileLifecycle.Sample> samples = new ArrayList<>();
+        if (world != null) {
+            for (class_1297 entity : world.method_18112()) {
+                Trajectory.Kind kind = projectileKind(entity);
+                if (kind == null) {
+                    continue;
+                }
+                class_243 motion = entity.method_18798();
+                boolean landed = kind == Trajectory.Kind.ARROW && ARROW_IN_GROUND.read(entity);
+                samples.add(new ProjectileLifecycle.Sample(entity, kind,
+                        motion.field_1352, motion.field_1351, motion.field_1350, landed));
+            }
+        }
+        projectileLifecycle.observe(world, heldKind, samples);
+        return projectileLifecycle.ended(heldKind);
+    }
+
+    private static Trajectory.Kind projectileKind(class_1297 entity) {
+        if (entity instanceof class_1667 || entity instanceof class_1679) {
+            return Trajectory.Kind.ARROW;
+        }
+        if (entity instanceof class_1680) {
+            return Trajectory.Kind.SNOWBALL;
+        }
+        if (entity instanceof class_1681) {
+            return Trajectory.Kind.EGG;
+        }
+        if (entity instanceof class_1684) {
             return Trajectory.Kind.ENDER_PEARL;
         }
         return null;

@@ -217,6 +217,7 @@ public final class WorldPresenterTest {
     private static final class FakeProjectiles implements WorldCapabilities.Projectiles {
         int accesses;
         int endedCalls;
+        int inactiveCalls;
         Trajectory.Kind ended;
 
         @Override
@@ -228,6 +229,11 @@ public final class WorldPresenterTest {
                 return true;
             }
             return false;
+        }
+
+        @Override
+        public void inactive() {
+            inactiveCalls++;
         }
     }
 
@@ -716,6 +722,8 @@ public final class WorldPresenterTest {
                 "cleared preview stays suppressed while same throwable remains held");
         context.player.held = null;
         captureOut(() -> presenter.render(320, 180, 0.5f));
+        check(context.projectiles.inactiveCalls > 0,
+                "no throwable held notifies host to reset projectile baseline");
         context.player.held = Trajectory.Kind.ARROW;
         captureOut(() -> presenter.render(320, 180, 0.5f));
         check(context.render.lines > lines && runtime.has("worldTraj", "active"),

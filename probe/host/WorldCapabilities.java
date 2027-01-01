@@ -40,6 +40,10 @@ public final class WorldCapabilities {
     public interface Projectiles {
         /** True once after a tracked projectile of kind hit, landed, or disappeared. */
         boolean ended(Trajectory.Kind kind);
+
+        /** Called while no throwable is held so hosts can reset baseline tracking. */
+        default void inactive() {
+        }
     }
 
     public interface TickDriver {

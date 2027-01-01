@@ -14,6 +14,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.arrow.SpectralArrow;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -30,9 +36,13 @@ import nocturne.world.Trajectory;
 final class WorldBindings implements WorldCapabilities.Context,
         WorldCapabilities.ScanOrigin, WorldCapabilities.Camera, WorldCapabilities.Entities,
         WorldCapabilities.BlockRay, WorldCapabilities.Render, WorldCapabilities.Player,
-        WorldCapabilities.World, WorldCapabilities.SettingsView, WorldCapabilities.RuntimeReporter {
+        WorldCapabilities.Projectiles, WorldCapabilities.World, WorldCapabilities.SettingsView,
+        WorldCapabilities.RuntimeReporter {
     private final Host host;
     private final Minecraft game;
+    private final ProjectileLifecycle projectileLifecycle = new ProjectileLifecycle();
+    private static final ProjectileLifecycle.GroundProbe ARROW_IN_GROUND =
+            new ProjectileLifecycle.GroundProbe(AbstractArrow.class, null, "isInGround");
     private final NameTagEntity nameTagEntity = new NameTagEntity();
 
     WorldBindings(Host host, Minecraft game) {
@@ -370,6 +380,56 @@ final class WorldBindings implements WorldCapabilities.Context,
             return Trajectory.Kind.EGG;
         }
         if (item == Items.ENDER_PEARL) {
+            return Trajectory.Kind.ENDER_PEARL;
+        }
+        return null;
+    }
+
+    @Override
+    public WorldCapabilities.Projectiles projectiles() {
+        return this;
+    }
+
+    @Override
+    public boolean ended(Trajectory.Kind kind) {
+        return observeProjectiles(kind);
+    }
+
+    @Override
+    public void inactive() {
+        projectileLifecycle.inactive(game.level);
+    }
+
+    private boolean observeProjectiles(Trajectory.Kind heldKind) {
+        ClientLevel world = game.level;
+        List<ProjectileLifecycle.Sample> samples = new ArrayList<>();
+        if (world != null) {
+            for (Entity entity : world.entitiesForRendering()) {
+                Trajectory.Kind kind = projectileKind(entity);
+                if (kind == null) {
+                    continue;
+                }
+                Vec3 motion = entity.getDeltaMovement();
+                boolean landed = kind == Trajectory.Kind.ARROW && ARROW_IN_GROUND.read(entity);
+                samples.add(new ProjectileLifecycle.Sample(entity, kind,
+                        motion.x, motion.y, motion.z, landed));
+            }
+        }
+        projectileLifecycle.observe(world, heldKind, samples);
+        return projectileLifecycle.ended(heldKind);
+    }
+
+    private static Trajectory.Kind projectileKind(Entity entity) {
+        if (entity instanceof Arrow || entity instanceof SpectralArrow) {
+            return Trajectory.Kind.ARROW;
+        }
+        if (entity instanceof Snowball) {
+            return Trajectory.Kind.SNOWBALL;
+        }
+        if (entity instanceof ThrownEgg) {
+            return Trajectory.Kind.EGG;
+        }
+        if (entity instanceof ThrownEnderpearl) {
             return Trajectory.Kind.ENDER_PEARL;
         }
         return null;

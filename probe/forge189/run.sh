@@ -70,6 +70,7 @@ if [[ $mode == --product ]]; then
           "$src/../host/InventoryTickRunner.java" "$src/../host/ModuleRuntime.java" \
           "$src/../host/ModuleCatalog.java" \
           "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
+          "$src/../host/ProjectileLifecycle.java" \
           "$src/../hud/"*.java "$src/../world/"*.java \
           "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
           "$src/../config/CameraView.java" "$src/../combat/"*.java "$src/../movement/"*.java \
@@ -133,7 +134,8 @@ if [[ $mode == --markers ]]; then
  "$src/../host/InventoryCapabilities.java" "$src/../host/InventoryRuntime.java" \
  "$src/../host/InventoryTickRunner.java" "$src/../host/ModuleRuntime.java" \
  "$src/../host/ModuleCatalog.java" \
- "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
+      "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
+      "$src/../host/ProjectileLifecycle.java" \
  "$src/../hud/"*.java \
  "$src/../world/"*.java \
  "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \

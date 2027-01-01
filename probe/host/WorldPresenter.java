@@ -449,6 +449,9 @@ public final class WorldPresenter {
     private void updateTrajectory(float partial) {
         Trajectory.Kind held = player.mainHandKind();
         if (held == null) {
+            if (projectiles != null) {
+                projectiles.inactive();
+            }
             loggedKind = null;
             aimKind = null;
             projectileClearedKind = null;

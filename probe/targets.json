@@ -68,6 +68,7 @@
     "host": [
       "probe/host/WorldCapabilities.java",
       "probe/host/WorldPresenter.java",
+      "probe/host/ProjectileLifecycle.java",
       "probe/host/HudCapabilities.java",
       "probe/host/HudPresenter.java",
       "probe/host/KillAuraCapabilities.java",

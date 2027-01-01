@@ -39,7 +39,35 @@ public final class ModuleRuntimeTest {
         cleanupAndShutdown();
         shutdownRestartRejectsOldContext();
         dispatchContextAndOwnerThread();
+        recoveryStrategyAndFaultBoundary();
+        nextTickResetFailuresAndDedup();
+        nextTickFactoryRetryAndWorldGates();
+        listenerFailureAndOwnerThread();
+        leaveEnterClearsReportedFault();
         System.out.println("ModuleRuntimeTest passed: " + checks + " checks");
+    }
+
+    private static final class FaultRecorder implements ModuleRuntime.FaultListener {
+        final List<String> entries = new ArrayList<String>();
+        boolean throwOnNext;
+
+        @Override
+        public void fault(String id, String reason, boolean retryNextTick) {
+            entries.add(id + ":" + reason + ":" + retryNextTick);
+            if (throwOnNext) {
+                throwOnNext = false;
+                throw new RuntimeException("listener-boom");
+            }
+        }
+    }
+
+    private static boolean reported(List<String> entries, String id, boolean retry) {
+        for (String entry : entries) {
+            if (entry.startsWith(id + ":") && entry.endsWith(":" + retry)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static final class Recorder implements ModuleRuntime.Module {
@@ -208,6 +236,13 @@ public final class ModuleRuntimeTest {
                         .factory(factory("empty-cap", events, created))
                         .build()),
                 "empty capability requirement rejected");
+        expectThrows(IllegalArgumentException.class,
+                () -> ModuleRuntime.ModuleSpec.builder("null-recovery")
+                        .phase(ModuleRuntime.Phase.TICK)
+                        .factory(factory("null-recovery", events, created))
+                        .recovery(null)
+                        .build(),
+                "null recovery rejected");
         expectThrows(IllegalArgumentException.class,
                 () -> runtime.status("missing"),
                 "unknown module status rejected");
@@ -839,6 +874,301 @@ public final class ModuleRuntimeTest {
                         && module.renders.get(moduleRendersBefore).dispatch
                                 == renderDispatch,
                 "owner thread resumes render and counter advances once");
+    }
+
+    private static void recoveryStrategyAndFaultBoundary() {
+        List<String> events = new ArrayList<String>();
+        Recorder explicit = new Recorder("explicit", events, null);
+        explicit.tickFailures = 1;
+        Recorder nextTick = new Recorder("nextTick", events, null);
+        nextTick.tickFailures = 1;
+        Recorder nextRender = new Recorder("nextRender", events, null);
+        nextRender.renderFailures = 1;
+        FaultRecorder faults = new FaultRecorder();
+        ModuleRuntime runtime = new ModuleRuntime(
+                new ModuleRuntime.Capabilities(), faults);
+        runtime.register(ModuleRuntime.ModuleSpec.builder("explicit")
+                .phase(ModuleRuntime.Phase.TICK)
+                .factory(fixedFactory(explicit, events, "explicit")).build());
+        runtime.register(ModuleRuntime.ModuleSpec.builder("nextTick")
+                .phase(ModuleRuntime.Phase.TICK)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
+                .factory(fixedFactory(nextTick, events, "nextTick")).build());
+        runtime.register(ModuleRuntime.ModuleSpec.builder("nextRender")
+                .phase(ModuleRuntime.Phase.RENDER)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
+                .factory(fixedFactory(nextRender, events, "nextRender")).build());
+        runtime.start();
+        runtime.enterWorld();
+        runtime.recoverDue();
+        check(faults.entries.isEmpty(), "healthy boundary reports no faults");
+
+        runtime.tick();
+        check(runtime.status("explicit").state == ModuleRuntime.State.FAILED
+                        && runtime.status("nextTick").state == ModuleRuntime.State.FAILED,
+                "tick failures mark both strategies failed");
+        check(faults.entries.isEmpty(),
+                "fault listener only runs at the recovery boundary");
+        runtime.recoverDue();
+        check(runtime.status("explicit").state == ModuleRuntime.State.FAILED
+                        && explicit.resetCalls == 0 && explicit.ticks.size() == 1,
+                "explicit strategy stays failed until explicit recover");
+        check(runtime.status("nextTick").state == ModuleRuntime.State.ENABLED
+                        && nextTick.resetCalls == 1 && nextTick.ticks.size() == 1,
+                "next-tick strategy resets once and becomes enabled");
+        check(faults.entries.size() == 2
+                        && reported(faults.entries, "explicit", false)
+                        && reported(faults.entries, "nextTick", true),
+                "boundary reports retry flag per strategy");
+        check(faults.entries.get(0).contains("explicit-tick-boom")
+                        && faults.entries.get(1).contains("nextTick-tick-boom"),
+                "boundary reports failure reasons");
+
+        runtime.recoverDue();
+        check(faults.entries.size() == 2 && nextTick.resetCalls == 1,
+                "same failed reason is reported once and enabled clears silently");
+        runtime.tick();
+        check(nextTick.ticks.size() == 2 && explicit.ticks.size() == 1,
+                "next-tick module resumes on the following tick");
+
+        check(runtime.recover("explicit"), "explicit recover clears default failure");
+        runtime.tick();
+        check(explicit.ticks.size() == 2, "explicit module resumes after recover");
+        runtime.recoverDue();
+        explicit.tickFailures = 1;
+        runtime.tick();
+        runtime.recoverDue();
+        check(faults.entries.size() == 3
+                        && faults.entries.get(2).startsWith("explicit:")
+                        && faults.entries.get(2).endsWith(":false"),
+                "failure after enabled boundary is reported again");
+        runtime.recover("explicit");
+
+        runtime.render(0.25f);
+        check(runtime.status("nextRender").state == ModuleRuntime.State.FAILED
+                        && nextRender.renders.size() == 1,
+                "render failure marks next-tick module failed");
+        runtime.render(0.25f);
+        check(nextRender.renders.size() == 1,
+                "failed render module is skipped before recovery");
+        runtime.recoverDue();
+        check(runtime.status("nextRender").state == ModuleRuntime.State.ENABLED
+                        && nextRender.resetCalls == 1
+                        && nextRender.renders.size() == 1,
+                "next-tick boundary recovers render failure without rendering");
+        check(faults.entries.size() == 4
+                        && reported(faults.entries, "nextRender", true),
+                "render failure reported with retry next tick");
+        runtime.render(0.25f);
+        check(nextRender.renders.size() == 2,
+                "recovered render module resumes on the next frame");
+        runtime.recoverDue();
+        check(faults.entries.size() == 4,
+                "recovered render module clears reported fault silently");
+    }
+
+    private static void nextTickResetFailuresAndDedup() {
+        List<String> events = new ArrayList<String>();
+        Recorder module = new Recorder("m", events, null);
+        module.tickFailures = 1;
+        FaultRecorder faults = new FaultRecorder();
+        ModuleRuntime runtime = new ModuleRuntime(
+                new ModuleRuntime.Capabilities(), faults);
+        runtime.register(ModuleRuntime.ModuleSpec.builder("m")
+                .phase(ModuleRuntime.Phase.TICK)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
+                .factory(fixedFactory(module, events, "m")).build());
+        runtime.start();
+        runtime.enterWorld();
+        runtime.tick();
+        check(runtime.status("m").state == ModuleRuntime.State.FAILED,
+                "initial tick failure recorded");
+
+        module.resetFailures = 2;
+        runtime.recoverDue();
+        ModuleRuntime.Status resetFailed = runtime.status("m");
+        check(resetFailed.state == ModuleRuntime.State.FAILED
+                        && resetFailed.reason.contains("recover:")
+                        && resetFailed.reason.contains("m-reset-boom"),
+                "boundary reset failure keeps failed state with recover reason");
+        check(faults.entries.size() == 1
+                        && faults.entries.get(0).contains("m-tick-boom")
+                        && faults.entries.get(0).endsWith(":true"),
+                "tick failure reported before reset attempt");
+        runtime.recoverDue();
+        check(faults.entries.size() == 2
+                        && faults.entries.get(1).contains("recover:")
+                        && faults.entries.get(1).contains("m-reset-boom"),
+                "changed reset reason reported on next boundary");
+        runtime.recoverDue();
+        check(faults.entries.size() == 2 && module.resetCalls == 3
+                        && runtime.status("m").state == ModuleRuntime.State.ENABLED,
+                "same reset reason is reported once and later reset succeeds");
+        runtime.recoverDue();
+        check(faults.entries.size() == 2,
+                "boundary observes enabled and clears reported fault");
+        runtime.tick();
+        check(module.ticks.size() == 2
+                        && runtime.status("m").state == ModuleRuntime.State.ENABLED,
+                "recovered module ticks successfully");
+
+        module.tickFailures = 1;
+        runtime.tick();
+        runtime.recoverDue();
+        check(faults.entries.size() == 3
+                        && faults.entries.get(2).contains("m-tick-boom")
+                        && faults.entries.get(2).endsWith(":true")
+                        && runtime.status("m").state == ModuleRuntime.State.ENABLED,
+                "same failure after enabled boundary reports again and recovers");
+    }
+
+    private static void nextTickFactoryRetryAndWorldGates() {
+        List<String> events = new ArrayList<String>();
+        final Recorder created = new Recorder("factory", events, null);
+        final int[] createCalls = new int[1];
+        ModuleRuntime.Factory flaky = new ModuleRuntime.Factory() {
+            @Override
+            public ModuleRuntime.Module create(
+                    ModuleRuntime.CapabilityView capabilities) {
+                createCalls[0]++;
+                events.add("factory:create");
+                if (createCalls[0] <= 2) {
+                    throw new RuntimeException("factory-boom");
+                }
+                return created;
+            }
+        };
+        Recorder left = new Recorder("left", events, null);
+        left.tickFailures = 1;
+        FaultRecorder faults = new FaultRecorder();
+        ModuleRuntime runtime = new ModuleRuntime(
+                new ModuleRuntime.Capabilities(), faults);
+        runtime.register(ModuleRuntime.ModuleSpec.builder("factory")
+                .phase(ModuleRuntime.Phase.TICK)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
+                .factory(flaky).build());
+        runtime.register(ModuleRuntime.ModuleSpec.builder("left")
+                .phase(ModuleRuntime.Phase.TICK)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
+                .factory(fixedFactory(left, events, "left")).build());
+        runtime.start();
+        check(createCalls[0] == 1
+                        && runtime.status("factory").state == ModuleRuntime.State.FAILED,
+                "factory failure marks module failed at start");
+        runtime.recoverDue();
+        check(faults.entries.isEmpty() && createCalls[0] == 1
+                        && runtime.status("factory").state == ModuleRuntime.State.FAILED,
+                "boundary without active world neither reports nor retries");
+        runtime.enterWorld();
+        runtime.recoverDue();
+        check(createCalls[0] == 2 && faults.entries.size() == 1
+                        && reported(faults.entries, "factory", true)
+                        && runtime.status("factory").state == ModuleRuntime.State.FAILED,
+                "active boundary reports and retries factory once");
+        runtime.recoverDue();
+        check(createCalls[0] == 3 && faults.entries.size() == 1
+                        && runtime.status("factory").state == ModuleRuntime.State.ENABLED,
+                "next boundary retries factory once and enables module");
+        runtime.recoverDue();
+        check(createCalls[0] == 3 && faults.entries.size() == 1,
+                "factory recovery clears reported fault on next boundary");
+        runtime.tick();
+        check(created.ticks.size() == 1, "recovered factory module ticks");
+
+        runtime.tick();
+        check(runtime.status("left").state == ModuleRuntime.State.FAILED,
+                "second module tick failure recorded");
+        left.resetFailures = 1;
+        runtime.leaveWorld();
+        check(runtime.status("left").state == ModuleRuntime.State.FAILED
+                        && left.resetCalls == 1,
+                "leave world reset failure keeps module failed");
+        int faultsBefore = faults.entries.size();
+        runtime.recoverDue();
+        check(faults.entries.size() == faultsBefore && left.resetCalls == 1
+                        && runtime.status("left").state == ModuleRuntime.State.FAILED,
+                "boundary after leaving world neither reports nor recovers");
+    }
+
+    private static void leaveEnterClearsReportedFault() {
+        List<String> events = new ArrayList<String>();
+        Recorder module = new Recorder("m", events, null);
+        module.tickFailures = 1;
+        FaultRecorder faults = new FaultRecorder();
+        ModuleRuntime runtime = new ModuleRuntime(
+                new ModuleRuntime.Capabilities(), faults);
+        runtime.register(ModuleRuntime.ModuleSpec.builder("m")
+                .phase(ModuleRuntime.Phase.TICK)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
+                .factory(fixedFactory(module, events, "m")).build());
+        runtime.start();
+        runtime.enterWorld();
+        runtime.tick();
+        runtime.recoverDue();
+        check(faults.entries.size() == 1 && module.resetCalls == 1
+                        && runtime.status("m").state == ModuleRuntime.State.ENABLED,
+                "failure reported and recovered before leave");
+        runtime.leaveWorld();
+        runtime.enterWorld();
+        runtime.recoverDue();
+        check(faults.entries.size() == 1
+                        && module.leaveCalls == 1
+                        && runtime.status("m").state == ModuleRuntime.State.ENABLED,
+                "leave/enter boundary clears reported fault silently");
+        module.tickFailures = 1;
+        runtime.tick();
+        runtime.recoverDue();
+        check(faults.entries.size() == 2
+                        && faults.entries.get(1).contains("m-tick-boom")
+                        && faults.entries.get(1).endsWith(":true")
+                        && module.resetCalls == 2
+                        && runtime.status("m").state == ModuleRuntime.State.ENABLED,
+                "same reason reports again after leave/enter boundary");
+    }
+
+    private static void listenerFailureAndOwnerThread() {
+        List<String> events = new ArrayList<String>();
+        Recorder module = new Recorder("m", events, null);
+        module.tickFailures = 1;
+        FaultRecorder faults = new FaultRecorder();
+        faults.throwOnNext = true;
+        final ModuleRuntime runtime = new ModuleRuntime(
+                new ModuleRuntime.Capabilities(), faults);
+        runtime.register(ModuleRuntime.ModuleSpec.builder("m")
+                .phase(ModuleRuntime.Phase.TICK)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
+                .factory(fixedFactory(module, events, "m")).build());
+        runtime.start();
+        runtime.enterWorld();
+        runtime.tick();
+        runtime.recoverDue();
+        check(faults.entries.size() == 1 && module.resetCalls == 1
+                        && runtime.status("m").state == ModuleRuntime.State.ENABLED,
+                "listener exception does not interrupt recovery");
+
+        final Throwable[] failure = new Throwable[1];
+        Thread other = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    runtime.recoverDue();
+                } catch (Throwable error) {
+                    failure[0] = error;
+                }
+            }
+        });
+        other.start();
+        try {
+            other.join(2000L);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError("interrupted joining other thread", error);
+        }
+        check(!other.isAlive(), "cross-thread recoverDue caller finished");
+        check(failure[0] instanceof IllegalStateException
+                        && "module runtime must be used on its owner thread"
+                                .equals(failure[0].getMessage()),
+                "cross-thread recoverDue rejected with owner message");
     }
 
     private static void shutdownRestartRejectsOldContext() {

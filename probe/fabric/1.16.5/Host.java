@@ -38,7 +38,6 @@ public final class Host extends Markers implements ClientModInitializer,
     private ModuleRuntime modules;
     private Object moduleWorld;
     private Object inventoryObservedWorld;
-    private String lastGuardedFault;
     private Object world;
     private long generation;
     private long frame;
@@ -191,6 +190,7 @@ public final class Host extends Markers implements ClientModInitializer,
                     () -> {
                         syncModuleWorld();
                         if (modules != null) {
+                            modules.recoverDue();
                             modules.tick();
                         }
                     }));
@@ -276,19 +276,13 @@ public final class Host extends Markers implements ClientModInitializer,
     }
 
     @Override
-    public void guarded(String name, Runnable action) {
-        try {
-            action.run();
-        } catch (RuntimeException error) {
-            String reason = name + ": " + error;
-            if (!reason.equals(lastGuardedFault)) {
-                lastGuardedFault = reason;
-                if (inventoryRuntime != null) {
-                    inventoryRuntime.logLine("[Nocturne] " + reason);
-                } else {
-                    System.out.println("[Nocturne] " + reason);
-                }
-            }
+    public void moduleFault(String id, String reason, boolean retryNextTick) {
+        String message = "[Nocturne] " + id + " module fault: " + reason
+                + (retryNextTick ? " (retry next tick)" : "");
+        if (inventoryRuntime != null) {
+            inventoryRuntime.logLine(message);
+        } else {
+            System.out.println(message);
         }
     }
 

@@ -54,7 +54,7 @@ public final class ModuleCatalog {
     private ModuleCatalog() {
     }
 
-    /** Small host callbacks; version Host translates camera/render/guard/world queries. */
+    /** Small host callbacks; version Host translates camera/render/world/fault queries. */
     public interface HostHooks {
         int renderWidth();
 
@@ -64,7 +64,7 @@ public final class ModuleCatalog {
 
         boolean inWorld();
 
-        void guarded(String name, Runnable action);
+        void moduleFault(String id, String reason, boolean retryNextTick);
     }
 
     public interface WorldActions {
@@ -195,10 +195,12 @@ public final class ModuleCatalog {
             throw new IllegalArgumentException("host");
         }
         capabilities.register(CAP_HOST, host);
-        ModuleRuntime scheduler = new ModuleRuntime(capabilities);
+        ModuleRuntime scheduler = new ModuleRuntime(capabilities,
+                host::moduleFault);
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_WORLD)
                 .requires(CAP_WORLD, CAP_HOST)
                 .phase(ModuleRuntime.Phase.TICK, ModuleRuntime.Phase.RENDER)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
                 .factory(view -> {
                     final WorldActions actions = (WorldActions) view.get(CAP_WORLD);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
@@ -227,6 +229,7 @@ public final class ModuleCatalog {
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_NAMES)
                 .requires(CAP_NAMES, CAP_HOST)
                 .phase(ModuleRuntime.Phase.RENDER)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
                 .factory(view -> {
                     final NamesActions actions = (NamesActions) view.get(CAP_NAMES);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
@@ -244,22 +247,22 @@ public final class ModuleCatalog {
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_KILL_AURA)
                 .requires(CAP_KILL_AURA, CAP_HOST)
                 .phase(ModuleRuntime.Phase.TICK, ModuleRuntime.Phase.RENDER)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
                 .factory(view -> {
                     final KillAuraActions actions =
                             (KillAuraActions) view.get(CAP_KILL_AURA);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
                     final Runnable cleanup = () -> {
                         if (!hooks.inWorld()) {
-                            hooks.guarded(ID_KILL_AURA, actions::tick);
+                            actions.tick();
                         }
                     };
                     return new ModuleHooks(
                             invocation -> {
                                 if (invocation == null) {
-                                    hooks.guarded(ID_KILL_AURA, actions::tick);
+                                    actions.tick();
                                 } else {
-                                    hooks.guarded(ID_KILL_AURA,
-                                            () -> actions.tick(invocation));
+                                    actions.tick(invocation);
                                 }
                             },
                             (invocation, context) -> {
@@ -274,6 +277,7 @@ public final class ModuleCatalog {
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_HUD)
                 .requires(CAP_HUD, CAP_HOST)
                 .phase(ModuleRuntime.Phase.TICK, ModuleRuntime.Phase.RENDER)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
                 .factory(view -> {
                     final HudActions actions = (HudActions) view.get(CAP_HUD);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
@@ -296,22 +300,22 @@ public final class ModuleCatalog {
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_SCAFFOLD)
                 .requires(CAP_SCAFFOLD, CAP_HOST)
                 .phase(ModuleRuntime.Phase.TICK)
+                .recovery(ModuleRuntime.Recovery.NEXT_TICK)
                 .factory(view -> {
                     final ScaffoldActions actions =
                             (ScaffoldActions) view.get(CAP_SCAFFOLD);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
                     final Runnable cleanup = () -> {
                         if (!hooks.inWorld()) {
-                            hooks.guarded(ID_SCAFFOLD, actions::tick);
+                            actions.tick();
                         }
                     };
                     return new ModuleHooks(
                             invocation -> {
                                 if (invocation == null) {
-                                    hooks.guarded(ID_SCAFFOLD, actions::tick);
+                                    actions.tick();
                                 } else {
-                                    hooks.guarded(ID_SCAFFOLD,
-                                            () -> actions.tick(invocation));
+                                    actions.tick(invocation);
                                 }
                             },
                             null, cleanup, cleanup);

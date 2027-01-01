@@ -875,9 +875,14 @@ public final class Probe extends Markers implements ModuleCatalog.HostHooks {
     }
 
     @Override
-    public void guarded(String name, Runnable action) {
-        // Forge transient module recovery owns failure logging and retry.
-        action.run();
+    public void moduleFault(String id, String reason, boolean retryNextTick) {
+        String message = "[Nocturne] " + id + " module fault: " + reason
+                + (retryNextTick ? " (retry next tick)" : "");
+        if (inventoryRuntime != null) {
+            inventoryRuntime.logLine(message);
+        } else {
+            System.out.println(message);
+        }
     }
 
     private float nameScaleFactor() {

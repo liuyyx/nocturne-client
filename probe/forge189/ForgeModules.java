@@ -2,8 +2,6 @@ package nocturne;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
@@ -38,7 +36,6 @@ final class ForgeModules {
     private final StealerPresenter stealer;
     private final InvManagerPresenter invManager;
     private final ModuleRuntime runtime;
-    private final Map<String, String> loggedFaults = new HashMap<String, String>();
     private TickEvent.ClientTickEvent pendingStart;
     private Object runtimeWorld;
     private boolean leavingWorld;
@@ -136,7 +133,7 @@ final class ForgeModules {
         }
         if (runtime.worldActive()) {
             recoverInventoryModules();
-            recoverTransientModules();
+            runtime.recoverDue();
             runtime.tick(new ModuleCatalog.Invocation(
                     ModuleCatalog.Stage.TICK_START, event,
                     frameWidth, frameHeight, framePartial));
@@ -208,47 +205,6 @@ final class ForgeModules {
         if (!inventoryRuntime.isFaulted(module)
                 && runtime.status(id).state == ModuleRuntime.State.FAILED) {
             runtime.recover(id);
-        }
-    }
-
-    private void recoverTransientModules() {
-        recoverTransient(ID_HUD);
-        recoverTransient(ID_WORLD);
-        recoverTransient(ID_NAMES);
-        recoverTransient(ID_KILLAURA);
-        recoverTransient(ID_SCAFFOLD);
-    }
-
-    private void recoverTransient(String id) {
-        ModuleRuntime.Status status = runtime.status(id);
-        if (status.state == ModuleRuntime.State.FAILED) {
-            String previous = loggedFaults.get(id);
-            if (status.reason == null ? previous != null
-                    : !status.reason.equals(previous)) {
-                loggedFaults.put(id, status.reason);
-                log("[Nocturne] " + id + " module fault: " + status.reason
-                        + " (retry next tick)");
-            }
-            recoverFailed(runtime, id);
-        } else if (status.state == ModuleRuntime.State.ENABLED) {
-            loggedFaults.remove(id);
-        }
-    }
-
-    static String recoverFailed(ModuleRuntime runtime, String id) {
-        ModuleRuntime.Status status = runtime.status(id);
-        if (status == null || status.state != ModuleRuntime.State.FAILED) {
-            return null;
-        }
-        runtime.recover(id);
-        return status.reason;
-    }
-
-    private void log(String message) {
-        if (inventoryRuntime != null) {
-            inventoryRuntime.logLine(message);
-        } else {
-            System.out.println(message);
         }
     }
 

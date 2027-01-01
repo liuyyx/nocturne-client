@@ -21,6 +21,8 @@ public final class ModuleCatalogTest {
         temporaryHudOnlyCatalogChange();
         forgeStagesEventsAndDoubleDraw();
         legacyLowLevelPartialCapabilities();
+        standardPolicyAndFaultBoundary();
+        extraSpecsRemainExplicit();
         System.out.println("ModuleCatalogTest passed: " + checks + " checks");
     }
 
@@ -79,7 +81,7 @@ public final class ModuleCatalogTest {
 
     private static final class FakeHost implements ModuleCatalog.HostHooks {
         final List<String> events;
-        final List<String> guarded = new ArrayList<String>();
+        final List<String> faults = new ArrayList<String>();
         int width = 320;
         int height = 180;
         long generation = 7L;
@@ -110,13 +112,18 @@ public final class ModuleCatalogTest {
         }
 
         @Override
-        public void guarded(String name, Runnable action) {
-            guarded.add(name);
-            try {
-                action.run();
-            } catch (RuntimeException error) {
-                events.add("guard:" + name + ":" + error.getMessage());
+        public void moduleFault(String id, String reason, boolean retryNextTick) {
+            faults.add(id + ":" + reason + ":" + retryNextTick);
+        }
+
+        boolean faultReported(String id, boolean retryNextTick) {
+            for (String fault : faults) {
+                if (fault.startsWith(id + ":")
+                        && fault.endsWith(":" + retryNextTick)) {
+                    return true;
+                }
             }
+            return false;
         }
     }
 
@@ -324,6 +331,7 @@ public final class ModuleCatalogTest {
     private static final class FakeScaffold implements ModuleCatalog.ScaffoldActions {
         final List<String> events;
         int ticks;
+        boolean failTick;
 
         FakeScaffold(List<String> events) {
             this.events = events;
@@ -333,6 +341,9 @@ public final class ModuleCatalogTest {
         public void tick() {
             ticks++;
             events.add("scaffold:tick");
+            if (failTick) {
+                throw new RuntimeException("scaffold-tick-boom");
+            }
         }
 
         @Override
@@ -340,6 +351,9 @@ public final class ModuleCatalogTest {
             if (current.stage == ModuleCatalog.Stage.TICK_START) {
                 ticks++;
                 events.add("scaffold:tick:start");
+                if (failTick) {
+                    throw new RuntimeException("scaffold-tick-boom");
+                }
             }
         }
     }
@@ -528,9 +542,6 @@ public final class ModuleCatalogTest {
                         && all.names.lastClearGeneration == all.host.generation,
                 "names module cleared with host generation");
         check(all.hud.leaves == 1, "hud module leaveWorld called");
-        check(all.host.guarded.contains("killAura")
-                        && all.host.guarded.contains("scaffold"),
-                "out-of-world cleanup routes through HostHooks.guarded");
         check(all.killAura.ticks == killAuraTicks + 1
                         && all.scaffold.ticks == scaffoldTicks + 1,
                 "out-of-world cleanup ticks killAura/scaffold once");
@@ -551,17 +562,29 @@ public final class ModuleCatalogTest {
 
         f.killAura.failTick = true;
         runtime.tick();
-        check(f.host.guarded.contains("killAura"),
-                "killAura tick guarded by HostHooks");
-        check(f.events.contains("guard:killAura:killAura-tick-boom"),
-                "guarded killAura exception logged/isolated");
-        check(runtime.status(ModuleCatalog.ID_KILL_AURA).state
-                        == ModuleRuntime.State.ENABLED,
-                "guarded killAura keeps enabled state like legacy");
+        ModuleRuntime.Status killAuraFailed =
+                runtime.status(ModuleCatalog.ID_KILL_AURA);
+        check(killAuraFailed.state == ModuleRuntime.State.FAILED
+                        && killAuraFailed.reason.contains("tick:")
+                        && killAuraFailed.reason.contains("killAura-tick-boom"),
+                "killAura tick exception isolated with failed reason");
         check(f.scaffold.ticks == 1 && f.stealer.ticks == 1
                         && f.invManager.ticks == 1,
-                "modules after guarded killAura still tick");
+                "modules after failed killAura still tick");
+        check(f.host.faults.isEmpty(),
+                "killAura fault waits for recovery boundary");
         f.killAura.failTick = false;
+        int killAuraTicksBeforeRecover = f.killAura.ticks;
+        runtime.recoverDue();
+        check(runtime.status(ModuleCatalog.ID_KILL_AURA).state
+                        == ModuleRuntime.State.ENABLED,
+                "recoverDue restores next-tick killAura");
+        check(f.host.faults.size() == 1
+                        && f.host.faultReported(ModuleCatalog.ID_KILL_AURA, true),
+                "host moduleFault receives killAura reason with retry flag");
+        runtime.tick();
+        check(f.killAura.ticks == killAuraTicksBeforeRecover + 1,
+                "killAura ticks successfully after boundary recovery");
 
         f.hud.failRender = true;
         f.events.clear();
@@ -580,10 +603,14 @@ public final class ModuleCatalogTest {
         check(f.world.renders == 2 && f.names.renders == 2
                         && f.killAura.renders == 2,
                 "other modules render while hud failed");
-        check(runtime.recover(ModuleCatalog.ID_HUD),
-                "explicit recover succeeds");
-        check(f.hud.leaves == 1,
-                "recover invokes catalog reset hook (hud leaveWorld)");
+        runtime.recoverDue();
+        check(f.host.faults.size() == 2
+                        && f.host.faultReported(ModuleCatalog.ID_HUD, true),
+                "host moduleFault receives hud reason with retry flag");
+        check(f.hud.leaves == 1
+                        && runtime.status(ModuleCatalog.ID_HUD).state
+                        == ModuleRuntime.State.ENABLED,
+                "recoverDue invokes catalog reset hook and restores hud");
         f.hud.failRender = false;
         runtime.render(0.5f);
         check(f.hud.renders == 2
@@ -591,15 +618,33 @@ public final class ModuleCatalogTest {
                         == ModuleRuntime.State.ENABLED,
                 "recovered hud renders again");
 
+        f.hud.failRender = true;
+        runtime.render(0.5f);
+        check(runtime.status(ModuleCatalog.ID_HUD).state
+                        == ModuleRuntime.State.FAILED,
+                "second hud failure recorded");
+        check(f.host.faults.size() == 2,
+                "fault listener is not called outside boundary");
+        f.hud.failRender = false;
+        check(runtime.recover(ModuleCatalog.ID_HUD),
+                "explicit recover succeeds");
+        check(f.hud.leaves == 2,
+                "explicit recover invokes catalog reset hook again");
+        runtime.render(0.5f);
+        check(f.hud.renders == 4
+                        && runtime.status(ModuleCatalog.ID_HUD).state
+                        == ModuleRuntime.State.ENABLED,
+                "explicitly recovered hud renders again");
+
         f.events.clear();
-        int guardedBeforeSwitch = f.host.guarded.size();
+        int faultsBeforeSwitch = f.host.faults.size();
         runtime.enterWorld();
-        check(f.world.leaves == 1 && f.names.clears == 1 && f.hud.leaves == 2,
+        check(f.world.leaves == 1 && f.names.clears == 1 && f.hud.leaves == 3,
                 "direct world switch runs leave hooks on world/names/hud");
         check(f.stealer.resets == 1 && f.invManager.resets == 1,
                 "direct world switch resets inventory modules");
-        check(f.host.guarded.size() == guardedBeforeSwitch,
-                "in-world world switch skips out-of-world cleanup guards");
+        check(f.host.faults.size() == faultsBeforeSwitch,
+                "in-world world switch reports no module faults");
         check(f.events.toString().contains("stealer:reset")
                         && f.events.toString().contains("invManager:reset"),
                 "world switch reset hooks keep standard order");
@@ -723,6 +768,138 @@ public final class ModuleCatalogTest {
                 "Forge living-name stage runs world living hook only: " + f.events);
         check(f.world.livingNames == 1 && f.names.renders == 2,
                 "living-name cancellation does not double draw names");
+    }
+
+    private static void standardPolicyAndFaultBoundary() {
+        Fixture f = new Fixture();
+        ModuleRuntime runtime = ModuleCatalog.create(f.capabilities(), f.host);
+        runtime.enterWorld();
+
+        f.world.failTick = true;
+        runtime.tick();
+        f.world.failTick = false;
+        check(runtime.status(ModuleCatalog.ID_WORLD).state
+                        == ModuleRuntime.State.FAILED,
+                "world tick failure recorded");
+
+        f.names.failRender = true;
+        runtime.render(0.5f);
+        f.names.failRender = false;
+        check(runtime.status(ModuleCatalog.ID_NAMES).state
+                        == ModuleRuntime.State.FAILED,
+                "names render failure recorded");
+
+        f.killAura.failTick = true;
+        runtime.tick();
+        f.killAura.failTick = false;
+        check(runtime.status(ModuleCatalog.ID_KILL_AURA).state
+                        == ModuleRuntime.State.FAILED,
+                "killAura tick failure recorded");
+
+        f.hud.failRender = true;
+        runtime.render(0.5f);
+        f.hud.failRender = false;
+        check(runtime.status(ModuleCatalog.ID_HUD).state
+                        == ModuleRuntime.State.FAILED,
+                "hud render failure recorded");
+
+        f.scaffold.failTick = true;
+        runtime.tick();
+        f.scaffold.failTick = false;
+        check(runtime.status(ModuleCatalog.ID_SCAFFOLD).state
+                        == ModuleRuntime.State.FAILED,
+                "scaffold tick failure recorded");
+
+        runtime.tick(new Object());
+        check(runtime.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.FAILED
+                        && runtime.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.FAILED,
+                "invalid dispatch marks inventory modules failed");
+        check(f.host.faults.isEmpty(),
+                "no faults reported before recovery boundary");
+
+        runtime.recoverDue();
+        String[] nextTickIds = {ModuleCatalog.ID_WORLD, ModuleCatalog.ID_NAMES,
+                ModuleCatalog.ID_KILL_AURA, ModuleCatalog.ID_HUD,
+                ModuleCatalog.ID_SCAFFOLD};
+        for (String id : nextTickIds) {
+            check(runtime.status(id).state == ModuleRuntime.State.ENABLED
+                            && f.host.faultReported(id, true),
+                    "standard next-tick module auto recovers: " + id);
+        }
+        check(runtime.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.FAILED
+                        && runtime.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.FAILED,
+                "inventory modules stay failed until explicit recover");
+        check(f.host.faultReported(ModuleCatalog.ID_STEALER, false)
+                        && f.host.faultReported(ModuleCatalog.ID_INV_MANAGER, false),
+                "inventory module faults report explicit retry flag");
+        check(f.host.faults.size() == 7,
+                "recovery boundary reports each failed module once: " + f.host.faults);
+        check(f.stealer.resets == 0 && f.invManager.resets == 0,
+                "recovery boundary does not reset explicit inventory modules");
+
+        runtime.tick();
+        runtime.render(0.5f);
+        for (String id : nextTickIds) {
+            check(runtime.status(id).state == ModuleRuntime.State.ENABLED,
+                    "auto recovered standard module stays enabled: " + id);
+        }
+        check(runtime.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.FAILED,
+                "failed inventory module stays skipped");
+
+        check(runtime.recover(ModuleCatalog.ID_STEALER)
+                        && runtime.recover(ModuleCatalog.ID_INV_MANAGER),
+                "explicit recover clears inventory module failures");
+        check(f.stealer.resets == 1 && f.invManager.resets == 1,
+                "explicit inventory recover runs reset hooks");
+        check(runtime.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.ENABLED
+                        && runtime.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.ENABLED,
+                "explicit inventory recover restores enabled state");
+    }
+
+    private static void extraSpecsRemainExplicit() {
+        final Fixture f = new Fixture();
+        final boolean[] fail = {false};
+        ModuleRuntime.ModuleSpec tempHud = ModuleRuntime.ModuleSpec.builder("tempHud")
+                .requires(ModuleCatalog.CAP_HOST, ModuleCatalog.CAP_HUD)
+                .phase(ModuleRuntime.Phase.RENDER)
+                .factory(view -> new ModuleRuntime.Module() {
+                    @Override
+                    public void tick(ModuleRuntime.TickContext context) {
+                    }
+
+                    @Override
+                    public void render(ModuleRuntime.RenderContext context) {
+                        if (fail[0]) {
+                            throw new RuntimeException("temp-hud-boom");
+                        }
+                    }
+
+                    @Override
+                    public void reset() {
+                    }
+                }).build();
+        ModuleRuntime runtime = ModuleCatalog.create(f.capabilities(), f.host, tempHud);
+        runtime.enterWorld();
+        fail[0] = true;
+        runtime.render(0.5f);
+        check(runtime.status("tempHud").state == ModuleRuntime.State.FAILED,
+                "extra HUD failure isolated");
+        runtime.recoverDue();
+        check(runtime.status("tempHud").state == ModuleRuntime.State.FAILED
+                        && f.host.faultReported("tempHud", false),
+                "extra HUD defaults to explicit recovery");
+        fail[0] = false;
+        check(runtime.recover("tempHud")
+                        && runtime.status("tempHud").state
+                        == ModuleRuntime.State.ENABLED,
+                "extra HUD clears failure through explicit recover");
     }
 
     private static void legacyLowLevelPartialCapabilities() {

@@ -29,6 +29,15 @@ public final class ModuleRuntime {
         FAILED
     }
 
+    public enum Recovery {
+        EXPLICIT,
+        NEXT_TICK
+    }
+
+    public interface FaultListener {
+        void fault(String id, String reason, boolean retryNextTick);
+    }
+
     public interface Module {
         void tick(TickContext context);
 
@@ -147,6 +156,7 @@ public final class ModuleRuntime {
         final EnumSet<Phase> phases;
         final Runnable cleanup;
         final boolean enabled;
+        final Recovery recovery;
 
         private ModuleSpec(Builder builder) {
             this.id = builder.id;
@@ -156,6 +166,7 @@ public final class ModuleRuntime {
             this.phases = EnumSet.copyOf(builder.phases);
             this.cleanup = builder.cleanup;
             this.enabled = builder.enabled;
+            this.recovery = builder.recovery;
         }
 
         public static Builder builder(String id) {
@@ -169,6 +180,7 @@ public final class ModuleRuntime {
             private Factory factory;
             private Runnable cleanup;
             private boolean enabled = true;
+            private Recovery recovery = Recovery.EXPLICIT;
 
             private Builder(String id) {
                 this.id = id;
@@ -215,6 +227,14 @@ public final class ModuleRuntime {
                 return this;
             }
 
+            public Builder recovery(Recovery recovery) {
+                if (recovery == null) {
+                    throw new IllegalArgumentException("recovery");
+                }
+                this.recovery = recovery;
+                return this;
+            }
+
             public ModuleSpec build() {
                 if (id == null || id.trim().isEmpty()) {
                     throw new IllegalArgumentException("module id");
@@ -236,6 +256,7 @@ public final class ModuleRuntime {
         State state;
         String reason;
         String fault;
+        String reportedFault;
         boolean desiredEnabled;
 
         Entry(ModuleSpec spec) {
@@ -252,6 +273,7 @@ public final class ModuleRuntime {
     }
 
     private final Capabilities capabilities;
+    private final FaultListener faultListener;
     private final Thread owner = Thread.currentThread();
     private final Map<String, Entry> entries = new LinkedHashMap<String, Entry>();
     private boolean started;
@@ -261,10 +283,15 @@ public final class ModuleRuntime {
     private long frameCount;
 
     public ModuleRuntime(Capabilities capabilities) {
+        this(capabilities, null);
+    }
+
+    public ModuleRuntime(Capabilities capabilities, FaultListener faultListener) {
         if (capabilities == null) {
             throw new IllegalArgumentException("capabilities");
         }
         this.capabilities = capabilities;
+        this.faultListener = faultListener;
     }
 
     private void requireOwner() {
@@ -308,6 +335,7 @@ public final class ModuleRuntime {
         started = true;
         generation++;
         for (Entry entry : entries.values()) {
+            entry.reportedFault = null;
             if (!entry.desiredEnabled) {
                 entry.fault = null;
                 entry.state = State.DISABLED;
@@ -553,6 +581,53 @@ public final class ModuleRuntime {
     }
 
     /**
+     * Single recovery boundary for host client ticks: reports FAILED entries once
+     * per changed reason and applies NEXT_TICK recovery when configured.
+     */
+    public void recoverDue() {
+        requireOwner();
+        if (!started || !worldActive) {
+            return;
+        }
+        for (Entry entry : entries.values()) {
+            if (entry.state == State.ENABLED) {
+                entry.reportedFault = null;
+                continue;
+            }
+            if (entry.state != State.FAILED) {
+                continue;
+            }
+            String reason = entry.reason;
+            if (reason == null ? entry.reportedFault != null
+                    : !reason.equals(entry.reportedFault)) {
+                entry.reportedFault = reason;
+                notifyFault(entry.spec.id, reason,
+                        entry.spec.recovery == Recovery.NEXT_TICK);
+            }
+            if (entry.spec.recovery == Recovery.NEXT_TICK
+                    && entry.desiredEnabled) {
+                if (entry.module == null) {
+                    createIfSupported(entry);
+                } else {
+                    resetFailed(entry, "recover");
+                }
+            }
+        }
+    }
+
+    private void notifyFault(String id, String reason, boolean retryNextTick) {
+        if (faultListener == null) {
+            return;
+        }
+        try {
+            faultListener.fault(id, reason, retryNextTick);
+        } catch (RuntimeException ignored) {
+            // 监听器异常不得中断恢复或向外传播。
+            // Listener failures must not interrupt recovery or escape.
+        }
+    }
+
+    /**
      * Explicit recovery for a failed/unsupported module; failures stay skipped until this.
      */
     public boolean recover(String id) {
@@ -586,6 +661,7 @@ public final class ModuleRuntime {
         for (Entry entry : entries.values()) {
             Module module = entry.module;
             entry.module = null;
+            entry.reportedFault = null;
             if (module == null) {
                 entry.fault = null;
                 entry.state = State.DISABLED;

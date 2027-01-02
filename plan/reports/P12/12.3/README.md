@@ -363,7 +363,7 @@
 - 已新增 `probe/fabric/1.21.11/HudOverlay.java`，由 `Host` 在现有 fixture markers/FrameLog 之后调用；仅 `NOCTURNE_STATE` 设置时启用产品 HUD，未设置时保持旧行为。
 - 已接入 7 个组件：Target HUD（准星 `class_3966` 实体，回退自身玩家；显示玩家名/血量/上限/护甲/食物）、ArrayList（模块开关）、Keybinds（`hud-keybinds.conf`，默认 menu/editor/language）、Keystrokes（GLFW 实时按键）、Potions（真实状态效果）、Notifications、Inventory（36 格真实物品栏）。HUD 编辑器 UI 未接入。
 - `probe/fabric/build.sh` 已加入 `probe/hud/*` 纯模型与 `HudOverlay.java` 编译；针对 1.21.11 缓存及 Fabric Loader 基线 mapped 目录离线编译 PASS（`/tmp/fabric-12111-hud-build.log`），未启动游戏/桌面。
-- 真机验证 2026-12-26 PASS（`evidence/fabric-hud-1.21.11-2026-12-26/summary.md`）：Target HUD、ArrayList、Keybinds、Keystrokes、Inventory 36 格、Notifications PASS；Potions 面板显示 "No effects"，带效果列表未覆盖（`/effect` 虚拟键盘输入失败）；Markers/FrameLog PASS（6064 行、targets=3）；无崩溃/异常栈。HUD 编辑器 UI 未接入；其他 Fabric/Forge 版本未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
+- 真机验证 2026-12-26 PASS（`evidence/fabric-hud-1.21.11-2026-12-26/summary.md`）：Target HUD、ArrayList、Keybinds、Keystrokes、Inventory 36 格、Notifications PASS；Potions 面板显示 "No effects"，带效果列表未覆盖（`/effect` 虚拟键盘输入失败；该缺口已由 2027-01-02 补测覆盖，仅限 Fabric 1.21.11 HUD Potions，见文末）；Markers/FrameLog PASS（6064 行、targets=3）；无崩溃/异常栈。HUD 编辑器 UI 未接入；其他 Fabric/Forge 版本未接线；P12.3 矩阵结论不变（仍 BLOCKED）。
 
 ## 2026-12-26 Fabric 1.21.11 世界层接线进度（真机 PASS）
 
@@ -765,3 +765,8 @@
 - Fabric 1.21.1 弓箭弹射物清除修复 PASS（`evidence/p12-bow-2027-01-01/{fabric,fabric-rerun3}/summary.md`）：共享 `ProjectileLifecycle`/`GroundProbe` 接入 11 个 Fabric `WorldBindings`，1.21.1 箭 `class_1667` 命中墙后约 1s 记录 `traj preview cleared (projectile ended)`、终点框消失；近墙箭与雪球回归 PASS；无箭拉弓不发射/不消耗仍显示持弓预览；Forge 1.8.9 对照 `evidence/p12-bow-2027-01-01/forge/summary.md` PASS。其他 Fabric 版本未逐版本真机。
 - Fabric 1.21.1 共享 HUD 编辑器 PASS（`evidence/fabric-hud-editor-2027-01-01/rerun/summary.md`）：F7 打开、真实鼠标拖动 Inventory HUD 保存位置、方向键/G/R/层序、Ctrl+S、单次 Esc 取消且不打开 Game Menu、关闭后鼠标捕获恢复且不暂停、重启后布局持久化并可 F7 重开；其他 Fabric 版本未接入该编辑器。首轮 FAIL（`evidence/fabric-hud-editor-2027-01-01/summary.md`）为回调/坐标路径问题，由 rerun 取代。
 - 仍缺：其他 Fabric 版本弹射物/编辑器真机、箭落地/自然 despawn/水面/生物命中、编辑器 Keystrokes/Target/Notifications 等组件操作与像素级 parity；P12.3 仍非 PASS。
+
+## 2027-01-02 Fabric 1.21.11 HUD Potions 带实际效果列表补测（PASS，仅限该版本 HUD Potions）
+
+- 证据 `evidence/p12-hud-potions-12111-2027-01-02/summary.md`：Fabric 1.21.11 产品路径真实输入 `/effect give @s minecraft:speed 120` / `minecraft:night_vision 120` 后 HUD Potions 同时显示 `Night Vision 2:00 / Speed 1:59`（`06-hud-two-effects.png`），`hudPotions` request/ack `active`；清除 Speed 后仅 Night Vision（`08-hud-after-clear-speed.png`）；关闭 `hudPotions` 面板消失（`09`）、重开恢复（`10`）；清除全部效果后 `No effects`（`11`/`12`），ack 转 `idle`（`ack-final.txt`）；日志 241 行无 `module fault`/`FATAL`/`IllegalStateException`/`tick fault`/`NPE`（4 ERROR/15 Exception 为既有环境告警，早期错误命令来自输入工具，summary 如实记录）；该版本无 potion 计数日志行，效果计数由 ack+截图确认。产物 `~/.cache/nocturne-fabric-p00/1.21.11/probe.jar` 310503B/sha256 `6beba68425cde817290760c5da2dd4a4dc02ab505a4c93ca7d0d217cbc27022e`。
+- 范围/未覆盖：仅 Fabric 1.21.11 HUD Potions 单人场景，不外推其他版本/加载器/多人/性能；2026-12-26 历史记录中的 Potions 带效果列表缺口已被本补测覆盖，P12.3 其他缺口不缩小、仍非 PASS，P15.2 仍 PARTIAL / P15.3 仍 BLOCKED，不得报告 `PROJECT_COMPLETE`。

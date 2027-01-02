@@ -1,0 +1,36 @@
+[
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000012 hudPotions 1 true",
+  "ack": "1 56a3a000-0000-4000-8000-000000000012 hudPotions 1 true\nactive 9486560826025",
+  "context": "two effects active (Speed, Night Vision)"
+ },
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000012 hudArrayList 2 true",
+  "ack": "1 56a3a000-0000-4000-8000-000000000012 hudArrayList 2 true\nidle 9486665707970"
+ },
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000012 hudTarget 3 true",
+  "ack": "1 56a3a000-0000-4000-8000-000000000012 hudTarget 3 true\nactive 9486763685898"
+ },
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000012 hudKeystrokes 4 true",
+  "ack": "1 56a3a000-0000-4000-8000-000000000012 hudKeystrokes 4 true\nactive 9486866039372"
+ },
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000012 hudInventory 5 true",
+  "ack": "1 56a3a000-0000-4000-8000-000000000012 hudInventory 5 true\nactive 9486963760629"
+ },
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000012 hudPotions 6 false",
+  "ack": "1 56a3a000-0000-4000-8000-000000000012 hudPotions 6 false\n9605061468472"
+ },
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000012 hudPotions 7 true",
+  "ack": "1 56a3a000-0000-4000-8000-000000000012 hudPotions 7 true\nactive 9619767914855",
+  "context": "Night Vision still active"
+ },
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000012 hudPotions 7 true (after /effect clear)",
+  "ack": "1 56a3a000-0000-4000-8000-000000000012 hudPotions 7 true\nidle 9632339887777"
+ }
+]

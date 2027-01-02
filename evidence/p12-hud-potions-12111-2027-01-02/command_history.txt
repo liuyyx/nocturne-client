@@ -1,0 +1,9 @@
+/effect give @s minecraft:speed 30
+/effect give @s minecraft:night_vision 60
+/effect give @s minecraft:speed 1z0
+/effect give @s minecraft:night_vision 1x0
+/effect give @s minecraft:speed l20
+/effect give @s minecraft:speed 120
+/effect give @s minecraft:night_vision 120
+/effect clear @s minecraft:speed
+/effect clear @s minecraft:night_vision

@@ -173,8 +173,8 @@ public final class HudPresenter {
                 keybinds.add("language", "Language", "F9");
             }
         }
-        // Fabric 尚未实现 HUD 编辑器/语言切换，不广告这些键位。
-        // Fabric does not implement the HUD editor or language switch yet; do not advertise them.
+        // Fabric 仅 1.21.1 与 1.21.11 已接入共享 HUD 编辑器/语言切换；其他 Fabric 版本尚未接入，不广告这些键位。
+        // Only Fabric 1.21.1 and 1.21.11 provide the shared HUD editor/language switch; other Fabric versions do not advertise them yet.
     }
 
     public void render(int width, int height) {

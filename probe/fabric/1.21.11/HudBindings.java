@@ -18,7 +18,7 @@ final class HudBindings implements HudCapabilities.Context,
     private final Settings settings;
     private final InventoryRuntime runtime;
     private final Path stateDir;
-    private final boolean chinese;
+    private boolean chinese;
 
     HudBindings(Host host, class_310 game, Settings settings, InventoryRuntime runtime) {
         this.host = host;
@@ -115,6 +115,18 @@ final class HudBindings implements HudCapabilities.Context,
     @Override
     public boolean chinese() {
         return chinese;
+    }
+
+    void toggleChinese() {
+        chinese = !chinese;
+        System.out.println("[Nocturne] hud language " + (chinese ? "zh" : "en"));
+    }
+
+    @Override
+    public boolean supportsEditor() {
+        // 仅产品路径（settings != null）开启共享 HUD 编辑器；fixture/legacy 不创建 HudBindings。
+        // Editor capability is product-only (settings != null); fixture/legacy never creates HudBindings.
+        return settings != null;
     }
 
     @Override

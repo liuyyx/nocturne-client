@@ -1,0 +1,17 @@
+[
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000013 worldTraj 1 true",
+  "ack": "1 56a3a000-0000-4000-8000-000000000013 worldTraj 1 true\nactive 10259401103311",
+  "context": "bow held, ARROW trajectory preview present"
+ },
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000013 worldTraj 1 true",
+  "ack": "1 56a3a000-0000-4000-8000-000000000013 worldTraj 1 true\nidle 10320720381697",
+  "context": "re-sent after snowball cleared; arrow item slot selected (no trajectory preview)"
+ },
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000013 worldTraj 2 false",
+  "ack": "1 56a3a000-0000-4000-8000-000000000013 worldTraj 2 false\n10320889072026",
+  "context": "disable; log traj preview cleared (disabled)"
+ }
+]

@@ -762,11 +762,16 @@
 
 ## 2027-01-01 Fabric 弓箭弹射物清除修复与 HUD 编辑器（PASS，P12.3 仍非 PASS）
 
-- Fabric 1.21.1 弓箭弹射物清除修复 PASS（`evidence/p12-bow-2027-01-01/{fabric,fabric-rerun3}/summary.md`）：共享 `ProjectileLifecycle`/`GroundProbe` 接入 11 个 Fabric `WorldBindings`，1.21.1 箭 `class_1667` 命中墙后约 1s 记录 `traj preview cleared (projectile ended)`、终点框消失；近墙箭与雪球回归 PASS；无箭拉弓不发射/不消耗仍显示持弓预览；Forge 1.8.9 对照 `evidence/p12-bow-2027-01-01/forge/summary.md` PASS。其他 Fabric 版本未逐版本真机。
+- Fabric 1.21.1 弓箭弹射物清除修复 PASS（`evidence/p12-bow-2027-01-01/{fabric,fabric-rerun3}/summary.md`）：共享 `ProjectileLifecycle`/`GroundProbe` 接入 11 个 Fabric `WorldBindings`，1.21.1 箭 `class_1667` 命中墙后约 1s 记录 `traj preview cleared (projectile ended)`、终点框消失；近墙箭与雪球回归 PASS；无箭拉弓不发射/不消耗仍显示持弓预览；Forge 1.8.9 对照 `evidence/p12-bow-2027-01-01/forge/summary.md` PASS。其他 Fabric 版本未逐版本真机（其中 Fabric 1.21.11 已由 2027-01-02 补测覆盖，仅限该版本单人近墙箭/雪球，见文末；其他 Fabric 版本仍未测）。
 - Fabric 1.21.1 共享 HUD 编辑器 PASS（`evidence/fabric-hud-editor-2027-01-01/rerun/summary.md`）：F7 打开、真实鼠标拖动 Inventory HUD 保存位置、方向键/G/R/层序、Ctrl+S、单次 Esc 取消且不打开 Game Menu、关闭后鼠标捕获恢复且不暂停、重启后布局持久化并可 F7 重开；其他 Fabric 版本未接入该编辑器。首轮 FAIL（`evidence/fabric-hud-editor-2027-01-01/summary.md`）为回调/坐标路径问题，由 rerun 取代。
-- 仍缺：其他 Fabric 版本弹射物/编辑器真机、箭落地/自然 despawn/水面/生物命中、编辑器 Keystrokes/Target/Notifications 等组件操作与像素级 parity；P12.3 仍非 PASS。
+- 仍缺：其他 Fabric 版本弹射物/编辑器真机（Fabric 1.21.11 弹射物近墙清除已由 2027-01-02 补测覆盖，仅限该版本单人近墙箭/雪球；其他 Fabric 版本仍未测）、箭落地/自然 despawn/水面/生物命中、编辑器 Keystrokes/Target/Notifications 等组件操作与像素级 parity；P12.3 仍非 PASS。
 
 ## 2027-01-02 Fabric 1.21.11 HUD Potions 带实际效果列表补测（PASS，仅限该版本 HUD Potions）
 
 - 证据 `evidence/p12-hud-potions-12111-2027-01-02/summary.md`：Fabric 1.21.11 产品路径真实输入 `/effect give @s minecraft:speed 120` / `minecraft:night_vision 120` 后 HUD Potions 同时显示 `Night Vision 2:00 / Speed 1:59`（`06-hud-two-effects.png`），`hudPotions` request/ack `active`；清除 Speed 后仅 Night Vision（`08-hud-after-clear-speed.png`）；关闭 `hudPotions` 面板消失（`09`）、重开恢复（`10`）；清除全部效果后 `No effects`（`11`/`12`），ack 转 `idle`（`ack-final.txt`）；日志 241 行无 `module fault`/`FATAL`/`IllegalStateException`/`tick fault`/`NPE`（4 ERROR/15 Exception 为既有环境告警，早期错误命令来自输入工具，summary 如实记录）；该版本无 potion 计数日志行，效果计数由 ack+截图确认。产物 `~/.cache/nocturne-fabric-p00/1.21.11/probe.jar` 310503B/sha256 `6beba68425cde817290760c5da2dd4a4dc02ab505a4c93ca7d0d217cbc27022e`。
 - 范围/未覆盖：仅 Fabric 1.21.11 HUD Potions 单人场景，不外推其他版本/加载器/多人/性能；2026-12-26 历史记录中的 Potions 带效果列表缺口已被本补测覆盖，P12.3 其他缺口不缩小、仍非 PASS，P15.2 仍 PARTIAL / P15.3 仍 BLOCKED，不得报告 `PROJECT_COMPLETE`。
+
+## 2027-01-02 Fabric 1.21.11 弹射物轨迹清除补测（PASS，仅限该版本单人近墙箭/雪球）
+
+- 证据 `evidence/p12-bow-12111-2027-01-02/summary.md`：产物 `~/.cache/nocturne-fabric-p00/1.21.11/probe.jar` 310503B/sha256 `6beba68425cde817290760c5da2dd4a4dc02ab505a4c93ca7d0d217cbc27022e`（与 R5.6 构建一致）。持弓日志 `traj preview kind=ARROW axis=z ticks=2 ...`（`client.log:269`），满蓄力发射箭数 64→63，命中近墙后 `traj preview cleared (projectile ended)`（`client.log:270`），截图终点框/轨迹线消失无残留（`01`–`04`）；雪球 `traj preview kind=SNOWBALL axis=z ticks=5 ...`（`client.log:274`），投掷雪球 16→15，命中/结束后 `traj preview cleared (projectile ended)`（`client.log:275`），无残留（`05`–`07`）；关闭 `worldTraj` 后 `traj preview cleared (disabled)`（`client.log:276`），HUD 出现 `Trajectories disabled` 且无预览（`09`；未重测活动预览中途关闭）。日志 277 行无 `module fault`/`FATAL`/`IllegalStateException`/`tick fault`/`NPE`/`traj preview unavailable`（4 ERROR/15 Exception 为既有环境告警，早期错误命令/误传送未加载区块为测试操作，summary 如实记录）。
+- 范围/未覆盖：仅 Fabric 1.21.11 单人近墙箭/雪球，不外推其他 Fabric 版本/加载器、多人、长距离抛物线、末影珍珠/鸡蛋、性能与稳定性；2027-01-01 记录中的 Fabric 1.21.11 弹射物缺口已由本补测覆盖，其他 Fabric 版本仍未测，P12.3 仍非 PASS，P15.2 仍 PARTIAL / P15.3 仍 BLOCKED，不得报告 `PROJECT_COMPLETE`。

@@ -1,0 +1,21 @@
+/gamemode survival s
+/clear s
+/fill -3 150 -3 3 150 3 minecraft:stoe
+/fill -3 151 8 3 154 8 minecraft:stoe
+/tp @s 0.5 151 0.5 00
+/give @s minecraft:bow1
+/give @s minecraft:arrow 4
+/gamemode survival @s
+/clear @s
+/fill -3 150 -3 3 150 3 minecraft:stone
+/fill -3 151 8 3 154 8 minecraft:stone
+/tp @s 0.5 151 0.5 0 0
+/give @s minecraft:bow 1
+/gamemode survival @s
+/clear @s
+/fill -29 100 279 -23 100 285 minecraft:stone
+/fill -29 101 289 -23 104 289 minecraft:stone
+/tp @s -26.5 101 281.5 0 0
+/give @s minecraft:bow 1
+/give @s minecraft:arrow 64
+/give @s minecraft:snowball 16

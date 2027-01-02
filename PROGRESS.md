@@ -4,11 +4,13 @@
 
 ## Current task
 
-P12.3 Fabric 1.21.11 HUD Potions 带实际效果列表补测完成（2027-01-02，真机 PASS，证据 `evidence/p12-hud-potions-12111-2027-01-02/summary.md`；仅限 Fabric 1.21.11 HUD Potions 单人场景，不外推其他版本/缺口，P12.3 仍非 PASS）；R5.6 已完成（代码/验证/审查/隔离桌面 smoke，见 Done 历史条目）；P15.2 仍 PARTIAL / P15.3 仍 BLOCKED，不得报告 `PROJECT_COMPLETE`；后续待主 Agent 派工。
+P12.3 Fabric 1.21.11 弹射物轨迹清除补测完成（2027-01-02，真机 PASS，证据 `evidence/p12-bow-12111-2027-01-02/summary.md`；仅限 Fabric 1.21.11 单人近墙箭/雪球，不外推其他版本/场景，P12.3 仍非 PASS）；Potions 补测已完成（见 Done 历史条目）；R5.6 已完成（代码/验证/审查/隔离桌面 smoke）；P15.2 仍 PARTIAL / P15.3 仍 BLOCKED，不得报告 `PROJECT_COMPLETE`；后续待主 Agent 派工。
 
 Forge 1.8.9 product integration: GUI settings -> persisted `gui.conf` -> Bridge IPC -> Java `Settings` -> module adapters -> game effect -> ack/status.
 
 ## Done in this integration pass
+
+- P12.3 Fabric 1.21.11 弹射物轨迹清除补测（2027-01-02，真机 PASS，仅限该版本单人近墙箭/雪球）：`evidence/p12-bow-12111-2027-01-02/summary.md`（产物 `~/.cache/nocturne-fabric-p00/1.21.11/probe.jar` 310503B/sha256 `6beba68425cde817290760c5da2dd4a4dc02ab505a4c93ca7d0d217cbc27022e`，与 R5.6 构建一致）。持弓 `traj preview kind=ARROW axis=z ticks=2 ...`（`client.log:269`），满蓄力发射箭数 64→63，命中近墙后 `traj preview cleared (projectile ended)`（`client.log:270`），截图终点框/轨迹线消失无残留（`01`–`04`）；雪球 `traj preview kind=SNOWBALL axis=z ticks=5 ...`（`client.log:274`），投掷雪球 16→15，命中/结束后 `traj preview cleared (projectile ended)`（`client.log:275`），无残留（`05`–`07`）；关闭 `worldTraj` 后 `traj preview cleared (disabled)`（`client.log:276`），HUD 出现 `Trajectories disabled` 无预览（`09`；未重测活动预览中途关闭）。日志 277 行无 `module fault`/`FATAL`/`IllegalStateException`/`tick fault`/`NPE`/`traj preview unavailable`（4 ERROR/15 Exception 为既有离线资源/认证/Narrator/Realms 环境告警，早期错误命令/误传送未加载区块为测试操作，summary 已如实记录）。未覆盖：仅 Fabric 1.21.11 单人近墙箭/雪球，其他版本/加载器/长距离/末影珍珠/鸡蛋/多人/性能未测；P12.3 其他缺口不缩小、仍非 PASS，P15.2 仍 PARTIAL / P15.3 仍 BLOCKED，不得报告 `PROJECT_COMPLETE`。
 
 - P12.3 Fabric 1.21.11 HUD Potions 带实际效果列表补测（2027-01-02，真机 PASS，仅限该版本 HUD Potions）：`evidence/p12-hud-potions-12111-2027-01-02/summary.md`（产物 `~/.cache/nocturne-fabric-p00/1.21.11/probe.jar` 310503B/sha256 `6beba68425cde817290760c5da2dd4a4dc02ab505a4c93ca7d0d217cbc27022e`，与 `/tmp/nocturne-r5.6/logs/fabric-all.log:11` 一致）。隔离桌面真实输入 `/effect give @s minecraft:speed 120`、`minecraft:night_vision 120` 后 HUD Potions 同时显示 `Night Vision 2:00 / Speed 1:59`（`06-hud-two-effects.png`），`hudPotions` ack `active`；清除 Speed 后仅 Night Vision（`08-hud-after-clear-speed.png`）；关闭 `hudPotions` 面板消失（`09`）、重开恢复（`10`）；清除全部效果后 `No effects`（`11`/`12`），ack 转 `idle`（`ack-final.txt`）；日志 241 行 `module fault`/`FATAL`/`IllegalStateException`/`tick fault`/`NPE` 均 0（4 ERROR/15 Exception 为既有离线资源/认证/Narrator/Realms 环境告警，早期错误命令来自输入工具，summary 已如实记录）；该版本无 potion 计数日志行，效果计数由 ack+截图确认。未覆盖：仅 Fabric 1.21.11 HUD Potions 单人场景，其他版本/加载器/多人/性能与稳定性未测；P12.3 其他缺口不缩小、仍非 PASS，P15.2 仍 PARTIAL / P15.3 仍 BLOCKED，不得报告 `PROJECT_COMPLETE`。
 

@@ -222,19 +222,7 @@ public final class Probe extends Markers implements ModuleCatalog.HostHooks {
         frameLog = FrameLog.open(settings == null || System.getenv("NOCTURNE_FRAMES") != null);
         inventoryBindings = new InventoryBindings(game, world, player, screenOpen, local);
         inventoryRuntime = new InventoryRuntime(inventoryBindings,
-                new InventoryCapabilities.Sink() {
-                    @Override
-                    public void runtime(String id, String token) {
-                        if (settings != null) {
-                            settings.runtime(id, token);
-                        }
-                    }
-
-                    @Override
-                    public void log(String message) {
-                        System.out.println(message);
-                    }
-                });
+                HostInventoryWiring.sink(settings));
         boolean hudProduct = settings != null
                 && System.getenv("NOCTURNE_HUD_SCENARIO") == null
                 && System.getenv("NOCTURNE_HUD_TARGET") == null;
@@ -276,79 +264,13 @@ public final class Probe extends Markers implements ModuleCatalog.HostHooks {
         if (settings != null) {
             stealerBindings = new StealerBindings(game, settings, inventoryRuntime);
             stealerPresenter = new StealerPresenter(stealerBindings,
-                    new StealerCapabilities.RuntimeBridge() {
-                        @Override
-                        public long generation() {
-                            return inventoryRuntime.generation();
-                        }
-
-                        @Override
-                        public boolean pendingConfirmation() {
-                            return inventoryRuntime.pendingConfirmation();
-                        }
-
-                        @Override
-                        public boolean take(int slot, long expectedGeneration) {
-                            return inventoryRuntime.submit(InventoryRuntime.Owner.STEALER,
-                                    expectedGeneration, InventoryRuntime.WriteAction.TAKE,
-                                    slot, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
-                        }
-
-                        @Override
-                        public boolean close(long expectedGeneration) {
-                            return inventoryRuntime.submit(InventoryRuntime.Owner.STEALER,
-                                    expectedGeneration, InventoryRuntime.WriteAction.CLOSE,
-                                    -1, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
-                        }
-
-                        @Override
-                        public void state(String token) {
-                            inventoryRuntime.reportModuleToken(
-                                    InventoryRuntime.Module.STEALER, token);
-                        }
-                    });
-            inventoryRuntime.registerReset(InventoryRuntime.Module.STEALER,
-                    stealerPresenter::resetAfterFault);
+                    HostInventoryWiring.stealerBridge(inventoryRuntime));
             System.out.println("[Nocturne] stealer registered");
             invManagerBindings = new InvManagerBindings(game, settings, inventoryRuntime);
             invManagerPresenter = new InvManagerPresenter(invManagerBindings,
-                    new InvManagerCapabilities.RuntimeBridge() {
-                        @Override
-                        public long generation() {
-                            return inventoryRuntime.generation();
-                        }
-
-                        @Override
-                        public boolean pendingConfirmation() {
-                            return inventoryRuntime.pendingConfirmation();
-                        }
-
-                        @Override
-                        public boolean click(int slot, int button, int mode,
-                                long expectedGeneration) {
-                            return inventoryRuntime.submit(InventoryRuntime.Owner.INV_MANAGER,
-                                    expectedGeneration, InventoryRuntime.WriteAction.CLICK,
-                                    slot, button, mode) == InventoryRuntime.WriteResult.ACCEPTED;
-                        }
-
-                        @Override
-                        public boolean click(int slot, int button, int mode,
-                                long expectedGeneration,
-                                nocturne.player.InvManager.Stack[] expectedPlayer) {
-                            return inventoryRuntime.submit(InventoryRuntime.Owner.INV_MANAGER,
-                                    expectedGeneration, InventoryRuntime.WriteAction.CLICK,
-                                    slot, button, mode, expectedPlayer)
-                                    == InventoryRuntime.WriteResult.ACCEPTED;
-                        }
-
-                        @Override
-                        public void state(String token) {
-                            inventoryRuntime.reportModuleToken(
-                                    InventoryRuntime.Module.INV_MANAGER, token);
-                        }
-                    });
-            inventoryRuntime.registerReset(InventoryRuntime.Module.INV_MANAGER,
-                    invManagerPresenter::resetAfterFault);
+                    HostInventoryWiring.invManagerBridge(inventoryRuntime));
+            HostInventoryWiring.registerResets(inventoryRuntime,
+                    stealerPresenter::resetAfterFault, invManagerPresenter::resetAfterFault, null);
             System.out.println("[Nocturne] invmanager registered");
         } else {
             if ("1".equals(System.getenv("NOCTURNE_STEALER"))) {
@@ -625,7 +547,8 @@ public final class Probe extends Markers implements ModuleCatalog.HostHooks {
             }
             return;
         }
-        boolean down = Keyboard.isKeyDown(Keyboard.KEY_N);
+        boolean down = Keyboard.isKeyDown(Keyboard.KEY_N)
+                && (settings == null || "1".equals(System.getenv("NOCTURNE_FIXTURE")));
         if (down && !held) {
             toggleNames();
         }
@@ -876,13 +799,7 @@ public final class Probe extends Markers implements ModuleCatalog.HostHooks {
 
     @Override
     public void moduleFault(String id, String reason, boolean retryNextTick) {
-        String message = "[Nocturne] " + id + " module fault: " + reason
-                + (retryNextTick ? " (retry next tick)" : "");
-        if (inventoryRuntime != null) {
-            inventoryRuntime.logLine(message);
-        } else {
-            System.out.println(message);
-        }
+        HostInventoryWiring.logFault(inventoryRuntime, id, reason, retryNextTick);
     }
 
     private float nameScaleFactor() {

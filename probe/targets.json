@@ -83,7 +83,9 @@
       "probe/host/OverlayController.java",
       "probe/host/OverlayKeyCodes.java",
       "probe/host/OverlayFocusGuard.java",
-      "probe/host/ModuleRuntime.java"
+      "probe/host/ModuleRuntime.java",
+      "probe/host/HostInventoryWiring.java",
+      "probe/host/ModuleHostLoop.java"
     ],
     "combat": [
       "probe/combat/KillAura.java"
@@ -5183,6 +5185,7 @@
         "probe/forge189/ScaffoldBindings.java",
         "probe/forge189/StealerBindings.java",
         "probe/forge189/WorldBindings.java",
+        "probe/host/HostInventoryWiring.java",
         "probe/host/HudCapabilities.java",
         "probe/host/HudPresenter.java",
         "probe/host/InvManagerCapabilities.java",
@@ -5196,7 +5199,8 @@
         "probe/host/StealerCapabilities.java",
         "probe/host/StealerPresenter.java",
         "probe/host/WorldCapabilities.java",
-        "probe/host/WorldPresenter.java"
+        "probe/host/WorldPresenter.java",
+        "probe/world/CameraClip.java"
       ],
       "jdk": 8,
       "release": 8,

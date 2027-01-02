@@ -38,7 +38,7 @@ public final class Host extends Markers implements ClientModInitializer,
     private InventoryTickRunner tickRunner;
     private List<InventoryTickRunner.Task> tickTasks;
     private ModuleRuntime modules;
-    private Object moduleWorld;
+    private ModuleHostLoop moduleLoop = new ModuleHostLoop(null);
     private Object world;
     private Object inventoryObservedWorld;
     private long generation;
@@ -71,32 +71,10 @@ public final class Host extends Markers implements ClientModInitializer,
         if (settings != null) {
             inventoryBindings = new InventoryBindings(game);
             final InventoryRuntime runtime = new InventoryRuntime(inventoryBindings,
-                    new InventoryCapabilities.Sink() {
-                        @Override
-                        public void runtime(String id, String token) {
-                            settings.runtime(id, token);
-                        }
-
-                        @Override
-                        public void log(String message) {
-                            System.out.println(message);
-                        }
-                    });
+                    HostInventoryWiring.sink(settings));
             inventoryRuntime = runtime;
             hud = new HudPresenter(new HudBindings(this, game, settings, runtime),
-                    new HudCapabilities.InventoryGuard() {
-                        @Override
-                        public boolean inventoryFaulted() {
-                            return runtime.isFaulted(
-                                    InventoryRuntime.Module.HUD_INVENTORY);
-                        }
-
-                        @Override
-                        public void inventoryFault(RuntimeException error) {
-                            runtime.fault(InventoryRuntime.Module.HUD_INVENTORY,
-                                    error, null);
-                        }
-                    });
+                    HostInventoryWiring.hudGuard(runtime));
             overlayController = new OverlayController(settings, new OverlayFocusGuard(
                     () -> game.field_1690.field_1837,
                     value -> {
@@ -112,100 +90,24 @@ public final class Host extends Markers implements ClientModInitializer,
             killAura = new KillAuraPresenter(new KillAuraBindings(this, game, settings));
             scaffold = new ScaffoldPresenter(new ScaffoldBindings(game, settings));
             stealer = new StealerPresenter(new StealerBindings(game, settings, runtime),
-                    new StealerCapabilities.RuntimeBridge() {
-                        @Override
-                        public long generation() {
-                            return runtime.generation();
-                        }
-
-                        @Override
-                        public boolean pendingConfirmation() {
-                            return runtime.pendingConfirmation();
-                        }
-
-                        @Override
-                        public boolean take(int slot, long expectedGeneration) {
-                            return runtime.submit(InventoryRuntime.Owner.STEALER,
-                                    expectedGeneration, InventoryRuntime.WriteAction.TAKE,
-                                    slot, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
-                        }
-
-                        @Override
-                        public boolean close(long expectedGeneration) {
-                            return runtime.submit(InventoryRuntime.Owner.STEALER,
-                                    expectedGeneration, InventoryRuntime.WriteAction.CLOSE,
-                                    -1, 0, 0) == InventoryRuntime.WriteResult.ACCEPTED;
-                        }
-
-                        @Override
-                        public void state(String token) {
-                            runtime.reportModuleToken(
-                                    InventoryRuntime.Module.STEALER, token);
-                        }
-                    });
+                    HostInventoryWiring.stealerBridge(runtime));
             invManager = new InvManagerPresenter(
                     new InvManagerBindings(game, settings, runtime),
-                    new InvManagerCapabilities.RuntimeBridge() {
-                        @Override
-                        public long generation() {
-                            return runtime.generation();
-                        }
-
-                        @Override
-                        public boolean pendingConfirmation() {
-                            return runtime.pendingConfirmation();
-                        }
-
-                        @Override
-                        public boolean click(int slot, int button, int mode,
-                                long expectedGeneration) {
-                            return runtime.submit(InventoryRuntime.Owner.INV_MANAGER,
-                                    expectedGeneration,
-                                    InventoryRuntime.WriteAction.CLICK,
-                                    slot, button, mode)
-                                    == InventoryRuntime.WriteResult.ACCEPTED;
-                        }
-
-                        @Override
-                        public boolean click(int slot, int button, int mode,
-                                long expectedGeneration,
-                                nocturne.player.InvManager.Stack[] expectedPlayer) {
-                            return runtime.submit(InventoryRuntime.Owner.INV_MANAGER,
-                                    expectedGeneration,
-                                    InventoryRuntime.WriteAction.CLICK,
-                                    slot, button, mode, expectedPlayer)
-                                    == InventoryRuntime.WriteResult.ACCEPTED;
-                        }
-
-                        @Override
-                        public void state(String token) {
-                            runtime.reportModuleToken(
-                                    InventoryRuntime.Module.INV_MANAGER, token);
-                        }
-                    });
-            runtime.registerReset(InventoryRuntime.Module.STEALER,
-                    stealer::resetAfterFault);
-            runtime.registerReset(InventoryRuntime.Module.INV_MANAGER,
-                    invManager::resetAfterFault);
-            runtime.registerReset(InventoryRuntime.Module.HUD_INVENTORY,
-                    hud::clearInventory);
+                    HostInventoryWiring.invManagerBridge(runtime));
+            HostInventoryWiring.registerResets(runtime, stealer::resetAfterFault,
+                    invManager::resetAfterFault, hud::clearInventory);
             modules = createModules(runtime);
+            moduleLoop = new ModuleHostLoop(modules);
             tickRunner = new InventoryTickRunner(runtime);
             List<InventoryTickRunner.Task> tasks =
                     new ArrayList<InventoryTickRunner.Task>();
             tasks.add(InventoryTickRunner.Task.guarded("modules",
-                    () -> {
-                        syncModuleWorld();
-                        if (modules != null) {
-                            modules.recoverDue();
-                            modules.tick();
-                        }
-                    }));
+                    () -> moduleLoop.tick(game.field_1687, inWorld())));
             tickTasks = tasks;
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (!ready()) {
                     if (client.field_1687 == null || client.field_1724 == null) {
-                        leaveModuleWorld();
+                        moduleLoop.leave();
                     }
                     inventoryRuntime.invalidateAll("not-ready");
                     world = null;
@@ -256,37 +158,9 @@ public final class Host extends Markers implements ClientModInitializer,
         return game.field_1687 != null && game.field_1724 != null;
     }
 
-    private void syncModuleWorld() {
-        if (modules == null) {
-            return;
-        }
-        if (!inWorld()) {
-            leaveModuleWorld();
-            return;
-        }
-        Object next = game.field_1687;
-        if (!modules.worldActive() || next != moduleWorld) {
-            modules.enterWorld();
-            moduleWorld = next;
-        }
-    }
-
-    private void leaveModuleWorld() {
-        if (modules != null && modules.worldActive()) {
-            modules.leaveWorld();
-        }
-        moduleWorld = null;
-    }
-
     @Override
     public void moduleFault(String id, String reason, boolean retryNextTick) {
-        String message = "[Nocturne] " + id + " module fault: " + reason
-                + (retryNextTick ? " (retry next tick)" : "");
-        if (inventoryRuntime != null) {
-            inventoryRuntime.logLine(message);
-        } else {
-            System.out.println(message);
-        }
+        HostInventoryWiring.logFault(inventoryRuntime, id, reason, retryNextTick);
     }
 
     private ModuleRuntime createModules(final InventoryRuntime runtime) {
@@ -314,7 +188,7 @@ public final class Host extends Markers implements ClientModInitializer,
             game.field_1724.field_3944.method_45730("tp @p 0.5 4 0.5 0 0");
         }
         fixtureHeld = down;
-        syncModuleWorld();
+        moduleLoop.sync(game.field_1687, inWorld());
         if (world != game.field_1687) {
             // 世界对象变化时递增身份，避免跨世界复用同一代帧。
             // Increment the identity when the world object changes so frames never cross worlds.

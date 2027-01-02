@@ -3,6 +3,28 @@
 set -euo pipefail
 src=$(dirname "$0")
 python3 -B "$src/../targets.py" validate forge:1.8.9 >/dev/null
+root=$(cd "$src/../.." && pwd)
+if ! build_input=$(python3 -B "$src/../targets.py" build-input forge:1.8.9); then
+    echo "Failed to resolve build inputs for forge:1.8.9" >&2
+    exit 1
+fi
+if ! rel_sources_json=$(jq -e -r '.sources[]' <<<"$build_input"); then
+    echo "Missing or empty sources for forge:1.8.9" >&2
+    exit 1
+fi
+mapfile -t rel_sources <<<"$rel_sources_json"
+if [[ ${#rel_sources[@]} -eq 0 || -z ${rel_sources[0]:-} ]]; then
+    echo "Missing or empty sources for forge:1.8.9" >&2
+    exit 1
+fi
+sources=()
+for source in "${rel_sources[@]}"; do
+    if [[ -z $source ]]; then
+        echo "Empty source path for forge:1.8.9" >&2
+        exit 1
+    fi
+    sources+=("$root/$source")
+done
 mc=${MC_ROOT:-$HOME/.minecraft}
 version=$mc/versions/1.8.9-Forge
 jdk=${JAVA8_HOME:-/usr/lib/jvm/java-8-openjdk}/bin
@@ -40,13 +62,8 @@ if [[ $mode == --product ]]; then
     needs_build=0
     if [[ $rebuild == 1 || ! -f $jar ]]; then
         needs_build=1
-    elif [[ -n $(find "$src" "$src/../hud" "$src/../world" "$src/../combat" \
-            "$src/../movement" "$src/../player" "$src/../config" "$src/../host" \
-            -maxdepth 1 -type f -name '*.java' -newer "$jar" -print -quit) ]] \
-            || [[ "$src/../Markers.java" -nt $jar \
-            || "$src/../OverlayKey.java" -nt $jar \
-            || "$src/../ReferenceProjection.java" -nt $jar \
-            || "$src/../FrameLog.java" -nt $jar ]]; then
+    elif [[ -n $(find "${sources[@]}" "$src/run.sh" "$src/../targets.json" \
+            "$src/../targets.py" -newer "$jar" -print -quit) ]]; then
         needs_build=1
     fi
     if [[ $needs_build == 1 ]]; then
@@ -54,27 +71,7 @@ if [[ $mode == --product ]]; then
         trap 'rm -rf "$build"' EXIT
         mkdir -p "$build/classes"
         "$jdk/javac" -proc:none -cp "$cp" -d "$build/classes" \
-          "$src/Probe.java" "$src/Settings.java" "$src/../OverlayKey.java" \
-          "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
-          "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
-          "$src/InventoryBindings.java" "$src/WorldBindings.java" "$src/HudBindings.java" \
-          "$src/ForgeModules.java" "$src/KillAuraBindings.java" \
-          "$src/ScaffoldBindings.java" "$src/StealerBindings.java" "$src/InvManagerBindings.java" \
-          "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" \
-          "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java" \
-          "$src/../host/ScaffoldCapabilities.java" "$src/../host/ScaffoldPresenter.java" \
-          "$src/../host/StealerCapabilities.java" "$src/../host/StealerPresenter.java" \
-          "$src/../host/InvManagerCapabilities.java" "$src/../host/InvManagerPresenter.java" \
-          "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java" \
-          "$src/../host/InventoryCapabilities.java" "$src/../host/InventoryRuntime.java" \
-          "$src/../host/InventoryTickRunner.java" "$src/../host/ModuleRuntime.java" \
-          "$src/../host/ModuleCatalog.java" \
-          "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
-          "$src/../host/ProjectileLifecycle.java" \
-          "$src/../hud/"*.java "$src/../world/"*.java \
-          "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
-          "$src/../config/CameraView.java" "$src/../combat/"*.java "$src/../movement/"*.java \
-          "$src/../player/"*.java
+          "${sources[@]}"
         "$jdk/jar" cf "$build/nocturne-probe.jar" -C "$build/classes" .
         mv -f "$build/nocturne-probe.jar" "$jar"
         rm -rf "$build"
@@ -118,29 +115,7 @@ if [[ -n ${PROBE_GUI_SCALE:-} ]]; then
 fi
 if [[ $mode == --markers ]]; then
     mkdir "$work/classes" "$work/mods"
-    "$jdk/javac" -proc:none -cp "$cp" -d "$work/classes" "$src/Probe.java" "$src/Settings.java" \
-      "$src/../OverlayKey.java" \
-      "$src/HudOverlay.java" "$src/WorldOverlay.java" "$src/KillAuraOverlay.java" \
- "$src/ScaffoldOverlay.java" "$src/StealerOverlay.java" "$src/InvManagerOverlay.java" \
- "$src/InventoryBindings.java" "$src/WorldBindings.java" "$src/HudBindings.java" \
- "$src/ForgeModules.java" "$src/KillAuraBindings.java" \
- "$src/ScaffoldBindings.java" "$src/StealerBindings.java" "$src/InvManagerBindings.java" \
- "$src/../host/NameTagCapabilities.java" "$src/../host/NameTagPresenter.java" \
- "$src/../host/KillAuraCapabilities.java" "$src/../host/KillAuraPresenter.java" \
- "$src/../host/ScaffoldCapabilities.java" "$src/../host/ScaffoldPresenter.java" \
- "$src/../host/StealerCapabilities.java" "$src/../host/StealerPresenter.java" \
- "$src/../host/InvManagerCapabilities.java" "$src/../host/InvManagerPresenter.java" \
- "$src/../host/HudCapabilities.java" "$src/../host/HudPresenter.java" \
- "$src/../host/InventoryCapabilities.java" "$src/../host/InventoryRuntime.java" \
- "$src/../host/InventoryTickRunner.java" "$src/../host/ModuleRuntime.java" \
- "$src/../host/ModuleCatalog.java" \
-      "$src/../host/WorldCapabilities.java" "$src/../host/WorldPresenter.java" \
-      "$src/../host/ProjectileLifecycle.java" \
- "$src/../hud/"*.java \
- "$src/../world/"*.java \
- "$src/../Markers.java" "$src/../ReferenceProjection.java" "$src/../FrameLog.java" \
- "$src/../config/CameraView.java" "$src/../combat/"*.java "$src/../movement/"*.java \
- "$src/../player/"*.java
+    "$jdk/javac" -proc:none -cp "$cp" -d "$work/classes" "${sources[@]}"
     "$jdk/jar" cf "$work/mods/probe.jar" -C "$work/classes" .
 fi
 cd "$work"

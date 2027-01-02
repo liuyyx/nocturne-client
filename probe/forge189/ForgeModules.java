@@ -132,7 +132,7 @@ final class ForgeModules {
             runtimeWorld = null;
         }
         if (runtime.worldActive()) {
-            recoverInventoryModules();
+            HostInventoryWiring.recoverInventoryModules(runtime, inventoryRuntime);
             runtime.recoverDue();
             runtime.tick(new ModuleCatalog.Invocation(
                     ModuleCatalog.Stage.TICK_START, event,
@@ -191,21 +191,6 @@ final class ForgeModules {
         runtime.render(0.0f, new ModuleCatalog.Invocation(
                 ModuleCatalog.Stage.RENDER_LIVING, event, frameWidth, frameHeight,
                 0.0f));
-    }
-
-    private void recoverInventoryModules() {
-        if (inventoryRuntime == null) {
-            return;
-        }
-        recoverInventory(ID_STEALER, InventoryRuntime.Module.STEALER);
-        recoverInventory(ID_INVMANAGER, InventoryRuntime.Module.INV_MANAGER);
-    }
-
-    private void recoverInventory(String id, InventoryRuntime.Module module) {
-        if (!inventoryRuntime.isFaulted(module)
-                && runtime.status(id).state == ModuleRuntime.State.FAILED) {
-            runtime.recover(id);
-        }
     }
 
     private Object currentWorld() {

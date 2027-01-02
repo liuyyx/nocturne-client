@@ -957,12 +957,15 @@ public final class InventoryRuntimeTest {
         check("invManager:active".equals(sink.last("invManager")),
                 "other module token reported");
 
-        runtime.recover(InventoryRuntime.Module.STEALER);
+        source.open("chest-f-recover", 3, InventoryCapabilities.WindowKind.CHEST, 27);
+        runtime.observe(source.observe());
+        check(runtime.moduleState(InventoryRuntime.Module.STEALER)
+                == InventoryRuntime.ModuleState.OFF, "next window recovers faulted module");
         check("stealer:null".equals(sink.last("stealer")),
                 "recovery clears module-failed token");
         runtime.reportModuleToken(InventoryRuntime.Module.STEALER, "idle");
         check(runtime.moduleState(InventoryRuntime.Module.STEALER)
-                == InventoryRuntime.ModuleState.IDLE, "explicit recovery works");
+                == InventoryRuntime.ModuleState.IDLE, "recovered module reports idle");
         source.setWindow(0, apple(1));
         runtime.observe(source.observe());
         long gen = runtime.generation();
@@ -1402,9 +1405,12 @@ public final class InventoryRuntimeTest {
         check("module-failed".equals(runtime.runtimeToken(
                 InventoryRuntime.Module.HUD_INVENTORY)),
                 "hud fault retains explicit token");
-        runtime.recover(InventoryRuntime.Module.HUD_INVENTORY);
+        source.open("hud-recover", 1, InventoryCapabilities.WindowKind.CHEST, 27);
+        runtime.observe(source.observe());
         check(sink.last("hudInventory").equals("hudInventory:null"),
                 "hud recovery clears fault token");
+        check(runtime.moduleState(InventoryRuntime.Module.HUD_INVENTORY)
+                == InventoryRuntime.ModuleState.OFF, "hud recovery resets state");
     }
 
     private static void itemNameClassification() {

@@ -1279,21 +1279,8 @@ public final class InventoryRuntime {
         }
     }
 
-    public void recover(Module module) {
-        if (module == null) {
-            return;
-        }
-        if (moduleStates.get(module) == ModuleState.FAULT) {
-            moduleStates.put(module, ModuleState.OFF);
-            reportedTokens.put(module, null);
-            if (sink != null) {
-                sink.runtime(module.id, null);
-            }
-        }
-    }
-
     /** Recovery entry used when a new world/window generation is observed. */
-    public void recoverFaults() {
+    private void recoverFaults() {
         for (Module module : Module.values()) {
             if (moduleStates.get(module) == ModuleState.FAULT) {
                 moduleStates.put(module, ModuleState.OFF);

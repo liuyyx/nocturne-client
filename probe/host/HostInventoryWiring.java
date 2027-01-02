@@ -126,4 +126,27 @@ final class HostInventoryWiring {
             System.out.println(message);
         }
     }
+
+    /**
+     * Explicit recovery for InventoryRuntime-owned Stealer/InvManager modules.
+     * 显式恢复由 InventoryRuntime 负责的 Stealer/InvManager 模块；
+     * 仅在 worldActive 且 inventory 未 fault 时按 Stealer→InvManager 顺序恢复。
+     */
+    static void recoverInventoryModules(ModuleRuntime modules, InventoryRuntime inventory) {
+        if (modules == null || inventory == null || !modules.worldActive()) {
+            return;
+        }
+        recoverInventoryModule(modules, inventory, ModuleCatalog.ID_STEALER,
+                InventoryRuntime.Module.STEALER);
+        recoverInventoryModule(modules, inventory, ModuleCatalog.ID_INV_MANAGER,
+                InventoryRuntime.Module.INV_MANAGER);
+    }
+
+    private static void recoverInventoryModule(ModuleRuntime modules,
+            InventoryRuntime inventory, String id, InventoryRuntime.Module module) {
+        if (!inventory.isFaulted(module)
+                && modules.status(id).state == ModuleRuntime.State.FAILED) {
+            modules.recover(id);
+        }
+    }
 }

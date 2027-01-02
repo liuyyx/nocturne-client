@@ -27,6 +27,9 @@ public final class HostWiringTest {
         registerResets();
         moduleHostLoopNullSafe();
         moduleHostLoopLifecycle();
+        recoverInventoryModules();
+        moduleHostLoopRecoveryOrder();
+        moduleHostLoopWorldGuard();
         System.out.println("HostWiringTest passed: " + checks + " checks");
     }
 
@@ -276,11 +279,261 @@ public final class HostWiringTest {
     }
 
     private static void moduleHostLoopNullSafe() {
-        ModuleHostLoop loop = new ModuleHostLoop(null);
+        ModuleHostLoop loop = new ModuleHostLoop(null, null);
         loop.sync(new Object(), true);
         loop.tick(new Object(), true);
         loop.leave();
         loop.tick(null, false);
+    }
+
+    private static final class LabelRecorder implements ModuleRuntime.Module {
+        final String label;
+        final List<String> events;
+        boolean failNext;
+        boolean resetThrows;
+        int resetCalls;
+
+        LabelRecorder(String label, List<String> events) {
+            this.label = label;
+            this.events = events;
+        }
+
+        @Override
+        public void tick(ModuleRuntime.TickContext context) {
+            events.add(label + "-tick");
+            if (failNext) {
+                failNext = false;
+                throw new RuntimeException(label + "-tick-boom");
+            }
+        }
+
+        @Override
+        public void render(ModuleRuntime.RenderContext context) {
+        }
+
+        @Override
+        public void leaveWorld() {
+            events.add(label + "-leave");
+        }
+
+        @Override
+        public void reset() {
+            resetCalls++;
+            events.add(label + "-reset");
+            if (resetThrows) {
+                throw new RuntimeException(label + "-reset-boom");
+            }
+        }
+    }
+
+    private static ModuleRuntime runtimeWithModules(String[] ids,
+            ModuleRuntime.Module[] modules, ModuleRuntime.Recovery[] recoveries) {
+        ModuleRuntime runtime = new ModuleRuntime(new ModuleRuntime.Capabilities());
+        for (int i = 0; i < ids.length; i++) {
+            final ModuleRuntime.Module module = modules[i];
+            runtime.register(ModuleRuntime.ModuleSpec.builder(ids[i])
+                    .phase(ModuleRuntime.Phase.TICK)
+                    .recovery(recoveries[i])
+                    .factory(new ModuleRuntime.Factory() {
+                        @Override
+                        public ModuleRuntime.Module create(
+                                ModuleRuntime.CapabilityView capabilities) {
+                            return module;
+                        }
+                    })
+                    .build());
+        }
+        runtime.start();
+        return runtime;
+    }
+
+    private static ModuleRuntime failedInventoryRuntime(LabelRecorder stealer,
+            LabelRecorder invManager) {
+        ModuleRuntime runtime = runtimeWithModules(
+                new String[]{ModuleCatalog.ID_STEALER, ModuleCatalog.ID_INV_MANAGER},
+                new ModuleRuntime.Module[]{stealer, invManager},
+                new ModuleRuntime.Recovery[]{ModuleRuntime.Recovery.EXPLICIT,
+                        ModuleRuntime.Recovery.EXPLICIT});
+        runtime.enterWorld();
+        stealer.failNext = true;
+        invManager.failNext = true;
+        runtime.tick();
+        return runtime;
+    }
+
+    private static void recoverInventoryModules() {
+        Fixture nullModulesFixture = new Fixture();
+        HostInventoryWiring.recoverInventoryModules(null, nullModulesFixture.runtime);
+        check(nullModulesFixture.sink.tokens.isEmpty()
+                        && nullModulesFixture.sink.logs.isEmpty(),
+                "null modules recovery is no-op");
+
+        List<String> noInventoryEvents = new ArrayList<String>();
+        LabelRecorder noInventoryStealer = new LabelRecorder("stealer", noInventoryEvents);
+        LabelRecorder noInventoryInv = new LabelRecorder("invManager", noInventoryEvents);
+        ModuleRuntime noInventory = failedInventoryRuntime(noInventoryStealer, noInventoryInv);
+        noInventoryEvents.clear();
+        HostInventoryWiring.recoverInventoryModules(noInventory, null);
+        check(noInventory.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.FAILED
+                        && noInventory.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.FAILED
+                        && noInventoryEvents.isEmpty(),
+                "null inventory recovery is no-op");
+
+        Fixture healthy = new Fixture();
+        List<String> healthyEvents = new ArrayList<String>();
+        LabelRecorder healthyStealer = new LabelRecorder("stealer", healthyEvents);
+        LabelRecorder healthyInv = new LabelRecorder("invManager", healthyEvents);
+        ModuleRuntime healthyRuntime = failedInventoryRuntime(healthyStealer, healthyInv);
+        check(healthyRuntime.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.FAILED
+                        && healthyRuntime.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.FAILED,
+                "healthy inventory fixture modules failed");
+        healthyEvents.clear();
+        HostInventoryWiring.recoverInventoryModules(healthyRuntime, healthy.runtime);
+        check(healthyRuntime.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.ENABLED
+                        && healthyRuntime.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.ENABLED,
+                "healthy inventory recovers failed inventory modules");
+        check(healthyEvents.equals(Arrays.asList("stealer-reset", "invManager-reset")),
+                "inventory recovery restores stealer before invManager");
+
+        Fixture partial = new Fixture();
+        partial.runtime.fault(InventoryRuntime.Module.STEALER,
+                new IllegalStateException("stealer inventory fault"), null);
+        List<String> partialEvents = new ArrayList<String>();
+        LabelRecorder partialStealer = new LabelRecorder("stealer", partialEvents);
+        LabelRecorder partialInv = new LabelRecorder("invManager", partialEvents);
+        ModuleRuntime partialRuntime = failedInventoryRuntime(partialStealer, partialInv);
+        partialEvents.clear();
+        HostInventoryWiring.recoverInventoryModules(partialRuntime, partial.runtime);
+        check(partialRuntime.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.FAILED,
+                "faulted inventory module keeps failed runtime entry");
+        check(partialRuntime.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.ENABLED,
+                "healthy inventory module recovers independently");
+        check(partialEvents.equals(Arrays.asList("invManager-reset")),
+                "faulted inventory module is skipped during recovery");
+
+        Fixture faulted = new Fixture();
+        faulted.runtime.fault(InventoryRuntime.Module.STEALER,
+                new IllegalStateException("stealer inventory fault"), null);
+        faulted.runtime.fault(InventoryRuntime.Module.INV_MANAGER,
+                new IllegalStateException("invmanager inventory fault"), null);
+        List<String> faultedEvents = new ArrayList<String>();
+        LabelRecorder faultedStealer = new LabelRecorder("stealer", faultedEvents);
+        LabelRecorder faultedInv = new LabelRecorder("invManager", faultedEvents);
+        ModuleRuntime faultedRuntime = failedInventoryRuntime(faultedStealer, faultedInv);
+        faultedEvents.clear();
+        HostInventoryWiring.recoverInventoryModules(faultedRuntime, faulted.runtime);
+        check(faultedRuntime.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.FAILED
+                        && faultedRuntime.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.FAILED
+                        && faultedEvents.isEmpty(),
+                "faulted inventory skips all recovery");
+
+        final int[] creations = {0};
+        ModuleRuntime.Factory failingFactory = new ModuleRuntime.Factory() {
+            @Override
+            public ModuleRuntime.Module create(ModuleRuntime.CapabilityView capabilities) {
+                creations[0]++;
+                throw new IllegalStateException("create-boom");
+            }
+        };
+        ModuleRuntime inactive = new ModuleRuntime(new ModuleRuntime.Capabilities());
+        inactive.register(ModuleRuntime.ModuleSpec.builder(ModuleCatalog.ID_STEALER)
+                .phase(ModuleRuntime.Phase.TICK)
+                .recovery(ModuleRuntime.Recovery.EXPLICIT)
+                .factory(failingFactory)
+                .build());
+        inactive.register(ModuleRuntime.ModuleSpec.builder(ModuleCatalog.ID_INV_MANAGER)
+                .phase(ModuleRuntime.Phase.TICK)
+                .recovery(ModuleRuntime.Recovery.EXPLICIT)
+                .factory(failingFactory)
+                .build());
+        inactive.start();
+        check(!inactive.worldActive()
+                        && inactive.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.FAILED
+                        && inactive.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.FAILED
+                        && creations[0] == 2,
+                "inactive runtime starts with failed modules");
+        Fixture inactiveFixture = new Fixture();
+        HostInventoryWiring.recoverInventoryModules(inactive, inactiveFixture.runtime);
+        check(inactive.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.FAILED
+                        && inactive.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.FAILED
+                        && creations[0] == 2,
+                "non-worldActive recovery is no-op");
+    }
+
+    private static void moduleHostLoopRecoveryOrder() {
+        Fixture fixture = new Fixture();
+        List<String> events = new ArrayList<String>();
+        LabelRecorder probe = new LabelRecorder("probe", events);
+        LabelRecorder stealer = new LabelRecorder("stealer", events);
+        LabelRecorder invManager = new LabelRecorder("invManager", events);
+        ModuleRuntime runtime = runtimeWithModules(
+                new String[]{"probe", ModuleCatalog.ID_STEALER, ModuleCatalog.ID_INV_MANAGER},
+                new ModuleRuntime.Module[]{probe, stealer, invManager},
+                new ModuleRuntime.Recovery[]{ModuleRuntime.Recovery.NEXT_TICK,
+                        ModuleRuntime.Recovery.EXPLICIT,
+                        ModuleRuntime.Recovery.EXPLICIT});
+        ModuleHostLoop loop = new ModuleHostLoop(runtime, fixture.runtime);
+        Object world = new String("world");
+        loop.tick(world, true);
+        events.clear();
+        probe.failNext = true;
+        stealer.failNext = true;
+        invManager.failNext = true;
+        loop.tick(world, true);
+        check(runtime.status("probe").state == ModuleRuntime.State.FAILED
+                        && runtime.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.FAILED
+                        && runtime.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.FAILED,
+                "loop fixture modules failed");
+        events.clear();
+        loop.tick(world, true);
+        check(events.equals(Arrays.asList("stealer-reset", "invManager-reset",
+                        "probe-reset", "probe-tick", "stealer-tick", "invManager-tick")),
+                "host loop runs sync, inventory recovery, recoverDue, tick");
+        check(runtime.status("probe").state == ModuleRuntime.State.ENABLED
+                        && runtime.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.ENABLED
+                        && runtime.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.ENABLED,
+                "loop order fixture modules recovered");
+    }
+
+    private static void moduleHostLoopWorldGuard() {
+        Fixture fixture = new Fixture();
+        List<String> events = new ArrayList<String>();
+        LabelRecorder stealer = new LabelRecorder("stealer", events);
+        LabelRecorder invManager = new LabelRecorder("invManager", events);
+        ModuleRuntime runtime = failedInventoryRuntime(stealer, invManager);
+        ModuleHostLoop loop = new ModuleHostLoop(runtime, fixture.runtime);
+        stealer.resetThrows = true;
+        invManager.resetThrows = true;
+        events.clear();
+        loop.tick(new Object(), false);
+        check(!runtime.worldActive(), "out-of-world loop tick leaves world");
+        check(stealer.resetCalls == 1 && invManager.resetCalls == 1,
+                "inactive loop skips second inventory recovery attempt");
+        check(runtime.status(ModuleCatalog.ID_STEALER).state
+                        == ModuleRuntime.State.FAILED
+                        && runtime.status(ModuleCatalog.ID_INV_MANAGER).state
+                        == ModuleRuntime.State.FAILED,
+                "failed modules stay failed while world inactive");
+        check(events.equals(Arrays.asList("stealer-reset", "invManager-reset")),
+                "worldActive guard prevents inventory recovery");
     }
 
     private static final class TickRecorder implements ModuleRuntime.Module {
@@ -332,7 +585,7 @@ public final class HostWiringTest {
     private static void moduleHostLoopLifecycle() {
         TickRecorder recorder = new TickRecorder();
         ModuleRuntime runtime = runtimeWith(recorder);
-        ModuleHostLoop loop = new ModuleHostLoop(runtime);
+        ModuleHostLoop loop = new ModuleHostLoop(runtime, null);
         Object worldA = new String("world");
         Object worldB = new String("world");
 

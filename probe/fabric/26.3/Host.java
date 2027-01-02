@@ -36,7 +36,7 @@ public final class Host extends Markers implements ClientModInitializer,
     private InventoryTickRunner tickRunner;
     private List<InventoryTickRunner.Task> tickTasks;
     private ModuleRuntime modules;
-    private ModuleHostLoop moduleLoop = new ModuleHostLoop(null);
+    private ModuleHostLoop moduleLoop = new ModuleHostLoop(null, null);
     private Object previousWorld;
     private Object inventoryObservedWorld;
     private long worldGeneration;
@@ -91,7 +91,7 @@ public final class Host extends Markers implements ClientModInitializer,
                 HostInventoryWiring.registerResets(runtime, stealer::resetAfterFault,
                         invManager::resetAfterFault, hud::clearInventory);
                 modules = createModules(runtime);
-                moduleLoop = new ModuleHostLoop(modules);
+                moduleLoop = new ModuleHostLoop(modules, runtime);
                 tickRunner = new InventoryTickRunner(runtime);
                 List<InventoryTickRunner.Task> tasks =
                         new ArrayList<InventoryTickRunner.Task>();

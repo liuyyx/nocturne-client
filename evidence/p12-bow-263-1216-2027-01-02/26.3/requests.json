@@ -1,0 +1,17 @@
+[
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000021 worldTraj 1 true",
+  "ack": "1 56a3a000-0000-4000-8000-000000000021 worldTraj 1 true\nactive 12910221756761",
+  "context": "bow held, ARROW trajectory preview present"
+ },
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000021 worldTraj 1 true",
+  "ack": "1 56a3a000-0000-4000-8000-000000000021 worldTraj 1 true\nidle 12962486940231",
+  "context": "after snowball cleared; projectileClearedKind blocks preview"
+ },
+ {
+  "request": "1 56a3a000-0000-4000-8000-000000000021 worldTraj 2 false",
+  "ack": "1 56a3a000-0000-4000-8000-000000000021 worldTraj 2 false\n12962563501077",
+  "context": "disabled; log traj preview cleared (disabled)"
+ }
+]

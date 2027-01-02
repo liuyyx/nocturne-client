@@ -1,0 +1,9 @@
+/gamemode survival @s
+/clear @s
+/fill -29 100 279 -23 100 285 minecraft:stone
+/fill -29 101 289 -23 104 289 minecraft:stone
+/tp @s -26.5 101 281.5 0 0
+/give @s minecraft:bow 1
+/give @s minecraft:arrow 64
+/give @s minecraft:snowball 16
+/tp @s -26.5 101 281.5 0 0

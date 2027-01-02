@@ -242,18 +242,10 @@ final class ForgeModules {
 
     private final class ForgeWorldActions implements ModuleCatalog.WorldActions {
         @Override
-        public void tick() {
-        }
-
-        @Override
         public void tick(ModuleCatalog.Invocation current) {
             if (current.stage == ModuleCatalog.Stage.TICK_END) {
                 world.tick((TickEvent.ClientTickEvent) current.event);
             }
-        }
-
-        @Override
-        public void render(int width, int height, float partialTicks) {
         }
 
         @Override
@@ -281,11 +273,6 @@ final class ForgeModules {
 
     private final class ForgeNamesActions implements ModuleCatalog.NamesActions {
         @Override
-        public void render(float partialTicks) {
-            world.renderNames(partialTicks);
-        }
-
-        @Override
         public void render(ModuleCatalog.Invocation current) {
             if (current.stage == ModuleCatalog.Stage.RENDER_WORLD
                     || current.stage == ModuleCatalog.Stage.RENDER_WORLD_ONLY) {
@@ -303,21 +290,10 @@ final class ForgeModules {
 
     private final class ForgeKillAuraActions implements ModuleCatalog.KillAuraActions {
         @Override
-        public void tick() {
-            if (leavingWorld) {
-                killAura.tick();
-            }
-        }
-
-        @Override
         public void tick(ModuleCatalog.Invocation current) {
             if (current.stage == ModuleCatalog.Stage.TICK_START) {
                 killAura.tick();
             }
-        }
-
-        @Override
-        public void renderEsp() {
         }
 
         @Override
@@ -328,6 +304,13 @@ final class ForgeModules {
                 killAura.renderEsp();
             }
         }
+
+        @Override
+        public void leaveWorld() {
+            if (leavingWorld) {
+                killAura.tick();
+            }
+        }
     }
 
     private final class ForgeHudActions implements ModuleCatalog.HudActions {
@@ -336,10 +319,6 @@ final class ForgeModules {
             if (current.stage == ModuleCatalog.Stage.TICK_END) {
                 tickHud((TickEvent.ClientTickEvent) current.event);
             }
-        }
-
-        @Override
-        public void render(int width, int height) {
         }
 
         @Override
@@ -359,31 +338,31 @@ final class ForgeModules {
 
     private final class ForgeScaffoldActions implements ModuleCatalog.ScaffoldActions {
         @Override
-        public void tick() {
-            if (leavingWorld) {
-                tickScaffold(new TickEvent.ClientTickEvent(TickEvent.Phase.START));
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+                tickScaffold((TickEvent.ClientTickEvent) current.event);
             }
         }
 
         @Override
-        public void tick(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.TICK_START) {
-                tickScaffold((TickEvent.ClientTickEvent) current.event);
+        public void leaveWorld() {
+            if (leavingWorld) {
+                tickScaffold(new TickEvent.ClientTickEvent(TickEvent.Phase.START));
             }
         }
     }
 
     private final class ForgeStealerActions implements ModuleCatalog.StealerActions {
         @Override
-        public void tick() {
-            if (leavingWorld) {
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_START) {
                 stealer.tick();
             }
         }
 
         @Override
-        public void tick(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+        public void leaveWorld() {
+            if (leavingWorld) {
                 stealer.tick();
             }
         }
@@ -396,15 +375,15 @@ final class ForgeModules {
 
     private final class ForgeInvManagerActions implements ModuleCatalog.InvManagerActions {
         @Override
-        public void tick() {
-            if (leavingWorld) {
+        public void tick(ModuleCatalog.Invocation current) {
+            if (current.stage == ModuleCatalog.Stage.TICK_START) {
                 invManager.tick();
             }
         }
 
         @Override
-        public void tick(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+        public void leaveWorld() {
+            if (leavingWorld) {
                 invManager.tick();
             }
         }

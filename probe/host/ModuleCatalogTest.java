@@ -16,12 +16,14 @@ public final class ModuleCatalogTest {
 
     public static void main(String[] args) {
         standardOrderAndPhases();
+        aggregateExplicitDispatch();
         missingCapabilityDisabledAndCleanup();
         exceptionIsolationAndRecovery();
         temporaryHudOnlyCatalogChange();
         forgeStagesEventsAndDoubleDraw();
         legacyLowLevelPartialCapabilities();
         standardPolicyAndFaultBoundary();
+        invalidDispatchIsolation();
         extraSpecsRemainExplicit();
         System.out.println("ModuleCatalogTest passed: " + checks + " checks");
     }
@@ -136,6 +138,8 @@ public final class ModuleCatalogTest {
         int lastHeight;
         float lastPartial;
         Object lastEvent;
+        ModuleCatalog.Invocation lastTick;
+        ModuleCatalog.Invocation lastRender;
         int livingNames;
         boolean failTick;
         boolean failRender;
@@ -145,29 +149,15 @@ public final class ModuleCatalogTest {
         }
 
         @Override
-        public void tick() {
-            ticks++;
-            events.add("world:tick");
-            if (failTick) {
-                throw new RuntimeException("world-tick-boom");
-            }
-        }
-
-        @Override
-        public void render(int width, int height, float partialTicks) {
-            renders++;
-            lastWidth = width;
-            lastHeight = height;
-            lastPartial = partialTicks;
-            events.add("world:render");
-            if (failRender) {
-                throw new RuntimeException("world-render-boom");
-            }
-        }
-
-        @Override
         public void tick(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.TICK_END) {
+            lastTick = current;
+            if (current.stage == ModuleCatalog.Stage.TICK_ALL) {
+                ticks++;
+                events.add("world:tick");
+                if (failTick) {
+                    throw new RuntimeException("world-tick-boom");
+                }
+            } else if (current.stage == ModuleCatalog.Stage.TICK_END) {
                 ticks++;
                 events.add("world:tick:end");
             }
@@ -175,7 +165,18 @@ public final class ModuleCatalogTest {
 
         @Override
         public void render(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.RENDER_WORLD
+            lastRender = current;
+            if (current.stage == ModuleCatalog.Stage.RENDER_ALL) {
+                renders++;
+                lastWidth = current.width;
+                lastHeight = current.height;
+                lastPartial = current.partialTicks;
+                lastEvent = current.event;
+                events.add("world:render");
+                if (failRender) {
+                    throw new RuntimeException("world-render-boom");
+                }
+            } else if (current.stage == ModuleCatalog.Stage.RENDER_WORLD
                     || current.stage == ModuleCatalog.Stage.RENDER_WORLD_ONLY) {
                 renders++;
                 lastWidth = current.width;
@@ -191,8 +192,10 @@ public final class ModuleCatalogTest {
 
         @Override
         public void livingName(ModuleCatalog.Invocation current) {
-            livingNames++;
-            events.add("world:living");
+            if (current.stage == ModuleCatalog.Stage.RENDER_LIVING) {
+                livingNames++;
+                events.add("world:living");
+            }
         }
 
         @Override
@@ -207,6 +210,7 @@ public final class ModuleCatalogTest {
         int renders;
         int clears;
         long lastClearGeneration = Long.MIN_VALUE;
+        ModuleCatalog.Invocation lastRender;
         boolean failRender;
 
         FakeNames(List<String> events) {
@@ -214,17 +218,15 @@ public final class ModuleCatalogTest {
         }
 
         @Override
-        public void render(float partialTicks) {
-            renders++;
-            events.add("names:render");
-            if (failRender) {
-                throw new RuntimeException("names-render-boom");
-            }
-        }
-
-        @Override
         public void render(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.RENDER_WORLD
+            lastRender = current;
+            if (current.stage == ModuleCatalog.Stage.RENDER_ALL) {
+                renders++;
+                events.add("names:render");
+                if (failRender) {
+                    throw new RuntimeException("names-render-boom");
+                }
+            } else if (current.stage == ModuleCatalog.Stage.RENDER_WORLD
                     || current.stage == ModuleCatalog.Stage.RENDER_WORLD_ONLY) {
                 renders++;
                 events.add("names:render:" + current.stage);
@@ -243,6 +245,9 @@ public final class ModuleCatalogTest {
         final List<String> events;
         int ticks;
         int renders;
+        int leaves;
+        ModuleCatalog.Invocation lastTick;
+        ModuleCatalog.Invocation lastRender;
         boolean failTick;
 
         FakeKillAura(List<String> events) {
@@ -250,34 +255,36 @@ public final class ModuleCatalogTest {
         }
 
         @Override
-        public void tick() {
-            ticks++;
-            events.add("killAura:tick");
-            if (failTick) {
-                throw new RuntimeException("killAura-tick-boom");
-            }
-        }
-
-        @Override
         public void tick(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+            lastTick = current;
+            if (current.stage == ModuleCatalog.Stage.TICK_ALL) {
+                ticks++;
+                events.add("killAura:tick");
+                if (failTick) {
+                    throw new RuntimeException("killAura-tick-boom");
+                }
+            } else if (current.stage == ModuleCatalog.Stage.TICK_START) {
                 ticks++;
                 events.add("killAura:tick:start");
             }
         }
 
         @Override
-        public void renderEsp() {
-            renders++;
-            events.add("killAura:render");
-        }
-
-        @Override
         public void renderEsp(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.RENDER_WORLD) {
+            lastRender = current;
+            if (current.stage == ModuleCatalog.Stage.RENDER_ALL) {
+                renders++;
+                events.add("killAura:render");
+            } else if (current.stage == ModuleCatalog.Stage.RENDER_WORLD) {
                 renders++;
                 events.add("killAura:render:world");
             }
+        }
+
+        @Override
+        public void leaveWorld() {
+            leaves++;
+            events.add("killAura:leave");
         }
     }
 
@@ -288,6 +295,8 @@ public final class ModuleCatalogTest {
         int leaves;
         int lastWidth;
         int lastHeight;
+        ModuleCatalog.Invocation lastTick;
+        ModuleCatalog.Invocation lastRender;
         boolean failRender;
 
         FakeHud(List<String> events) {
@@ -295,18 +304,8 @@ public final class ModuleCatalogTest {
         }
 
         @Override
-        public void render(int width, int height) {
-            renders++;
-            lastWidth = width;
-            lastHeight = height;
-            events.add("hud:render");
-            if (failRender) {
-                throw new RuntimeException("hud-render-boom");
-            }
-        }
-
-        @Override
         public void tick(ModuleCatalog.Invocation current) {
+            lastTick = current;
             if (current.stage == ModuleCatalog.Stage.TICK_END) {
                 ticks++;
                 events.add("hud:tick:end");
@@ -315,7 +314,16 @@ public final class ModuleCatalogTest {
 
         @Override
         public void render(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.RENDER_OVERLAY) {
+            lastRender = current;
+            if (current.stage == ModuleCatalog.Stage.RENDER_ALL) {
+                renders++;
+                lastWidth = current.width;
+                lastHeight = current.height;
+                events.add("hud:render");
+                if (failRender) {
+                    throw new RuntimeException("hud-render-boom");
+                }
+            } else if (current.stage == ModuleCatalog.Stage.RENDER_OVERLAY) {
                 renders++;
                 events.add("hud:render:overlay");
             }
@@ -331,6 +339,8 @@ public final class ModuleCatalogTest {
     private static final class FakeScaffold implements ModuleCatalog.ScaffoldActions {
         final List<String> events;
         int ticks;
+        int leaves;
+        ModuleCatalog.Invocation lastTick;
         boolean failTick;
 
         FakeScaffold(List<String> events) {
@@ -338,17 +348,15 @@ public final class ModuleCatalogTest {
         }
 
         @Override
-        public void tick() {
-            ticks++;
-            events.add("scaffold:tick");
-            if (failTick) {
-                throw new RuntimeException("scaffold-tick-boom");
-            }
-        }
-
-        @Override
         public void tick(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+            lastTick = current;
+            if (current.stage == ModuleCatalog.Stage.TICK_ALL) {
+                ticks++;
+                events.add("scaffold:tick");
+                if (failTick) {
+                    throw new RuntimeException("scaffold-tick-boom");
+                }
+            } else if (current.stage == ModuleCatalog.Stage.TICK_START) {
                 ticks++;
                 events.add("scaffold:tick:start");
                 if (failTick) {
@@ -356,29 +364,41 @@ public final class ModuleCatalogTest {
                 }
             }
         }
+
+        @Override
+        public void leaveWorld() {
+            leaves++;
+            events.add("scaffold:leave");
+        }
     }
 
     private static final class FakeStealer implements ModuleCatalog.StealerActions {
         final List<String> events;
         int ticks;
+        int leaves;
         int resets;
+        ModuleCatalog.Invocation lastTick;
 
         FakeStealer(List<String> events) {
             this.events = events;
         }
 
         @Override
-        public void tick() {
-            ticks++;
-            events.add("stealer:tick");
-        }
-
-        @Override
         public void tick(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+            lastTick = current;
+            if (current.stage == ModuleCatalog.Stage.TICK_ALL) {
+                ticks++;
+                events.add("stealer:tick");
+            } else if (current.stage == ModuleCatalog.Stage.TICK_START) {
                 ticks++;
                 events.add("stealer:tick:start");
             }
+        }
+
+        @Override
+        public void leaveWorld() {
+            leaves++;
+            events.add("stealer:leave");
         }
 
         @Override
@@ -391,24 +411,30 @@ public final class ModuleCatalogTest {
     private static final class FakeInvManager implements ModuleCatalog.InvManagerActions {
         final List<String> events;
         int ticks;
+        int leaves;
         int resets;
+        ModuleCatalog.Invocation lastTick;
 
         FakeInvManager(List<String> events) {
             this.events = events;
         }
 
         @Override
-        public void tick() {
-            ticks++;
-            events.add("invManager:tick");
-        }
-
-        @Override
         public void tick(ModuleCatalog.Invocation current) {
-            if (current.stage == ModuleCatalog.Stage.TICK_START) {
+            lastTick = current;
+            if (current.stage == ModuleCatalog.Stage.TICK_ALL) {
+                ticks++;
+                events.add("invManager:tick");
+            } else if (current.stage == ModuleCatalog.Stage.TICK_START) {
                 ticks++;
                 events.add("invManager:tick:start");
             }
+        }
+
+        @Override
+        public void leaveWorld() {
+            leaves++;
+            events.add("invManager:leave");
         }
 
         @Override
@@ -486,6 +512,128 @@ public final class ModuleCatalogTest {
         check(f.names.renders == 1 && f.hud.renders == 1,
                 "render-only modules run once");
         check(f.killAura.renders == 1, "killAura ESP render runs once");
+        check(f.world.lastTick != null
+                        && f.world.lastTick.stage == ModuleCatalog.Stage.TICK_ALL
+                        && f.world.lastTick.event == null
+                        && f.world.lastTick.width == 320
+                        && f.world.lastTick.height == 180
+                        && f.world.lastTick.partialTicks == 0.0f,
+                "null tick dispatch synthesizes TICK_ALL from host hooks");
+        check(f.world.lastRender != null
+                        && f.world.lastRender.stage == ModuleCatalog.Stage.RENDER_ALL
+                        && f.world.lastRender.event == null
+                        && f.world.lastRender.width == 320
+                        && f.world.lastRender.height == 180
+                        && f.world.lastRender.partialTicks == 0.5f,
+                "null render dispatch synthesizes RENDER_ALL from host hooks");
+        check(f.world.lastTick == f.killAura.lastTick
+                        && f.world.lastTick == f.hud.lastTick
+                        && f.world.lastTick == f.scaffold.lastTick
+                        && f.world.lastTick == f.stealer.lastTick
+                        && f.world.lastTick == f.invManager.lastTick,
+                "default tick dispatch allocated once per tick phase");
+        check(f.world.lastRender == f.names.lastRender
+                        && f.world.lastRender == f.killAura.lastRender
+                        && f.world.lastRender == f.hud.lastRender,
+                "default render dispatch allocated once per render phase");
+    }
+
+    private static void aggregateExplicitDispatch() {
+        Fixture f = new Fixture();
+        ModuleRuntime runtime = ModuleCatalog.create(f.capabilities(), f.host);
+        runtime.enterWorld();
+
+        ModuleCatalog.Invocation tickInvocation = new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.TICK_ALL, "tick-all-event", 111, 222, 0.25f);
+        f.events.clear();
+        runtime.tick(tickInvocation);
+        check(f.events.toString().equals(
+                        "[world:tick, killAura:tick, scaffold:tick, stealer:tick, "
+                                + "invManager:tick]"),
+                "explicit TICK_ALL follows standard tick order: " + f.events);
+        check(f.world.lastTick == tickInvocation
+                        && f.killAura.lastTick == tickInvocation
+                        && f.hud.lastTick == tickInvocation
+                        && f.scaffold.lastTick == tickInvocation
+                        && f.stealer.lastTick == tickInvocation
+                        && f.invManager.lastTick == tickInvocation,
+                "explicit TICK_ALL invocation passes through unchanged");
+
+        ModuleCatalog.Invocation renderInvocation = new ModuleCatalog.Invocation(
+                ModuleCatalog.Stage.RENDER_ALL, "render-all-event", 333, 444, 0.75f);
+        f.events.clear();
+        runtime.render(0.75f, renderInvocation);
+        check(f.events.toString().equals(
+                        "[world:render, names:render, killAura:render, hud:render]"),
+                "explicit RENDER_ALL follows standard render order: " + f.events);
+        check(f.world.lastRender == renderInvocation
+                        && f.names.lastRender == renderInvocation
+                        && f.killAura.lastRender == renderInvocation
+                        && f.hud.lastRender == renderInvocation,
+                "explicit RENDER_ALL invocation passes through unchanged");
+
+        f.host.width = 800;
+        f.host.height = 600;
+        f.events.clear();
+        runtime.tick();
+        check(f.events.toString().equals(
+                        "[world:tick, killAura:tick, scaffold:tick, stealer:tick, "
+                                + "invManager:tick]"),
+                "null dispatch still runs standard tick order: " + f.events);
+        check(f.world.lastTick != null
+                        && f.world.lastTick != tickInvocation
+                        && f.world.lastTick.stage == ModuleCatalog.Stage.TICK_ALL
+                        && f.world.lastTick.event == null
+                        && f.world.lastTick.width == 800
+                        && f.world.lastTick.height == 600
+                        && f.world.lastTick.partialTicks == 0.0f
+                        && f.world.lastTick == f.invManager.lastTick,
+                "null tick dispatch reads current host hooks once per phase");
+        runtime.render(0.5f);
+        check(f.world.lastRender != null
+                        && f.world.lastRender != renderInvocation
+                        && f.world.lastRender.stage == ModuleCatalog.Stage.RENDER_ALL
+                        && f.world.lastRender.event == null
+                        && f.world.lastRender.width == 800
+                        && f.world.lastRender.height == 600
+                        && f.world.lastRender.partialTicks == 0.5f
+                        && f.world.lastRender == f.hud.lastRender,
+                "null render dispatch reads current host hooks once per phase");
+
+        ModuleCatalog.Invocation firstNullTick = f.world.lastTick;
+        ModuleCatalog.Invocation firstNullRender = f.world.lastRender;
+        f.host.width = 640;
+        f.host.height = 360;
+        runtime.tick();
+        ModuleCatalog.Invocation secondNullTick = f.world.lastTick;
+        check(secondNullTick != null && secondNullTick != firstNullTick
+                        && secondNullTick != tickInvocation
+                        && secondNullTick.stage == ModuleCatalog.Stage.TICK_ALL
+                        && secondNullTick.event == null
+                        && secondNullTick.width == 640
+                        && secondNullTick.height == 360
+                        && secondNullTick.partialTicks == 0.0f,
+                "consecutive null tick allocates a fresh TICK_ALL per phase");
+        check(secondNullTick == f.killAura.lastTick
+                        && secondNullTick == f.hud.lastTick
+                        && secondNullTick == f.scaffold.lastTick
+                        && secondNullTick == f.stealer.lastTick
+                        && secondNullTick == f.invManager.lastTick,
+                "consecutive null tick shares the fresh invocation within phase");
+        runtime.render(0.75f);
+        ModuleCatalog.Invocation secondNullRender = f.world.lastRender;
+        check(secondNullRender != null && secondNullRender != firstNullRender
+                        && secondNullRender != renderInvocation
+                        && secondNullRender.stage == ModuleCatalog.Stage.RENDER_ALL
+                        && secondNullRender.event == null
+                        && secondNullRender.width == 640
+                        && secondNullRender.height == 360
+                        && secondNullRender.partialTicks == 0.75f,
+                "consecutive null render allocates a fresh RENDER_ALL per phase");
+        check(secondNullRender == f.names.lastRender
+                        && secondNullRender == f.killAura.lastRender
+                        && secondNullRender == f.hud.lastRender,
+                "consecutive null render shares the fresh invocation within phase");
     }
 
     private static void missingCapabilityDisabledAndCleanup() {
@@ -542,12 +690,17 @@ public final class ModuleCatalogTest {
                         && all.names.lastClearGeneration == all.host.generation,
                 "names module cleared with host generation");
         check(all.hud.leaves == 1, "hud module leaveWorld called");
-        check(all.killAura.ticks == killAuraTicks + 1
-                        && all.scaffold.ticks == scaffoldTicks + 1,
-                "out-of-world cleanup ticks killAura/scaffold once");
-        check(all.stealer.ticks == stealerTicks + 1
-                        && all.invManager.ticks == invManagerTicks + 1,
-                "out-of-world cleanup preserves inventory isolated ticks");
+        check(all.killAura.leaves == 1 && all.scaffold.leaves == 1,
+                "out-of-world cleanup calls killAura/scaffold leaveWorld once");
+        check(all.killAura.ticks == killAuraTicks
+                        && all.scaffold.ticks == scaffoldTicks,
+                "out-of-world cleanup does not tick killAura/scaffold");
+        check(all.stealer.leaves == 1 && all.invManager.leaves == 1,
+                "out-of-world cleanup calls inventory leaveWorld once");
+        check(all.stealer.ticks == stealerTicks
+                        && all.invManager.ticks == invManagerTicks
+                        && all.stealer.resets == 0 && all.invManager.resets == 0,
+                "out-of-world cleanup preserves inventory isolated leave without tick");
         all.events.clear();
         full.tick();
         full.render(0.5f);
@@ -641,6 +794,9 @@ public final class ModuleCatalogTest {
         runtime.enterWorld();
         check(f.world.leaves == 1 && f.names.clears == 1 && f.hud.leaves == 3,
                 "direct world switch runs leave hooks on world/names/hud");
+        check(f.killAura.leaves == 0 && f.scaffold.leaves == 0
+                        && f.stealer.leaves == 0 && f.invManager.leaves == 0,
+                "in-world direct switch skips out-of-world leave hooks");
         check(f.stealer.resets == 1 && f.invManager.resets == 1,
                 "direct world switch resets inventory modules");
         check(f.host.faults.size() == faultsBeforeSwitch,
@@ -698,6 +854,9 @@ public final class ModuleCatalogTest {
                 "temporary HUD receives leave hook");
         check(f.world.leaves == 1 && f.names.clears == 1 && f.hud.leaves == 1,
                 "standard leave hooks still run with temporary HUD");
+        check(f.killAura.leaves == 1 && f.scaffold.leaves == 1
+                        && f.stealer.leaves == 1 && f.invManager.leaves == 1,
+                "out-of-world cleanup calls standard leave hooks once");
     }
 
     private static void forgeStagesEventsAndDoubleDraw() {
@@ -861,6 +1020,39 @@ public final class ModuleCatalogTest {
                         && runtime.status(ModuleCatalog.ID_INV_MANAGER).state
                         == ModuleRuntime.State.ENABLED,
                 "explicit inventory recover restores enabled state");
+    }
+
+    private static void invalidDispatchIsolation() {
+        Fixture f = new Fixture();
+        ModuleRuntime runtime = ModuleCatalog.create(f.capabilities(), f.host);
+        runtime.enterWorld();
+
+        runtime.tick(new Object());
+        String[] tickIds = {ModuleCatalog.ID_WORLD, ModuleCatalog.ID_KILL_AURA,
+                ModuleCatalog.ID_HUD, ModuleCatalog.ID_SCAFFOLD,
+                ModuleCatalog.ID_STEALER, ModuleCatalog.ID_INV_MANAGER};
+        for (String id : tickIds) {
+            ModuleRuntime.Status status = runtime.status(id);
+            check(status.state == ModuleRuntime.State.FAILED
+                            && status.reason.contains("tick:")
+                            && status.reason.contains(
+                                    "module dispatch must be ModuleCatalog.Invocation"),
+                    "invalid tick dispatch fails tick module with reason: " + id);
+        }
+        check(runtime.status(ModuleCatalog.ID_NAMES).state
+                        == ModuleRuntime.State.ENABLED,
+                "render-only module unaffected by invalid tick dispatch");
+
+        runtime.render(0.5f, new Object());
+        ModuleRuntime.Status names = runtime.status(ModuleCatalog.ID_NAMES);
+        check(names.state == ModuleRuntime.State.FAILED
+                        && names.reason.contains("render:")
+                        && names.reason.contains(
+                                "module dispatch must be ModuleCatalog.Invocation"),
+                "invalid render dispatch fails render module with reason");
+        check(runtime.status(ModuleCatalog.ID_WORLD).state
+                        == ModuleRuntime.State.FAILED,
+                "invalid render dispatch does not restore failed tick module");
     }
 
     private static void extraSpecsRemainExplicit() {

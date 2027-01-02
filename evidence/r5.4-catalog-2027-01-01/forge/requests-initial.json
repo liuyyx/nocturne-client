@@ -1,0 +1,58 @@
+[
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 names 1 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 names 1 true\nactive 65134412844556"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 nameScale 2 55",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 nameScale 2 55\nactive 65134996937407"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 worldEsp 3 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 worldEsp 3 true\nactive 65135641760485"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 worldTraj 4 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 worldTraj 4 true\nactive 65136218307432"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 hudTarget 5 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 hudTarget 5 true\nactive 65136787547511"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 hudArrayList 6 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 hudArrayList 6 true\nactive 65137398227005"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 hudPotions 7 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 hudPotions 7 true\nactive 65137991290232"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 hudNotifications 8 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 hudNotifications 8 true\nactive 65138591971472"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 hudKeystrokes 9 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 hudKeystrokes 9 true\nactive 65139191890076"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 hudInventory 10 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 hudInventory 10 true\nactive 65139794256784"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 killAura 11 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 killAura 11 true\nactive 65140400035522"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 scaffold 12 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 scaffold 12 true\nno-material 65140979245358"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 stealer 13 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 stealer 13 true\nidle 65141594138758"
+ },
+ {
+  "request": "1 53a3a000-0000-4000-8000-000000000001 invManager 14 true",
+  "ack": "1 53a3a000-0000-4000-8000-000000000001 invManager 14 true\nidle 65142227940022"
+ }
+]

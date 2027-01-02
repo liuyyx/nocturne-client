@@ -423,22 +423,6 @@ public final class ModuleRuntime {
         return context;
     }
 
-    /**
-     * Host-supplied frame path; stale generations are rejected without module calls.
-     */
-    public boolean render(RenderContext context) {
-        requireOwner();
-        if (!started || !worldActive || context == null
-                || context.generation != generation) {
-            return false;
-        }
-        if (context.frame > frameCount) {
-            frameCount = context.frame;
-        }
-        dispatchRender(context);
-        return true;
-    }
-
     private void dispatchRender(RenderContext context) {
         for (Entry entry : entries.values()) {
             if (entry.state != State.ENABLED

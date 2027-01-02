@@ -30,7 +30,9 @@ public final class ModuleCatalog {
         RENDER_WORLD,
         RENDER_WORLD_ONLY,
         RENDER_OVERLAY,
-        RENDER_LIVING
+        RENDER_LIVING,
+        TICK_ALL,
+        RENDER_ALL
     }
 
     /** Host-neutral dispatch context; event is an opaque adapter event object. */
@@ -68,87 +70,58 @@ public final class ModuleCatalog {
     }
 
     public interface WorldActions {
-        void tick();
+        void tick(Invocation invocation);
 
-        void render(int width, int height, float partialTicks);
-
-        void leaveWorld();
-
-        default void tick(Invocation invocation) {
-            tick();
-        }
-
-        default void render(Invocation invocation) {
-            render(invocation.width, invocation.height, invocation.partialTicks);
-        }
+        void render(Invocation invocation);
 
         default void livingName(Invocation invocation) {
         }
+
+        void leaveWorld();
     }
 
     public interface NamesActions {
-        void render(float partialTicks);
+        void render(Invocation invocation);
 
         void clear(long generation);
-
-        default void render(Invocation invocation) {
-            render(invocation.partialTicks);
-        }
     }
 
     public interface KillAuraActions {
-        void tick();
+        void tick(Invocation invocation);
 
-        void renderEsp();
+        void renderEsp(Invocation invocation);
 
-        default void tick(Invocation invocation) {
-            tick();
-        }
-
-        default void renderEsp(Invocation invocation) {
-            renderEsp();
-        }
+        void leaveWorld();
     }
 
     public interface HudActions {
-        void render(int width, int height);
+        void tick(Invocation invocation);
+
+        void render(Invocation invocation);
 
         void leaveWorld();
-
-        default void tick(Invocation invocation) {
-        }
-
-        default void render(Invocation invocation) {
-            render(invocation.width, invocation.height);
-        }
     }
 
     public interface ScaffoldActions {
-        void tick();
+        void tick(Invocation invocation);
 
-        default void tick(Invocation invocation) {
-            tick();
-        }
+        void leaveWorld();
     }
 
     public interface StealerActions {
-        void tick();
+        void tick(Invocation invocation);
+
+        void leaveWorld();
 
         void resetAfterFault();
-
-        default void tick(Invocation invocation) {
-            tick();
-        }
     }
 
     public interface InvManagerActions {
-        void tick();
+        void tick(Invocation invocation);
+
+        void leaveWorld();
 
         void resetAfterFault();
-
-        default void tick(Invocation invocation) {
-            tick();
-        }
     }
 
     /**
@@ -197,27 +170,17 @@ public final class ModuleCatalog {
         capabilities.register(CAP_HOST, host);
         ModuleRuntime scheduler = new ModuleRuntime(capabilities,
                 host::moduleFault);
+        final DefaultDispatch dispatch = new DefaultDispatch(host);
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_WORLD)
                 .requires(CAP_WORLD, CAP_HOST)
                 .phase(ModuleRuntime.Phase.TICK, ModuleRuntime.Phase.RENDER)
                 .recovery(ModuleRuntime.Recovery.NEXT_TICK)
                 .factory(view -> {
                     final WorldActions actions = (WorldActions) view.get(CAP_WORLD);
-                    final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(
+                    return new ModuleHooks(dispatch,
+                            invocation -> actions.tick(invocation),
                             invocation -> {
-                                if (invocation == null) {
-                                    actions.tick();
-                                } else {
-                                    actions.tick(invocation);
-                                }
-                            },
-                            (invocation, context) -> {
-                                if (invocation == null) {
-                                    actions.render(hooks.renderWidth(),
-                                            hooks.renderHeight(),
-                                            context.partialTicks);
-                                } else if (invocation.stage
+                                if (invocation.stage
                                         == ModuleCatalog.Stage.RENDER_LIVING) {
                                     actions.livingName(invocation);
                                 } else {
@@ -234,14 +197,8 @@ public final class ModuleCatalog {
                     final NamesActions actions = (NamesActions) view.get(CAP_NAMES);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
                     final Runnable clear = () -> actions.clear(hooks.generation());
-                    return new ModuleHooks(null,
-                            (invocation, context) -> {
-                                if (invocation == null) {
-                                    actions.render(context.partialTicks);
-                                } else {
-                                    actions.render(invocation);
-                                }
-                            },
+                    return new ModuleHooks(dispatch, null,
+                            invocation -> actions.render(invocation),
                             clear, clear);
                 }).build());
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_KILL_AURA)
@@ -254,24 +211,12 @@ public final class ModuleCatalog {
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
                     final Runnable cleanup = () -> {
                         if (!hooks.inWorld()) {
-                            actions.tick();
+                            actions.leaveWorld();
                         }
                     };
-                    return new ModuleHooks(
-                            invocation -> {
-                                if (invocation == null) {
-                                    actions.tick();
-                                } else {
-                                    actions.tick(invocation);
-                                }
-                            },
-                            (invocation, context) -> {
-                                if (invocation == null) {
-                                    actions.renderEsp();
-                                } else {
-                                    actions.renderEsp(invocation);
-                                }
-                            },
+                    return new ModuleHooks(dispatch,
+                            invocation -> actions.tick(invocation),
+                            invocation -> actions.renderEsp(invocation),
                             cleanup, cleanup);
                 }).build());
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_HUD)
@@ -280,21 +225,9 @@ public final class ModuleCatalog {
                 .recovery(ModuleRuntime.Recovery.NEXT_TICK)
                 .factory(view -> {
                     final HudActions actions = (HudActions) view.get(CAP_HUD);
-                    final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(
-                            invocation -> {
-                                if (invocation != null) {
-                                    actions.tick(invocation);
-                                }
-                            },
-                            (invocation, context) -> {
-                                if (invocation == null) {
-                                    actions.render(hooks.renderWidth(),
-                                            hooks.renderHeight());
-                                } else {
-                                    actions.render(invocation);
-                                }
-                            },
+                    return new ModuleHooks(dispatch,
+                            invocation -> actions.tick(invocation),
+                            invocation -> actions.render(invocation),
                             actions::leaveWorld, actions::leaveWorld);
                 }).build());
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_SCAFFOLD)
@@ -307,17 +240,11 @@ public final class ModuleCatalog {
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
                     final Runnable cleanup = () -> {
                         if (!hooks.inWorld()) {
-                            actions.tick();
+                            actions.leaveWorld();
                         }
                     };
-                    return new ModuleHooks(
-                            invocation -> {
-                                if (invocation == null) {
-                                    actions.tick();
-                                } else {
-                                    actions.tick(invocation);
-                                }
-                            },
+                    return new ModuleHooks(dispatch,
+                            invocation -> actions.tick(invocation),
                             null, cleanup, cleanup);
                 }).build());
         scheduler.register(ModuleRuntime.ModuleSpec.builder(ID_STEALER)
@@ -329,25 +256,17 @@ public final class ModuleCatalog {
                     final InventoryRuntime inventory =
                             (InventoryRuntime) view.get(CAP_INVENTORY);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(
-                            invocation -> {
-                                if (invocation == null) {
-                                    inventory.runIsolated(
-                                            InventoryRuntime.Module.STEALER,
-                                            actions::tick, actions::resetAfterFault);
-                                } else {
-                                    inventory.runIsolated(
-                                            InventoryRuntime.Module.STEALER,
-                                            () -> actions.tick(invocation),
-                                            actions::resetAfterFault);
-                                }
-                            },
+                    return new ModuleHooks(dispatch,
+                            invocation -> inventory.runIsolated(
+                                    InventoryRuntime.Module.STEALER,
+                                    () -> actions.tick(invocation),
+                                    actions::resetAfterFault),
                             null,
                             () -> {
                                 if (!hooks.inWorld()) {
                                     inventory.runIsolated(
                                             InventoryRuntime.Module.STEALER,
-                                            actions::tick,
+                                            actions::leaveWorld,
                                             actions::resetAfterFault);
                                 } else {
                                     actions.resetAfterFault();
@@ -364,25 +283,17 @@ public final class ModuleCatalog {
                     final InventoryRuntime inventory =
                             (InventoryRuntime) view.get(CAP_INVENTORY);
                     final HostHooks hooks = (HostHooks) view.get(CAP_HOST);
-                    return new ModuleHooks(
-                            invocation -> {
-                                if (invocation == null) {
-                                    inventory.runIsolated(
-                                            InventoryRuntime.Module.INV_MANAGER,
-                                            actions::tick, actions::resetAfterFault);
-                                } else {
-                                    inventory.runIsolated(
-                                            InventoryRuntime.Module.INV_MANAGER,
-                                            () -> actions.tick(invocation),
-                                            actions::resetAfterFault);
-                                }
-                            },
+                    return new ModuleHooks(dispatch,
+                            invocation -> inventory.runIsolated(
+                                    InventoryRuntime.Module.INV_MANAGER,
+                                    () -> actions.tick(invocation),
+                                    actions::resetAfterFault),
                             null,
                             () -> {
                                 if (!hooks.inWorld()) {
                                     inventory.runIsolated(
                                             InventoryRuntime.Module.INV_MANAGER,
-                                            actions::tick,
+                                            actions::leaveWorld,
                                             actions::resetAfterFault);
                                 } else {
                                     actions.resetAfterFault();
@@ -404,28 +315,54 @@ public final class ModuleCatalog {
     }
 
     private interface RenderHook {
-        void render(ModuleCatalog.Invocation invocation,
-                ModuleRuntime.RenderContext context);
+        void render(ModuleCatalog.Invocation invocation);
     }
 
-    private static final class ModuleHooks implements ModuleRuntime.Module {
-        private final TickHook tick;
-        private final RenderHook render;
-        private final Runnable leave;
-        private final Runnable reset;
+    /**
+     * Shared default dispatch resolver for one catalog runtime. Explicit
+     * Invocation dispatches pass through unchanged; a null dispatch synthesizes
+     * one aggregate invocation per tick/render context and reuses it across all
+     * modules in that phase (single owner thread, no synchronization).
+     */
+    private static final class DefaultDispatch {
+        private final ModuleCatalog.HostHooks hooks;
+        private ModuleRuntime.TickContext lastTick;
+        private Invocation tickInvocation;
+        private ModuleRuntime.RenderContext lastRender;
+        private Invocation renderInvocation;
 
-        ModuleHooks(TickHook tick, RenderHook render,
-                Runnable leave, Runnable reset) {
-            this.tick = tick;
-            this.render = render;
-            this.leave = leave;
-            this.reset = reset;
+        DefaultDispatch(ModuleCatalog.HostHooks hooks) {
+            this.hooks = hooks;
         }
 
-        private static Invocation resolveInvocation(Object dispatch) {
-            if (dispatch == null) {
-                return null;
+        Invocation tick(ModuleRuntime.TickContext context) {
+            Object dispatch = context.dispatch;
+            if (dispatch != null) {
+                return explicit(dispatch);
             }
+            if (lastTick != context) {
+                lastTick = context;
+                tickInvocation = new Invocation(Stage.TICK_ALL, null,
+                        hooks.renderWidth(), hooks.renderHeight(), 0.0f);
+            }
+            return tickInvocation;
+        }
+
+        Invocation render(ModuleRuntime.RenderContext context) {
+            Object dispatch = context.dispatch;
+            if (dispatch != null) {
+                return explicit(dispatch);
+            }
+            if (lastRender != context) {
+                lastRender = context;
+                renderInvocation = new Invocation(Stage.RENDER_ALL, null,
+                        hooks.renderWidth(), hooks.renderHeight(),
+                        context.partialTicks);
+            }
+            return renderInvocation;
+        }
+
+        private static Invocation explicit(Object dispatch) {
             if (dispatch instanceof Invocation) {
                 return (Invocation) dispatch;
             }
@@ -433,18 +370,35 @@ public final class ModuleCatalog {
                     "module dispatch must be ModuleCatalog.Invocation: "
                             + dispatch);
         }
+    }
+
+    private static final class ModuleHooks implements ModuleRuntime.Module {
+        private final DefaultDispatch dispatch;
+        private final TickHook tick;
+        private final RenderHook render;
+        private final Runnable leave;
+        private final Runnable reset;
+
+        ModuleHooks(DefaultDispatch dispatch, TickHook tick, RenderHook render,
+                Runnable leave, Runnable reset) {
+            this.dispatch = dispatch;
+            this.tick = tick;
+            this.render = render;
+            this.leave = leave;
+            this.reset = reset;
+        }
 
         @Override
         public void tick(ModuleRuntime.TickContext context) {
             if (tick != null) {
-                tick.tick(resolveInvocation(context.dispatch));
+                tick.tick(dispatch.tick(context));
             }
         }
 
         @Override
         public void render(ModuleRuntime.RenderContext context) {
             if (render != null) {
-                render.render(resolveInvocation(context.dispatch), context);
+                render.render(dispatch.render(context));
             }
         }
 
@@ -471,13 +425,14 @@ public final class ModuleCatalog {
         }
 
         @Override
-        public void tick() {
+        public void tick(Invocation invocation) {
             presenter.tick();
         }
 
         @Override
-        public void render(int width, int height, float partialTicks) {
-            presenter.render(width, height, partialTicks);
+        public void render(Invocation invocation) {
+            presenter.render(invocation.width, invocation.height,
+                    invocation.partialTicks);
         }
 
         @Override
@@ -494,8 +449,8 @@ public final class ModuleCatalog {
         }
 
         @Override
-        public void render(float partialTicks) {
-            presenter.render(partialTicks);
+        public void render(Invocation invocation) {
+            presenter.render(invocation.partialTicks);
         }
 
         @Override
@@ -512,13 +467,18 @@ public final class ModuleCatalog {
         }
 
         @Override
-        public void tick() {
+        public void tick(Invocation invocation) {
             presenter.tick();
         }
 
         @Override
-        public void renderEsp() {
+        public void renderEsp(Invocation invocation) {
             presenter.renderEsp();
+        }
+
+        @Override
+        public void leaveWorld() {
+            presenter.tick();
         }
     }
 
@@ -530,8 +490,13 @@ public final class ModuleCatalog {
         }
 
         @Override
-        public void render(int width, int height) {
-            presenter.render(width, height);
+        public void tick(Invocation invocation) {
+            // Fabric 不驱动 HudPresenter.tick；仅 Forge 的 TICK_END 路径调用 HUD tick。
+        }
+
+        @Override
+        public void render(Invocation invocation) {
+            presenter.render(invocation.width, invocation.height);
         }
 
         @Override
@@ -548,7 +513,12 @@ public final class ModuleCatalog {
         }
 
         @Override
-        public void tick() {
+        public void tick(Invocation invocation) {
+            presenter.tick();
+        }
+
+        @Override
+        public void leaveWorld() {
             presenter.tick();
         }
     }
@@ -561,7 +531,12 @@ public final class ModuleCatalog {
         }
 
         @Override
-        public void tick() {
+        public void tick(Invocation invocation) {
+            presenter.tick();
+        }
+
+        @Override
+        public void leaveWorld() {
             presenter.tick();
         }
 
@@ -579,7 +554,12 @@ public final class ModuleCatalog {
         }
 
         @Override
-        public void tick() {
+        public void tick(Invocation invocation) {
+            presenter.tick();
+        }
+
+        @Override
+        public void leaveWorld() {
             presenter.tick();
         }
 

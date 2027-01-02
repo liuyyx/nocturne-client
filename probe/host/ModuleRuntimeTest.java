@@ -34,10 +34,10 @@ public final class ModuleRuntimeTest {
         missingCapabilityAndRecover();
         disabledPausedAndNotStarted();
         faultIsolationAndRecover();
-        leaveWorldAndStaleContext();
+        leaveWorldAndGeneration();
         failedToggleRequiresRecover();
         cleanupAndShutdown();
-        shutdownRestartRejectsOldContext();
+        shutdownRestartStopsOldInstance();
         dispatchContextAndOwnerThread();
         recoveryStrategyAndFaultBoundary();
         nextTickResetFailuresAndDedup();
@@ -540,7 +540,7 @@ public final class ModuleRuntimeTest {
                 "healthy module recover calls no hook");
     }
 
-    private static void leaveWorldAndStaleContext() {
+    private static void leaveWorldAndGeneration() {
         List<String> events = new ArrayList<String>();
         Recorder a = new Recorder("a", events, null);
         Recorder b = new Recorder("b", events, null);
@@ -588,8 +588,6 @@ public final class ModuleRuntimeTest {
                 "other modules stay enabled after leave exception");
 
         events.clear();
-        check(!runtime.render(oldContext),
-                "stale render context generation rejected");
         runtime.tick();
         runtime.render(0.25f);
         check(a.ticks.size() == 1 && b.ticks.size() == 1
@@ -622,8 +620,6 @@ public final class ModuleRuntimeTest {
         check(a.renders.get(1) == fresh && b.renders.get(1) == fresh
                         && c.renders.get(1) == fresh,
                 "fresh render shares context after enter");
-        check(!runtime.render(oldContext),
-                "old render still rejected in new generation");
 
         events.clear();
         long beforeSwitch = runtime.generation();
@@ -634,8 +630,6 @@ public final class ModuleRuntimeTest {
                 "direct A to B world switch advances generation and resets");
         check(events.toString().equals("[a:leave, b:leave, c:leave]"),
                 "direct world switch runs leave hooks on all active modules");
-        check(!runtime.render(fresh),
-                "pre-switch render context rejected");
         ModuleRuntime.RenderContext switched = runtime.render(0.5f);
         check(switched.generation == runtime.generation()
                         && a.renders.get(2) == switched,
@@ -810,17 +804,6 @@ public final class ModuleRuntimeTest {
         check(plainRender.dispatch == null && module.renders.size() == 2
                         && module.renders.get(1).dispatch == null,
                 "render(float) exposes null dispatch");
-
-        ModuleRuntime.RenderContext supplied = new ModuleRuntime.RenderContext(
-                runtime.generation(), plainRender.frame + 1, 0.75f, renderDispatch);
-        check(runtime.render(supplied) && module.renders.size() == 3
-                        && module.renders.get(2) == supplied
-                        && module.renders.get(2).dispatch == renderDispatch,
-                "render(RenderContext) preserves dispatch");
-        ModuleRuntime.RenderContext stale = new ModuleRuntime.RenderContext(
-                runtime.generation() - 1, 1, 0.0f, renderDispatch);
-        check(!runtime.render(stale) && module.renders.size() == 3,
-                "stale generation still rejected without module calls");
 
         long tickSequenceBefore = runtime.tick().tick;
         long frameSequenceBefore = runtime.render(0.0f).frame;
@@ -1171,7 +1154,7 @@ public final class ModuleRuntimeTest {
                 "cross-thread recoverDue rejected with owner message");
     }
 
-    private static void shutdownRestartRejectsOldContext() {
+    private static void shutdownRestartStopsOldInstance() {
         List<String> events = new ArrayList<String>();
         List<Recorder> created = new ArrayList<Recorder>();
         ModuleRuntime runtime = new ModuleRuntime(new ModuleRuntime.Capabilities());
@@ -1181,7 +1164,7 @@ public final class ModuleRuntimeTest {
         runtime.start();
         runtime.enterWorld();
         Recorder first = created.get(0);
-        ModuleRuntime.RenderContext oldContext = runtime.render(0.5f);
+        runtime.render(0.5f);
         check(first.renders.size() == 1 && runtime.worldActive(),
                 "first instance renders before shutdown");
 
@@ -1189,8 +1172,12 @@ public final class ModuleRuntimeTest {
         runtime.shutdown();
         check(runtime.generation() > beforeShutdown,
                 "shutdown advances generation epoch");
-        check(!runtime.render(oldContext),
-                "old render rejected while stopped");
+        check(runtime.status("resume").state == ModuleRuntime.State.DISABLED
+                        && !runtime.worldActive(),
+                "shutdown disables module and deactivates world");
+        runtime.render(0.5f);
+        check(first.renders.size() == 1,
+                "shutdown stops old instance renders");
 
         runtime.start();
         check(runtime.generation() > beforeShutdown,
@@ -1200,22 +1187,16 @@ public final class ModuleRuntimeTest {
         check(runtime.status("resume").state == ModuleRuntime.State.ENABLED
                         && !runtime.worldActive(),
                 "restart needs an active world");
-        check(!runtime.render(oldContext),
-                "old render rejected after restart before enter");
+        Recorder second = created.get(1);
+        runtime.render(0.5f);
+        check(first.renders.size() == 1 && second.renders.isEmpty(),
+                "restart before world entry renders nothing");
 
         runtime.enterWorld();
-        check(!runtime.render(oldContext),
-                "old render rejected after restart enters world");
-        Recorder second = created.get(1);
-        check(second.renders.isEmpty(),
-                "old context never reaches restarted module");
         ModuleRuntime.RenderContext fresh = runtime.render(0.5f);
-        check(runtime.render(fresh),
-                "current context accepted after restart");
-        check(fresh.generation == runtime.generation()
-                        && first.renders.size() == 1
-                        && second.renders.size() == 2
-                        && second.renders.get(0) == fresh,
+        check(first.renders.size() == 1 && second.renders.size() == 1
+                        && second.renders.get(0) == fresh
+                        && fresh.generation == runtime.generation(),
                 "restarted module renders with new generation");
     }
 }
